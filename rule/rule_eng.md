@@ -71,13 +71,14 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 3. **生命周期**：合并进 main 后立即 `git worktree remove`；分支保留至确认无回滚需要再删；未合并的 worktree 不得强删。
 4. **判据（机读）**：`git worktree list` 每仓只剩主线；`git branch` 无 `docs/*|feat/*` 类散名；`worktrees/` 下每个子目录对应在册 agent 分支。
 
-## R-ENG-7 单文件行数硬上限（2026-11-26 用户裁决）
+## R-ENG-7 单文件行数硬上限（2026-11-26 用户裁决；2026-11-29 dist 不入库收紧）
 
-一切代码文件（`.go`/`.ts`/`.js`/`.jsx`/`.tsx`/`.css`/`.html`/`.sh`/`.py`/`.mjs`/`.cjs` 等一切代码与标记语言）**不允许超过 800 行**（含注释与空行；生成产物 `dist/` 构建输出与 lockfile 豁免）。
+一切代码文件（`.go`/`.ts`/`.js`/`.jsx`/`.tsx`/`.css`/`.html`/`.sh`/`.py`/`.mjs`/`.cjs` 等一切代码与标记语言）**不允许超过 800 行**（含注释与空行）。
 
 1. **超限必须拆分**：Go 按职责拆文件/子包；TS/JS 按模块/屏拆；CSS 按组件域拆。拆分原则=**单一职责、命名可寻址、不改行为**（重构零语义变化）。
-2. **checker**：[lint/max-file-lines.sh](../lint/max-file-lines.sh)（type=lint，机械可判）：`git ls-files` 遍历 tracked 代码文件，awk 数行，>800 即红并输出文件名与行数；豁免词形=`dist/`、`*.lock`、`pnpm-lock.yaml`、`package-lock.json`、`go.sum`。
-3. **判据（机读）**：① lint 脚本 exit 0；② 超限文件清单为空；③ 新增文件默认受检（受检集合=git ls-files，无需登记）；④ 豁免仅限构建产物与 lockfile。
+2. **构建产物不入库（2026-11-29 用户裁决「dist 豁免就不要提交到代码仓库了」）**：`dist/` 等构建产物**不再豁免而是禁止入库**——tracked dist 文件=违规；产物本地构建（`npm run build`）或 env 指路（如 `CORE_CONSOLE_WEB_DIST`）供运行面解析；`.gitignore` 必须含 `dist/` 词形。
+3. **checker**：[lint/max-file-lines.sh](../lint/max-file-lines.sh)（type=lint，机械可判）：`git ls-files` 遍历 tracked 代码文件，awk 数行，>800 即红并输出文件名与行数；tracked `dist/` 构建产物=违规红行；豁免仅剩 lockfile 词形（`*.lock`、`pnpm-lock.yaml`、`package-lock.json`、`go.sum`）。
+4. **判据（机读）**：① lint 脚本 exit 0；② 超限文件清单与 tracked dist 清单均为空；③ 新增文件默认受检（受检集合=git ls-files，无需登记）；④ 豁免仅限 lockfile（dist 已从豁免转为禁入）。
 
 ## R-ENG-8 临时/验证文件规约（2026-11-26 用户裁决）
 

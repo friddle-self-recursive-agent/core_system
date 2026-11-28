@@ -17,7 +17,7 @@ Agent 是干活的最小自治单元：领任务 → 按需加载文档 → 分�
 
 - **对话 agent**：与人对话的交互面——dsh 会话挂人（控制台对话面），多轮问答、可直接在会话内问人（挂起等人回话）；
 - **后台执行 agent（headless）**：无人值守执行体——loop 自循环、Task 派发、Workflow run 的落地执行都由它承担（宿主 core-headless 拉起的 dsh 进程）；
-- **两者的模式与询问不一致**：headless 没有在场的人——对话 agent「会话内直接问人」的词形在 headless 不成立（无人回话=死等）；headless 的询问一律走**两个默认工具**：**通知**（该让人知道的事送达，Notification 面）与**审批**（`ApprovalNeeded` 提升→`AwaitingApproval` 挂起→role 持有者批）——两工具**默认加入 headless agent 的 tools**（与「默认 Skill」同一 builtin 注入位）；
+- **两者的模式与询问不一致**：headless 没有在场的人——对话 agent「会话内直接问人」的词形在 headless 不成立（无人回话=死等）；headless 的询问一律走**两个默认工具**：**通知**（该让人知道的事送达，Notification 面）与**审批**（`ApprovalNeeded` 提升→`AwaitingApproval` 挂起→role 持有者批）——两工具**默认加入 headless agent 的 tools**（与「默认 Skill」同一 builtin 注入位）；headless 会话的对话过程**可观测**（2026-11-29 用户裁决「run能看到session的对话和行为过程」）：run 卡与 session 视图下钻可见 headless 会话的多轮对话与工具调用行为（实现=前端 `headless_chat.js` 复用 `chat.js` 渲染管线，数据源=transcript/会话读面），headless 会话内**反复 ask 问人**的词形经通知/审批两工具落人面，不是死等；
 - **默认 Workflow 只可能是后台执行（headless）agent**：Workflow run 不落对话 agent（§4；workflow.md §5）；**边界（2026-11-27 session 裁决「builtin 的 service 的 agent 可以用 session 来解决。突破下限制」）**：拒绑 chat / headless 词形只约束 workflow **直接挂载**的 agent 节点（引擎派发校验 `spec.mode` 的对象面）——service 节点的内部 agent 挂 `ServiceDesc.instances.agentRefs`（ServiceDesc 文档面，非 workflow spec 直挂），由 service 以 **session** 驱动执行（workflow.md §1.3）：session 是完整执行形态（多轮/工具/三段式机制层），其「询问」仍走 headless 双默认工具（通知+审批）——形态突破的是「workflow 直挂」限制，不是询问词形分轨；
 - 与既有「两类」（builtinRoot/ServiceAgent）正交：那是 scope 分类，这是执行形态分类——每个 scope 类都可落 chat 或 headless 形态。
 
@@ -31,6 +31,8 @@ Agent 是干活的最小自治单元：领任务 → 按需加载文档 → 分�
 - **默认记忆系统就在 Service 的文档管理与 CtxCache 中**：持久经验以文档形式存 Service 文档域（Memory DocType，SQLite `docs DB` 权威 + release 节点导出 Git——R-DOC-7 2026-11-28 修订），会话热记忆落按 Tag 分片的 `CtxCache`（容量与提取大小均可调）。
 
 **默认 Skill（系统文档与上下文查询）**：agent 被调用（root/上游派任务）时，默认把"查本系统与上下文"作为 skill 喂给它（第一段预插底座）——一组命令式工具（`context.find / pack / expand`、按 scope/name/DocType 取文档、读 Status/最近事件/近期相关 Session），agent 靠调用命令获取上下文，不靠记忆猜。该 skill 属 builtin 基础循环调用代码（concepts/builtin.md），随代码自带、自动生效。
+
+**global 只读工具注入与形态分界（2026-11-29 用户裁决「会话只有不停的read只读。不能修改系统」）**：对话 agent（chat）的工具面=**global 只读工具集**——查 ServiceDesc/Interface 货架（每个系统提供什么能力、能做什么）、context 检索、读 Status/事件/run——**零写零执行**；执行类能力（git clone、构建、改代码、外部写）**只**属于 workflow 的 headless agent 节点。分界由 profile 权限档机械强制（chat profile 无执行权限档位），不是提示词约定。用户在会话问「service 能做什么」→ 只读查货架作答；要执行 → 落 draft → apply → workflow 派发。
 
 **检索（Tag 核心 + 0–100 全局相关性公式）**：Session/Doc/TaskScheme 更新时自动维护 `tags[]`、`tagRelevance (0-100)`、`importance (0-100)`、可选 `humanScore (0-100)` 与 `digest`（导出侧车见 R-DOC-6）。检索与排序统一走全局相关性公式 `Relevance(A, B) ∈ [0, 100]`（非对称 Tag 覆盖率 + 亲和传播 + BM25 + 作用域先验），分页按需拉取，不导入全量。
 

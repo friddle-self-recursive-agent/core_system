@@ -250,6 +250,8 @@ spec:
 - ConnectorOps 必绑 Workflow（缺省 default-task）——op 调用的相位约束。
 - Agent 的任务态机=引用 default-task；Workflow 引擎（core plugin 内）统一调度所有 Workflow 实例。
 - **执行载体只可能是后台执行（headless）agent（2026-11-27 用户裁决）**：Workflow run 不落对话 agent（对话 agent=与人交互面，两者模式与询问不一致）——触发**通知**与**审批**作为 headless agent 的默认工具随 run 注入（通知=Notification 面；审批=`ApprovalNeeded`→`AwaitingApproval` 闸锚挂起→role 持有者批）。agent.md §1/§4 同账。**边界（2026-11-27 session 裁决）**：拒绑 chat / headless 词形只约束 workflow **直接挂载**的 agent 节点；service 节点的内部 agent 挂 `ServiceDesc.instances.agentRefs`，由 service 以 **session** 驱动执行（§1.3）——session 是完整执行形态，不受该条约束。
+- **run→session 透明下钻（2026-11-29 用户裁决「workflow在界面上能看到run。run能看到session的对话和行为过程」）**：run 卡与会话视图**必须打通**——run 详情页能下钻到该 run 拉起的每个 session 的**多轮对话原文与工具调用行为**（transcript 读面已有，前端补 run→sessionId→会话视图的深链）；实现=前端 `headless_chat.js` **复用 `chat.js` 渲染管线**（同一套消息流/工具调用卡渲染，数据源=会话 transcript 读面），headless 会话与 chat 会话同观感；headless 会话内的**反复 ask 问人**（等回复/等审批时的多轮往返）在视图中如实呈现，不静默。判据（机读）：run 详情含 `history[].sessionId` 的行可点进会话视图；会话视图可见逐轮对话与工具调用记录。
+- **子 workflow 引用（2026-11-29 用户裁决「workflow中间可引用workflow。即gh-issue-trigger其中文档更新到开发到验证那一段。用内置workflow来跑」）**：节点词形第四型的引用面扩展——`unit: workflow` 不止 fanout 语义，可**内联引用一个 workflow（含 builtin）作为子流程**：`unit: workflow, workflow: <name>`，如 gh-issue-trigger 子链的「doc-apply→developer-system→verify」段可整体引用 `core-system-developer-loop` 内置 workflow 跑（内置默认对齐 gh-issue-trigger 的节点语义——见 §9c.2 内置对齐裁决）；执行语义=引擎在该节点挂起→按子 workflow 声明表落一个嵌套 run（parentRun 锚回填，join 语义同 fanout：子 run 终态后父 run 续行）——**嵌套 run 与 fanout 子 run 共用同一 parentRun/join 机制，差异只在子 run 的 workflow 锚（fanout=同 workflow 多实例；引用=指定 workflow 单实例）**。声明面与 builtin 面均合法引用目标；引用循环（A 引 B、B 引 A）=Apply 拒绝（scheme 准入静态检查）。
 - Escalate 出口：默认上溯 root agent；有 role 挂载时 role 持有者经 Notification 同达。
 - TaskScheme 在 Executing 相位内跑；Skill 缓存服务 Agent 层。
 - **展示**（console）：workflow 详情=同一对象工作台——默认**关注报告**（发生了什么/值得关注/下一步）+常驻对话；流程图/事件/流转/数据流/运行/配置为次级 tab；操作（启用/停用/编辑/克隆/导入）全部=Apply。渲染数据全部来自 Scheme+ops DB。**成本观测归 metrics**，不占 workflow 详情页。（R-UX-7；acceptance/console/console-ui.md §14.6）
@@ -375,6 +377,12 @@ Workflow 天生跨权限：一轮 core-workflow 要穿过五个权限域。逐�
 
 **审批判决文档（2026-11-28 用户裁定 ops_core_inner_agent）**：审批裁定环节走**小内置 agent**（只调 LLM 即可——`ops_core_inner_agent`，Provider low 档）整理 **DocumentDiff**：人审挂起即读「现值 vs 待批稿」→生成 **Diff 文档**（改了什么/为什么/影响面/风险，≤300 字）→落库（kind DocumentDiff，workflow-engine writer，同名幂等）；**run/审批视图现读判决文档展示**——「我要能在这个 workflow 实际的 run 节点中看到这个判决报告」。声明面=scheme docTypes DocumentDiff+`spec.approval.approvalDiff{enabled,agent,provider}`（scheme 配置改行为，改 scheme 零代码）。
 
+**执行前 Plan session（2026-11-29 用户裁决「文档apply感觉后面节点需要一个agent的session做plan和设计文档。我要能看到这个plan和设计文档」）**：文档 apply 后进入执行的第一个环节=**agent 的 session 做 plan 与设计文档**，且**人必须能看到**这个 plan 与设计文档：
+1. **环节声明**：执行链（developer-loop/gh-issue-trigger 子链等）在动手改代码前，先拉一个 **plan session**（unit=agent，headless dsh 会话）——输入=本次 apply 的文档变更（DocApplied 载荷+diff），输出=**两份可见产物**：①PlanDoc（做什么/为什么/改哪些文件/风险与回滚/验收判据）②设计文档（ImplDoc 修订或新增——怎么做的设计）。产物走 **draft→apply 同一人审管线**？不——plan 产物本身落**文档对象**（PlanDoc/ImplDoc 草稿态），人**可见可评**（run 视图与文档面双入口），但 plan 产物不阻塞执行链（人要拦在 approval-gate 拦，不在 plan 后断流）；
+2. **可见性红线**：run 视图必须能下钻看到 plan session 的对话过程（§9c run→session 透明）与 plan 产物原文（PlanDoc/设计文档深链）——「我要能看到」=可见性是判据不是装饰；sessionId 空转=实现缺陷（规则 22 执行面红线同口径）；
+3. **与 executor 词形的关系**：plan session 用重型通路（executor=dsh，真 session）——计划与设计是高智商环节，不用 inner 润滑剂；plan 之后的 doc-apply/merge 等低智商环节仍可 inner；
+4. **词形**：节点声明 `{unit: agent, op: plan-design, executor: dsh, outputs: [PlanDoc, ImplDoc]}`；scheme adapter 词形 `planSession: {enabled, agent, outputs}` 挂 workflow spec。
+
 ### 9c.1 `gh-issue-trigger`（GitHub Issue 批量合判 → 多 run 扇出修复 → 合并回评闭环；2026-11-28 用户裁定改批量扇出形态）
 
 ```
@@ -423,6 +431,12 @@ Workflow 天生跨权限：一轮 core-workflow 要穿过五个权限域。逐�
 - 与 `gh-issue-trigger` 共用 `connectops-gh`；发布通道走 `connectops-deploy`（部署侧 k8s 侧默认 http 模式）——同一 workflow 文档在不同部署改 `systemBindings`/`mode` 配置即可换通道，零代码分支。
 
 **声明要点（解释器配置面）**：两条 workflow 的 YAML 权威形态存 `core_system_instance/examples/workflows/`（`gh-issue-trigger.yaml`、`agent-release.yaml`），实例化=apply 到 docsRoot；全部为文档配置，不含任何 builtin 代码。
+
+**内置默认对齐 gh-issue-trigger（2026-11-29 用户裁决「内置文档的core-system-developer-loop默认设置的跟gh-issue-trigger一致。然后workflow中间可引用workflow。即gh-issue-trigger其中文档更新到开发到验证那一段。用内置workflow来跑」）**：
+1. **对齐**：`core-system-developer-loop` 内置默认设置向 `gh-issue-trigger` 对齐——同一套九相位词汇、**判断分叉边**（Verifying 的 `advance`=跳过发版默认 / `release`=批完成才发版）、**自审批缺省 mode=agent**（规则 23）、**批量合判→扇出→join 汇总**形态、**执行前 plan session**（§9c 裁决——apply 后先 agent session 出 PlanDoc+设计文档且可见）、systemBindings/verification/globalRuleRefs 同构；差异只在入口（developer-loop=DocApplied/多节点切入；gh-issue-trigger=GhIssueEvent+timer）与发版通道绑定；
+2. **子 workflow 引用**：gh-issue-trigger 子链中「文档更新→开发→验证」段（doc-apply→developer-system→verify）**整体引用内置 workflow 跑**——`unit: workflow, workflow: core-system-developer-loop, entryNode: doc-apply` 词形（§1.4 子 workflow 引用裁决）；嵌套 run 共用 parentRun/join 机制，引用循环 Apply 拒绝；
+3. **前端 headless 会话透明**：`headless_chat.js` 复用 `chat.js` 渲染管线（run→session 下钻可见对话与行为过程，agent.md 两类形态段同账）。
+
 **现状勘误（2026-11-28 全链复盘补条）**：①运行时 BugDoc 对象当前借 `kind: Agent`+`docType: BugDoc` 落库（如 `Agent/global/bug-workflow-agent-502-20261127`）——scheme 未注册 `BugDoc` kind，属过渡载体，待 scheme 注册 BugDoc kind 后迁正；②`gh-issue-trigger` 权威 YAML 的 doc-apply/report-archive 节点已随执行单元三型把旧 `unit: session` 词形退役为 `agent`（2026-11-27 用户指令顺手修正）；③**自审批未接线**：`approval.mode: agent` 声明面已有，引擎闸锚只挂不判（2026-11-28 实证：85 run 挂 AwaitingApproval 无人批，含 09:54 一批 8 个）——规则 23 判决通路待接线；④**执行面空转实证**：runs 41-43（九相位 converged）sessionId 全空、30s 定时机械推进、无 commit 产出、release v0.1.0（15:25:48）早于 run 受理（15:30:30）、#3 回评系人账号（friddle）代发——**相位机流转=真通路，节点真实执行通路（session 拉起/LLM 判决/代码修复/回评）=缺口**，本批（规则 22/23+子 workflow 词形）接线收口。
 
 ## 10. 审阅标注区
