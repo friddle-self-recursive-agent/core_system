@@ -10,11 +10,16 @@ cd "${1:-$(dirname "$0")/..}"
 LIMIT=800
 
 fail=0
+dist_tracked=0
 while IFS= read -r f; do
   base="${f##*/}"
-  # 豁免词形：构建产物 dist/ 与 lockfile（R-ENG-7 判据④）
+  # 2026-11-29 用户裁决：构建产物不入库——tracked dist/ 文件=违规（不再豁免）。
+  # 豁免只剩 lockfile。产物本地构建（web/: npm run build）或 env 指路，不入 git。
   case "$f" in
-    dist/*|*/dist/*) continue ;;
+    dist/*|*/dist/*)
+      echo "OVER  $f  tracked dist/ 构建产物（不入库——git rm --cached 后加入 .gitignore）"
+      fail=1; dist_tracked=1
+      continue ;;
   esac
   case "$base" in
     *.lock|pnpm-lock.yaml|package-lock.json|go.sum) continue ;;
@@ -33,7 +38,7 @@ while IFS= read -r f; do
 done < <(git ls-files)
 
 if [ "$fail" -ne 0 ]; then
-  echo "✗ max-file-lines lint FAIL（R-ENG-7：>800 行必须拆分）"
+  echo "✗ max-file-lines lint FAIL（R-ENG-7：>800 行必须拆分；tracked dist/ 构建产物必须移出库）"
   exit 1
 fi
 echo "✓ max-file-lines lint 通过（R-ENG-7 单文件≤${LIMIT} 行）"
