@@ -141,11 +141,15 @@
 
 **结论：可行。三段中两段半的底座已实现（RAG/draft/tag 面）；本次改造主要是管线重排+闸门收窄+两个新面（背景溯源 UI、属性回整器）。**
 
-## 10. 待决问题
+## 10. 业务域层的 session 形态 + 对话回合规范（2026-11-29）
+
+scope-service 的 agent 跑两种 session 形态（咨询态=三段式只产 draft / 执行态=workflow service 节点产出 op 结果），差异在 `sessionScheme`/`llmPrompt`/`docsPolicy.read`；软隔离=默认看多少≠能看到多少（onDemand 下钻）；对话回合规范（读→答→盘→问→PLAN→确认→draft+中文小结→可改→apply→属性回整→对账）——**权威=[business-scope.md](business-scope.md) §5**（本文只留指针）。
+
+## 11. 待决问题
 
 见 open-questions.md#session
 
-## 11. 审阅标注区
+## 12. 审阅标注区
 
 | 标记 | 位置 | 说明 |
 |---|---|---|

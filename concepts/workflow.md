@@ -439,6 +439,10 @@ Workflow 天生跨权限：一轮 core-workflow 要穿过五个权限域。逐�
 
 **现状勘误（2026-11-28 全链复盘补条）**：①运行时 BugDoc 对象当前借 `kind: Agent`+`docType: BugDoc` 落库（如 `Agent/global/bug-workflow-agent-502-20261127`）——scheme 未注册 `BugDoc` kind，属过渡载体，待 scheme 注册 BugDoc kind 后迁正；②`gh-issue-trigger` 权威 YAML 的 doc-apply/report-archive 节点已随执行单元三型把旧 `unit: session` 词形退役为 `agent`（2026-11-27 用户指令顺手修正）；③**自审批未接线**：`approval.mode: agent` 声明面已有，引擎闸锚只挂不判（2026-11-28 实证：85 run 挂 AwaitingApproval 无人批，含 09:54 一批 8 个）——规则 23 判决通路待接线；④**执行面空转实证**：runs 41-43（九相位 converged）sessionId 全空、30s 定时机械推进、无 commit 产出、release v0.1.0（15:25:48）早于 run 受理（15:30:30）、#3 回评系人账号（friddle）代发——**相位机流转=真通路，节点真实执行通路（session 拉起/LLM 判决/代码修复/回评）=缺口**，本批（规则 22/23+子 workflow 词形）接线收口。
 
+## 9d. 默认 Workflow 层级 + Concern 执行落点（2026-11-29）
+
+`builtin-default`（core 出厂）→ `business-template`（scope-service `defaultWorkflows`）→ `instance`（fork 副本）；Concern（业务关注项）只声明、执行落 developer-loop 入口形态。**权威=[business-scope.md](business-scope.md) §4**（本文只留指针）。
+
 ## 10. 审阅标注区
 
 | 标记 | 位置 | 说明 |

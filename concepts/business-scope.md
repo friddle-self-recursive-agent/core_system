@@ -1,0 +1,99 @@
+# BusinessScope — 业务域层（scope-service / Concern / 默认 Workflow 层级 / 软隔离）
+
+| 项 | 值 |
+|---|---|
+| K8s 对照 | Namespace 之上的"租户域"：与 builtin/global/system/instance 四层 scope 正交的**顶层域**（`core`/`business`/`shared`） |
+| 形态 | 概念裁决（本文）+ `core/scheme.yaml` 注册 + CBS 仓 `docs/concerns.md` / `specs/scope-domains.md` 业务语义 |
+| 作用域 | core_system（机制/契约权威）；CBS 仓（业务语义权威，指针回指本文） |
+| 状态 | 定稿（2026-11-29 用户裁决序列：Concern→scope-service→域隔离→软隔离 session） |
+
+> 本文是 2026-11-29 一组裁决的**单一权威**。scope.md / session.md / workflow.md / servicedesc.md / interface.md / cli.md 只留指针，不复制正文。
+
+## 1. 为什么有这一层
+
+core_system 是机制底座；业务语义（关注项、业务指标、业务 workflow）不属于机制层。本层把"业务扩展"从"改 core"变成"**在 scope 里 Apply 一个 scope-service**"——机制零改造，概念/默认流程/规则/agent 全在业务层自包含。
+
+## 2. 域（Domain）：scope 的顶层切面
+
+**目录即域+scope**（core 改目录、business 加目录）：
+
+| 域 | 目录 | 覆盖 | 谁的视角 |
+|---|---|---|---|
+| `core/` | 现有 core 树改目录 | builtin、global 机制对象、`systems/builtin/*` | core 控制台 |
+| `business/<system>/` | 新增物理目录 | business-system 自身 + 被导入系统（`origin.role=business`） | business 控制台 |
+| `shared/` | 共用机制对象 | Event / Role / Provider / 底座 Workflow | 两台都可见（只读投影） |
+
+- **各注册面统一加 `domains` + `defaultScope`**：`kinds` / `docTypes` / `eventTypes` / `metrics` / `workflow` / `Concern` 全部带域标注（scheme.yaml 机读）；
+- **展示**：core 控制台默认 `view=core`（shared 折叠）、business 默认 `view=business`（shared 折叠）；`view=all` 过渡期默认，域标注齐后切分级默认；
+- **隔离是切面、不是墙**：软隔离（见 §5），不硬拦跨切面信息。
+
+## 3. scope-service（域的唯一接缝）
+
+ServiceDesc 的可选角色字段 `scopeRole: scope-agent`：
+
+```yaml
+metadata: { name: <system>-scope, scope: business/<system> }
+spec:
+  scopeRole: scope-agent                # 新增字段；absent=普通 service
+  agentBinding: agent/<system>-agent   # 双向唯一：一 scope 一 service 一 agent
+  concepts:                             # 概念宿主（业务层定义）
+    kinds: [Concern]
+    metrics: [<biz-metric>@business]    # Metrics@business scope，不建 BusinessMetrics
+  defaultWorkflows:                     # 默认 workflow（business-template）
+    - {name: <biz>-reconcile, tier: business-template}
+  provides:                             # 与 core 交互的唯一面
+    - {interface: scope-contract, version: v1, impl: ops}
+    - {interface: concern-contract, version: v1, impl: ops}
+  rules:                                # 规则交互（R-TYPE）
+    - {ruleId: R-BIZ-C1, type: lint, checker: concern-gate-check}
+```
+
+**三条 lint**（scheme 校验）：① `scopeRole=scope-agent` 的 scope 必须带域前缀；② 每个 scope 至多一个 scope-service；③ 一个 agent 至多绑一个 scope-service（双向唯一）。
+
+**注册到 core（零 core 改动）**：`provides` 指向在册契约 → Interface Lint（op 集 ⊇ 契约）→ Rule checker 验 gate → 进入 scheme 域视图 → 控制台按域过滤。core 只需预有 `scope-contract` / `concern-contract` 两个 Interface；core 不知道 Concern 内部结构。
+
+## 4. 默认 Workflow 层级 + Concern
+
+**层级**：`builtin-default`（core 出厂，immutableNodes 不动）→ `business-template`（scope-service 的 `defaultWorkflows`，导入即带）→ `instance`（fork 副本，只改绑定值/审批档）。core 只认默认实现+契约。
+
+**Concern（关注项）**：业务词形的 Monitor+AgentRun 声明，**只声明不执行**。详细 schema 见 CBS 仓 `docs/concerns.md`；编译映射：`target`→WorkService.data、`watch+condition`→Metrics/DataMetrics 阈值→`MetricThreshold` 事件、`action`→Event dispatch / 三段式 draft / Workflow（core-system-developer-loop 入口形态）。`gate` 缺省 human，`brakes` 复用 workflow 强制默认。**gate/brakes 与 CBS 五闸的档位对齐=暂缓项（2026-11-29 裁决：暂时不做）**。
+
+**BusinessMetrics 不建**：Metrics 已 appliesTo ServiceDesc（业务系统也是 ServiceDesc），业务指标 = Metrics@business scope；再建即双源。
+
+## 5. 软隔离 session（同一 agent，两种形态）
+
+scope-service 绑的 agent 跑两种 session 形态，差异只在注入：
+
+| 切面 | 咨询态（人与文档，三段式） | 执行态（引擎与系统，workflow service 节点） |
+|---|---|---|
+| `sessionScheme` | `business-consult` | `business-exec` |
+| `llmPrompt` | 业务词形 | **机制词形——必须了解 core 怎么实现** |
+| `docsPolicy.read`（ref define） | `business/<scope>/*` + `shared/*` | 再加 `core/*` |
+| `docsPolicy.onDemand` | `true`（可下钻） | `true` |
+| `eventScopes` | 全域（不硬拦） | 全域 |
+| 工具面 | global 只读集 | 本 scope ops（含写） |
+| 产出 | **只有 draft**（人 apply 才生效） | op 执行结果（run 续行） |
+
+- **隔离的是"默认看多少"，不是"能看到多少"**：默认 read 范围收敛减噪声，`onDemand=true` + 全域 `eventScopes` 保证随时下钻同一语境；
+- **文档不做硬隔离**：涉及 service 的 agent 必须了解 core 实现（session/workflow/interface/event 机制面），只给业务视角不够；
+- 对话回合规范见 session.md §4.1（读→答→盘→问→PLAN→确认→draft+中文小结→可改→apply→属性回整→对账）。
+
+## 6. 与其他概念的关系
+
+- **scope.md**：四层归属不变，本文加顶层域切面；
+- **session.md**：两种 session 形态的机制层共用，铁律 1 只对咨询态适用；
+- **workflow.md**：默认 workflow 层级 + Concern 执行落点（developer-loop 入口形态）；
+- **interface.md**：`scope-contract` / `concern-contract` 两个 builtin 契约（归 core 系统所有，业务用 ops 实现）；
+- **cli.md**：`--view core|business|all` 域过滤 + `get Concern` / `get ServiceDesc --scope business/<s>`（CLI 同源投影）；
+- **CBS 仓**：`docs/concerns.md`（Concern 权威）、`specs/scope-domains.md`（域规范）、`docs/rules.md`（R-BIZ-13）、`docs/knowledge.md`（K-7/K-8）。
+
+## 7. 可行性分析
+
+| 风险 | 等级 | 说明 | 缓解 |
+|---|---|---|---|
+| 域目录改造成本 | ⚠️ 中 | core 改目录/business 加目录 | storage 模板按域前缀解析；过渡期 view=all 不阻塞 |
+| 双向唯一约束过死 | ⚠️ 低 | 一 scope 一 agent 限制并行 | 并行靠 scope 内 Task/workflow，不靠多 agent |
+| 软隔离被误用为硬隔离 | ⚠️ 中 | 有人拿 eventScopes 硬拦 | 本文明确 eventScopes 全域；隔离只靠 docsPolicy.read 默认范围 |
+| Concern 声明与执行劈叉 | ⚠️ 中 | 声明在业务层、执行在 core workflow | 编译映射表入 scheme，对账 BIZ-WF-5 加域一致态 |
+
+**结论：可行。业务扩展=Apply 一个 scope-service；core 零硬编码、零新执行逻辑；软隔离保同语境理解总体。**

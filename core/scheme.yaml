@@ -61,6 +61,10 @@ spec:
         ops: "?[]{op: string, params: ?map, idempotent: ?bool, job: ?string}"   # 执行单元作业面（2026-11-28 用户裁决「都做到 developer/deploy-system 的 agent」：workflow unit=service 节点只声明 service+op，作业内容=本声明——develop=拉代码/分支/编辑/build/提交、deploy=部署/重启；job=宿主会话 prompt 组装源，引用式无凭据）
         instances: "[]{name: string, agentRefs: []ref}"
         builtinServices: "?[]ref"                        # 仅根 core_system
+        scopeRole: "?scope-agent"                        # 业务域层唯一接缝角色（2026-11-29 用户裁决，权威=concepts/business-scope.md §3）：scope-agent=该 scope 的唯一 service，绑唯一 agent（agentBinding）；缺省=普通 service
+        agentBinding: "?ref"                             # 双向唯一（一 scope 一 service 一 agent）；仅 scopeRole=scope-agent 时必填，Lint 强制
+        concepts: "?{kinds: []string, docTypes: []string, metrics: []string}"   # 概念宿主（业务层定义；metrics=Metrics@该scope，不建 BusinessMetrics）
+        defaultWorkflows: "?[]{name: string, tier: builtin-default|business-template|instance}"  # 默认 workflow 层级（权威=business-scope.md §4）
       status: {}                                          # Desc 无 Status（P2）
       relations: {owns: ServiceInstance, workflows: Workflow}
 
@@ -336,6 +340,20 @@ spec:
         origin: "{sessionRef, cachedAt}"
         cachePolicy: "{ttl: 30d, invalidateOn: {providerVersionChange: true}}"
 
+    - kind: Concern                  # 业务域关注项（2026-11-29 用户裁决，权威=concepts/business-scope.md §4 + CBS docs/concerns.md）：只声明不执行，执行落 workflow；domains=[business]
+      builtin: false
+      domains: [business]
+      storage: "business/<system>/concerns/<name>.yaml | systems/<s>/concerns/<name>.yaml"
+      spec:
+        target: "!{system: string, entity: string, ref: ?ref}"       # 引用 WorkService.data 面，不复制
+        watch: "?{metrics: []string, dataMetrics: []string, events: []string}"  # 引用既有指标/事件
+        condition: "!{op: string, limit: ?number, window: ?string, consecutive: ?int, drift: ?bool}"
+        action: "![]{kind: notify|draft-report|workflow|task, target: string, mode: ?string}"
+        gate: "human|agent|auto (=human)"                            # 高危必审缺省；gate/brakes 与 CBS 五闸档位对齐=暂缓项
+        owner: "?ref"
+        brakes: "?{cooldown, maxFiresPerWindow}"                    # 复用 workflow brakes 强制默认
+      status: {phase: "declared|validating|approved|watching|fired|retired", lastFired: "?string", hitCount: "int", drift: "?ref"}
+
     # 不注册（按裁决）：
     #   Event —— 短生命周期数据非文档对象，队列由 dsh core plugin 实现
     #   ConnectorProvider —— 并入 WorkService.connector
@@ -566,6 +584,14 @@ spec:
   # 六、字段约定（conventions；A51/A52 后 Concepts 降级至此）
   # ============================================================
   conventions:
+    # 业务域层（2026-11-29 用户裁决，权威=concepts/business-scope.md）：scope 顶层域切面。
+    # 目录即域+scope：core 改目录、business 加 business/<system>/ 物理目录、shared 共用。
+    # 各注册面均带 domains/defaultScope；控制台默认按域过滤、过渡期 view=all。
+    scopeDomains:
+      values: [core, business, shared]
+      defaultView: all                                     # 过渡期；域标注齐后切 profile 分级默认
+      isolation: soft                                      # 软隔离：默认看多少≠能看到多少（docsPolicy.read 默认范围 + onDemand 下钻 + eventScopes 全域不硬拦）
+      appliesTo: [kinds, docTypes, eventTypes, metrics, workflow, Concern]
     status:                          
       observedGeneration: int        # 收敛到 Spec 第几代
       phase: string                  # 对象级粗状态
