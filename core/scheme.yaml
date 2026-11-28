@@ -57,6 +57,8 @@ spec:
         provides: "?[]{interface: !ref, version: ?string, impl: ?builtin|ops}"   # 实现标注（2026-11-27 裁决，interface.md：本系统实现哪个 Interface 哪个版本；impl=builtin 进程内直调 | ops 外部接入用 ops 实现同一契约）
         requires: "?[]{interface: !ref, version: ?string}"   # 依赖标注（缺失时 resolver 逐层询问：默认/安装/导入，workflow.md §9b 同款）
         externalRefs: "?[]{capabilities: []string}"     # 按能力引用 WorkService
+        permissionRole: "?string"                        # 权限随文档（P7——workflow systemBindings 同绑；2026-11-27 用户裁决）
+        ops: "?[]{op: string, params: ?map, idempotent: ?bool, job: ?string}"   # 执行单元作业面（2026-11-28 用户裁决「都做到 developer/deploy-system 的 agent」：workflow unit=service 节点只声明 service+op，作业内容=本声明——develop=拉代码/分支/编辑/build/提交、deploy=部署/重启；job=宿主会话 prompt 组装源，引用式无凭据）
         instances: "[]{name: string, agentRefs: []ref}"
         builtinServices: "?[]ref"                        # 仅根 core_system
       status: {}                                          # Desc 无 Status（P2）
@@ -312,6 +314,17 @@ spec:
         changed: "?string"                                 # 变更概量（行数对比/新对象）
         verdict: "?string"                                 # 判决正文（人话：改了什么/为什么/影响面/风险）
       status: {}
+    - kind: WorkflowPlan             # 批量执行计划实体（2026-11-28 用户令「issuse是一批的。judge判断哪些要下发」——batch-judge 产出；fanout launcher 的读源+重启回读锚；每项一子 run，action=fix 下发修复链|defer 回评链解释为什么不做）
+      builtin: true
+      storage: "global/workflow-plans/<name>.yaml"
+      spec:
+        workflow: "?string"                                # 产出 workflow 锚名
+        run: "?int"                                        # 产出 run 序号（幂等锚 plan-run<N>）
+        node: "?string"                                    # 产出节点名（batch-judge）
+        decision: "?string"                                # 判断词（worth_fixing|ignore——分叉边驱动）
+        summary: "?string"                                 # 合判一句话汇总（子链 briefing 的 judge 输入）
+        items: "?[]{key: string, title: ?string, action: string(fix|defer), reason: ?string, risk: ?string, involved: ?string}"   # 计划项（key=issue 号；involved=Repository/<repo>#<n> 子 run 溯源锚）
+      status: {}
     - kind: Skill                    # 工具使用缓存
       builtin: true
       storage: systems/<s>/instances/<i>/skills/<name>.yaml
@@ -349,6 +362,7 @@ spec:
     - {name: VerifyDoc,      mandatory: required, category: design,  exportDefault: true,  sections: [guarantees, probes],          writers: [agent, "role:owner"], appliesTo: ServiceInstance, admission: normal}
     - {name: DriftReport,    mandatory: auto,     category: runtime, exportDefault: false, sections: [drifts, actions],             writers: [workflow-engine],    appliesTo: ServiceInstance, admission: normal}
     - {name: DocumentDiff,   mandatory: optional, category: runtime, exportDefault: false, sections: [changes, verdict],            writers: [workflow-engine],    appliesTo: ServiceInstance, admission: normal}   # 审批判决文档（2026-11-28 用户裁定 ops_core_inner_agent：审批裁定走小内置 agent[调 LLM]整理 DocumentDiff 生成 Diff 文档——改了什么/为什么/影响面；同名幂等防重）
+    - {name: WorkflowPlan,   mandatory: optional, category: runtime, exportDefault: false, sections: [items],                       writers: [workflow-engine],    appliesTo: Workflow, admission: normal}   # 批量执行计划实体（2026-11-28 用户令「judge判断哪些要下发」：batch-judge 产出 fix/defer 项集——fanout launcher 读源，defer 项回评链解释为什么不做；同名幂等防重）
     - {name: Runbook,        mandatory: optional, category: design,  exportDefault: true,  sections: [],                            writers: [human],              appliesTo: ServiceInstance, admission: normal}
     - {name: Requirements,   mandatory: required, category: design,  exportDefault: true,  sections: [archive],                     writers: [human],              appliesTo: core_system 存档, admission: strict}
     - {name: PlanDoc,        mandatory: required, category: runtime, exportDefault: false, sections: [intent, steps],               writers: [agent],              appliesTo: ServiceInstance, admission: normal}
