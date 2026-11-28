@@ -1,0 +1,14 @@
+apiVersion: core/v1
+kind: Interface
+metadata:
+  name: scope-contract
+  scope: builtin/self-recursive-core
+spec:
+  version: v1
+  semantics: "业务域 scope-service 与 core 的注册契约：core 只认契约与规则，不硬编码业务概念内部结构（权威=concepts/business-scope.md §3）"
+  ops:
+    - {op: domain-resolve, params: {scope}, idempotent: true}      # scope→域(core|business|shared)解析
+    - {op: concept-list, params: {scope}, idempotent: true}        # 该 scope 承载的概念清单（kinds/docTypes/metrics）
+    - {op: workflow-bind, params: {name, tier}, idempotent: true}  # 默认 workflow 层级绑定（builtin-default|business-template|instance）
+    - {op: rule-check, params: {ruleId, target}, idempotent: true} # 规则对账（R-TYPE lint/policy）
+status: {}
