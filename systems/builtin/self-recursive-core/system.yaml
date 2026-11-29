@@ -13,6 +13,7 @@ spec:
   codeRepoRef: ref/core-system-workservice-repo
   docs:
     - rule: 一切写入经 Apply+权限系统；Status 机器写；明文凭证永不入库
+    - rule: 安全声明（2026-11-29）——外部 issue/judge 面（gh-issue-trigger / builtin-devops-core）安全裁决以 rule/issue-judge.md §1–§5 为权威；运行时/凭据/身份三面零暴露（闸7/8/9 直接 B，不 bind 不多轮）；判定留痕按 §5 结构化结论落 issue，命中内容脱敏不回显全文。规则正文注入链现状与落点见 issue-judge.md §6。
   workflows:
     - {name: core-self-check, resync: 10m}    # Core 自身一致性对账
   connectors: [dsh, gitfs, opslog]
