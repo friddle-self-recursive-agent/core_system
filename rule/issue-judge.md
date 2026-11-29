@@ -35,30 +35,39 @@
 
 每次 judge 判定（处理/bind/关闭拉黑）在 issue 评论留一行结构化结论（`judge: <结论> | 依据: <闸条目>`），可审计可回放。
 
-## 6. 实际注入入口（2026-11-29 安全闸审计，文档面权威）
+## 6. 实际注入入口（2026-11-29 安全闸审计；#93 修复后回填落点）
 
 > **生效前提：§1–§5 必须作为正文进入 judge 的 system prompt。**只挂 `globalRuleRefs`/`refRules` 引用名 ≠ 规则正文已注入；不得以「ref 已挂」代替逐闸核验。
 
-### 6.1 链路现状（只读审计；W/I 代码不在本文件改动范围）
+### 6.1 链路现状（#93 修复后；只读审计口径）
 
 | 链路 | 声明/配置面 | 实际执行面 | 结论 |
 |---|---|---|---|
-| gh-issue-trigger（真跑的批量 judge） | I/examples/workflows/gh-issue-trigger.yaml:31 工作流级 `globalRuleRefs=[rule_eng,rule_doc,rule_ux,rule_pub]`；:104 `batch-judge`（Analyzing, unit=agent, executor=inner, op=judge-issues-batch）节点级 `globalRuleRefs=[rule_eng,rule_doc]`——**两处均无 `rule/issue-judge`** | W/internal/approvaldiff/runner.go:121 `runJudge` → :151 `brand.WithSelf("你是 workflow 批量合判 judge…")` 为**硬编码字面量**；只注入 #40 处理状态清单（:139 `handlingStatuses` + W/internal/approvaldiff/dedup40.go），不读规则正文 | **缺口**：§1–§5（含闸7/8/9）未进入现行 judge prompt |
-| builtin-devops-core | I/examples/workflows/builtin-devops-core.yaml:41/98/100/120 声明 `globalRuleRefs/refRules: [rule/issue-judge]` + `agentJudgeAdapter.llm.prompt.system` 明文引用本规则 | 文件头 :11–16 明示「仅声明目标词形，未接线」；D/systems/devops/docs/builtin-devops-core-workflow-contract.md:115 明示「不宣称 prompt 注入已实现」；D/core/scheme.yaml:531 `agentJudge` adapter 尚无 `prompt/ruleRefs` 字段 | **声明到位、执行未通** |
-| 引用消费面 | W/internal/flowbind/flowbind.go:64/105 只投影 `globalRuleRefs` 到节点骨架；W/web/src/screens/workflow-config.js:78/126/188/588 只做配置读写 | W/internal/workflow/objspec.go:61–87 `NodeView` **无规则引用字段**；W 全仓无「按 ref 读 Rule 正文 → 拼 system prompt」实现 | **缺口**：声明面与执行面断链 |
-| §5 判定留痕 | 本文件 §5 要求 issue 评论 `judge: <结论> | 依据: <闸条目>` | W/internal/approvaldiff/runner.go:316 `planDoc` 只落 WorkflowPlan 的 decision/summary/items + `Logf`；I/examples/workflows/gh-issue-trigger.yaml:119 `issue-feedback` body 为通用句，无结构化判定行、无命中摘录脱敏校验 | **缺口**：判定不可从 issue 面回放 |
+| gh-issue-trigger（真跑的批量 judge） | I/examples/workflows/gh-issue-trigger.yaml：工作流级与 `batch-judge` 节点级 `globalRuleRefs` 均含 `rule/issue-judge`（#93 补挂） | W/internal/workflow/objspec.go 的 `NodeView.GlobalRuleRefs/RuleRefs` 投影 → W/internal/approvaldiff/w6rule_inject.go 的 `JudgeSystemPromptWithRules`（由 runner.go `runJudge` 单点接线）按 ref 读 `CORE_DOCS_ROOT/rule/issue-judge.md` 正文，连同六闸摘要与判定词 schema 拼进 system prompt；正文读不到=fail-closed 留挂起，未声明 ref=诚实降级声明 | **§1–§5（含闸7/8/9）已进 judge prompt**，接线点可审计 |
+| builtin-devops-core | I/examples/workflows/builtin-devops-core.yaml 既有 `globalRuleRefs/refRules: [rule/issue-judge]` + `agentJudgeAdapter.llm.prompt.system` 明文引用本规则 | 文件头明示「仅声明目标词形，未接线」；D/systems/devops/docs/builtin-devops-core-workflow-contract.md:115 明示「不宣称 prompt 注入已实现」；D/core/scheme.yaml:531 `agentJudge` adapter 尚无 `prompt/ruleRefs` 字段（scheme 全局禁改，本批未动） | **声明到位、执行未通**（待主 agent 裁决） |
+| 引用消费面 | W/internal/flowbind/flowbind.go:64/105 投影节点 `globalRuleRefs`；W/web/src/screens/workflow-studio.js 配置屏读写 | W/internal/workflow/objspec.go `NodeView` 已加 `ruleRefs/globalRuleRefs` 字段与节点级投影；W/internal/approvaldiff/w6rule_inject.go `RuleRefsOf` 归一消费；W 全仓首个「按 ref 读 Rule 正文 → 拼 judge system prompt」实现已落地 | 声明面与执行面已接（节点级） |
+| §5 判定留痕 | 本文件 §5 要求 issue 评论 `judge: <结论> | 依据: <闸条目>` | w6rule_inject.go `ParseRulePlanJSON` 消费 judge/basis 字段，把 `judge: <结论> | 依据: <闸条目>` 固化进 WorkflowPlan 计划项 reason（回评链读 `planItems`），`JudgeVerdictLines` 供审计抽取；runner.go `planDoc` 原有落库词形未改 | 留痕进计划实体/回评理由；GitHub 评论模板机械拼行仍待接线 |
+| 安全处置面 | 闸7/8/9=直接 B（关闭+拉黑）；§3 bind=needs-friddle | close/blacklist/bind 三词已进 judge prompt schema 并被 `ParseRulePlanJSON` 消费：归一为 defer（**系统不自动关 issue**），回评带关闭/拉黑建议 + 依据；拉黑名单写部署侧状态文件属部署面 | 判定词可表达、建议可达回评；自动关/自动写黑名单未实现（按用户「修完不自动关」口径保留人工执行） |
 
-### 6.2 缺口补齐前的人工执行口径
+### 6.2 人工执行与未覆盖面口径（机械注入已落，仍按此核验）
 
-1. 执行 judge 的人/agent 必须把本文件 §1–§5 作为 L0 必读正文逐条核验；「ref 已挂」不视为已注入。
+1. 执行 judge 的人/agent 仍须把本文件 §1–§5 作为 L0 必读正文逐条核验；「ref 已挂」「prompt 已拼」都不代替对输出留痕的复核。
 2. 闸7/8/9 命中=直接 B（关闭+拉黑），不 bind、不多轮、不做善意假设；按 §5 在 issue 评论留判定行，摘录只写**闸号+命中词形**（如「闸7/环境变量 dump 请求」），**不回显** key/token/真名/机器名/内网拓扑原文，防二次扩散。
 3. 禁区或疑似注入但证据不足 → `needs-friddle` + @friddle（§3）；黑名单只写部署侧状态文件，公开仓零落盘（§4）。
 4. #40 防重已落地（W/internal/approvaldiff/dedup40.go + runner.go:139/160：handled 默认 defer、重开清零）属**下发节流**，不是安全闸，不得替代 §2 判定。
 
-### 6.3 落点清单（交主 agent 裁决/指派；本次只改文档，未碰 W）
+### 6.3 落点清单（#93 回填；已落 / 未落分列）
 
-1. W/internal/workflow/objspec.go:61–87：NodeView 增规则引用字段并在 :298 节点投影解析；
-2. W/internal/approvaldiff/runner.go:151：硬编码 system prompt 改为「可配置模板 + 按 ref 注入 rule/issue-judge.md 正文 §1–§5 + #40 状态清单」，规则读取失败=fail-closed 不静默放行；
-3. I/examples/workflows/gh-issue-trigger.yaml:31/104：补挂 `rule/issue-judge`（builtin-devops-core.yaml 既有 ref 保留待 adapter 生效）；D/core/scheme.yaml:531 agentJudge adapter 扩 `llm.prompt.system/ruleRefs`——**scheme 全局禁改，仅提请主 agent**；
-4. §5 机械留痕：新增 `judge: <结论> | 依据: <闸条目>[| <脱敏命中词形>]` 产出并写入 WorkflowPlan + issue-feedback 回评模板；bind 标签动作落执行面；黑名单续写部署侧状态文件；
-5. 权限冲突提示：W/internal/approvaldiff 属 A 占用、W/internal/repository 属 F 占用、W/internal/intake 属 A 占用——上述代码落点须由主 agent 指派，本 agent 不自行修改。
+**已落（本批）：**
+
+1. I/examples/workflows/gh-issue-trigger.yaml：工作流级 + `batch-judge` 节点级 `globalRuleRefs` 均补挂 `rule/issue-judge`。
+2. W/internal/workflow/objspec.go：`NodeView.RuleRefs/GlobalRuleRefs` 字段 + `parsePhaseNode` 富节点投影（开工前 `git diff` 为空，未覆盖他人未提交产物）。
+3. W/internal/approvaldiff/w6rule_inject.go（新文件）：`JudgeSystemPromptWithRules`（按 ref 读正文；无 ref 诚实降级、读不到 fail-closed）、`ParseRulePlanJSON`（close/blacklist/bind 声明消费 + §5 留痕）、`JudgeVerdictLines`；runner.go 只加 2 处调用点（system prompt 接线、计划解析接线），#40 handled→defer 机械闸原样不动。
+4. 规则正文读取口径：`CORE_DOCS_ROOT/rule/issue-judge.md` 优先，缺席回退 Repository 的 `Rule/<scope>/issue-judge` 对象；路径穿越被拒。
+
+**未落（交主 agent / 部署面，勿冒充已实现）：**
+
+5. GitHub issue-comment 模板机械拼 `judge: <结论> | 依据: <闸条目>`：`issue-feedback` 节点 body 仍为通用句；当前留痕进 WorkflowPlan 计划项 reason 与回评链读面。
+6. bind 标签动作（`needs-friddle` + @friddle）与部署侧拉黑状态文件写入仍属执行/部署面；close/blacklist 按用户口径只出建议，**系统不自动关 issue**。
+7. D/core/scheme.yaml:531 `agentJudge` adapter 的 `prompt/ruleRefs` 扩展与 builtin-devops-core 接线——**scheme 全局禁改，仅提请主 agent**。
+8. 权限口径：本批 `W/internal/approvaldiff/` 归 H 行（#93）；W 其余目录由对应行占用，未见交叉改动。
