@@ -87,13 +87,17 @@
 
 ## storage（文档库 sqlite / git 导出）
 
-1. 定时导出 git + push 的实现落点（`corectl export` / 独立 exporter / 部署 cron/systemd timer）与规则（频率/分支/远端/失败告警）——下一段。
-2. sqlite 逐次正文历史 `doc_history` 表与 `GET /v1/rev-content` 读面——下一段；当前 sqlite 后端 503 诚实降级，不得用周期 git 快照冒充。
-3. 多 cored 共库写竞争（core-system/第二实例 若同 sqlite）——迁移期第二实例暂显式 git，后续定单写者/写面归属。
-4. 跨进程 sqlite 变更通知：`Watch` 当前为进程内写直通知，多 cored 共享 docs DB 时权限热装载/缓存不跨进程；下一段用 DB 轮询代际或事件总线补齐。
+1. sqlite 逐次正文历史 `doc_history` 表与 `GET /v1/rev-content` 读面——下一段；当前 sqlite 后端 503 诚实降级，不得用周期 git 快照冒充。
+2. 多 cored 共库写竞争（core-system/第二实例 若同 sqlite）——迁移期第二实例暂显式 git，后续定单写者/写面归属。
+3. 跨进程 sqlite 变更通知：`Watch` 当前为进程内写直通知，多 cored 共享 docs DB 时权限热装载/缓存不跨进程；下一段用 DB 轮询代际或事件总线补齐。
+
+## docs（文档管理内核）
+
+1. 冷层物理形态（独立 sqlite 文件路径 / 分片 blob / 压缩块）由 storage-system 的 layout 落地时定；判定规则已定（R-DOC-11：独立 sqlite + ref 统一）。
+2. `Expand(ref)` 的延迟与缓存策略（冷读是否回填热 `CtxCache`、回填阈值）随 ContextPolicy 实测定。
+3. 单写者归属与跨进程代际通知的实现落点（storage 段旧问题 2/3 合并跟进）；未定前不得多 cored 共库跑冷化/清理。
 
 ## 横切
 
-1. 文档量与 ops DB 规模增长后的对账/归档节奏。
-2. LLM 网关单点依赖的兜底（多 provider 路由已有，故障演练未做）。
-3. **公开仓 git 历史泄露处置**（2026-11-22 发现，规范见 rule/rule_pub.md R-PUB）：core_system_instance 历史含内网 IP/内网域名（提交 18d738f、f8c3758 等），core_design 历史含个人模型选型名；工作树均已脱敏（R-PUB-1，lint/personal-info.sh 守护）。待裁决：① git filter-repo 重写两仓历史 + force push；② 不动历史（IP 为 RFC1918 内网段，换地址即失效；选型名非凭据）。若选①，此后建议给各仓加 CI lint（R-TYPE：R-PUB-1 已是 lint 型）。
+1. LLM 网关单点依赖的兜底（多 provider 路由已有，故障演练未做）。
+2. **公开仓 git 历史泄露处置**（2026-11-22 发现，规范见 rule/rule_pub.md R-PUB）：core_system_instance 历史含内网 IP/内网域名（提交 18d738f、f8c3758 等），core_design 历史含个人模型选型名；工作树均已脱敏（R-PUB-1，lint/personal-info.sh 守护）。待裁决：① git filter-repo 重写两仓历史 + force push；② 不动历史（IP 为 RFC1918 内网段，换地址即失效；选型名非凭据）。若选①，此后建议给各仓加 CI lint（R-TYPE：R-PUB-1 已是 lint 型）。

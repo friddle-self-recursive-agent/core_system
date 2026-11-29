@@ -113,4 +113,19 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
    - **保留的可行性分析只有两处**：概念文档内的「可行性分析」小节（设计组成，裁决时人审用，随概念终态更新）与 runtime/ 验收判据（机械可验）；不再新建集中可行性总表常驻文档；
    - instance `feasibility.md` 已于 2026-11-27 全文终态核验（零活口：概念表含已删概念墓碑/H2 已被 R-DOC-7 sqlite 权威取代/MVP 实证对策全落地）后删除。
 
+## R-DOC-11 文档生命周期内核：类别 / 分页 / 冷化 / 清理（2026-11-29 用户裁决）
+
+> 概念权威：[concepts/docs.md](../concepts/docs.md)。用户裁决四条：类别固定/温度动态；冷层独立 sqlite 且 ref 统一；R 类两路清理；A 类账本冷存不删。
+
+1. **类别固定、温度动态**：DocType 注册 `category: declared | runtime | audit` 与 `exportDefault`，R/A 另注册 `retention {after, idle, policy, keepRef}`；类别不可在运行期改（改=新版本，走 Builtin 级准入），温度由 `retention` 声明机械判定。D 类永不冷化、永不自动清理。
+2. **两种爆炸分开治**：条目数靠分页 + 冷化 + 清理；单篇体积靠 storage-system 文件层，docs 只留 `ref + hash + 摘要`。分页不解决大正文，冷化不解决大文件。
+3. **分页 keyset 游标 + 水位快照**：List 契约 `(kind, scope, selector?, cursor?, limit, rv?, temperature?)`；游标不透明，内部 `(sortKey, lastRv, scopePath, temperature)`，**禁用 OFFSET**；一次对账/导出固定 `highWaterRv`，分页全程不漂移；列表投影不带 `content`，正文走 `Get(ref)`、冷层走 `Expand(ref)`。
+4. **冷层独立 sqlite、ref 统一**：冷层与 docs 主线一致性域隔离（对齐 event.md 规则 21③）；`(kind, scope, name)` / `ref + hash` 全层通用；冷化幂等（水位无变化零动作）；仍被活 ownerRef / D 类 `trace` 指向的对象不得成为悬空引用（否则 R-DOC-9 误判孤儿）。
+5. **清理是 workflow 节点**：读 DocType `retention` 声明执行，**绝不在 Go 代码中写死类型判断**（同 R-DOC-7 把导出改成 release 节点的裁决）；`invalidate` / `archive` / `delete` 三语义分立；删除前过活引用闸、权限闸（P7）、高危 dry-run 人确认；每次动作落 `cleanup_log`，失败在 run history 留痕，不静默。
+6. **R 两路清理、A 冷存不删**：中间产物（BugDoc / 可行性表）验证 OK 直接删（R-DOC-10）；有审计价值的运行时产物（SessionLog / Proposal / DriftReport / 审批）`archive` 冷存；A 类账本（event_log / apply_log / cleanup_log / 属性回整账）到期只冷存、永不删除。
+7. **五条不变量**：P2 运行时不进权威写路径；P3 冷化/分页后仍能全量对账；P4 维护操作幂等；P6 R/A 不改 D 的 Spec；P7 冷数据读同样过权限域（冷层不是 bypass）。
+8. **落地顺序与并发前提**：① 注册字段 + lint → ② 分库 + 游标 → ③ 冷化 + Expand → ④ cleanup 节点 + 清理账 → ⑤ 索引按水位增量、冷数据不进热索引；每步独立可验。多 cored 共库须单写者归属 + DB 轮询代际通知（防分页快照与冷化水位打架）。
+
+判据：DocType 注册项含类别/导出/保留字段；List 响应含 `nextCursor` / `highWaterRv` 且投影无 `content`；冷层独立 sqlite 且 ref 可展开；cleanup 由 workflow 节点执行且动作入 `cleanup_log`；A 类无任何删除路径。
+
 终态制：本文档只展示最终结果，变更历史只在 git 历史（[rule.md](rule.md)）。

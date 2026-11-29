@@ -29,6 +29,7 @@
 | [permission.md](permission.md) | Role/Group | 权限系统（scope 域；只绑 role；灵活判定） | RBAC |
 | [skill.md](skill.md) | Skill | 工具使用缓存（会话层经验） | — |
 | [doctype.md](doctype.md) | DocType | 文档类型注册（本系统的 CRD） | CRD 机制 |
+| [docs.md](docs.md) | — | 文档管理内核（D/R/A 类别 + 温度 + 分页 + 冷化 + 清理） | —（存储分层 + informer 缓存） |
 | [scope.md](scope.md) | — | 四层作用域（目录即 scope） | Namespace |
 | [revision.md](revision.md) | — | 版本管理（乐观锁/审计/语义 diff） | resourceVersion + audit |
 | [context.md](context.md) | — | 上下文装配（索引/检索/压缩/缓存/背景会话） | —（informer 缓存 + 调度 predicate） |
@@ -55,4 +56,5 @@
 | AttentionReport | 现实（只读派生） | 内 | 回答"现在该看什么"（不是事实源、不是文档对象） |
 | CLI（corectl） | 控制面投影 | 内 | 让同一控制面在终端可用（不是第二套 API） |
 | RuleVerification | 意图验证 | 内 | 规则怎么验（code→scheme→ConnectorOps / agent→agent） |
+| Docs | 机制（文档面生命周期） | 内 | 管住类别/温度/分页/冷化/清理，不替任何概念定义意图 |
 | TaskScheduler | 执行调度 | 内 | 多任务怎么并行/排队（无关并发、相关串行、可调） |
