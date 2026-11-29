@@ -1,6 +1,6 @@
 # 标准 Workflow 设计规范（template —— 设计新 workflow 时复制本模板起步）
 
-> 依据：concepts/workflow.md（执行单元三型+判断分叉+自审批+扇出 join）、workflow 引擎运行状态闭合集（workservice internal/workflow）、2026-11-29 裁决（plan session / 子 workflow 引用 / 内置对齐）。
+> 依据：concepts/workflow.md（执行单元三型+判断分叉+自审批+扇出 join）、workflow 引擎运行状态闭合集（workservice internal/workflow）、当前口径（plan session / 子 workflow 引用 / 内置对齐）。
 > 权威形态存放：`core_system_instance/examples/workflows/<name>.yaml`；实例化=apply 到 docsRoot。**全部为文档配置，不含 builtin 代码**。
 
 ## 0. 什么时候写 Workflow（vs WorkflowDesign）
@@ -40,7 +40,7 @@
 | `workflow` | 子流程：fanout 扇出 **或** 内联引用 | `fanout: {from, key}` 或 `workflow: <name>` + `entryNode` + `join` | fanoutBridge / 嵌套 run（parentRun 锚+join） |
 | `gate` | 控制节点（非执行单元）：审批闸等 | `op: approval-check` + approval 声明 | 闸锚挂起→批准/驳回信号 |
 
-**2026-11-29 裁决入模板**：执行链在动手改代码前声明 **plan session 节点**——`{unit: agent, op: plan-design, executor: dsh, outputs: [PlanDoc, ImplDoc]}`：apply 后先出 PlanDoc+设计文档且 run 视图可见（对话过程+产物原文双下钻）。
+**plan session 入模板**：执行链在动手改代码前声明 **plan session 节点**——`{unit: agent, op: plan-design, executor: dsh, outputs: [PlanDoc, ImplDoc]}`：apply 后先出 PlanDoc+设计文档且 run 视图可见（对话过程+产物原文双下钻）。
 
 ## 3. 迁移表声明规范（transitions）
 
@@ -156,5 +156,5 @@ spec:
 | Failed 渲染成相位链节点 | 状态词冒充相位词（#25） |
 | workflow 直挂 chat agent | 默认 workflow 只落 headless（拒绑校验） |
 | retry 边声明了、发射方不存在 | 声明面在、通路死（#39） |
-| 每 fix 必打 tag 发版 | 判断分叉裁决：默认 advance=跳过发版，批完成才 release |
+| 每 fix 必打 tag 发版 | 判断分叉口径：默认 advance=跳过发版，批完成才 release |
 | 手填现状数字进文档 | R-BIZ-2：现状只许从流水推导 |

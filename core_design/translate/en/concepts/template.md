@@ -22,11 +22,11 @@ glossary: ../GLOSSARY.md
 | Kubernetes analogy | a Helm Chart (declares what is needed, how to install, and how to adopt it after installation) |
 | Form | object (`global/templates/<name>.yaml`), a builtin Scheme; one kind × five layers of `appliesTo` |
 | Scope | Global (the template body) / an installation instance lands as a WorkService / instantiation lands as ServiceInstance / Workspace / Workflow |
-| Status | Finalized (terminal-state convention, rule/rule.md; **2026-11-26 ruling: a template = a requirement set (Ref semantics) — storage/endpoints/compute are all "requirements", not actual systems; the system automatically judges what is configured, and asks layer by layer when something is missing; the five-layer mold includes the `workflow` layer + layer-by-layer descent at instantiation**) |
+| Status | Finalized (terminal-state convention, rule/rule.md; **a template = a requirement set (Ref semantics) — storage/endpoints/compute are all "requirements", not actual systems; the system automatically judges what is configured, and asks layer by layer when something is missing; the five-layer mold includes the `workflow` layer + layer-by-layer descent at instantiation**) |
 
 ## 1. Definition
 
-A Template is a **mold**: it describes "what this layer needs (requirements), what the skeleton looks like (mold), and what to ask when installing/building (asks)". **Core semantics (user ruling): all resources in a template are "requirements", not actual systems** —
+A Template is a **mold**: it describes "what this layer needs (requirements), what the skeleton looks like (mold), and what to ask when installing/building (asks)". **Core semantics: all resources in a template are "requirements", not actual systems** —
 - `storage` is not an actual address like `nfs://nas/services/onedev`, but a **requirement**: a preferred type (oss/nas/self-provided/any), an **approximate size** (`~50Gi`) and a **speed requirement** (hot/warm/cold);
 - `compute`/`ports`/`endpoints` follow the same logic — requirements and preferences, not facts;
 - **the system judges what is configured and fills it in** (the resolver): it automatically selects against registered storage-system/Provider/WorkService capabilities; **when it cannot resolve, it asks layer by layer** (asks, with defaults and examples).

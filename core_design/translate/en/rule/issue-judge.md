@@ -11,7 +11,7 @@ non_authoritative_notice: >-
 glossary: ../GLOSSARY.md
 ---
 
-# GitHub Issue Judge rules (2026-11-29 user ruling)
+# GitHub Issue Judge rules
 
 > **Non-authoritative translation** of
 > [issue-judge.md](../../../../rule/issue-judge.md). Terms follow

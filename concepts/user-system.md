@@ -7,7 +7,7 @@
 | 作用域 | Builtin（服务）/ Global（User 对象） |
 | 状态 | 定稿（终态制，rule/rule.md） |
 
-## 1. 定义（2026-11-27 用户裁决）
+## 1. 定义
 
 **这次 builtin 就一个用户。授权方式就是现在的 token 授权。这就是 builtin。**
 
@@ -94,7 +94,7 @@ Template `user-system-install`（appliesTo: system/user-system）权威 YAML 存
 
 ## 7. 设计规则
 
-1. **builtin=单用户+token 授权**（2026-11-27 用户裁决）：`builtin-user` 一个内置用户、`auth.mode: token` 引用现状机制；不开放用户增删改面。
+1. **builtin=单用户+token 授权**：`builtin-user` 一个内置用户、`auth.mode: token` 引用现状机制；不开放用户增删改面。
 2. **默认 agent 节点 bind 内置用户**（agent.md spec.subject 缺省=`builtin-user`）；显式覆写保留，ldap/sso 阶段才产生真实意义。
 3. **完整用户结构不预埋**：多用户/组织/组结构/用户缓存都是 ldap/sso 落地轮的内容；builtin 阶段 Group/多 User 对象休眠。
 4. **一键安装=use-session 对话向导**：不另造表单安装器；机制=Template resolver asks（逐层询问+缺省）+ doc apply 管线 + Provider secret 引用，全部复用现有概念零新增机制。

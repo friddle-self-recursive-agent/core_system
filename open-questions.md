@@ -1,7 +1,7 @@
 # Open Questions（活问题清单）
 
 > 只列**当前概念体系**下仍未决的问题；已删除/被替换概念的问题不再收录（终态制，rule/rule.md）。已裁决的问题直接进概念文档终态。
-> 复审状态（2026-11-22 批复）：Core 部署模式、dispatch 谓词、类型演进、metrics 摘要 workflow、capabilities 词表、Ref 缓存与上限、死信熔断、Apply 文档级粒度、登录 builtin 最小实现（dsh token）、Agent↔Service 协议——均已裁决入文档（concepts 各文件 + instance 仓 runtime/agent-service-protocol.md、runtime/bootstrap.md）。
+> 复审状态：Core 部署模式、dispatch 谓词、类型演进、metrics 摘要 workflow、capabilities 词表、Ref 缓存与上限、死信熔断、Apply 文档级粒度、登录 builtin 最小实现（dsh token）、Agent↔Service 协议——均已入文档（concepts 各文件 + instance 仓 runtime/agent-service-protocol.md、runtime/bootstrap.md）。
 
 ## core
 

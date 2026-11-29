@@ -24,7 +24,7 @@ glossary: ../GLOSSARY.md
 | Scope | Global / System / Instance |
 | Status | Finalized (terminal-state convention, rule/rule.md) |
 
-## 0. Boundary ruling (2026-11-29 user ruling: conceptually and at the execution layer it is not reused from ConnectorOps; they are separate)
+## 0. Boundary (conceptually and at the execution layer it is not reused from ConnectorOps; they are separate)
 
 | | **ConnectorOps (= the OpsConnector family)** | **NodeExecuteOps** |
 |---|---|---|

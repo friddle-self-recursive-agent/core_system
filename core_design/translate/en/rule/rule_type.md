@@ -41,9 +41,7 @@ Every rule entry inside a Rule document may carry a `type` field (default `polic
 - lint does only mechanical judgments; what it cannot judge stays policy (feasibility: regex/structure checks are cheap; risk = the rule changed but the checker did not, contained by ruleId back-reference + inspection comparison).
 - landed: **R-PUB-1 → [lint/personal-info.sh](../../../../lint/personal-info.sh)** (scanning IP/intranet domains/deploy paths/credential names/personal choices); **R-DOC-6 → [lint/metadatainfo.sh](../../../../lint/metadatainfo.sh)** (existence and field validity of each document's sidecar); **R-ENG-7 → [lint/max-file-lines.sh](../../../../lint/max-file-lines.sh)** (hard ≤800-line-per-file cap, rule/rule_eng.md).
 
-## R-TYPE-3 Rule-verification modes: code→scheme→ConnectorOps; agent→hand the rule to the agent (2026-11-26 user ruling)
-
-> User's original words: "code in a rule → scheme → code [a new ConnectorOps implementation doing code-level auditing]"; "an agent rule is handing the rule to the agent for verification"; "look at the workflow code-development flow, it has a verify node".
+## R-TYPE-3 Rule-verification modes: code→scheme→ConnectorOps; agent→hand the rule to the agent
 
 1. **Every rule must declare its verification mode**: `code | agent | human` (default `human`/policy); a rule with "no verification" is not allowed to take effect.
 2. **code three-segment chain**: a Rule entry (`mode: code` + `checker`) → Scheme `runtime.ruleChecks` (machine-readable registry of ruleId→checker/params/severity) → **`connectops-code-audit` ConnectorOps implementation** (deploy-system's `connectops-code-audit` repo, R-ENG-3 lifecycle: declaration → code → build into effect → runtime, every change committed). The ruleId is bidirectionally traceable through all three segments.

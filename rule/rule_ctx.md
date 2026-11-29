@@ -8,8 +8,8 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 
 > 所属：[rule.md](rule.md) 规则目录。规则 ID 全局稳定，拆分不改号。
 
-> 用户裁决（2026-11-25）：文档先有 **index**，再分级别/分模块/打 tag/相关度；**动态调用工具取上下文，不读全量**；内置 RAG；类型对应缓存（类 Skill）+ 文档更新主动失效。（跨轮交接维持 `loop-next.md` 散文——用户明确认可。）
-> 用户裁决（2026-11-26）：**tag 是这个 RAG 的核心**——tag 带 tagType；**文档 / scheme / provider / service 描述四族都打 tag**；词表无全局数量上限，**数量限制在会话装配面**（pack：每 tagType ≤5、总计 ≤20，可配）；**全系统分数统一 0–100**（`importance`、`tagRelevance`、`affinity`、全局相关性基元 `Relevance(A, B) ∈ [0, 100]`）；**三段式 Session**（①获取上下文侦察段→②任务执行段（会话自复用保 Prefix KV Cache + 动态增量更新 + 触发任务缓存）→③**异步**总结与演化段：提 Proposal / 正向归因补缓存 / 防刷分 Rerank + **独立审核 Agent 裁决与界面人类评论因子**）；**CtxCache 按 Tag 细粒度分片触发（`TagCtxShard`）+ 非对称覆盖率拼装**，缓存容量与单次提取大小（`takeBudget`）均可动态调整；文档更新按 `Relevance(UpdatedDoc, Target) ≥ rebuildThreshold` 控制关联重建（避免全量写放大雪崩）；**ctx 在 session 界面可视，可设缓存实效**。本规则组是**底层系统规则**。
+> 文档先有 **index**，再分级别/分模块/打 tag/相关度；**动态调用工具取上下文，不读全量**；内置 RAG；类型对应缓存（类 Skill）+ 文档更新主动失效。（跨轮交接维持 `loop-next.md` 散文。）
+> **tag 是这个 RAG 的核心**——tag 带 tagType；**文档 / scheme / provider / service 描述四族都打 tag**；词表无全局数量上限，**数量限制在会话装配面**（pack：每 tagType ≤5、总计 ≤20，可配）；**全系统分数统一 0–100**（`importance`、`tagRelevance`、`affinity`、全局相关性基元 `Relevance(A, B) ∈ [0, 100]`）；**三段式 Session**（①获取上下文侦察段→②任务执行段（会话自复用保 Prefix KV Cache + 动态增量更新 + 触发任务缓存）→③**异步**总结与演化段：提 Proposal / 正向归因补缓存 / 防刷分 Rerank + **独立审核 Agent 裁决与界面人类评论因子**）；**CtxCache 按 Tag 细粒度分片触发（`TagCtxShard`）+ 非对称覆盖率拼装**，缓存容量与单次提取大小（`takeBudget`）均可动态调整；文档更新按 `Relevance(UpdatedDoc, Target) ≥ rebuildThreshold` 控制关联重建（避免全量写放大雪崩）；**ctx 在 session 界面可视，可设缓存实效**。本规则组是**底层系统规则**。
 
 ## R-CTX-1 索引先行
 

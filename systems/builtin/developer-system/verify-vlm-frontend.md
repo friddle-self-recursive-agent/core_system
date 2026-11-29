@@ -6,7 +6,7 @@ ownerRefs: [{kind: ServiceDesc, name: builtin-developer-system}]
 ---
 # Rule — verify 前端验证（截图 + VLM 视觉判定，R-VLM）
 
-> 归属：builtin-developer-system 的 verify 相位规则（issue #69，2026-11-29 用户令）。规则 ID 全局稳定、只增不改号。
+> 归属：builtin-developer-system 的 verify 相位规则（issue #69）。规则 ID 全局稳定、只增不改号。
 > 配套文档：`verify-vlm-report.md`（验收报告/数据链词形）；workflow 模具：`core_system_instance/examples/workflows/verify-vlm-frontend.yaml`（复用既有 `verify` 相位 + `report-archive` 通道）。
 > 规则挂在 verify 相位（connectops-code-audit / developer-system Agent 验收 session，op=acceptance），**不是**新增旁路审核通路：判定失败即 verify gate 不通过，走既有 `onFail: retry-develop` 回 #39 修复回路。
 

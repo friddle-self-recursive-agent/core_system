@@ -5,7 +5,7 @@
 | K8s 对照 | Issue/Enhancement 提案（任意主体发起的意图对象，走评审流）——"需求先成为对象再成为工作"的答案 |
 | 形态 | 对象（`global/proposals/<name>.yaml | systems/<s>/proposals/<name>.yaml`），builtin Scheme 之一 |
 | 作用域 | Global 或 System |
-| 状态 | 定稿（终态制，rule/rule.md；2026-11-26 用户裁决：提案人=一切主体、审批双路缺省、agent 全自动链、提案×上下文对照、派工含文档更新） |
+| 状态 | 定稿（终态制，rule/rule.md；提案人=一切主体、审批双路缺省、agent 全自动链、提案×上下文对照、派工含文档更新） |
 
 ## 1. 定义
 
@@ -73,7 +73,7 @@ spec:
   只在草稿缓存）；`submitted`=已提交待审；`approved`/`rejected`=判定终态（可审计）；`landed`=产物
   已落盘回写。迁移纪律=写面主体（checker 只校验枚举闭合集不校验迁移序——console 屏只出合法动作
   按钮，越序直写=普通 apply 行为，审计账可查）；机械迁移序收紧=checker 后续段余量。
-- **审批双路缺省（2026-11-26 用户裁决）**：界面人审 与 自动批准 是**缺省并存的两条路**（"在界面上或者自动审批——默认都是这样的"）；分流配置只决定哪些优先级走自动。部署侧配置 `--proposal-auto-approve=<priority csv>`（如 `low`）。
+- **审批双路缺省**：界面人审 与 自动批准 是**缺省并存的两条路**（"在界面上或者自动审批——默认都是这样的"）；分流配置只决定哪些优先级走自动。部署侧配置 `--proposal-auto-approve=<priority csv>`（如 `low`）。
   命中清单的 priority 提交即自动批准（引擎自写 `fieldManager=proposal:auto`，approval_log 落
   granted 行 judgedBy=引擎主体）；未命中（缺省=全部）走人审：引擎自产 `ApprovalNeeded`
   （involved=Proposal/<scope>/<name>，dedupKey=`proposal:<obj>`，source=core——event.md 规则 14），
@@ -85,7 +85,7 @@ spec:
   （approval_log rejected 行 + `ApprovalRejected` 事件）。判定落账与事件同拍（apply_log 承落库流水、
   approval_log 承判定、事件族承通知——三账同源可回指）。
 
-## 4.5 录入方式：对话优先（2026-11-24 用户裁决；通用规则见 rule/rule_ux.md R-UX-1）
+## 4.5 录入方式：对话优先（通用规则见 rule/rule_ux.md R-UX-1）
 
 Proposal 的录入**默认是对话**（session 对话），不是表单（表单仅降级/精修）。固定顺序：
 
@@ -98,7 +98,7 @@ Proposal 的录入**默认是对话**（session 对话），不是表单（表�
 
 规则：对话不改变对象语义——LLM 只是录入辅助，**入库前必须经同一准入与权限链**；对话原文不落公共库（R-PUB）。
 
-### 4.6 提案×上下文对照（2026-11-26 用户裁决；机制见 concepts/context.md）
+### 4.6 提案×上下文对照（机制见 concepts/context.md）
 
 提案在提交节点与审批面**走同一套上下文装配**（tag 核心四族检索，同 0.9 复用规则，不重复装配）：
 
@@ -108,7 +108,7 @@ Proposal 的录入**默认是对话**（session 对话），不是表单（表�
 4. **审批面同屏**：审批屏（人审）与自动批准的判定依据都携带该对照——auto 判定记录引用的对照摘要；
 5. **定位**：对照是**辅助判定信息**，不改变准入判定本身（准入仍=scheme+权限+lint）；判定人对冲突点的取舍留在 approval_log。
 
-**派工含文档更新（同裁决）**：批准派单的载荷带 **`docsUpdate` 义务（缺省 true）**——执行体完成实现后**必须随行更新受影响的现有文档**（终态制：文档=唯一权威，改动不回写文档=验收不过）；supplements 清单随载荷下发作为"该更新哪些"的起点；landed 回写前文档更新必须完成（或显式 declared-deferred 并说明理由）。
+**派工含文档更新（同口径）**：批准派单的载荷带 **`docsUpdate` 义务（缺省 true）**——执行体完成实现后**必须随行更新受影响的现有文档**（终态制：文档=唯一权威，改动不回写文档=验收不过）；supplements 清单随载荷下发作为"该更新哪些"的起点；landed 回写前文档更新必须完成（或显式 declared-deferred 并说明理由）。
 
 ## 5. 设计规则
 
@@ -124,7 +124,7 @@ Proposal 的录入**默认是对话**（session 对话），不是表单（表�
    apply 管线，写主体=执行体）。本轮（v0.51）打通到派单受理+产物指针，不冒充产物已在。
 5. **R-PUB 纪律随行**：提案正文属公开仓内容（docsRoot git 权威）——标题/目标/验收禁真实 IP/凭据/
    内网信息；secret 只引用式（provider.md 规则 2 前缀集合）。
-6. **多主体入口（2026-11-26 用户裁决）**：提案人不限于 console——人经界面/对话、agent 节点、API/CLI 都可提需求提更新；
+6. **多主体入口**：提案人不限于 console——人经界面/对话、agent 节点、API/CLI 都可提需求提更新；
    console 只是入口之一（`origin` 记入口纯审计）；入口多样、**闸门唯一**（全部走同一 apply 管线与审批链）。
 7. **agent 全自动有界**：autoLevel=all 的 agent 可自动走完整链含 approve，但只在**其权限域内**（role 并集）——
    越权对象照样被权限准入拒绝；全程 fieldManager/主体留痕可回滚；autoLevel≠all 一律人审。

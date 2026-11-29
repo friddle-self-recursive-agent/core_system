@@ -5,9 +5,9 @@
 | K8s 对照 | —（类比 kubectl exec 的交互面：会话只装配上下文与改声明，绝不直接动运行实体） |
 | 形态 | 机制概念（Session 落 dsh 宿主会话；产物 SessionLog/ContextNotes/draft） |
 | 作用域 | Global / System |
-| 状态 | 定稿（2026-11-27 用户裁定：「这个不是新三段。一直都是这个三段」——本文档=三段式 Session 的落地权威描述，非重构；机制层 Relevance/CtxCache/Importance 见 concepts/context.md） |
+| 状态 | 定稿（本文档=三段式 Session 的落地权威描述，非重构；机制层 Relevance/CtxCache/Importance 见 concepts/context.md） |
 
-## 1. 定义（2026-11-27 用户裁定：三段式一直就是这个三段，本文=落地权威）
+## 1. 定义（本文=三段式 Session 的落地权威）
 
 一个逻辑意图/任务由**三段式 Session** 完成（不是新设计，是既有三段的落地定稿）：
 
@@ -56,7 +56,7 @@
  ⑨ 产出【背景】
 ```
 
-**背景（背景块）格式裁决**：
+**背景（背景块）格式**：
 - **默认最多 5k 字**（预算可配，ContextPolicy 域）；
 - **每一块有明确标识：哪个资源、哪个文件**（`[ServiceDesc/systems/x/system.yaml]`、`[Doc rule/rule_eng.md]`、`[Repo developer_system→<repo>#<path>]`…）；
 - **点击可对应上下文**：控制台会话 ctx 面逐块可点，跳转到对应资源/文档/文件的完整上下文（溯源不是装饰，是日常操作）。
@@ -64,9 +64,9 @@
 ## 4. 第二段·预更新执行
 
 - 会话内**反复沟通/ask 询问**（chat 面，可直接问人——与 headless 询问分轨，agent.md）；
-- **先答后改（2026-11-29 用户裁决「每询问没回答。没PLAN 直接就改文档了」）**：会话必须**先回答用户问题**（只读工具查询+人话答复），有 PLAN（改哪些文档、为什么）并经用户确认后才产 draft——禁止不问答、无 PLAN 直接改文档的词形；
+- **先答后改**：会话必须**先回答用户问题**（只读工具查询+人话答复），有 PLAN（改哪些文档、为什么）并经用户确认后才产 draft——禁止不问答、无 PLAN 直接改文档的词形；
 - 执行的唯一形态：**把要做的事落成文档预更新（draft）**——`POST /v1/design-docs/draft` 管线（已实现），永远不直接改权威文档；
-- **draft 可见+可改+中文小结（2026-11-29 用户裁决「draft要能看到[draft改的内容llm小结下。记住提示词有华夏]。我还要改的啊」）**：
+- **draft 可见+可改+中文小结**：
   1. **draft diff 必须在会话/文档面可见**——改了哪些文档、每处改动可查；
   2. **每个 draft 附 LLM 中文小结**（提示词中文/华夏语境——小结说人话：改了什么、为什么改、影响什么），不是裸 diff 甩给用户；
   3. **用户可继续编辑 draft**（draft 是工作副本不是终稿——改完再 apply），编辑器面已支持 draft 工作副本双视图，会话面入口对齐；
@@ -85,12 +85,12 @@
 
 **然后默认自动更新这些属性**（写 metadatainfo 侧车+索引投影，不经人审）。
 
-**自动但不隐身（2026-11-29 用户裁决「内容人不审。人可以看到」）**：属性类回整**免人审**但**必须可见**——每次自动回整落一条属性变更账（哪个文档、哪些属性、改前→改后、由哪次 apply 触发），控制台属性回整账面可查；人看到改错了可以手动改回（属性可逆），但不需要逐条批。
+**自动但不隐身**：属性类回整**免人审**但**必须可见**——每次自动回整落一条属性变更账（哪个文档、哪些属性、改前→改后、由哪次 apply 触发），控制台属性回整账面可查；人看到改错了可以手动改回（属性可逆），但不需要逐条批。
 
-**闸门收窄裁决（对旧第三段的修改）**：
+**闸门收窄（当前口径）**：
 | 产出 | 旧规则 | 新规则 |
 |---|---|---|
-| 属性类（ref/tag/importance/metainfo） | Judge Agent 裁决才生效 | **默认自动更新**（用户裁决） |
+| 属性类（ref/tag/importance/metainfo） | Judge Agent 裁决才生效 | **默认自动更新** |
 | 缓存补全（TagCtxShard 归因裁剪） | Judge 裁决 | 随属性回整自动（缓存=派生物可丢弃可重建，本无风险） |
 | 内容级 Proposal | Judge+查重 | 不变：查重+人审闸保留（内容不是属性） |
 
@@ -103,8 +103,8 @@
 
 ## 7. 与其他概念的关系
 
-- **Agent（两类形态）**：会话挂 chat agent（人的交互面）；执行走 workflow 的 headless agent 节点——本设计是两类形态裁决的彻底贯彻；
-- **Workflow service 节点（2026-11-27 session 裁决「builtin 的 service 的 agent 可以用 session 来解决」）**：service 内部 agent 的执行载体=**本文档同一 session 机制层**（workflow.md §1.3）——run 落 unit=service 节点 → 引擎为 service 的 agent（`ServiceDesc.instances.agentRefs`）开一个执行 session，`contextPassing` 上一轮上下文（判断结论/plan 与 diff/验收 findings/审批记录）作为**首轮输入注入**，run 挂起在该节点等 session 心跳终结 → 沿表续行且 `history.sessionId` 回填真实会话锚。与三段式的关系：三段式=「人与文档」的会话形态（第二段只产 draft），service 执行 session=「引擎与系统」的会话形态（工具面=该系统 ops，产出=op 执行结果）——机制层（背景装配/CtxCache/回整）共用，第二段「会话没有命令」铁律对它不适用（它是执行体不是咨询面）；
+- **Agent（两类形态）**：会话挂 chat agent（人的交互面）；执行走 workflow 的 headless agent 节点——本设计彻底贯彻两类形态的边界；
+- **Workflow service 节点**：service 内部 agent 的执行载体=**本文档同一 session 机制层**（workflow.md §1.3）——run 落 unit=service 节点 → 引擎为 service 的 agent（`ServiceDesc.instances.agentRefs`）开一个执行 session，`contextPassing` 上一轮上下文（判断结论/plan 与 diff/验收 findings/审批记录）作为**首轮输入注入**，run 挂起在该节点等 session 心跳终结 → 沿表续行且 `history.sessionId` 回填真实会话锚。与三段式的关系：三段式=「人与文档」的会话形态（第二段只产 draft），service 执行 session=「引擎与系统」的会话形态（工具面=该系统 ops，产出=op 执行结果）——机制层（背景装配/CtxCache/回整）共用，第二段「会话没有命令」铁律对它不适用（它是执行体不是咨询面）；
 - **Workflow**：会话预更新 apply → DocApplied → workflow 引擎（developer-loop 主干或 default-task）接管执行；
 - **developer_system**：第一段⑦仓库发现的通路（ServiceInstance impl/docs 引用链）；
 - **Draft 管线**：第二段的唯一产出通道（design-docs/draft→apply）；

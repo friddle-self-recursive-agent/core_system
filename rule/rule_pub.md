@@ -32,7 +32,7 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 
 workflow loop 的验收报告与版本记录（`acceptance/loop-<seq>.md` 等）是**运行时临时文档**：落 core_system_instance `acceptance/` 根（.gitignore），**永不提交**；公开仓只保留机制性描述（core_system_instance runtime/acceptance.md）。
 
-- **分层例外（2026-11-26 用户裁决）**：`acceptance/<主题>/` 下可提交**设计/验收基线文档**（如 `acceptance/console/console-ui.md`）——与运行时报告物理分层（根目录忽略，主题子目录入库）；每篇同样带 `.metadatainfo` 侧车（R-DOC-6）。
+- **分层例外**：`acceptance/<主题>/` 下可提交**设计/验收基线文档**（如 `acceptance/console/console-ui.md`）——与运行时报告物理分层（根目录忽略，主题子目录入库）；每篇同样带 `.metadatainfo` 侧车（R-DOC-6）。
 - 关键结论若影响设计，走文档更新提交（终态制），不走报告入库。
 
 终态制：本文档只展示最终结果，变更历史只在 git 历史（[rule.md](rule.md)）。

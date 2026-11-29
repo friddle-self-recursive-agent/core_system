@@ -24,7 +24,7 @@ source_frontmatter:
 
 > Part of: [rule.md](rule.md) rule directory. Rule IDs are globally stable; splitting a file never changes the numbers. Landing design: core_system_instance `acceptance/console/console-ui.md`.
 
-## R-UX-1 Human interaction defaults to conversation (2026-11-24 user ruling)
+## R-UX-1 Human interaction defaults to conversation
 
 **All interaction with humans defaults to conversation (session dialogue), not forms**. Forms/structured direct-fill are only a degradation or refinement entry. Applies to every input surface (Proposal, Workflow, Role, ServiceDesc, document editing, approval notes…).
 
@@ -38,7 +38,7 @@ Fixed order (none dispensable):
 
 Red line: conversation is only an input aid — before admission it must pass the same admission/permission/event chain; the conversation transcript is not persisted in public repos (R-PUB); approval may not be bypassed.
 
-## R-UX-2 Scheme-driven edit controls (2026-11-24 user ruling)
+## R-UX-2 Scheme-driven edit controls
 
 "The scheme can be edited. What should be a selector is a selector, what should be filled in is filled in."
 
@@ -53,7 +53,7 @@ Red line: conversation is only an input aid — before admission it must pass th
 4. **scheme is editable**: Scheme itself and each kind's spec fragments are documents — modified through the design-document editing surface (capability A/object editing), through the same permission/event/admission chain; **direct changes bypassing lint/admission are forbidden**.
 5. **criteria**: sampled field control types = scheme mapping; enum fields cannot accept illegal typed values; required/reference validation takes effect immediately; after a scheme change the UI reflects it automatically (no hard-coded residue).
 
-## R-UX-3 Interface user perspective: engineering jargon never enters the UI (2026-11-26 user ruling)
+## R-UX-3 Interface user perspective: engineering jargon never enters the UI
 
 **Concepts remain concepts (scheme/documents/code keep terminology), but the interface is designed entirely for humans and judged by user understanding.**
 
@@ -64,22 +64,20 @@ Red line: conversation is only an input aid — before admission it must pass th
 
 Criteria: the interface copy-string list asserts zero engineering uses of the "surface" word and zero internal milestone word forms; screen main titles use user-perspective naming.
 
-## R-UX-4 Content-display rendering first: always render by default, original text on demand (2026-11-26 user ruling; the 2026-11-29 user ruling unifies the wording and supersedes the 11-28 raw-view state)
+## R-UX-4 Content-display rendering first: always render by default, original text on demand
 
 1. **default view = the rendered finished product**: every document/content class (design documents, desc/goal, reports, long event-detail text and YAML structured objects) displays the rendered finished product by default — markdown goes through body rendering, and YAML objects go through field cards (`yamlToCards`); the user first sees a readable finished product, not source code.
 2. **always render by default; bare YAML only in the "view original" state**: a YAML object's original text is folded into a secondary view; to see/edit the source file one must explicitly click "original" to switch to raw text; a first-screen bare YAML dump = a defect. The post-change effective path is unchanged — only a session draft → Apply takes system effect, and a direct edit in the design repo = a draft entering review (R-UX-10 §4, the #35 dual track); the "original" state is merely an editing entry, not an effective shortcut.
-3. **scheme-driven structured field cards restored as applicable (2026-11-29 user ruling)**: a YAML object's default field cards are driven by scheme field definitions (R-UX-2); distinguish this from viewing a scheme **definition** — object content defaults to field cards, while a kind's spec definition remains collected into an on-demand modal per R-UX-10 §2. The 11-28 ruling had retired this clause with "a plain-text textarea with full-information density first"; that ruling is superseded by the 2026-11-29 always-render ruling (see the override chain below), and this clause is restored.
+3. **scheme-driven structured field cards apply**: a YAML object's default field cards are driven by scheme field definitions (R-UX-2); distinguish this from viewing a scheme **definition** — object content defaults to field cards, while a kind's spec definition remains collected into an on-demand modal per R-UX-10 §2.
 4. **user understanding always comes first**: wherever a view touches terminology, apply R-UX-3's plain-language labels or explanations; **an incomprehensible interface = a defect**.
 
 Criteria: document-class pages default to the rendered view (screenshot); a YAML object's first screen = field cards with the original text folded (screenshot); a first-screen bare YAML dump = red; one clicks "original" to enter raw text. Renderer security red line: content must be HTML-escaped before rendering (XSS); the renderer is a single vendored file or a minimal self-written one, with zero network dependency.
 
-**Ruling override chain (content default-view wording; recording only the override relationships of wording rulings, with the full change history in git)**:
-- 2026-11-26 R-UX-4: documents render markdown by default; scheme/YAML is secondary and must use structured field cards.
-- 2026-11-28 double ruling (R-UX-10 §5): a YAML object's view state changed to a plain-text textarea with full text (information density first), and R-UX-4's field cards were retired → **superseded by the 2026-11-29 ruling; retained as a record, no longer applicable**.
-- 2026-11-29 user ruling (implementation anchor: the workservice `editor.js defaultEditorView()` always returns `'render'`): **always render by default** — all documents render a finished product by default (markdown body / YAML field cards), and bare YAML appears only in the explicit "view original" state. The current authoritative wording = this clause.
-- Boundary: this chain closes only the "content default view" wording; it does not change R-UX-6's home=conversation entry/report standalone page wording, nor R-UX-10 §2's scheme-definition modal, nor §4's conversation→Apply primary modification path (the #35 dual track).
+**Current wording and boundary (content default view)**:
+- Always render by default — all documents render a finished product by default (markdown body / YAML field cards), and bare YAML appears only in the explicit "view original" state (implementation anchor: the workservice `editor.js defaultEditorView()` always returns `'render'`).
+- Boundary: only the "content default view" is covered; it does not change R-UX-6's home=conversation entry/report standalone page wording, nor R-UX-10 §2's scheme-definition modal, nor §4's conversation→Apply primary modification path (the #35 dual track).
 
-## R-UX-5 Visual style anchored to DeepSeek (2026-11-26 user ruling)
+## R-UX-5 Visual style anchored to DeepSeek
 
 All console interfaces (incl. input conversation/field cards/scheme views/system tree) use the visual style of **DeepSeek (dsh native)**: tokens (font size/line height/color/radius/spacing/density) and interaction vocabulary come from the native dsh system (§11 rectification baseline and the continuation of the `--dsw-*` word forms), with **no second self-invented visual system**; functional and business naming follows R-UX-3's user perspective.
 
@@ -96,9 +94,7 @@ All console interfaces (incl. input conversation/field cards/scheme views/system
 
 Criteria: `#/` first screen = conversation entry (hero composer + real recent sessions) with no four-grid number wall; `#/report` is a standalone page one click from the home sidebar, `#/welcome` remains the overview; three sampled attention items have clickable evidence with consistent ref/hash; a clear section exists (non-empty or explicit "no exceptions" + scope); with the LLM disconnected the page degrades rather than blanking and `generatedBy=rules` is visible.
 
-## R-UX-7 Generic object workbench (tag/tagType/rule/ctx/ops/scheme in one set) (2026-11-26 user ruling)
-
-> User's original words: "Make the whole session and document interaction interface a generic interface [design tag, tagType, rule, ctx, operations; scheme preview if there is a scheme preview] and the interaction should also be able to draw the key points with markdown in the conversation" "workflow is the same way."
+## R-UX-7 Generic object workbench (tag/tagType/rule/ctx/ops/scheme in one set)
 
 1. **one workbench, all objects**: documents, sessions, Workflows, Service/Instance, events, proposals and approvals share the same "object workbench"; no separate CRUD page is built per concept.
 2. **fixed slices (no fake data for a missing slice)**:
@@ -114,9 +110,7 @@ Criteria: `#/` first screen = conversation entry (hero composer + real recent se
 
 Criteria: take any of doc/workflow/event objects — the workbench's slices are complete or explicitly "none"; objects with a scheme default to field cards with YAML collapsed; session replies render markdown with clickable object references; a workflow's first screen = report, not config table.
 
-## R-UX-8 Command line and desktop share one source (2026-11-26 user ruling)
-
-> User's original words: "Write a command line [corresponding to desktop functions] and submit via the command line, triggering the system's event instead of igniting outside" "Use the CLI for the next tasks; once there is a bug fix it so the event automatically goes through the loop."
+## R-UX-8 Command line and desktop share one source
 
 1. **one control plane, two entries**: the desktop (console) and the command line (`corectl`) share one source — every desktop function has a corresponding command; the CLI creates no new API/DB and copies no state.
 2. **single write surface**: CLI write commands go only through `POST /v1/apply` and `POST /v1/events` (plus the existing secrets-gated surface), sharing the desktop's permission/admission/event chain, never connecting directly to DB/files/processes.
@@ -127,9 +121,7 @@ Criteria: take any of doc/workflow/event objects — the workbench's slices are 
 
 Criteria: after `corectl loop`, `/v1/events` has `LoopRequested`, `/v1/agents/wakes` has a root wake, and the host log shows `spawned` or `already-running`; after stopping the external ignite, the loop can still start/continue from that event alone.
 
-## R-UX-9 Task center: in-progress work visible in one place (2026-11-26 user ruling)
-
-> User's original words: "It's not smooth. Give a page suggestion. From a human perspective. This is obviously not smooth."
+## R-UX-9 Task center: in-progress work visible in one place
 
 1. **see it all in one place**: all in-progress work (loop sessions, workflow runs, Tasks, pending approvals) enters one "task center", grouped in human language: doing / waiting for someone / stuck / done.
 2. **each row speaks human language**: what is being done / where it is stuck / who is doing it / how long / next step; clicking opens the full conversation + nodes + evidence, no more digging in the sidebar's "ungrouped".
@@ -140,15 +132,13 @@ Criteria: after `corectl loop`, `/v1/events` has `LoopRequested`, `/v1/agents/wa
 
 Criteria: from either an approval or a workflow entry, one click reaches the task/session; a task row contains progress and the blocking reason; a session header shows the related node; the URL is copyable and restorable; concurrency-limit changes take effect and leave a trace.
 
-## R-UX-10 Content first: useful information first, scheme in an on-demand modal (2026-11-28 user ruling)
-
-> Key points from the user's original words: "Completely revise this page. First, related sessions and related workflow tasks, with status that can be clicked to view the session; a session can see the corresponding task, e.g. the background described by a workflow node. All files prioritize describing content. What is shown is core business-related content description. The concrete scheme by default goes in a modal [people don't proactively need to see scheme; only when they need to modify it. The default modification method is still conversation.] This is also a principle. Essentially all types and all concepts are about seeing useful information, seeing surrounding information, not looking at a pile of pure formatting."
+## R-UX-10 Content first: useful information first, scheme in an on-demand modal
 
 1. **every display surface prioritizes content description**: first screen = core business content description (markdown bodies and YAML objects both rendered by default per R-UX-4, with YAML going through field cards and the original text folded) + surrounding information (related tasks, sessions, workflows, tags, rules), not pure formatting/pure scheme, and not a bare YAML dump. (The 11-28 wording "YAML plain-text full text" was superseded by the 11-29 always-render ruling — see the R-UX-4 override chain.)
 2. **scheme defaults to an on-demand modal**: people do not proactively view scheme, only when they need to modify it — all kind definitions/object schemes are collected into a "scheme" button's modal (with plain-text YAML content), no longer occupying a fixed panel.
 3. **direct access to related context**: an object page shows related task and session cards (human-language status + clickable to see the session); a session page shows the corresponding task background (task title/summary/source workflow node description); bidirectional and clickable, with zero fabrication (not registered = honest empty state).
-4. **the main modification path is conversation (2026-11-28 second tightening)**: all modifications default to LLM conversation editing the document → Apply (editing documents and editing scheme judged alike) — **not humans filling forms**; "detail-page configuration" (workflow-studio-like config forms) **is not displayed by default, appearing only on click in a modal**; manual editing only when truly necessary (YAML/original textarea = the last resort), normally nobody fills it in by hand. The session that edits a document defaults to the three-part conversation mode, just with context determined and the LLM preferentially carrying that document's specific information and refs; the memory-system cache is based on the same.
-5. ~~iteration on R-UX-4 (2026-11-28 double ruling): a YAML object's view state = plain-text textarea full text (information density first), R-UX-4's field cards retired~~ — **this 11-28 wording was superseded by the 2026-11-29 user ruling**: YAML objects render field cards by default (R-UX-4 restored as applicable), and plain-text raw exists only in the explicit "view original" editing state; this clause is retained as history and is no longer applicable (see the R-UX-4 override chain).
+4. **the main modification path is conversation**: all modifications default to LLM conversation editing the document → Apply (editing documents and editing scheme judged alike) — **not humans filling forms**; "detail-page configuration" (workflow-studio-like config forms) **is not displayed by default, appearing only on click in a modal**; manual editing only when truly necessary (YAML/original textarea = the last resort), normally nobody fills it in by hand. The session that edits a document defaults to the three-part conversation mode, just with context determined and the LLM preferentially carrying that document's specific information and refs; the memory-system cache is based on the same.
+5. **YAML objects render field cards by default**: R-UX-4 applies — plain-text raw exists only in the explicit "view original" editing state.
 
 Criteria (mechanical): an object workbench's first screen = content card + related task/session cards, with no fixed scheme panel (grep `data-panel-scheme` yields zero first-screen direct output); scheme reachable via the button's modal; a session page's task-background card contains title/summary/source; a markdown page's body precedes all frontmatter word forms; `npm test` contains pure-function assertions for relatedWorkOf/background cards.
 

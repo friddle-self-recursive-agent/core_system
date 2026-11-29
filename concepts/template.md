@@ -5,12 +5,12 @@
 | K8s 对照 | Helm Chart（声明需要什么、怎么装、装完如何纳管） |
 | 形态 | 对象（`global/templates/<name>.yaml`），builtin Scheme；一个 kind × 五层 `appliesTo` |
 | 作用域 | Global（模板本体）/ 安装实例落为 WorkService / 实例化落为 ServiceInstance / Workspace / Workflow |
-| 状态 | 定稿（终态制，rule/rule.md；**2026-11-26 裁决：模板=要求集（Ref 语义）——storage/端点/算力都是"要求"不是实际系统；系统自动判断配置好，没有就一层层询问；五层模具含 `workflow` 层+实例化逐层下探**） |
+| 状态 | 定稿（终态制，rule/rule.md；**模板=要求集（Ref 语义）——storage/端点/算力都是"要求"不是实际系统；系统自动判断配置好，没有就一层层询问；五层模具含 `workflow` 层+实例化逐层下探**） |
 
 ## 1. 定义
 
 Template 是**模具**：描述"这一层需要什么（要求）、骨架长什么样（mold）、装/建的时候问什么（asks）"。
-**核心语义（用户裁决）：模板里的资源全是「要求」，不是实际系统**——
+**核心语义：模板里的资源全是「要求」，不是实际系统**——
 
 - `storage` 不是 `nfs://nas/services/onedev` 这样的实际地址，而是**要求**：偏好类型（oss/nas/storage 系统自备/任意）、**大概空间**（`~50Gi`）、**速度要求**（hot/warm/cold）；
 - `compute`/`ports`/`endpoints` 同理——要求与偏好，不是事实；

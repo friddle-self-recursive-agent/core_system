@@ -41,7 +41,7 @@ Implementations touching databases (ops DB SQLite etc.) must carry **idempotent 
 
 ## R-ENG-3 Connector driver repo ownership
 
-**Deployment capabilities carried by code belong to git repos managed by deploy-system, by small concept** (2026-11-24 user ruling, superseding the old source-based split):
+**Deployment capabilities carried by code belong to git repos managed by deploy-system, by small concept**:
 
 | Item | Wording |
 |---|---|
@@ -56,9 +56,7 @@ Implementations touching databases (ops DB SQLite etc.) must carry **idempotent 
 - Existing repos (common_connector / deploy-side usage repos) migrate gradually to the new naming (dual-track during migration; all new code uses `connectops-*`).
 - **Host tool-surface contributions do not count as connector drivers** (E5b ownership ruling): the agent-comm four-op tools are a contribution by core_system_dsh_plugin to the dsh host's `ctx.tools.register` — an in-process channel with no independent communication stack, and the tool host is the plugin repo itself, so no new repo is created; the declaration-set seed (ConnectorOps/WorkService objects) is document-store data, not code.
 
-## R-ENG-4 Boundary between changing Scheme values and triggering code changes (2026-11-26 user ruling)
-
-> User's original words: "What I understand here is: if the code needs no change, only the Scheme values and behavior descriptions change. If a Scheme value is unsupported or the Scheme itself changes, then the corresponding code change must be triggered. So I think the logic is very reasonable. Scheme can be designed to be split into finer and more aspects. aspect: xxxx."
+## R-ENG-4 Boundary between changing Scheme values and triggering code changes
 
 1. **Changing only already-supported Scheme values and behavior descriptions → no code change, declaration takes effect immediately**:
    - when a user or Agent orchestrates a new flow or adjusts system behavior, if existing code drivers and the `aspect` contract already support the capability, **only Scheme/TaskScheme values, parameter combinations or behavior descriptions need changing**;
@@ -67,7 +65,7 @@ Implementations touching databases (ops DB SQLite etc.) must carry **idempotent 
    - when a change introduces an enum value/driver `op`/new parameter unsupported by existing code, or modifies/adds a Scheme structural contract for an `aspect` (`scheme change`), the system judges it `execution=unbound / scheme-contract-changed`;
    - **it must automatically trigger the corresponding code-change task** (routed by `aspect` to `core_system_workservice` or a `connectops-<concept>` repo to modify code, build into effect and commit to git).
 
-## R-ENG-5 Multi-task concurrency scheduling (2026-11-26 user ruling)
+## R-ENG-5 Multi-task concurrency scheduling
 
 1. **concurrent only when unrelated**: only when there is no dependency + `touches` write sets do not intersect + `exclusive` does not conflict may agents be started simultaneously; any failure = serial/blocked.
 2. **conservative by default, adjustable**: `scheme.runtime.taskScheduler`'s `maxConcurrent/perService/perRepo/leaseTtl` may be adjusted via Apply; a single task's `limits` only tighten, never loosen.
@@ -78,36 +76,30 @@ Implementations touching databases (ops DB SQLite etc.) must carry **idempotent 
 
 Criteria: two dependency-free tasks with disjoint write sets run concurrently; same repo serial by default; adjusting the limit takes effect and leaves a trace; a failed task does not drag down unrelated tasks; the task center shows the blocking reason.
 
-## R-ENG-6 Concurrent work branches and worktree conventions (2026-11-26 user ruling)
-
-> User's original words: "Look at the other sessions, all moved to agent/xxx, starting with agent. Don't put them in the root directory."
+## R-ENG-6 Concurrent work branches and worktree conventions
 
 1. **branch naming**: all concurrent/agent work branches use the `agent/<name>` prefix (`agent/scheduler`, `agent/console`…); loose names such as bare `docs/*`/`feat/*` are forbidden; `main` only receives merge results (the root directory = main keeps no unmerged work).
 2. **worktree location**: worktrees always live under the project root at `worktrees/<repo>/<branch-slug>` (e.g. `self-recursive-agent/worktrees/core_system_workservice/agent-scheduler`) — **not in a system temp-dir root (/tmp etc.) and not inside a repo worktree** — temp dirs get cleaned and loose placement collides with other sessions.
 3. **lifecycle**: immediately `git worktree remove` after merging into main; keep the branch until no rollback is needed, then delete; never force-delete an unmerged worktree.
 4. **criteria (machine-readable)**: `git worktree list` leaves only the mainline per repo; `git branch` has no `docs/*|feat/*`-style loose names; every subdirectory under `worktrees/` corresponds to a registered agent branch.
 
-## R-ENG-7 Hard line limit per file (2026-11-26 user ruling; 2026-11-29 tightened with dist non-admission)
+## R-ENG-7 Hard line limit per file (dist non-admission)
 
 Every code file (`.go`/`.ts`/`.js`/`.jsx`/`.tsx`/`.css`/`.html`/`.sh`/`.py`/`.mjs`/`.cjs` etc., all code and markup languages) **may not exceed 800 lines** (including comments and blank lines).
 
 1. **over the limit must be split**: Go splits by responsibility into files/subpackages; TS/JS by module/screen; CSS by component domain. Splitting principle = **single responsibility, name-addressable, no behavior change** (zero semantic change in refactors).
-2. **build artifacts not admitted to the repo (2026-11-29 user ruling "if dist is exempt, don't commit it to the code repo either")**: build artifacts such as `dist/` are **no longer exempt but forbidden** — a tracked dist file = violation; artifacts are built locally (`npm run build`) or resolved by an env pointer (e.g. `CORE_CONSOLE_WEB_DIST`) for the runtime surface; `.gitignore` must contain the `dist/` word form.
+2. **build artifacts not admitted to the repo**: build artifacts such as `dist/` are **no longer exempt but forbidden** — a tracked dist file = violation; artifacts are built locally (`npm run build`) or resolved by an env pointer (e.g. `CORE_CONSOLE_WEB_DIST`) for the runtime surface; `.gitignore` must contain the `dist/` word form.
 3. **checker**: [lint/max-file-lines.sh](../../../../lint/max-file-lines.sh) (type=lint, mechanically decidable): `git ls-files` iterates tracked code files, awk counts lines, >800 is red with filename and line count; tracked `dist/` build artifacts = red violation line; the only remaining exemption is lockfile word forms (`*.lock`, `pnpm-lock.yaml`, `package-lock.json`, `go.sum`).
 4. **criteria (machine-readable)**: ① lint script exits 0; ② both the over-limit file list and the tracked dist list are empty; ③ new files are checked by default (checked set = git ls-files, no registration needed); ④ exemptions limited to lockfiles (dist moved from exempt to forbidden).
 
-## R-ENG-8 Temporary/verification file conventions (2026-11-26 user ruling)
-
-> User's original words: "Remember temporary files and verification files. Remember gitignore doesn't commit them. By default put them under tmp/ inside the repo too."
+## R-ENG-8 Temporary/verification file conventions
 
 1. **location**: all temporary files and verification artifacts (screenshots, probe scripts, one-off fixtures, build side artifacts) default to the repo's **`tmp/` directory** — not the repo root, not system /tmp (cleaned and colliding across sessions, same reasoning as R-ENG-6 worktrees).
 2. **never admitted to git**: `tmp/` and common temp-artifact word forms (root-level `*.jpeg`/`*.png` etc.) must be in `.gitignore`; if verification screenshots etc. need long-term retention as acceptance evidence, move them into `acceptance/<topic>/` as formal documents (the instance-repo layering exception), not disguised as temp files.
 3. **checker**: mode=agent — the agent self-checks: a produced temp file lands in `tmp/`; if `git status` shows a root-level temp word form, move it in; before commit, `git status --short` shows zero unexpected untracked files.
 4. **criteria (machine-readable)**: ① each repo's `.gitignore` contains `tmp/`; ② `git status --short` has no root-level screenshots/temp artifacts; ③ the only legal in-repo location for temp files = `tmp/`.
 
-## R-ENG-9 No fabricated data (2026-11-28 user ruling)
-
-> User's original words: "Display doesn't need to show, don't fabricate. The default is not to fabricate data. This is the rule. Don't fabricate data."
+## R-ENG-9 No fabricated data
 
 **The default is not to fabricate data** — on every display/projection/statistics/report/artifact surface, the default = present only really existing data; if there is no data, honestly show none.
 
@@ -119,7 +111,7 @@ Every code file (`.go`/`.ts`/`.js`/`.jsx`/`.tsx`/`.css`/`.html`/`.sh`/`.py`/`.mj
 
 Terminal-state convention: this document shows only final results; change history lives only in git ([rule.md](rule.md)).
 
-## R-ENG-10 Six criteria for implementation reconciliation (2026-11-29 user ruling)
+## R-ENG-10 Six criteria for implementation reconciliation
 
 The **judgment rules** for cross-reconciliation between documents and implementation and for document-update approval, checked item by item (especially during document-update approval):
 

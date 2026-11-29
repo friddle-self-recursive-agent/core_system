@@ -66,7 +66,7 @@ spec:
 1. workservice 必填且必须已在册（六面体至少 connector 或 tools 非空）。
 2. ops 子集 ⊆ WorkService.tools 声明的 op 集（Lint）。
 3. 使用要权限（role 并集+权限系统，P7/）。
-4. **回滚类型、策略与文档描述（2026-11-26 用户裁决）**：`rollback.type: irreversible`（或 `undo: none`，根本没办法回滚）的工具（在 `WorkService.tools` 里声明）每次调用人审；需要回滚的工具必须按 `rollback: {policy: never|auto|ask|optional, type: irreversible|code|agent|human, description, docRef?}` 区分**要不要回滚**、**代码回滚 / Agent 回滚 / 人回滚**，并附带清晰的回滚文档描述（见 `workservice.md` 规则 8、`task-scheme.md` 规则 8）。
+4. **回滚类型、策略与文档描述**：`rollback.type: irreversible`（或 `undo: none`，根本没办法回滚）的工具（在 `WorkService.tools` 里声明）每次调用人审；需要回滚的工具必须按 `rollback: {policy: never|auto|ask|optional, type: irreversible|code|agent|human, description, docRef?}` 区分**要不要回滚**、**代码回滚 / Agent 回滚 / 人回滚**，并附带清晰的回滚文档描述（见 `workservice.md` 规则 8、`task-scheme.md` 规则 8）。
 - 终态制：本文档只展示最终结果，变更历史只在 git 历史（[rule.md](../rule/rule.md)）。
 
 6. **ConnectorOps=节点流转实现面（不是触发器）**：触发/相位/刹车/记账归 Workflow 引擎；节点内容与节点间流转归绑定的 ConnectorOps（Service 调用/Agent 唤醒/嵌套其他 ConnectorOps）。命名约定：缺省=`<workflow 名>` 同名；空绑定或未实现 → 决策面 `execution=unbound` 可见（缺口不静默）。
@@ -77,16 +77,16 @@ spec:
 
 9. **`connectops-code-audit`（代码级规则审核）**：`mode: code` 的规则统一由该 ConnectorOps 实现审核（R-TYPE-3）：Rule 条目 → scheme `runtime.ruleChecks`（ruleId→checker/参数/severity）→ `connectops-code-audit` 仓（deploy-system，R-ENG-3 生命周期）执行。op 集：`check`（按 ruleId/targets 审核仓库/工作树，返回 findings：ruleId/file/line/severity/message/evidence{ref,hash}）、`verify`（check+汇总，产 VerifyDoc 片段）。只读、幂等、不提交、不 Apply；未注册/未实现的 code 规则=unbound error，不得静默跳过。findings 进 VerifyDoc/DriftReport/Report，`error` 阻断 Deploy；`warn` 记录。`mode: agent` 的规则不走本实现——由 Verify 节点把规则原文（ref+hash）+ diff 丢给 agent 验证（见 rule-verification.md）。
 
-10. **内部默认可信与外部系统 `trustLevel` 字段（2026-11-26 用户裁决）**：默认内部系统都是可信的（`spec.trustLevel: trusted` 缺省，未显式声明时继承 `auth.provider` 的 `trustLevel`）；对接外部不可控系统的 ConnectorOps 添加 `spec.trustLevel: external`。当 Workflow 调用 `trustLevel: external` 的 ConnectorOps 获取外部内容时，按 **Workflow 级别可配置的 `trustGate`（`mode: code | agent`）** 由代码或 Agent 判断一遍内容是否 OK 后再放行。
+10. **内部默认可信与外部系统 `trustLevel` 字段**：默认内部系统都是可信的（`spec.trustLevel: trusted` 缺省，未显式声明时继承 `auth.provider` 的 `trustLevel`）；对接外部不可控系统的 ConnectorOps 添加 `spec.trustLevel: external`。当 Workflow 调用 `trustLevel: external` 的 ConnectorOps 获取外部内容时，按 **Workflow 级别可配置的 `trustGate`（`mode: code | agent`）** 由代码或 Agent 判断一遍内容是否 OK 后再放行。
 
-11. **Ops 双通道：cli 与 http（2026-11-27 用户裁决）**：一切 Ops（ConnectorOps/WorkService.tools）默认**同时支持 cli 与 http 两种调用模式**（`spec.mode: cli | http | both`，缺省 `both`——同一 op 语义、同一实现、两个传输通道）：
+11. **Ops 双通道：cli 与 http**：一切 Ops（ConnectorOps/WorkService.tools）默认**同时支持 cli 与 http 两种调用模式**（`spec.mode: cli | http | both`，缺省 `both`——同一 op 语义、同一实现、两个传输通道）：
     - **cli 模式**：经本机命令行工具调用（`gh`、`dsh`、`kubectl`、`ldap-utils`…）；core_agent 默认走 cli；
     - **http 模式**：经 web/REST（`http_ai`、GitHub API、LDAP REST 网关、k8s API…）调用；部署侧后续交给 k8s 系统承载，默认走 http；
     - 实现侧=同一 op 分派器 + 两个 transport（cliTransport / httpTransport），声明面只改 `mode` 一个值即切通道，**零代码耦合**（进程间有很多玩法：同机 cli、跨机 http、网格 sidecar 均 由配置决定）。
 
-12. **builtin 与外部仓分界（R-ENG-3 落地口径，2026-11-27 用户裁决）**：在 core 核心中**随引擎编译**的驱动=core 核心代码的一部分（`core_system_workservice/connectors/`：gitfs/dsh/codeaudit——这就是 builtin 的特殊性）；**其余一律 gh 建仓** `connectops-<concept>`（如 `connectops-gh`），**定义（WorkService/ConnectorOps YAML 对象）与实现代码同仓**放置（`objects/` 目录=声明、`<pkg>/`=代码），生命周期=声明 → 仓库代码 → build 生效 → 运行时；使用 github 能力的就 gh 创建 `connectops-gh`（issue 整理、release 发版、workflow dispatch 全走 gh）。
+12. **builtin 与外部仓分界（R-ENG-3 落地口径）**：在 core 核心中**随引擎编译**的驱动=core 核心代码的一部分（`core_system_workservice/connectors/`：gitfs/dsh/codeaudit——这就是 builtin 的特殊性）；**其余一律 gh 建仓** `connectops-<concept>`（如 `connectops-gh`），**定义（WorkService/ConnectorOps YAML 对象）与实现代码同仓**放置（`objects/` 目录=声明、`<pkg>/`=代码），生命周期=声明 → 仓库代码 → build 生效 → 运行时；使用 github 能力的就 gh 创建 `connectops-gh`（issue 整理、release 发版、workflow dispatch 全走 gh）。
 
-13. **builtin 契约的外部接入=用 ops 实现（2026-11-27 用户裁决，concepts/interface.md）**：builtin 系统创建 Interface 契约（`systems/builtin/<s>/interfaces/`，scheme 版本化）；core_system 调用 builtin 直接调接口（进程内）；以后接入 ldap/其他，**只需用 ops 实现该契约**（ConnectorOps/WorkService.tools 的 ops 集 ⊇ 契约 op 集）+ 一条 `provides` 标注（`impl: ops`）。**系统间相互直接 ServiceWork 调用是系统间自己的事情，跟本项目无关**——相应接口授权文档在各自系统仓内写清楚，本项目不做约定不纳管。
+13. **builtin 契约的外部接入=用 ops 实现（concepts/interface.md）**：builtin 系统创建 Interface 契约（`systems/builtin/<s>/interfaces/`，scheme 版本化）；core_system 调用 builtin 直接调接口（进程内）；以后接入 ldap/其他，**只需用 ops 实现该契约**（ConnectorOps/WorkService.tools 的 ops 集 ⊇ 契约 op 集）+ 一条 `provides` 标注（`impl: ops`）。**系统间相互直接 ServiceWork 调用是系统间自己的事情，跟本项目无关**——相应接口授权文档在各自系统仓内写清楚，本项目不做约定不纳管。
 
 ## 7. 可行性分析
 

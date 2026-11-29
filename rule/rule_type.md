@@ -25,9 +25,7 @@ Rule 文档内的每条规则条目可携带 `type` 字段（缺省 `policy`）�
 - lint 只做机械判定，判不准的留在 policy（可行性：正则/结构校验成本低；风险=规则改了 checker 没改，靠 ruleId 回指 + 巡检比对压住）。
 - 已落地：**R-PUB-1 → [lint/personal-info.sh](../lint/personal-info.sh)**（IP/内网域名/部署路径/凭据名/个人选型扫描）；**R-DOC-6 → [lint/metadatainfo.sh](../lint/metadatainfo.sh)**（每篇文档侧车存在性与字段合法性）；**R-ENG-7 → [lint/max-file-lines.sh](../lint/max-file-lines.sh)**（单文件 ≤800 行硬上限，rule/rule_eng.md）。
 
-## R-TYPE-3 规则验证模式：code→scheme→ConnectorOps；agent→丢规则给 agent（2026-11-26 用户裁决）
-
-> 用户原话：「rule中代码的。->scheme->代码[ConnectorOps一个新的实现来实现代码级别审核]」「rule为agent的就是丢规则agent验证」「workflow代码开发流程看看有验证这个节点」。
+## R-TYPE-3 规则验证模式：code→scheme→ConnectorOps；agent→丢规则给 agent
 
 1. **每条规则必须声明验证模式**：`code | agent | human`（缺省 `human`/policy）；不允许"无验证"的规则生效。
 2. **code 三段链**：Rule 条目（`mode: code` + `checker`）→ Scheme `runtime.ruleChecks`（ruleId→checker/参数/severity 的机读注册表）→ **`connectops-code-audit` ConnectorOps 实现**（deploy-system 的 `connectops-code-audit` 仓，R-ENG-3 生命周期：声明→代码→build 生效→运行时，每次变更必提交）。三段 ruleId 双向可追。

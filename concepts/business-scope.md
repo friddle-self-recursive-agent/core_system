@@ -3,11 +3,11 @@
 | 项 | 值 |
 |---|---|
 | K8s 对照 | Namespace 之上的"租户域"：与 builtin/global/system/instance 四层 scope 正交的**顶层域**（`core`/`business`/`shared`） |
-| 形态 | 概念裁决（本文）+ `core/scheme.yaml` 注册 + CBS 仓 `docs/concerns.md` / `specs/scope-domains.md` 业务语义 |
+| 形态 | 概念口径（本文）+ `core/scheme.yaml` 注册 + CBS 仓 `docs/concerns.md` / `specs/scope-domains.md` 业务语义 |
 | 作用域 | core_system（机制/契约权威）；CBS 仓（业务语义权威，指针回指本文） |
-| 状态 | 定稿（2026-11-29 用户裁决序列：Concern→scope-service→域隔离→软隔离 session） |
+| 状态 | 定稿（Concern→scope-service→域隔离→软隔离 session） |
 
-> 本文是 2026-11-29 一组裁决的**单一权威**。scope.md / session.md / workflow.md / servicedesc.md / interface.md / cli.md 只留指针，不复制正文。
+> 本文是 scope 域口径的**单一权威**。scope.md / session.md / workflow.md / servicedesc.md / interface.md / cli.md 只留指针，不复制正文。
 
 ## 1. 为什么有这一层
 
@@ -57,7 +57,7 @@ spec:
 
 **层级**：`builtin-default`（core 出厂，immutableNodes 不动）→ `business-template`（scope-service 的 `defaultWorkflows`，导入即带）→ `instance`（fork 副本，只改绑定值/审批档）。core 只认默认实现+契约。
 
-**Concern（关注项）**：业务词形的 Monitor+AgentRun 声明，**只声明不执行**。详细 schema 见 CBS 仓 `docs/concerns.md`；编译映射：`target`→WorkService.data、`watch+condition`→Metrics/DataMetrics 阈值→`MetricThreshold` 事件、`action`→Event dispatch / 三段式 draft / Workflow（core-system-developer-loop 入口形态）。`gate` 缺省 human，`brakes` 复用 workflow 强制默认。**gate/brakes 与 CBS 五闸的档位对齐=暂缓项（2026-11-29 裁决：暂时不做）**。
+**Concern（关注项）**：业务词形的 Monitor+AgentRun 声明，**只声明不执行**。详细 schema 见 CBS 仓 `docs/concerns.md`；编译映射：`target`→WorkService.data、`watch+condition`→Metrics/DataMetrics 阈值→`MetricThreshold` 事件、`action`→Event dispatch / 三段式 draft / Workflow（core-system-developer-loop 入口形态）。`gate` 缺省 human，`brakes` 复用 workflow 强制默认。**gate/brakes 与 CBS 五闸的档位对齐=暂缓项**。
 
 **BusinessMetrics 不建**：Metrics 已 appliesTo ServiceDesc（业务系统也是 ServiceDesc），业务指标 = Metrics@business scope；再建即双源。
 

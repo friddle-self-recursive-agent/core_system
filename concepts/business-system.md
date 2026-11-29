@@ -6,7 +6,7 @@
 | 形态 | **独立 system**：自有仓 `friddle-self-recursive-agent/common_bussiness_system`、独立运行（不与 core 的 Go 二进制打包）、由 deploy-system 按标准导入格式管理 |
 | 作用域 | 商业系统抽象层 + 业务管理层（导入并管理其他业务系统） |
 | 权威文档 | **本仓（core_design）只留概念页；设计权威=common_bussiness_system 仓**（requirements/knowledge/rules/workflows/specs 全套在该仓演进） |
-| 状态 | 定稿（终态制，rule/rule.md；**2026-11-27 用户裁决：business-system 不是 core_system 里的一个"层"，是已经独立的 system，不在 core_system 里面**；旧"约束层/实例继承"框架作废） |
+| 状态 | 定稿（终态制，rule/rule.md；**business-system 不是 core_system 里的一个"层"，是已经独立的 system，不在 core_system 里面**；旧"约束层/实例继承"框架作废） |
 
 ## 1. 定义
 

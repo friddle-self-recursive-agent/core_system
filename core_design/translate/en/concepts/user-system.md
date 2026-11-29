@@ -24,7 +24,7 @@ glossary: ../GLOSSARY.md
 | Scope | Builtin (the service) / Global (User objects) |
 | Status | Finalized (terminal-state convention, rule/rule.md) |
 
-## 1. Definition (2026-11-27 user ruling)
+## 1. Definition
 
 **For this builtin there is just one user. Authorization is the current token authorization. That is the builtin.**
 
@@ -111,7 +111,7 @@ The Template `user-system-install` (`appliesTo: system/user-system`) authoritati
 
 ## 7. Design rules
 
-1. **builtin = single user + token authorization** (2026-11-27 user ruling): one built-in `builtin-user`, `auth.mode: token` referencing the current mechanism; no user add/edit/delete surface.
+1. **builtin = single user + token authorization**: one built-in `builtin-user`, `auth.mode: token` referencing the current mechanism; no user add/edit/delete surface.
 2. **default agent nodes bind the built-in user** (agent.md spec.subject default=`builtin-user`); explicit overrides are retained and gain real meaning only at the ldap/sso stage.
 3. **no pre-embedding of the full user structure**: multiple users/organization/group structures/user caches are all part of the ldap/sso landing round; Group/multiple-User objects are dormant in the builtin phase.
 4. **one-click install = a use-session conversation wizard**: no separate form installer; the mechanism = Template resolver asks (layered inquiry + defaults) + the doc-apply pipeline + Provider secret references, all reusing existing concepts, zero new mechanisms.

@@ -48,7 +48,7 @@ This repo and sister repos (core_system_instance / core_system_workservice / cor
 
 The workflow loop's acceptance reports and version records (`acceptance/loop-<seq>.md` etc.) are **runtime temporary documents**: they land in core_system_instance's `acceptance/` root (.gitignored), **never committed**; public repos keep only mechanistic descriptions (core_system_instance runtime/acceptance.md).
 
-- **layering exception (2026-11-26 user ruling)**: under `acceptance/<topic>/` one may commit **design/acceptance baseline documents** (e.g. `acceptance/console/console-ui.md`) — physically layered apart from runtime reports (root directory ignored, topic subdirectories admitted); each likewise carries a `.metadatainfo` sidecar (R-DOC-6).
+- **layering exception **: under `acceptance/<topic>/` one may commit **design/acceptance baseline documents** (e.g. `acceptance/console/console-ui.md`) — physically layered apart from runtime reports (root directory ignored, topic subdirectories admitted); each likewise carries a `.metadatainfo` sidecar (R-DOC-6).
 - key conclusions that affect design go through a document update commit (terminal-state convention), not through report admission.
 
 Terminal-state convention: this document shows only final results; change history lives only in git ([rule.md](rule.md)).

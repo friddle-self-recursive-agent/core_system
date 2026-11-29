@@ -24,7 +24,7 @@ glossary: ../GLOSSARY.md
 | Scope | System (inside the builtin system) |
 | Status | Finalized (terminal-state convention, rule/rule.md) |
 
-## 1. Definition (2026-11-27 user ruling)
+## 1. Definition
 
 An Interface is **content of a builtin system**: core-system's builtin systems (builtin-user-system, builtin-developer-system…) **create and own** capability contracts (an op set + semantics + version). When core_system calls these builtins, it **calls the interface directly** (an in-process Go interface; the connectors package's OpsConnector five methods are the ready-made pattern).
 
@@ -83,7 +83,7 @@ A contract evolves with its owning builtin system: version increments (same-majo
 
 ## 6. Design rules
 
-1. **the contract belongs to the builtin system** (2026-11-27 user ruling): an Interface is content of a builtin system, not a globally independent registration surface; third parties **may not** create/modify builtin contracts.
+1. **the contract belongs to the builtin system**: an Interface is content of a builtin system, not a globally independent registration surface; third parties **may not** create/modify builtin contracts.
 2. **versioning**: `name + spec.version` is the identity; same-major versions are backward compatible; a consumer's `requires.version` binds exactly, with the default = the latest same-major version.
 3. **external integration only needs ops to implement it**: integrating ldap/others = implement the contract op set as ops (may add, may not omit, semantics aligned) + one `provides` annotation; no platform-code change.
 4. **lint reconciliation**: `provides[].interface` must point at a registered builtin contract; an implementer's ops ⊇ the contract ops; an `impl: builtin` capability must exist in the core connectors package (guaranteed at compile time).

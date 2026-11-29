@@ -22,7 +22,7 @@ glossary: ../GLOSSARY.md
 | Kubernetes analogy | — (storage tiering and read-surface pagination; akin to an etcd byte view + informer local cache) |
 | Form | a mechanism concept: DocType registration fields + storage tiering + List read-surface contract + cleanup workflow node; no new authoritative object |
 | Scope | Global (effective across all four scope levels) |
-| Status | Finalized (2026-11-29 user rulings: fixed category/dynamic temperature; independent cold-layer sqlite with unified refs; two cleanup paths for R class; A-class ledgers cold-stored, never deleted) |
+| Status | Finalized (fixed category/dynamic temperature; independent cold-layer sqlite with unified refs; two cleanup paths for R class; A-class ledgers cold-stored, never deleted) |
 
 ## 1. Definition
 

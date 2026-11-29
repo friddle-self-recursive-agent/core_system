@@ -7,7 +7,7 @@
 | 作用域 | System（builtin 系统内） |
 | 状态 | 定稿（终态制，rule/rule.md） |
 
-## 1. 定义（2026-11-27 用户裁决）
+## 1. 定义
 
 Interface 是 **builtin-system 的内容**：core-system 的内置系统（builtin-user-system、builtin-developer-system…）**创建并拥有**能力契约（op 集+语义+版本）。core_system 调用这些 builtin 时**直接调接口**（进程内 Go interface，`connectors` 包 OpsConnector 五方法即现成模式）。
 
@@ -66,7 +66,7 @@ spec:
 
 ## 6. 设计规则
 
-1. **契约归 builtin 系统**（2026-11-27 用户裁决）：Interface 是 builtin-system 的内容，非全局独立注册面；第三方**不得**创建/修改 builtin 契约。
+1. **契约归 builtin 系统**：Interface 是 builtin-system 的内容，非全局独立注册面；第三方**不得**创建/修改 builtin 契约。
 2. **版本化**：`name + spec.version` 为身份；同 major 向后兼容；消费方 `requires.version` 精确绑定，缺省=同 major 最新。
 3. **外部接入只需用 ops 实现**：接入 ldap/其他=把契约 op 集实现为 ops（可多不可少、语义对齐）+ 一条 `provides` 标注；无平台代码改动。
 4. **Lint 对账**：`provides[].interface` 必须指向在册 builtin 契约；实现方 ops ⊇ 契约 ops；`impl: builtin` 的能力必须存在于核心 connectors 包（编译期保证）。

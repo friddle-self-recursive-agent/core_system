@@ -7,7 +7,7 @@
 | 作用域 | Global / System / Instance |
 | 状态 | 定稿（终态制，rule/rule.md） |
 
-## 0. 分野裁定（2026-11-29 用户裁决：概念上与执行层面均不与 ConnectorOps 复用，分开）
+## 0. 分野裁定（概念上与执行层面均不与 ConnectorOps 复用，分开）
 
 | | **ConnectorOps（=OpsConnector 族）** | **NodeExecuteOps** |
 |---|---|---|

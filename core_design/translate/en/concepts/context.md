@@ -22,7 +22,7 @@ glossary: ../GLOSSARY.md
 | Kubernetes analogy | — (no direct analogue; akin to an informer's local sharded cache + a scheduler's predicate/priority scoring) |
 | Form | Mechanism concept (no new storage object); derived artifacts DocIndex / TagCtxShard / ContextPack / ContextNotes / CtxCache are discardable and rebuildable |
 | Scope | Global (retrieval surface filtered by scope) |
-| Status | Design finalized (2026-11-26 user ruling: **tag is the RAG core**; **all system scores unified on 0–100** with the global relevance formula `Relevance(A,B) ∈ [0,100]`; **fine-grained per-tag triggering of CtxCache** (capacity and extraction size both adjustable); **human-comment factor + cross-task diversity anti-gaming Rerank**; **rebuild suppression by relevance threshold to prevent write amplification**). **2026-11-27 user ruling: the three-part Session is finalized** — the three parts are **background assembly → pre-update execution → attribute reconciliation** (sessions have zero execution; attributes are updated automatically by default). Authority: [session.md](session.md); this document retains only the mechanism layer (Relevance/CtxCache/Importance algorithms unchanged). |
+| Status | Design finalized (**tag is the RAG core**; **all system scores unified on 0–100** with the global relevance formula `Relevance(A,B) ∈ [0,100]`; **fine-grained per-tag triggering of CtxCache** (capacity and extraction size both adjustable); **human-comment factor + cross-task diversity anti-gaming Rerank**; **rebuild suppression by relevance threshold to prevent write amplification**). **The three-part Session is finalized** — the three parts are **background assembly → pre-update execution → attribute reconciliation** (sessions have zero execution; attributes are updated automatically by default). Authority: [session.md](session.md); this document retains only the mechanism layer (Relevance/CtxCache/Importance algorithms unchanged). |
 
 ## 1. Definition
 
@@ -82,7 +82,7 @@ To prevent five consecutive homogeneous tasks (e.g. fixing five front-end style 
 
 ### 1.3 Cross-turn handoff unchanged
 
-The cross-turn memory division of labor is unchanged (user ruling): **cross-turn handoff still uses `loop-next.md` prose as authority**; Context is responsible only for the read-side projection — the pack carries a **compressed summary** of loop-next (with `ref`+hash pointing at the original; the original remains authoritative and expandable).
+The cross-turn memory division of labor: **cross-turn handoff still uses `loop-next.md` prose as authority**; Context is responsible only for the read-side projection — the pack carries a **compressed summary** of loop-next (with `ref`+hash pointing at the original; the original remains authoritative and expandable).
 
 ## 2. Boundary
 

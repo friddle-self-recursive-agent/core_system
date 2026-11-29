@@ -22,9 +22,9 @@ glossary: ../GLOSSARY.md
 | Kubernetes analogy | — (akin to the interactive surface of `kubectl exec`: a session only assembles context and changes declarations, never touches running entities directly) |
 | Form | Mechanism concept (the Session lands in a dsh host session; artifacts: SessionLog/ContextNotes/draft) |
 | Scope | Global / System |
-| Status | Finalized (2026-11-27 user ruling: "this is not a new three-part — it has always been this three-part" — this document is the authoritative description of the three-part Session as implemented, not a redesign; mechanism layer Relevance/CtxCache/Importance in concepts/context.md) |
+| Status | Finalized (this document is the authoritative description of the three-part Session as implemented, not a redesign; mechanism layer Relevance/CtxCache/Importance in concepts/context.md) |
 
-## 1. Definition (2026-11-27 user ruling: the three-part has always been these three parts; this document is authoritative)
+## 1. Definition (this document is authoritative)
 
 One logical intent/task is completed by a **three-part Session** (not a new design — the finalized implementation of the existing three parts):
 
@@ -81,9 +81,9 @@ Intent input
 ## 4. Part 2 · Pre-update execution
 
 - **repeated communication/ask inquiries within the session** (chat surface, can ask a human directly — separate track from headless inquiries, agent.md);
-- **answer first, then change (2026-11-29 user ruling: "every inquiry went unanswered; it changed documents directly without a PLAN")**: the session must **first answer the user's question** (read-only tool query + plain-language reply), and only after there is a PLAN (which documents to change and why) and the user confirms may it produce a draft — no wording that allows changing documents without answering or without a PLAN;
+- **answer first, then change**: the session must **first answer the user's question** (read-only tool query + plain-language reply), and only after there is a PLAN (which documents to change and why) and the user confirms may it produce a draft — no wording that allows changing documents without answering or without a PLAN;
 - the only form of execution: **land what needs doing as a document pre-update (draft)** — the `POST /v1/design-docs/draft` pipeline (already implemented); never directly change authoritative documents;
-- **draft visible + editable + Chinese summary (2026-11-29 user ruling: "I want to see the draft [summarize what the LLM changed. remember the prompt has Huaxia]. I still want to edit it")**:
+- **draft visible + editable + Chinese summary**:
   1. **the draft diff must be visible in the session/document surface** — which documents changed, each change inspectable;
   2. **each draft carries an LLM Chinese-language summary** (prompt in Chinese/Huaxia context — the summary speaks plainly: what changed, why, what it affects), not a bare diff thrown at the user;
   3. **the user may continue editing the draft** (a draft is a working copy, not a final version — edit then apply); the editor surface already supports a draft working-copy dual view, and the session-surface entry is aligned;
@@ -102,12 +102,12 @@ Intent input
 
 **Then update those attributes automatically by default** (write metadatainfo sidecars + index projections, without human review).
 
-**Automatic but not invisible (2026-11-29 user ruling: "content is not human-reviewed. But humans can see it")**: attribute-class reconciliation **exempt from human review** but **must be visible** — each automatic reconciliation writes an attribute-change ledger entry (which document, which attributes, before→after, triggered by which apply), inspectable in the console attribute-reconciliation ledger; if a human sees a wrong change they can manually change it back (attributes are reversible), but no per-item approval is needed.
+**Automatic but not invisible**: attribute-class reconciliation **exempt from human review** but **must be visible** — each automatic reconciliation writes an attribute-change ledger entry (which document, which attributes, before→after, triggered by which apply), inspectable in the console attribute-reconciliation ledger; if a human sees a wrong change they can manually change it back (attributes are reversible), but no per-item approval is needed.
 
 **Gate-narrowing ruling (modification to the old part 3)**:
 | Output | Old rule | New rule |
 |---|---|---|
-| Attribute class (ref/tag/importance/metainfo) | effective only after Judge Agent arbitration | **automatically updated by default** (user ruling) |
+| Attribute class (ref/tag/importance/metainfo) | effective only after Judge Agent arbitration | **automatically updated by default** |
 | Cache supplementation (TagCtxShard attribution pruning) | Judge arbitration | automatic with attribute reconciliation (cache = derived, discardable and rebuildable, inherently risk-free) |
 | Content-level Proposal | Judge + dedup | unchanged: dedup + human-review gate retained (content is not an attribute) |
 
@@ -121,7 +121,7 @@ Intent input
 ## 7. Relationships with other concepts
 
 - **Agent (two forms)**: the session hosts a chat agent (the human interaction surface); execution goes to workflow headless agent nodes — this design thoroughly implements the two-form ruling;
-- **Workflow service node (2026-11-27 session ruling: "the agent of a builtin service can be solved with a session")**: the execution carrier of an in-service agent = **the same session mechanism layer as this document** (workflow.md §1.3) — a run lands at a unit = service node → the engine opens an execution session for the service's agent (`ServiceDesc.instances.agentRefs`), injecting `contextPassing` (previous-round judgment conclusions/plan and diff/acceptance findings/approval records) as **first-round input**, the run suspends at that node waiting for the session heartbeat to terminate → continues down the table with `history.sessionId` backfilled with the real session anchor. Relationship to the three-part: the three-part is the "human-and-document" session form (part 2 only produces drafts), while a service execution session is the "engine-and-system" session form (tool surface = that system's ops, output = op execution results) — the mechanism layer (background assembly / CtxCache / reconciliation) is shared, and the part-2 iron rule "sessions have no commands" does not apply to it (it is an executor, not a consultation surface);
+- **Workflow service node**: the execution carrier of an in-service agent = **the same session mechanism layer as this document** (workflow.md §1.3) — a run lands at a unit = service node → the engine opens an execution session for the service's agent (`ServiceDesc.instances.agentRefs`), injecting `contextPassing` (previous-round judgment conclusions/plan and diff/acceptance findings/approval records) as **first-round input**, the run suspends at that node waiting for the session heartbeat to terminate → continues down the table with `history.sessionId` backfilled with the real session anchor. Relationship to the three-part: the three-part is the "human-and-document" session form (part 2 only produces drafts), while a service execution session is the "engine-and-system" session form (tool surface = that system's ops, output = op execution results) — the mechanism layer (background assembly / CtxCache / reconciliation) is shared, and the part-2 iron rule "sessions have no commands" does not apply to it (it is an executor, not a consultation surface);
 - **Workflow**: session pre-update apply → DocApplied → workflow engine (developer-loop trunk or default-task) takes over execution;
 - **developer_system**: the path for part-1 ⑦ repository discovery (ServiceInstance impl/docs reference chain);
 - **Draft pipeline**: the only output channel of part 2 (design-docs/draft→apply);
