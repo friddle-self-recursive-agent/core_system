@@ -488,9 +488,9 @@ spec:
       - {ruleId: R-UX-3, mode: agent, agent: service-agent, severity: error}   # 示例：界面黑话/用户视角由 agent 语义验证
     taskScheduler:                  # 多任务并发调度（concepts/task-scheduler.md；无关任务并发、相关任务串行；可调）
       enabled: true
-      maxConcurrent: 4              # 全局并发上限（可调）
-      perService: 2                 # 同服务并发上限
-      perRepo: 1                    # 同仓默认串行（worktree/合并安全；可调）
+      maxConcurrent: 10             # 全局并发上限（可调）——2026-11-29 一波 6 并发：10 留出队列余量
+      perService: 6                 # 同服务并发上限——6 条 developer 子链可并行
+      perRepo: 6                    # 同仓并发（worktree/合并安全；可调）——6 worktree 并行，冲突仍走 serialize-overlap + Apply 闸
       strategy: independent-first
       conflictPolicy: serialize-overlap   # dependsOn 交叠 / touches 交叠 / exclusive 同值 → 串行/阻塞
       applyConflictGate: "ask(pause-first|abort-current)"   # 两个并发任务在 Apply 关口冲突拦截：第一个任务 Apply 后，第二个任务判断有无实质冲突；有冲突直接询问暂停第一个任务(pause-first)还是放弃当前任务(abort-current)
