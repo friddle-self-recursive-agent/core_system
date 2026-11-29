@@ -45,11 +45,23 @@
 Builtin 只是起源标记（core_system 自带开发，concepts/builtin.md v0.5），**不携带任何必带文档要求**；builtin 起源的对象同样适用上述两层。
 
 
-## 4. 全局对象文档（非 DocType，结构即 YAML）
+## 4. 类别与保留策略（R-DOC-11）
 
-Agent / ConnectorOps / WorkService / Ref / Role / Group / Workflow / Scheme 的对象定义就是文档本身（结构化 YAML，见各概念文档 §3），不走散文 DocType。
+类别按类型固定、注册在 DocType；温度按状态动态（[concepts/docs.md](../concepts/docs.md)）。本表是首批类型的归类；机读落点按 `aspect: docs` 分册（路径形态见 [concepts/scheme.md](../concepts/scheme.md)，随落地步骤①创建），**不得在 Go 代码中写死**。
 
-## 5. 原稿 → 本表 对照
+| 类别 | 导出 | 保留策略 | 类型 |
+|---|---|---|---|
+| **D** declared（持久/声明） | `exportDefault: true`（release 节点导出 git） | 无 `retention`，永不冷化；删除走 Apply + 人审 | Goal / Desc / Rule / WorkflowDesign / Metrics / DataDesign / DataMetrics / Auth / DeployDesign / CodeDesign / StateModel / Finance；**ImplDoc / VerifyDoc**（Agent 撰写但属持久实现设计，参与 R-DOC-9 追踪）；全局对象 YAML（Agent / Workflow / Role / Group / WorkService / ConnectorOps / Scheme） |
+| **R** runtime（运行时/可重建） | `exportDefault: false` | `retention.after: terminal` + `idle`；两路清理 | Ref（TTL + 运行时随手入册，`delete`）；中间产物 BugDoc / 可行性表（验证 OK 即 `delete`，R-DOC-10）；审计价值产物 DriftReport / PlanDoc / SessionLog / Proposal / Memory（`archive` 冷存） |
+| **A** audit（审计账本） | 不导出 | 只增不删；到期冷存，查询面照常可见 | `event_log` / `apply_log` / `cleanup_log` / 属性回整账（表族，非 DocType；保留期 30d / critical 1y 见 event.md 规则 4） |
+
+判据：回答"系统该是什么/怎么实现"= D；回答"系统刚才发生了什么/算出了什么"= R；回答"谁在何时做过什么"= A。Ref 形状是声明对象、生命周期是运行时（TTL + 随手入册），按 R 管。
+
+## 5. 全局对象文档（非 DocType，结构即 YAML）
+
+Agent / ConnectorOps / WorkService / Ref / Role / Group / Workflow / Scheme 的对象定义就是文档本身（结构化 YAML，见各概念文档 §3），不走散文 DocType。其中 Ref 虽住 global/，生命周期按 R 类管（TTL + 运行时随手入册，见 §4）。
+
+## 6. 原稿 → 本表 对照
 
 | 原稿类型 | 处置 | 依据 |
 |---|---|---|
