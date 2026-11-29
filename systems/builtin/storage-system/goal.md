@@ -8,7 +8,7 @@ ownerRefs: [{kind: ServiceDesc, name: builtin-storage-system}]
 
 ## intent
 
-本机目录存储（2026-11-27 裁定：builtin 无 NAS/OSS）：storage root 一个本机目录管全部——docs/（本地文件夹 git，文档权威副本）、files/（产物/大文件，digest）、snapshots/（ops DB 快照）、templates/（镜像取件）。可审计（配合 ops DB）；WorkServiceTemplate 声明的"镜像文件地址"默认指本地 templates/。
+本机目录存储（builtin 无 NAS/OSS）：storage root 一个本机目录管全部——docs/（本地文件夹 git，文档权威副本）、files/（产物/大文件，digest）、snapshots/（ops DB 快照）、templates/（镜像取件）。可审计（配合 ops DB）；WorkServiceTemplate 声明的"镜像文件地址"默认指本地 templates/。
 
 ## acceptance
 

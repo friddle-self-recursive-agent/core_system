@@ -25,7 +25,7 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 
 ## R-ENG-3 Connector 驱动仓库归属
 
-**代码承载的部署能力按小概念归 deploy-system 的 git 仓库**（2026-11-24 用户裁决，取代按来源分仓的旧口径）：
+**代码承载的部署能力按小概念归 deploy-system 的 git 仓库**：
 
 | 项 | 口径 |
 |---|---|
@@ -38,11 +38,9 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 - 依赖方向恒为：deploy-system 仓 → workservice 契约层（connectors 五方法接口），反向禁止。
 - 旧口径的"用法型/通用型"分类由本模型吸收：分仓判据=是否属于**部署能力代码**，不以跨部署复用性区分。
 - 存量仓（common_connector / 部署侧用法仓）按新命名逐步迁移（迁移期双轨；新代码一律 `connectops-*`）。
-- **宿主工具面贡献不算 connector 驱动**（E5b 归属裁决）：agent-comm 四 op 工具是 core_system_dsh_plugin 对 dsh 宿主 `ctx.tools.register` 的贡献——进程内通道、无独立通信栈，工具宿主=plugin 仓本体，不建新仓；声明集种子（ConnectorOps/WorkService 对象）是文档库数据，非代码。
+- **宿主工具面贡献不算 connector 驱动**（E5b 归属）：agent-comm 四 op 工具是 core_system_dsh_plugin 对 dsh 宿主 `ctx.tools.register` 的贡献——进程内通道、无独立通信栈，工具宿主=plugin 仓本体，不建新仓；声明集种子（ConnectorOps/WorkService 对象）是文档库数据，非代码。
 
-## R-ENG-4 Scheme 值修改 vs 触发代码改动的判定边界（2026-11-26 用户裁决）
-
-> 用户原话：「这里面我理解的。假如代码不需要改动的。只需要改动scheme的值和行为描述的。假如scheme值不支持或者shceme改动。那就必须触发相应代码改动了。所以我觉得逻辑很合理。scheme可以设计拆的更细更多方面。aspect: xxxx」。
+## R-ENG-4 Scheme 值修改 vs 触发代码改动的判定边界
 
 1. **只改已支持的 Scheme 值与行为描述 → 免改代码、声明即生效**：
    - 当用户或 Agent 编排新流程/调整系统行为时，若现有代码驱动与 `aspect` 契约已支持该能力，**只需修改 Scheme / TaskScheme 的值、参数组合或行为描述**；
@@ -51,7 +49,7 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
    - 当改动引入了现有代码不支持的枚举值/驱动 `op`/新参数，或修改/新增了某 `aspect` 的 Scheme 结构契约（`scheme 改动`）时，系统将其判定为 `execution=unbound / scheme-contract-changed`；
    - **必须自动触发对应的代码改动任务**（按 `aspect` 路由至 `core_system_workservice` 或 `connectops-<concept>` 仓库修改代码、build 生效并提交 git）。
 
-## R-ENG-5 多任务并发调度（2026-11-26 用户裁决）
+## R-ENG-5 多任务并发调度
 
 1. **无关才并发**：无依赖 + `touches` 写集不相交 + `exclusive` 不冲突，才允许同时开 agent；任一不满足=串行/blocked。
 2. **默认保守、可调**：`scheme.runtime.taskScheduler` 的 `maxConcurrent/perService/perRepo/leaseTtl` 可经 Apply 调整；单任务 `limits` 只收紧不放宽。
@@ -62,36 +60,30 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 
 判据：两个无依赖且写集不相交的任务并发 running；同 repo 默认串行；调整上限后生效且留痕；失败任务不拖垮无关任务；任务中心可见阻塞原因。
 
-## R-ENG-6 并发工作分支与 worktree 规约（2026-11-26 用户裁决）
-
-> 用户原话：「看看其他session 都移动到agent/xxx agent开头。不要放到根目录」。
+## R-ENG-6 并发工作分支与 worktree 规约
 
 1. **分支命名**：一切并发/agent 工作分支一律 `agent/<name>` 前缀（`agent/scheduler`、`agent/console`…）；不得裸用 `docs/*`、`feat/*` 等散名；`main` 只收合并结果（根目录=main 不留未合并工作）。
 2. **worktree 位置**：worktree 一律放项目根下的 `worktrees/<repo>/<branch-slug>`（如 `self-recursive-agent/worktrees/core_system_workservice/agent-scheduler`），**不放系统临时目录根（/tmp 等）与仓库工作树内**——临时目录会被清理、散放会与其他会话互撞。
 3. **生命周期**：合并进 main 后立即 `git worktree remove`；分支保留至确认无回滚需要再删；未合并的 worktree 不得强删。
 4. **判据（机读）**：`git worktree list` 每仓只剩主线；`git branch` 无 `docs/*|feat/*` 类散名；`worktrees/` 下每个子目录对应在册 agent 分支。
 
-## R-ENG-7 单文件行数硬上限（2026-11-26 用户裁决；2026-11-29 dist 不入库收紧）
+## R-ENG-7 单文件行数硬上限（dist 不入库）
 
 一切代码文件（`.go`/`.ts`/`.js`/`.jsx`/`.tsx`/`.css`/`.html`/`.sh`/`.py`/`.mjs`/`.cjs` 等一切代码与标记语言）**不允许超过 800 行**（含注释与空行）。
 
 1. **超限必须拆分**：Go 按职责拆文件/子包；TS/JS 按模块/屏拆；CSS 按组件域拆。拆分原则=**单一职责、命名可寻址、不改行为**（重构零语义变化）。
-2. **构建产物不入库（2026-11-29 用户裁决「dist 豁免就不要提交到代码仓库了」）**：`dist/` 等构建产物**不再豁免而是禁止入库**——tracked dist 文件=违规；产物本地构建（`npm run build`）或 env 指路（如 `CORE_CONSOLE_WEB_DIST`）供运行面解析；`.gitignore` 必须含 `dist/` 词形。
+2. **构建产物不入库**：`dist/` 等构建产物**不再豁免而是禁止入库**——tracked dist 文件=违规；产物本地构建（`npm run build`）或 env 指路（如 `CORE_CONSOLE_WEB_DIST`）供运行面解析；`.gitignore` 必须含 `dist/` 词形。
 3. **checker**：[lint/max-file-lines.sh](../lint/max-file-lines.sh)（type=lint，机械可判）：`git ls-files` 遍历 tracked 代码文件，awk 数行，>800 即红并输出文件名与行数；tracked `dist/` 构建产物=违规红行；豁免仅剩 lockfile 词形（`*.lock`、`pnpm-lock.yaml`、`package-lock.json`、`go.sum`）。
 4. **判据（机读）**：① lint 脚本 exit 0；② 超限文件清单与 tracked dist 清单均为空；③ 新增文件默认受检（受检集合=git ls-files，无需登记）；④ 豁免仅限 lockfile（dist 已从豁免转为禁入）。
 
-## R-ENG-8 临时/验证文件规约（2026-11-26 用户裁决）
-
-> 用户原话：「记得临时文件，验证文件。gitignore记得不提交。默认在仓库内也放到tmp下」。
+## R-ENG-8 临时/验证文件规约
 
 1. **位置**：一切临时文件与验证产物（截图、探针脚本、一次性 fixture、构建旁产物）默认放**仓库内 `tmp/` 目录**——不放仓库根、不放系统 /tmp（会被清理且跨会话互撞，理由同 R-ENG-6 worktree 规约）。
 2. **永不入库**：`tmp/` 与常见临时产物词形（根级 `*.jpeg`/`*.png` 等）必须进 `.gitignore`；验证截图等验收证据若需长期留存，改放 `acceptance/<主题>/` 走正式文档入库（instance 仓分层例外），不冒充临时文件。
 3. **checker**：mode=agent——agent 侧自查：产生临时文件即落 `tmp/`；`git status` 出现根级临时词形即移入；提交前 `git status --short` 零意外 untracked。
 4. **判据（机读）**：① 各仓 `.gitignore` 含 `tmp/`；② `git status --short` 无根级截图/临时产物；③ 临时文件唯一合法仓库内位置=`tmp/`。
 
-## R-ENG-9 数据零编造（2026-11-28 用户裁决）
-
-> 用户原话：「显示不需要展示不编造。默认就是不编造数据。这是规则。数据不要编造。」
+## R-ENG-9 数据零编造
 
 **默认就是不编造数据**——一切展示/投影/统计/报告/产物面，缺省=只呈现真实存在的数据；没有数据就诚实显示没有。
 
@@ -104,7 +96,7 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 终态制：本文档只展示最终结果，变更历史只在 git 历史（[rule.md](rule.md)）。
 
 
-## R-ENG-10 实现对账六判据（2026-11-29 用户裁决）
+## R-ENG-10 实现对账六判据
 
 文档↔实现交叉对账与文档更新审批的**判定规则**，六项逐项过（尤其文档更新审批时）：
 

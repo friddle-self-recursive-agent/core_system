@@ -23,7 +23,7 @@ glossary: ../GLOSSARY.md
 | Form | an **independent system**: with its own repo `friddle-self-recursive-agent/common_bussiness_system`, running independently (not packaged with core's Go binary), managed by deploy-system via a standard import format |
 | Scope | a commercial-system abstraction layer + a business-management layer (importing and managing other business systems) |
 | Authoritative document | **this repo (core_design) keeps only a concept page; design authority = the common_bussiness_system repo** (the full requirements/knowledge/rules/workflows/specs evolve there) |
-| Status | Finalized (terminal-state convention, rule/rule.md; **2026-11-27 user ruling: business-system is not a "layer" inside core_system — it is already an independent system and is not inside core_system**; the old "constraint layer/instance inheritance" framework is void) |
+| Status | Finalized (terminal-state convention, rule/rule.md; **business-system is not a "layer" inside core_system — it is already an independent system and is not inside core_system**; the old "constraint layer/instance inheritance" framework is void) |
 
 ## 1. Definition
 

@@ -1,6 +1,6 @@
 # 标准 Service 设计使用规范（template —— 建新系统时复制本模板起步）
 
-> 依据：concepts/servicedesc.md（ServiceDesc=意图全集，What/Why/约束，绝不回答 How）、doctypes/README.md（DocType 强制级别）、systems/builtin/*（自举样板）、2026-11-28 ServiceDesc spec 裁决（permissionRole/ops 作业面）。
+> 依据：concepts/servicedesc.md（ServiceDesc=意图全集，What/Why/约束，绝不回答 How）、doctypes/README.md（DocType 强制级别）、systems/builtin/*（自举样板）、ServiceDesc spec 口径（permissionRole/ops 作业面）。
 > 落位：新系统=独立目录 `systems/<name>/`（一个目录=一个 ServiceDesc）+ 本仓 or 独立仓（业务系统按 common_bussiness_system 的 system-import 标准格式接入）。
 
 ## 0. 什么时候建 Service（vs 只写 Workflow）
@@ -49,7 +49,7 @@ spec:
   connectors: [dsh, gitfs]          # 本系统 connectors（builtin 最小集；用法型驱动不进 builtin）
   interfaces:                       # optional：本系统提供的契约面（provides）
     - {interface: <contract>, version: v1, impl: builtin|ops}
-  provides:                         # optional（2026-11-28 spec 裁决）：能力声明
+  provides:                         # optional：能力声明
     - {interface: <contract>, version: v1, impl: builtin|ops}   # impl=builtin 进程内直调 | ops 外部接入
     - {ops: <ops-name>, provider: <provider>, workflow: simple-shot, note: "<一句话>"}
   permissionRole:                   # optional：执行单元作业面权限（P7 权限随文档授予）
@@ -92,7 +92,7 @@ desc.md 同构（`docType: Desc`，`## overview` + `## boundaries`——boundari
 4. **acceptance 必须可验证**：Goal.acceptance 就是 Verifying 相位的判据来源——写了"系统应该稳定"这种不可验证句=打回；
 5. **权限随文档授予**：`permissionRole` 绑 Role 文档（`Role.permissions` 以 `{scope, actions}` 条目声明），系统文档同步标注；
 6. **一个 Service 一个 Agent**：instances[].agentRefs 挂负责 agent；service 内部 agent 执行载体=session（引擎为它开会话，contextPassing 传入上一轮上下文）；
-7. **作业内容声明在 ops**（2026-11-28 spec 裁决）：workflow unit=service 节点只声明 service+op，作业内容=ops[].job——develop=拉代码/分支/编辑/build/提交、deploy=部署/重启；
+7. **作业内容声明在 ops**：workflow unit=service 节点只声明 service+op，作业内容=ops[].job——develop=拉代码/分支/编辑/build/提交、deploy=部署/重启；
 8. **分组不构成层级**：`metadata.serviceGroup` 是纯展示分组属性（不进 spec、不触发 reconcile、不参与路由）；
 9. **generation 追赶**：spec 变更 `metadata.generation`+1，Instance `status.observedGeneration` 追它——收敛进度一眼可见；
 10. **数据零编造**（R-ENG-9）：一切投影/统计只呈现真实账目源，空态诚实显示。

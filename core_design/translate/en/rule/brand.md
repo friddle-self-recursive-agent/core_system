@@ -11,7 +11,7 @@ non_authoritative_notice: >-
 glossary: ../GLOSSARY.md
 ---
 
-# Fio — brand name and object name (2026-11-29 user ruling)
+# Fio — brand name and object name
 
 > **Non-authoritative translation** of
 > [brand.md](../../../../rule/brand.md). Terms follow

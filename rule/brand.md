@@ -1,4 +1,4 @@
-# Fio — 品牌名与对象名（2026-11-29 用户裁决）
+# Fio — 品牌名与对象名
 
 > **Fio** 是 friddle-self-recursive-agent 体系的品牌名，也是体系内系统 agent 对象的标准名。
 

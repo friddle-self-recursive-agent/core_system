@@ -20,11 +20,11 @@ glossary: ../GLOSSARY.md
 | Item | Value |
 |---|---|
 | Kubernetes analogy | a "tenant domain" above Namespace: a **top-level domain** (`core`/`business`/`shared`) orthogonal to the four-level builtin/global/system/instance scope |
-| Form | a concept ruling (this document) + registration in `core/scheme.yaml` + business semantics in the CBS repo's `docs/concerns.md` / `specs/scope-domains.md` |
+| Form | a concept rule (this document) + registration in `core/scheme.yaml` + business semantics in the CBS repo's `docs/concerns.md` / `specs/scope-domains.md` |
 | Scope | core_system (mechanism/contract authority); the CBS repo (business-semantics authority, pointing back here) |
-| Status | Finalized (the 2026-11-29 ruling sequence: Concern → scope-service → domain isolation → soft-isolation session) |
+| Status | Finalized (Concern → scope-service → domain isolation → soft-isolation session) |
 
-> This document is the **single authority** for a set of 2026-11-29 rulings. scope.md / session.md / workflow.md / servicedesc.md / interface.md / cli.md keep only pointers and do not copy the body.
+> This document is the **single authority** for the scope domain. scope.md / session.md / workflow.md / servicedesc.md / interface.md / cli.md keep only pointers and do not copy the body.
 
 ## 1. Why this layer exists
 
@@ -74,7 +74,7 @@ spec:
 
 **Hierarchy**: `builtin-default` (core factory, with immutableNodes untouched) → `business-template` (a scope-service's `defaultWorkflows`, carried on import) → `instance` (a fork copy, changing only binding values/approval tiers). core only recognizes the default implementation + the contract.
 
-**Concern**: a business-worded declaration of Monitor+AgentRun, **declared only, not executed**. The detailed schema is in the CBS repo's `docs/concerns.md`; the compilation mapping: `target`→WorkService.data, `watch+condition`→Metrics/DataMetrics thresholds→a `MetricThreshold` event, `action`→Event dispatch / a three-part draft / a Workflow (in the core-system-developer-loop entry form). `gate` defaults to human, and `brakes` reuse the Workflow mandatory defaults. **Aligning gate/brakes tiers with the CBS five gates is a deferred item (2026-11-29 ruling: not done for now)**.
+**Concern**: a business-worded declaration of Monitor+AgentRun, **declared only, not executed**. The detailed schema is in the CBS repo's `docs/concerns.md`; the compilation mapping: `target`→WorkService.data, `watch+condition`→Metrics/DataMetrics thresholds→a `MetricThreshold` event, `action`→Event dispatch / a three-part draft / a Workflow (in the core-system-developer-loop entry form). `gate` defaults to human, and `brakes` reuse the Workflow mandatory defaults. **Aligning gate/brakes tiers with the CBS five gates is a deferred item**.
 
 **No BusinessMetrics**: Metrics already appliesTo ServiceDesc (a business system is also a ServiceDesc), so business metrics = Metrics@business scope; creating another type would be a dual source.
 

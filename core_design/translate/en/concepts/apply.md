@@ -52,7 +52,7 @@ Prerequisite: changes made/reviewed on the Agent's behalf first enter the draft 
 Flow: take the diff between draft and current → permission-system admission → document-level comparison (whole document)
   → no diff: no-op (prompt that apply is unnecessary, no event)
   → diff: optimistic-lock commit (Revision) → generation+1 (if spec changed) → DocApplied Event (always emitted)
-Conflict (two concurrent tasks conflicted, intercepted at the Apply gate, 2026-11-26 user ruling):
+Conflict (two concurrent tasks conflicted, intercepted at the Apply gate):
   → after the first task Applies (resourceVersion advanced, or the first related task still running/verifying), the second task cannot pass the Apply gate (409 Conflict)
   → the second task first decides whether its changes/write set materially conflict with the first:
     ├─ no conflict (non-overlapping edit locations and semantically compatible) → re-read the new baseline, merge, then Apply
@@ -80,7 +80,7 @@ The interface is permanent; semantics evolve with Scheme. **Ownership granularit
 4. cross-system proposals default to the other party's **pending-review area**; timeout/reminders are not this system's mechanism — Notification announcement suffices.
 5. Write-permission separation between Status and Spec is unchanged (P2/P6).
 6. **the draft cache is the home of editing**: all Spec/intent-class changes made/reviewed on the Agent's behalf first enter the draft, never edit the effective document in place (the runtime form of P6); drafts are inspectable/discardable and cleared after apply; a draft is not on the document plane (no Revision/events; it only counts at the moment of persistence).
-7. **concurrent conflicting tasks are intercepted at the Apply gate and directly ask "pause the first or abort the current task" (2026-11-26 user ruling)**: two conflicting concurrent tasks are blocked at the `Apply` gate by the optimistic-lock `resourceVersion` / write-set ownership (guaranteeing eventual consistency). After the first task Applies, the second judges at the gate whether a material conflict exists: if so, **blind overwrite or looping step-on-each-other is forbidden**; it must directly raise an inquiry (`pause-first` to pause the first task vs `abort-current` to abandon the current second task), arbitrated by a superior Agent or human.
+7. **concurrent conflicting tasks are intercepted at the Apply gate and directly ask "pause the first or abort the current task" **: two conflicting concurrent tasks are blocked at the `Apply` gate by the optimistic-lock `resourceVersion` / write-set ownership (guaranteeing eventual consistency). After the first task Applies, the second judges at the gate whether a material conflict exists: if so, **blind overwrite or looping step-on-each-other is forbidden**; it must directly raise an inquiry (`pause-first` to pause the first task vs `abort-current` to abandon the current second task), arbitrated by a superior Agent or human.
 - Terminal-state convention: this document shows only final results; change history lives only in git ([rule.md](../rule/rule.md)).
 
 ## 7. Feasibility analysis

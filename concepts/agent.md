@@ -13,12 +13,12 @@ Agent 是干活的最小自治单元：领任务 → 按需加载文档 → 分�
 
 **默认实现**：Agent = 现有 agent + 程序中调用 LLM 来处理，模拟实现需求功能。默认运行时是 **DSH**——系统把自己做到 DSH 里：每个 Agent 就是一个 dsh 进程会话。**派发子 agent 时，子 agent 是机器 instance 级的独立进程（不是运行时内部的 subagent）**——不共享进程状态、不省内存（明确接受资源开销，换取隔离与直控）。**子 agent 的运行时不限于 dsh**：自写 agent、opencode 等任何 agent 运行时都可以——用什么运行时、什么工具、什么通道账号，一律在其引用的 **ConnectorOps 中描述或调用**（connector.md：Agent 引用 ops，ops 声明环境与工具；spawn 子 agent 本身也是一次 ConnectorOps 调用，与调外部工具同一语义）。简单任务派发走 simple-shot Workflow。
 
-**两类形态（2026-11-27 用户裁决）：对话 agent 与后台执行（headless）agent，内置都用 DSH 实现**：
+**两类形态：对话 agent 与后台执行（headless）agent，内置都用 DSH 实现**：
 
 - **对话 agent**：与人对话的交互面——dsh 会话挂人（控制台对话面），多轮问答、可直接在会话内问人（挂起等人回话）；
 - **后台执行 agent（headless）**：无人值守执行体——loop 自循环、Task 派发、Workflow run 的落地执行都由它承担（宿主 core-headless 拉起的 dsh 进程）；
-- **两者的模式与询问不一致**：headless 没有在场的人——对话 agent「会话内直接问人」的词形在 headless 不成立（无人回话=死等）；headless 的询问一律走**两个默认工具**：**通知**（该让人知道的事送达，Notification 面）与**审批**（`ApprovalNeeded` 提升→`AwaitingApproval` 挂起→role 持有者批）——两工具**默认加入 headless agent 的 tools**（与「默认 Skill」同一 builtin 注入位）；headless 会话的对话过程**可观测**（2026-11-29 用户裁决「run能看到session的对话和行为过程」）：run 卡与 session 视图下钻可见 headless 会话的多轮对话与工具调用行为（实现=前端 `headless_chat.js` 复用 `chat.js` 渲染管线，数据源=transcript/会话读面），headless 会话内**反复 ask 问人**的词形经通知/审批两工具落人面，不是死等；
-- **默认 Workflow 只可能是后台执行（headless）agent**：Workflow run 不落对话 agent（§4；workflow.md §5）；**边界（2026-11-27 session 裁决「builtin 的 service 的 agent 可以用 session 来解决。突破下限制」）**：拒绑 chat / headless 词形只约束 workflow **直接挂载**的 agent 节点（引擎派发校验 `spec.mode` 的对象面）——service 节点的内部 agent 挂 `ServiceDesc.instances.agentRefs`（ServiceDesc 文档面，非 workflow spec 直挂），由 service 以 **session** 驱动执行（workflow.md §1.3）：session 是完整执行形态（多轮/工具/三段式机制层），其「询问」仍走 headless 双默认工具（通知+审批）——形态突破的是「workflow 直挂」限制，不是询问词形分轨；
+- **两者的模式与询问不一致**：headless 没有在场的人——对话 agent「会话内直接问人」的词形在 headless 不成立（无人回话=死等）；headless 的询问一律走**两个默认工具**：**通知**（该让人知道的事送达，Notification 面）与**审批**（`ApprovalNeeded` 提升→`AwaitingApproval` 挂起→role 持有者批）——两工具**默认加入 headless agent 的 tools**（与「默认 Skill」同一 builtin 注入位）；headless 会话的对话过程**可观测**：run 卡与 session 视图下钻可见 headless 会话的多轮对话与工具调用行为（实现=前端 `headless_chat.js` 复用 `chat.js` 渲染管线，数据源=transcript/会话读面），headless 会话内**反复 ask 问人**的词形经通知/审批两工具落人面，不是死等；
+- **默认 Workflow 只可能是后台执行（headless）agent**：Workflow run 不落对话 agent（§4；workflow.md §5）；**边界（service 内部 agent 用 session 执行）**：拒绑 chat / headless 词形只约束 workflow **直接挂载**的 agent 节点（引擎派发校验 `spec.mode` 的对象面）——service 节点的内部 agent 挂 `ServiceDesc.instances.agentRefs`（ServiceDesc 文档面，非 workflow spec 直挂），由 service 以 **session** 驱动执行（workflow.md §1.3）：session 是完整执行形态（多轮/工具/三段式机制层），其「询问」仍走 headless 双默认工具（通知+审批）——形态突破的是「workflow 直挂」限制，不是询问词形分轨；
 - 与既有「两类」（builtinRoot/ServiceAgent）正交：那是 scope 分类，这是执行形态分类——每个 scope 类都可落 chat 或 headless 形态。
 
 **三段式 Session 与上下文按需装配（R-CTX-4，2026-11-27 落地定稿——权威见 [session.md](session.md)）**：一个逻辑意图/任务由**三段式 Session** 完成：**第一段·背景装配**（LLM 描述命令→tag 分析先查 CtxCache→三路注入（工具使用/service 描述及 tag/global index 及 tag）→builtin RAG→类似 session→developer_system 定位仓库→层层整理→背景 ≤5k 字逐块溯源可点击）；**第二段·预更新执行**（反复 ask 询问；**会话没有命令**——能做的永远是文档预更新 draft，**命令都到 workflow 的 agent 节点执行的 agent**（headless，§1 两类形态）；用户 apply 后进第三段）；**第三段·属性回整**（apply 触发：LLM 判断哪些文档的 ref/tag/重要程度/metainfo 要改，**默认自动更新**——Judge 闸收窄为只闸内容类 Proposal）。机制层（Relevance 0-100/CtxCache/Importance 防刷分/KV 前缀稳定）不变，见 concepts/context.md。
@@ -32,7 +32,7 @@ Agent 是干活的最小自治单元：领任务 → 按需加载文档 → 分�
 
 **默认 Skill（系统文档与上下文查询）**：agent 被调用（root/上游派任务）时，默认把"查本系统与上下文"作为 skill 喂给它（第一段预插底座）——一组命令式工具（`context.find / pack / expand`、按 scope/name/DocType 取文档、读 Status/最近事件/近期相关 Session），agent 靠调用命令获取上下文，不靠记忆猜。该 skill 属 builtin 基础循环调用代码（concepts/builtin.md），随代码自带、自动生效。
 
-**global 只读工具注入与形态分界（2026-11-29 用户裁决「会话只有不停的read只读。不能修改系统」）**：对话 agent（chat）的工具面=**global 只读工具集**——查 ServiceDesc/Interface 货架（每个系统提供什么能力、能做什么）、context 检索、读 Status/事件/run——**零写零执行**；执行类能力（git clone、构建、改代码、外部写）**只**属于 workflow 的 headless agent 节点。分界由 profile 权限档机械强制（chat profile 无执行权限档位），不是提示词约定。用户在会话问「service 能做什么」→ 只读查货架作答；要执行 → 落 draft → apply → workflow 派发。
+**global 只读工具注入与形态分界**：对话 agent（chat）的工具面=**global 只读工具集**——查 ServiceDesc/Interface 货架（每个系统提供什么能力、能做什么）、context 检索、读 Status/事件/run——**零写零执行**；执行类能力（git clone、构建、改代码、外部写）**只**属于 workflow 的 headless agent 节点。分界由 profile 权限档机械强制（chat profile 无执行权限档位），不是提示词约定。用户在会话问「service 能做什么」→ 只读查货架作答；要执行 → 落 draft → apply → workflow 派发。
 
 **检索（Tag 核心 + 0–100 全局相关性公式）**：Session/Doc/TaskScheme 更新时自动维护 `tags[]`、`tagRelevance (0-100)`、`importance (0-100)`、可选 `humanScore (0-100)` 与 `digest`（导出侧车见 R-DOC-6）。检索与排序统一走全局相关性公式 `Relevance(A, B) ∈ [0, 100]`（非对称 Tag 覆盖率 + 亲和传播 + BM25 + 作用域先验），分页按需拉取，不导入全量。
 
@@ -64,7 +64,7 @@ metadata:
  spec:
  runtime: dsh # rootAgent 默认=dsh 的 plugin；子 agent 看实现：可自写 go agent、直接调 opencode、或继续 dsh（经 ConnectorOps 描述）
  mode: headless # chat（与人对话）| headless（后台执行，缺省）——询问词形随 mode 分轨：chat 可会话内直接问人；headless 只走默认工具 通知+审批（默认 tools 注入）；默认 workflow 拒绑 chat agent
- subject: {user: builtin-user} # 执行主体身份 bind（2026-11-27 用户裁决：默认 agent 节点 bind 都 bind 内置的这个用户——user-system.md builtin 单用户+token 授权；缺省恒 builtin-user，ldap/sso 阶段才显式覆写）
+ subject: {user: builtin-user} # 执行主体身份 bind（默认 agent 节点 bind 都 bind 内置的这个用户——user-system.md builtin 单用户+token 授权；缺省恒 builtin-user，ldap/sso 阶段才显式覆写）
  autoLevel: auto # AUTOLEVEL：ask | auto | all（§3.1）
  connectorOps: # 默认挂 ConnectorOps（不是 Provider 类型）
  - {ops: onedev-ci, as: onedev} # 子 agent 用什么在这里描述（ops 声明工具与环境）
@@ -107,13 +107,13 @@ status: # 由 Workflow 引擎回写
 
 `all` 永远需要显式声明 + 权限系统 放行（P8：模型越强，级别可上调，机制不变）。
 
-**权限双态缺省（2026-11-27 用户裁决，permission.md 规则 6）**：权限默认不需要控制——**所有权限直接给**（日常动作零审批摩擦，AUTOLEVEL 不再逐条拦默认态）；唯一强制闸=**显式越权请求默认弹窗授权**：工具调用声明升级权限级别（如 `sandbox_permissions: danger-full-access`）并附 `justification` 时，必走 ApprovalNeeded→控制台**授权弹窗**（人批放行/拒则记录），内建默认不依赖配置。
+**权限双态缺省（permission.md 规则 6）**：权限默认不需要控制——**所有权限直接给**（日常动作零审批摩擦，AUTOLEVEL 不再逐条拦默认态）；唯一强制闸=**显式越权请求默认弹窗授权**：工具调用声明升级权限级别（如 `sandbox_permissions: danger-full-access`）并附 `justification` 时，必走 ApprovalNeeded→控制台**授权弹窗**（人批放行/拒则记录），内建默认不依赖配置。
 
 ## 4. 生命周期（= Workflow `default-task`）
 
 任务态机即 builtin Workflow（concepts/workflow.md §1），Agent 不自定义态机，只引用：
 
-**执行载体=后台执行（headless）agent（2026-11-27 用户裁决）**：default-task 与一切 Workflow run 只落 `mode: headless` 的 agent；对话 agent（chat）不承载 Workflow——它是人的交互面。run 内的「问人」由 headless 默认工具承接：通知=Notification 送达面；审批=`AwaitingApproval` 闸锚挂起→role 持有者批（workflow.md 规则 13）。引擎派发时校验 `spec.mode`，默认 workflow 拒绑 chat agent。
+**执行载体=后台执行（headless）agent**：default-task 与一切 Workflow run 只落 `mode: headless` 的 agent；对话 agent（chat）不承载 Workflow——它是人的交互面。run 内的「问人」由 headless 默认工具承接：通知=Notification 送达面；审批=`AwaitingApproval` 闸锚挂起→role 持有者批（workflow.md 规则 13）。引擎派发时校验 `spec.mode`，默认 workflow 拒绑 chat agent。
 
 ```
 Idle → (派发) Analyzing → Planning → [权限系统命中→AwaitingApproval→人批/驳回]
@@ -140,7 +140,7 @@ Idle → (派发) Analyzing → Planning → [权限系统命中→AwaitingAppro
 6. AUTOLEVEL 变更走 Apply+权限系统（提权动作）；`all` 需显式授权。
 7. builtinRoot 不可删（硬规则不变）。
 8. **Agent 处理 Event 的 `scope` 范围强制约束（event.md 规则 19）**：每个 Agent 必须通过 `spec.eventScopes` 明确其允许处理的事件 `scope` 范围（ServiceAgent 缺省锁定为其所属 `systems/<s>` 及 `systems/<s>/instances/*`，子 Agent `eventScopes` 必须 $\subseteq$ ParentAgent 的 `eventScopes`；仅 `builtinRoot` 可持 `["*"]`）；派发路由与拉取消费双侧强制校验 `event.metadata.scope ∈ agent.spec.eventScopes`，严禁跨 scope 越界消费事件，且第一段侦察拉取「近期关联事件」时默认只检索本 Agent `eventScopes` 内的非隐藏事件（自动过滤 `Heartbeat` 等 `visibility: default-hidden` 的底层事件）。
-9. **进程与会话活性靠 `Heartbeat`（`pingheart`）盯着恢复，本层级不考虑高可用（2026-11-26 用户裁决）**：本层级明确不设计多副本高可用（Non-HA）或复杂级联进程租约；Agent 与机器级子 Agent 活性统一由 `Heartbeat`（`pingheart`）看门狗盯着恢复——失活触发 `SessionStalled` / `HeartbeatLost` 自愈链（先注入「继续」唤醒 → 诊断重启/重派 → 上报）。
+9. **进程与会话活性靠 `Heartbeat`（`pingheart`）盯着恢复，本层级不考虑高可用**：本层级明确不设计多副本高可用（Non-HA）或复杂级联进程租约；Agent 与机器级子 Agent 活性统一由 `Heartbeat`（`pingheart`）看门狗盯着恢复——失活触发 `SessionStalled` / `HeartbeatLost` 自愈链（先注入「继续」唤醒 → 诊断重启/重派 → 上报）。
 - 终态制：本文档只展示最终结果，变更历史只在 git 历史（[rule.md](../rule/rule.md)）。
 
 ## 7. 可行性分析

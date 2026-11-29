@@ -103,7 +103,7 @@ status:
 5. **capabilities 词表归 Scheme 管**：global 一套内置词表（scheme.yaml 维护）；非 global 的系统域自加自管（服务前缀命名，如 `<system>:<capability>`）——防"按能力引用"退化成"按名字引用"。
 6. **外部系统所有权冲突不裁决**：同一外部系统被两个系统纳管/同时操作闹崩，不在本系统职责内（各自 connector 自行幂等防护）。
 5. 删除清理职责显式写在 tools/flows 里（代替 Finalizer）：有外部创建动作的 tools 必须成对声明清理 op（Lint）。
-8. **工具回滚分类、策略与文档描述必填（2026-11-26 用户裁决）**：`tools` 面每个写/副作用 `op` 必须显式声明 `rollback: {policy, type, description, docRef?, inverseOp?}`——既明确**要不要回滚（`policy`）**，又明确**回滚类型（`type`）与文档描述（`description`）**：
+8. **工具回滚分类、策略与文档描述必填**：`tools` 面每个写/副作用 `op` 必须显式声明 `rollback: {policy, type, description, docRef?, inverseOp?}`——既明确**要不要回滚（`policy`）**，又明确**回滚类型（`type`）与文档描述（`description`）**：
    - **要不要回滚（`policy`）**：`never`（无需/不作回滚，如只读、幂等覆盖或直修 `fix-forward`）| `auto`（失败自动触发回滚）| `ask`（失败时**先询问上级 Agent 或人要不要回滚**）| `optional`（由 Agent 按现场与描述判断）；
    - **回滚类型（`type`）**：
      - `irreversible`（**根本没办法回滚**，如外发邮件/第三方不可撤回通知/物理销毁——调用前受权限系统高危门控，失败后转事后补救/通知，不尝试逆操作）；

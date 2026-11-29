@@ -45,7 +45,7 @@ The last line of the "design rules" section of every concept document always car
 - **applies**: all concept documents under `concepts/`, the `concepts/README` index.
 - **not applies**: `requirements/` (draft archive), `open-questions.md` (live question list), git history (the only history).
 
-## R-DOC-5 Dual-repo carrier and directory layering (2026-11-26 user ruling)
+## R-DOC-5 Dual-repo carrier and directory layering
 
 Every design is **carried in two repos, neither dispensable**:
 
@@ -57,9 +57,9 @@ Every design is **carried in two repos, neither dispensable**:
 - changing a design = **synchronized commits and pushes to both repos** (triggering the loop's next pull reconciliation); changing only one side = incomplete.
 - concept documents and runtime/acceptance documents cross-link in their headers (concept → landing wording; landing → concept basis).
 - **directories layered by purpose** (multiple folders allowed): `runtime/` = mechanisms and interfaces; `acceptance/<topic>/` = design/acceptance baselines (admitted); `acceptance/` root = runtime acceptance reports (loop-*.md, not admitted, see R-PUB-3).
-- **implementation-surface documents always go in core_system_instance, not core_design** (2026-11-27 user ruling): implementation design/UI and acceptance baselines/implementation state ledgers (e.g. console-ui.md, chat/style/audit batches → `acceptance/console/`, runtime flow criteria → `runtime/`); core_design keeps only concepts, rules, the scheme declaration surface and R-DOC-10 temporary reconciliation documents (bug.md-like, deleted at terminal state). The deciding question: **does this document describe "what the system is/should be" (core_design) or "how it is concretely done / whether it is done" (core_system_instance)**.
+- **implementation-surface documents always go in core_system_instance, not core_design**: implementation design/UI and acceptance baselines/implementation state ledgers (e.g. console-ui.md, chat/style/audit batches → `acceptance/console/`, runtime flow criteria → `runtime/`); core_design keeps only concepts, rules, the scheme declaration surface and R-DOC-10 temporary reconciliation documents (bug.md-like, deleted at terminal state). The deciding question: **does this document describe "what the system is/should be" (core_design) or "how it is concretely done / whether it is done" (core_system_instance)**.
 
-## R-DOC-6 Metadata sidecars and the unified 0–100 global scale (2026-11-26 user ruling)
+## R-DOC-6 Metadata sidecars and the unified 0–100 global scale
 
 Every document `<name>.md` carries `<name>.md.metadatainfo` in the same directory (exact name + `.metadatainfo` suffix), as an **export snapshot and external index carrier** of internal index metadata (SQLite `docs DB` / `DocIndex`):
 
@@ -77,30 +77,24 @@ Every document `<name>.md` carries `<name>.md.metadatainfo` in the same director
 - **initial tag_type vocabulary**: `domain` / `mech` / `surface` / `lifecycle` / `doc` (open; add-only, never renamed, per R-CTX-3).
 - criteria: all tracked `.md` in the repo have legal sidecars; `tags` non-empty with each item having `tag`+`tag_type` (`relevance`, if present, must be a 0–100 integer); `importance` (and optional `human_score`) are 0–100 integers.
 
-## R-DOC-7 Document store defaults to sqlite; git = export/public (2026-11-26 user ruling)
-
-> User's original words: "The Git document store later is just the export and storage of builtin systems. Change the default to sqlite. Then later export on a schedule by rule and push remote"; "Root can't choose git. Just sqlite + local storage. Git is like output export and public."
+## R-DOC-7 Document store defaults to sqlite; git = export/public
 
 1. **default authority = sqlite**: document-content authority = the docs DB (`--docs-backend sqlite` default; the `doc` table `(kind,scope,name)` + `resourceVersion` optimistic lock), with local storage carrying files/artifacts; new deployments no longer use git as authority.
-2. **git = export/public format**: the git layout serves only **export/public** (output/public): export a worktree from sqlite (incl. `.md.metadatainfo` sidecars) → commit → push remote; git history = export snapshots, **not a per-write ledger**. **2026-11-28 user ruling "git commit isn't a feature. Delete the feature. Make it a workflow node, i.e. gh-release includes git push/release [scheme call]"**: export-push is no longer a resident timer feature nor an independent config surface** (the old `docs_export_config` table + `GET/PUT /v1/docs-export/config` + the Run timer tick were deleted) — export = a release-domain workflow node's execution surface (`connectops-docs` connector's `git-push` / `release-publish` op; the gh-release node = docs git push + release in one step), firing once per node execution tick (idempotent = no watermark change means zero commit/zero push); export filtering = the scheme.yaml `docTypes` declaration as the sole source of truth (`category: runtime` excluded by default, zero runtime write surface).
+2. **git = export/public format**: the git layout serves only **export/public** (output/public): export a worktree from sqlite (incl. `.md.metadatainfo` sidecars) → commit → push remote; git history = export snapshots, **not a per-write ledger**. **Export-push is no longer a resident timer feature nor an independent config surface** (the old `docs_export_config` table + `GET/PUT /v1/docs-export/config` + the Run timer tick were deleted) — export = a release-domain workflow node's execution surface (`connectops-docs` connector's `git-push` / `release-publish` op; the gh-release node = docs git push + release in one step), firing once per node execution tick (idempotent = no watermark change means zero commit/zero push); export filtering = the scheme.yaml `docTypes` declaration as the sole source of truth (`category: runtime` excluded by default, zero runtime write surface).
 3. **root may not choose git**: core_system (root) deployments are fixed to sqlite + local storage; startup args may not contain `--docs-backend git`; non-root deployments may explicitly use `--docs-backend git` during a compatibility period, same after migration.
 4. **per-write content history = pending on the sqlite side**: the current `apply_log` has an operation trail (who/when/which rv/result) but no per-write body snapshot; `GET /v1/rev-content` degrades honestly on the sqlite backend (503), never faking it. Adding a `doc_history` table or equivalent read surface is the next segment.
 5. **export does not block the write path**: an export/push failure = an explicit op execution failure (a `connectops-error` row in run history leaves a trace; the gap is visible, not silent) and does not roll back the sqlite write; the export target (dir/remote) is declared in the ConnectorOps `connectops-docs` spec.config, with the rule in this repo and the actual values not in public repos.
 6. **migration**: `--docs <old git layout root>` seeds an empty DB once, preserving each object's `resourceVersion`; a non-empty DB is not imported (idempotent).
 7. criteria: cored stderr has a sqlite backend anchor ("document store mounted db=… (sqlite backend…)"); first-start seed-import line; a full apply cycle (create→noop→409) all green on sqlite; root startup args have no `--docs-backend git`; the export task produces a git commit and a successful push (failure visible).
 
-## R-DOC-8 One Scheme per file and fine-grained aspects (2026-11-26 user ruling)
-
-> User's original words: "Scheme can be designed to be split into finer and more aspects. aspect: xxxx"; "Forbid multiple schemes in one file. Except imported schemes. Self-saved ones may not have multiple schemes in one file."
+## R-DOC-8 One Scheme per file and fine-grained aspects
 
 1. **no multiple Schemes in one file (self-saved authoritative files)**: any Scheme/TaskScheme file the system saves itself (incl. the git export layout and `.yaml` under docsRoot) strictly has **one Scheme object per file** (concatenating multiple Schemes with `---` in one file is forbidden, as is stuffing multiple independent Schemes into the same file).
 2. **import exception (input source only)**: external import (`import`) may accept an aggregate file containing multiple Schemes as an input package, but **on import/persistence it must automatically split into one file per Scheme** (each object with independent `(kind, scope, name)` and storage path).
 3. **fine-grained split by `aspect: <xxx>`**: Scheme and TaskScheme support declaring `aspect: <xxx>` (e.g. `kinds` / `docTypes` / `eventTypes` / `dispatch` / `runtime` / `context` / `build` / `verify` / `reconcile`), with fine-grained aspect-based split management and triggering (see concepts/scheme.md §5 rules 7–8).
 4. **type: lint**: checker=`lint/single-scheme.sh` (scans the count of `kind: Scheme` / `kind: TaskScheme` documents in all repo `.yaml` files; >1 Scheme object in a single file = red).
 
-## R-DOC-9 1:N `[metadata association]` tracing of design↔implementation documents between ServiceDesc and ServiceInstance (2026-11-26 user ruling)
-
-> User's original words: "Some design documents and implementation documents of systemdesc and systeminstance are in a 1-to-N relationship. It must be possible to trace the design [metadata association]."
+## R-DOC-9 1:N `[metadata association]` tracing of design↔implementation documents between ServiceDesc and ServiceInstance
 
 1. **1:N mapping**: one design document under `ServiceDesc` (`Goal` / `Desc` / `Rule` / `CodeDesign` / `DataDesign` / `WorkflowDesign` etc.) often corresponds in landing to **N** `ServiceInstance`-side implementation documents (`ImplDoc`) or verification documents (`VerifyDoc`) (across multiple instances or multiple modules/subrepos within one instance); conversely one `ImplDoc` may relate to specified sections of several design documents (`N:M`, with design→implementation `1:N` as the main axis).
 2. **`[metadata association]` two-end structure** (frontmatter `metadata.trace` + the sidecar `<doc>.md.metadatainfo`'s `trace` section + SQLite `DocIndex`):
@@ -115,22 +109,20 @@ Every document `<name>.md` carries `<name>.md.metadatainfo` in the same director
    - a design document/section declaring `trace.requires` but with an empty `implemented_by` is automatically alarmed as "orphaned design".
 4. **Workbench visibility**: the generic object workbench (R-UX-7), when opening any design or implementation document, directly displays the `1:N` / `N:1` `trace` association tree and `synced | stale` status badges, with clicks jumping across `ServiceDesc ↔ ServiceInstance`.
 
-## R-DOC-10 Bug documents are intermediate temporary artifacts (delete directly after task completion and verification OK, 2026-11-26 user ruling)
-
-> User's original words: "These bugs are fixed. Just delete the documents. These are intermediate temporary artifacts. The inconsistencies in the formal design are these bugs. After the task is done and verification is OK, these bugs disappear [temporary documents]."
+## R-DOC-10 Bug documents are intermediate temporary artifacts (delete directly after task completion and verification OK)
 
 1. **The essential positioning of a Bug**: the formal design follows the terminal-state convention (R-DOC-1); any inconsistency, contradiction or implementation misalignment in the formal design is a Bug. `bug.md` (and `acceptance/bugs/bug.md`) belongs to **intermediate temporary artifacts (temporary/ephemeral documents)**, used only to drive the transitional closed loop "discover inconsistency → align design → fix code → verify acceptance".
 2. **Delete immediately on verification OK (no permanent bug-history ledger)**:
    - when a task corresponding to a Bug entry is complete and verified OK by Verify, **that Bug entry is deleted directly from the temporary document**;
    - when all pending-fix entries in `bug.md` are verified OK, **delete the entire `bug.md` (and its `.md.metadatainfo` sidecar)** — not retained as a permanent history archive in the formal design repo (the historical fix process is available via git log; the formal design repo always keeps only the converged, consistent terminal-state design).
-3. **The feasibility master table is likewise an intermediate temporary artifact (2026-11-27 user ruling "judging feasibility belongs to intermediate documents; it becomes meaningless as the loop completes")**:
+3. **The feasibility master table is likewise an intermediate temporary artifact**:
    - a centralized feasibility master table (e.g. the instance repo's `feasibility.md`) has the same lifecycle as bug.md: feasibility judgment is a **driving intermediate artifact** — entries are consumed one by one as implementation converges, and after the loop completes the whole table is meaningless and is **deleted directly (incl. sidecar), with no permanent retention**;
    - **the only retained feasibility analyses are in two places**: the "feasibility analysis" subsection inside concept documents (part of the design, used for human review at ruling time, updated with the concept's terminal state) and the runtime/acceptance criteria (mechanically verifiable); no new resident centralized feasibility master table is created;
    - the instance `feasibility.md` was deleted on 2026-11-27 after a full terminal-state review (zero live items: the concept table contained tombstones of deleted concepts / H2 had been superseded by R-DOC-7's sqlite authority / all MVP empirical countermeasures had landed).
 
-## R-DOC-11 Document-lifecycle kernel: category / pagination / coldization / cleanup (2026-11-29 user ruling)
+## R-DOC-11 Document-lifecycle kernel: category / pagination / coldization / cleanup
 
-> Concept authority: [concepts/docs.md](../concepts/docs.md). Four user rulings: fixed category/dynamic temperature; an independent cold-layer sqlite with unified refs; two cleanup paths for R class; A-class ledgers cold-stored, never deleted.
+> Concept authority: [concepts/docs.md](../concepts/docs.md). Four rules: fixed category/dynamic temperature; an independent cold-layer sqlite with unified refs; two cleanup paths for R class; A-class ledgers cold-stored, never deleted.
 
 1. **fixed category, dynamic temperature**: DocType registers `category: declared | runtime | audit` and `exportDefault`, and R/A additionally register `retention {after, idle, policy, keepRef}`; a category may not change at runtime (a change = a new version through Builtin-level admission), and temperature is mechanically judged by the `retention` declaration. D class is never coldized and never auto-cleaned.
 2. **treat two kinds of explosion separately**: item count is handled by pagination + coldization + cleanup; single-document size is handled by the storage-system file layer, with docs keeping only `ref + hash + summary`. Pagination does not solve large bodies; coldization does not solve large files.

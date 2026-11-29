@@ -1,4 +1,4 @@
-# GitHub Issue Judge 规则（2026-11-29 用户裁定）
+# GitHub Issue Judge 规则
 
 > 权威源=本文件。gh-issue-trigger 批量合判（batch-judge）与所有自动化消费面按此规则处理 GitHub issues。配套执行细则见 issue（本文件定规则，实现细则随规则落库）。
 

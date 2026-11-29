@@ -5,7 +5,7 @@
 | K8s 对照 | —（存储分层与读面分页；类比 etcd 字节视图 + informer 本地缓存） |
 | 形态 | 机制概念：DocType 注册字段 + 存储分层 + List 读面契约 + cleanup workflow 节点；不新增权威对象 |
 | 作用域 | 全局（跨四层 scope 生效） |
-| 状态 | 定稿（2026-11-29 用户裁决：类别固定/温度动态；冷层独立 sqlite 且 ref 统一；R 类两路清理；A 类账本冷存不删） |
+| 状态 | 定稿（类别固定/温度动态；冷层独立 sqlite 且 ref 统一；R 类两路清理；A 类账本冷存不删） |
 
 ## 1. 定义
 
@@ -130,7 +130,7 @@ List(kind, scope, selector?, cursor?, limit, rv?, temperature?)
 
 删除前闸：① 仍有活引用或被 D 类 `trace` 指向 → 拒删；② 过权限域（P7）；③ 高危类 dry-run 出清单人确认。
 
-**编排方式**：cleanup 是 **workflow 节点**，读 DocType 的 `retention` 声明执行，**绝不在 Go 代码中写死类型判断**——照抄 R-DOC-7 把导出改成 release workflow 节点的裁决。每次动作落 `cleanup_log`（对象、理由、rv、policy、触发 run），失败在 run history 留痕，不静默。
+**编排方式**：cleanup 是 **workflow 节点**，读 DocType 的 `retention` 声明执行，**绝不在 Go 代码中写死类型判断**——沿用 R-DOC-7 把导出改成 release workflow 节点的口径。每次动作落 `cleanup_log`（对象、理由、rv、policy、触发 run），失败在 run history 留痕，不静默。
 
 ## 5. 与其他概念的关系
 

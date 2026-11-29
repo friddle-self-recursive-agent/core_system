@@ -78,7 +78,7 @@ Q4 Is it a type or an instance?
      one concrete copy ────────► object of the corresponding Kind
 ```
 
-Typical rulings:
+Typical routing examples:
 
 - "The system must back up daily" → Q1 intent → Q2 internal → Q3 declaration side → Rule document.
 - "Yesterday's backup actually took 40 min" → Q1 reality → MetricsInfo, not a document.

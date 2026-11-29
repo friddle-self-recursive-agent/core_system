@@ -11,7 +11,7 @@ ownerRefs: [{kind: ServiceDesc, name: builtin-deploy-system}]
 > `system.yaml`（connectors=[dsh,gitfs]、install-workflow）→ I `impl/deploy-system.md` §5/§7。
 >
 > 这份文档只声明**渠道类型与 op 契约**，不含任何具体机器/集群/凭据绑定值——
-> 依 2026-11-27 用户裁定「builtin deploy 就是本地启动，本体零部署锚点」，
+> builtin deploy 就是本地启动，本体零部署锚点，
 > 具体绑定值属于部署侧实例仓（私域）。渠道可换=改 Ref 指向，不改业务声明。
 
 ## envs
