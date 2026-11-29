@@ -124,7 +124,23 @@ corectl loop
 
 `--view core|business|all` 域过滤（默认随 profile：core profile=core、business profile=business；过渡期 all）、`get Concern`、`get ServiceDesc --scope business/<s>`——与控制台同源投影。**权威=[business-scope.md](business-scope.md) §2/§6**（本文只留指针）。
 
-## 11. 审阅标注区
+## 11. 自更新声明面（部署侧；CLI 只读）
+
+issue #41（2026-11-29）：**自更新是部署侧换装序列，不是 CLI v1 命令**。§2 的边界不因自更新松动——CLI 仍不直接操作进程/文件/不拼 shell；它只读同一控制面的审计投影（`corectl get ServiceInstance`、`corectl events`），不新增写路径。
+
+声明序列（顺序即契约，缺一步不得声称「已上线」）：
+
+```
+pull --ff-only → build（-ldflags 带 commit 戳）→ md5 比对 → 换装（.bak 留档 + 同目录原子 mv）
+              → restart（新 bin 不重启不生效）→ 探针（在位 + version 回读 + 可选 HTTP）→ 留痕（逐行审计账）
+```
+
+- **幂等去抖三层**：①在装 commit == 源 HEAD → 跳过构建；②产物 md5 == 在装 md5 → 跳过换装；③`flock` 单飞 + 去抖窗口（默认 5 分钟）→ 重复调用只记 skipped。任一层命中都不动服务。
+- **失败显式**：`pull` 只快进，分叉=失败退出（不 merge/reset）；构建/换装失败保留现版；探针失败=unverified，不冒充上线。
+- **执行闸**：参考实现 `core_system_workservice/deploy/selfupdate_core.sh` 默认 dry-run（只把将执行的动作写进审计账）；只有部署侧显式 `SELFUPDATE_APPLY=1` 才真实换装并 restart。设计仓/单测机不置该变量——本文档只声明面，不在本机执行 restart。
+- **可对账**：七步各自一行审计账（pull/build/md5+swap/restart/probe/trail），与 ServiceInstance.status 回写 + event_log 同口径。
+
+## 12. 审阅标注区
 
 | 标记 | 位置 | 说明 |
 |---|---|---|

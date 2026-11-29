@@ -87,6 +87,7 @@ Workflow 是**完整的循环流程**：**触发规则 → 事件整理 → 事�
 - 当用户在 `core-system-developer-loop`（或自定义业务 workflow）中配置了某个日志收集/过滤或业务交互 `ConnectorOps`（如 `connectops-bi-log-collector`），而该 `ConnectorOps` 尚不存在或仅处于 `workflow-bind` 骨架态（`skeleton: true`）时：
   - Workflow 定义保存（`Apply`）后，即可**直接拉出该 `ConnectorOps` 的代码开发任务**（生成 `ConnectorOps` 声明骨架并派发给 `developer-system` / `apply-workflow` agent 拉取代码仓库进行开发与编辑）；
   - 开发完成并通过 `verify` 节点（`connectops-code-audit` + 测试）验收后，由 `deploy-system` 构建生效。
+  - **自更新声明面（issue #41，2026-11-29）**：`deploy-system` 的换装动作在部署侧声明为七步序列——`pull --ff-only → build（-ldflags 带 commit 戳）→ md5 比对 → 换装（.bak 留档 + 同目录原子 mv）→ restart → 探针（在位 + version 回读 + 可选 HTTP）→ 留痕`；参考实现为 workservice `deploy/selfupdate_core.sh`，默认 dry-run，只有部署侧显式开关才 restart，设计/单测机不执行。幂等去抖三层=版本对齐跳过构建 / md5 相同跳过换装 / flock + 去抖窗口跳过重复调用；任一步缺席不得声称「已上线」。CLI 只读审计投影，不新增写路径（[cli.md](cli.md) §11）。实例样本 `gh-issue-trigger` 的 `deploy-system` 节点保留此声明锚，实际执行由绑定的 deploy-system service 负责。
 
 ### 1.3 执行模型：执行单元三型 connectops/agent/service（2026-11-27 用户裁决），gate=控制节点，默认绑定 ConnectorOps，apply 即实现
 

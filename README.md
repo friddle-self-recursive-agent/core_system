@@ -105,3 +105,7 @@ core_system/
 ## Workflow
 
 管线状态机、自举顺序、developer_system 如何满足循环：全部在 instance 仓（workflow/、impl/）。本仓只声明"必须有 Workflow、Workflow 的契约是什么"（concepts/workflow.md）。
+
+## 自更新（声明面）
+
+部署侧换装序列的契约在 [concepts/cli.md](concepts/cli.md) §11 / [concepts/workflow.md](concepts/workflow.md) 声明：`pull --ff-only → build → md5 → 换装 → restart → 探针 → 留痕`，版本对齐 / md5 相同 / 去抖窗口命中即幂等跳过；参考实现在 workservice `deploy/selfupdate_core.sh`（默认 dry-run，仅部署侧显式开关才 restart）。本仓只声明面，不在设计/单测机执行重启。
