@@ -5,14 +5,14 @@ scope: devops
 ownerRefs: [{kind: ServiceDesc, name: devops}]
 tags: [domain:devops, workflow:sre, audit:20261129]
 ---
-# devops 服务 + builtin-devops-core 完整设计（2026-11-29 用户裁决定稿）
+# devops 服务 + builtin-devops-core 完整设计
 
-> 状态：定稿（用户已过 PLAN：第四域 / A+B 双路 / agent-judge scheme 详细化 / builtin 页面默认开启 / 站模板可切 / 安装后询问 fork）。
+> 状态：定稿（第四域 / A+B 双路 / agent-judge scheme 详细化 / builtin 页面默认开启 / 站模板可切 / 安装后询问 fork）。
 > 权威：本文；机制对齐 `core_design/concepts/scope.md`（四层 scope）、`common_bussiness_system/specs/scope-domains.md`（域切面）、`core/scheme.yaml`（Workflow/agentJudge/approvalGate/MetricsInfo）。
 
 ## 1. 定位与域
 
-- **devops = 第四域**，与 `core` / `business` / `shared` 并列（用户裁决，override 早前 system-scope 提议）。
+- **devops = 第四域**，与 `core` / `business` / `shared` 并列。
 - `scope: devops` 作为该域默认归属；`labels.domain: devops` 域切面。目录 `systems/devops/`（域即目录）。
 - scope-service = `devops` 本体（`scopeRole: scope-agent`，绑 `agent/devops-agent`），一 scope 一 service 一 agent，沿用 `scope-domains.md` §2 三 lint。
 - 控制台按域软隔离：`devops` profile 默认看 devops 域，shared 只读投影；`view=all` 过渡。
@@ -23,7 +23,7 @@ tags: [domain:devops, workflow:sre, audit:20261129]
 
 **入口**：`inspection-hang`（scope=devops）、`ServiceAbnormal`、`MetricThreshold`、`ReconcileTick`、`SrePageRequested`。
 
-### 2.1 A/B 双路并存 + agent-judge 交叉分支（用户裁决「A 和 B 都要，judge 可以做分支进行交叉」）
+### 2.1 A/B 双路并存 + agent-judge 交叉分支
 
 ```
                         ┌─ [proposal] → /proposal → core-system-developer-loop.approval-gate
@@ -42,7 +42,7 @@ event-bind(entryEvents) ─┤                                   ↓ (ApprovalGr
 - 复用现成闸：`core-system-developer-loop.yaml:94` 已有 `approval-gate`（AwaitingApproval，`ApprovalGranted→Planning`），`scheme.yaml:527` 有 `approvalGate` adapter（human/agent/auto + fallback），**无需新建审批节点**。
 - `event-bind` 不是新 unit：`scheme.yaml:157` 的 unit 枚举只有 `connectops|agent|service|gate`，用节点 `entryEvents` + 首个 `gate` 控制节点表达，零新机制。
 
-### 2.2 agent-judge scheme 详细化（用户裁决「scheme 做详细点，能配置详细点，然后做」）
+### 2.2 agent-judge scheme 详细化
 
 现有 `scheme.yaml:526` 只有 `agentJudge: "{unit, llm, criteria, outputs:[worth_fixing,ignore]}"`，扩为：
 
@@ -81,7 +81,7 @@ agentJudge:
 
 ## 4. SRE 监控页面（scope=devops metrics）
 
-- `builtin-deploy-service` 安装时**默认开启页面导入**（用户裁决：builtin 默认页面开启），`defaultOn: true`，可关。
+- `builtin-deploy-service` 安装时**默认开启页面导入**，`defaultOn: true`，可关。
 - 页面四区：运行状态 / runtime / 异常告警 / 资源占用；数据取 scope=devops 的 MetricsInfo（service-up / status / runtime / cpu / memory / abnormal）。
 - `Status` 直接取 k8s phase（Running/Pending/Failed/Unknown），不另造状态机。
 - 现有数据面已就位：`/v1/metrics`、`/v1/metrics/query`、`scheme.yaml:78 metricsInfo`；当前为空（`{"metrics":[],"total":0}`），建 MetricsInfo 对象即可，零新机制。
