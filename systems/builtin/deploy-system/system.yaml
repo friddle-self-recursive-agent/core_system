@@ -9,7 +9,24 @@ labels: {domain: platform}
 spec:
   goalRef: goal.md
   descRef: desc.md
+  docs: [deploy-design.md]        # DeployDesign：渠道类型词表 + 健康/版本/回滚/询问闸声明
   implementationRef: system://core_system_instance/impl/deploy-system.md
   connectors: [dsh, gitfs]      # 安装动作全部走本机 dsh + 本地文件
+  # 2026-11-29：健康探针/版本可见从 deploy job 的散文步骤收口为一等 op
+  # （作业面=W connectors/deployhealth，判据=deploy-design.md envs/rollout）。
+  ops:
+    - op: healthprobe
+      params: {context: map}
+      idempotent: true
+      job: |-
+        健康探针：按 ConnectorOps/deploy-healthprobe spec.config.probes 逐条执行只读判据
+        （argv 精确命令、不经 shell），回传每条观测值；任一 ok:false → 部署结论
+        [decision:blocked]，绝不把"没跑出结果"当常绿。
+    - op: version
+      params: {context: map}
+      idempotent: true
+      job: |-
+        版本可见：回读 spec.config.versionArgv 输出并随部署结论上屏；判据缺席=显式缺口，
+        不猜测版本、不以空串冒充一致（换装幂等去抖复用本 op 的回读值）。
   workflows:
     - {name: install-workflow, watch: {events: [InstallRequested, TemplateFound]}}
