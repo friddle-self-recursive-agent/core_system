@@ -1,0 +1,30 @@
+---
+name: devops
+docType: ServiceDesc
+scope: devops
+labels: {tier: platform, domain: devops, role: scope-service}
+---
+# devops —— 第四域的 scope-service（SRE 运维域）
+
+spec:
+  goalRef: goal.md
+  descRef: desc.md
+  scopeRole: scope-agent
+  agentBinding: agent/devops-agent
+  domains: [devops]                       # 第四域（与 core/business/shared 并列，用户 2026-11-29 裁决）
+  concepts:
+    kinds: [ServiceStatus, ServiceMetric]
+    metrics: [service-up, service-status, service-runtime, service-cpu, service-memory, service-abnormal]
+  defaultWorkflows:
+    - {name: builtin-devops-core, tier: builtin-default}
+  provides:
+    - {interface: scope-contract, version: v1, impl: ops}
+    - {interface: sre-metrics, version: v1, impl: ops}
+  rules:
+    - {ruleId: R-DEVOPS-1, type: lint, checker: devops-scope-gate}
+  pages:
+    - {id: devops-sre, kind: native, section: devops, title: SRE 服务监控, selfControlled: true, defaultOn: true}
+  docs:
+    - docs/devops-service-design.md
+    - docs/sre-metrics.md
+status: {}

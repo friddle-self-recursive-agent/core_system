@@ -22,6 +22,7 @@ core_system 是机制底座；业务语义（关注项、业务指标、业务 w
 | `core/` | 现有 core 树改目录 | builtin、global 机制对象、`systems/builtin/*` | core 控制台 |
 | `business/<system>/` | 新增物理目录 | business-system 自身 + 被导入系统（`origin.role=business`） | business 控制台 |
 | `shared/` | 共用机制对象 | Event / Role / Provider / 底座 Workflow | 两台都可见（只读投影） |
+| `devops/` | `systems/devops/`（第四域，域即目录） | devops 本体 scope-service（`scopeRole: scope-agent`、绑 `agent/devops-agent`，一 scope 一 service 一 agent）+ SRE workflow/页面/Metrics | devops 控制台（profile 默认 devops 域，shared 只读投影，`view=all` 过渡） |
 
 - **各注册面统一加 `domains` + `defaultScope`**：`kinds` / `docTypes` / `eventTypes` / `metrics` / `workflow` / `Concern` 全部带域标注（scheme.yaml 机读）；
 - **展示**：core 控制台默认 `view=core`（shared 折叠）、business 默认 `view=business`（shared 折叠）；`view=all` 过渡期默认，域标注齐后切分级默认；
