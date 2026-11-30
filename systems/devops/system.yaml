@@ -24,7 +24,9 @@ spec:
     - {ruleId: R-DEVOPS-1, type: lint, checker: devops-scope-gate}
   pages:
     - {id: devops-sre, kind: native, section: devops, title: SRE 服务监控, selfControlled: true, defaultOn: true}
+    - {id: devops-usage, kind: native, section: devops, title: developer 产物与 usage（magpie 统计深链 plugin）, selfControlled: true, defaultOn: false}   # 可开关 plugin（docs/usage-plugin.md），缺省关
   docs:
     - docs/devops-service-design.md
     - docs/sre-metrics.md
+    - docs/usage-plugin.md
 status: {}
