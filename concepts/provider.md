@@ -71,7 +71,7 @@ spec:
   port: 465 # implicit TLS（SSL）
   from: "<发件账号>"
   to: ["<收件人清单>"] # 收件人清单可配置（Provider/WorkService 配置面）
- connector: notify/send-email # 走通知 ConnectorOps（ops=notify/send-email，connector.md；实现=common_connector notify OpsConnector）
+ connector: notify/send-email # 走通知 ConnectorOps（ops=notify/send-email，connector.md；实现=connectops-mail mail OpsConnector）
 ---
 apiVersion: core/v1
 kind: Provider
