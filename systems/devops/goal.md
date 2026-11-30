@@ -14,7 +14,7 @@ ownerRefs: [{kind: ServiceDesc, name: devops}]
 
 ## acceptance（可验收条款）
 
-- **A1. 域注册可见**：`corectl get ServiceDesc devops` 返回本 ServiceDesc；[business-scope.md](../../concepts/business-scope.md) §2 域表含 `devops/` 行（域即目录 `systems/devops/`）；控制台存在 devops profile，默认看 devops 域、shared 为只读投影，`view=all` 过渡可用。
+- **A1. 域注册可见**：`corectl get ServiceDesc devops` 返回本 ServiceDesc；[scope-system.md](../../concepts/scope-system.md) §2 域表含 `devops/` 行（域即目录 `systems/devops/`）；控制台存在 devops profile，默认看 devops 域、shared 为只读投影，`view=all` 过渡可用。
 - **A2. scope 身份唯一且可 lint**：`scopeRole: scope-agent` 与 `agentBinding: agent/devops-agent` 双向唯一；三条 lint（域前缀 / 每 scope 至多一 scope-service / 每 agent 至多绑一 scope-service）全部通过；`R-DEVOPS-1`（`type: lint`、`checker: devops-scope-gate`）可被机读指认。
 - **A3. scheme 引用名一致、零双源**：`concepts.kinds` 的 `ServiceStatus`/`ServiceMetric` 与六项 `metrics`（`service-up`/`service-status`/`service-runtime`/`service-cpu`/`service-memory`/`service-abnormal`）在设计 §2/§4、[scope.md](../../concepts/scope.md) 四层口径与本文 [desc.md](desc.md) 三处同名同义；`pages` 含 `id: devops-sre`、`defaultOn: true`；不新建 `BusinessMetrics`、不另造状态机（`Status` 取 k8s phase）。
 - **A4. A/B 双路与 judge 交叉成立**：`inspection-hang` 事件 scope=devops 并触发 `builtin-devops-core` 的 agent-judge；A 路 `proposal → /proposal → core-system-developer-loop.yaml:94 的 approval-gate`，**不直接落库**；B 路 `up → watch` 连续 3 次全 ok → finish；judge 可声明 `branches: [proposal, up]` 与 `order`，`maxParallel` 有界；不 ok 回灌 judge 形成闭环，最多 N 轮（缺省 3）后 Escalate。

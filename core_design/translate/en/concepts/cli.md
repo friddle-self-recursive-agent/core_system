@@ -137,7 +137,7 @@ See [open-questions.md#cli](../../../../open-questions.md) (three items: multi-p
 
 ## 10. Domain filtering (2026-11-29)
 
-`--view core|business|all` domain filtering (default follows the profile: core profile=core, business profile=business; transitional period all), `get Concern`, `get ServiceDesc --scope business/<s>` — a same-source projection with the console. **Authority: [business-scope.md](business-scope.md) §2/§6** (this document keeps only a pointer).
+`--view core|business|all` domain filtering (default follows the profile: core profile=core, business profile=business; transitional period all), `get Concern`, `get ServiceDesc --scope business/<s>` — a same-source projection with the console. **Authority: [scope-system.md](scope-system.md) §2/§6** (this document keeps only a pointer).
 
 ## 11. Self-update declaration surface (deploy side; CLI read-only)
 

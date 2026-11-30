@@ -452,7 +452,7 @@ Entry 1: DocApplied (business agent-related code merged/built)
 
 ## 9d. Default Workflow hierarchy + Concern execution landing (2026-11-29)
 
-`builtin-default` (core factory) → `business-template` (scope-service `defaultWorkflows`) → `instance` (fork copy); a Concern (business concern item) only declares, and execution lands in the developer-loop entry form. **Authority: [business-scope.md](business-scope.md) §4** (this document keeps only a pointer).
+`builtin-default` (core factory) → `business-template` (scope-service `defaultWorkflows`) → `instance` (fork copy); a Concern (business concern item) only declares, and execution lands in the developer-loop entry form. **Authority: [scope-system.md](scope-system.md) §4** (this document keeps only a pointer).
 
 ## 10. Review annotation area
 

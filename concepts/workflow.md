@@ -438,7 +438,7 @@ Workflow 天生跨权限：一轮 core-workflow 要穿过五个权限域。逐�
 
 ## 9d. 默认 Workflow 层级 + Concern 执行落点（2026-11-29）
 
-`builtin-default`（core 出厂）→ `business-template`（scope-service `defaultWorkflows`）→ `instance`（fork 副本）；Concern（业务关注项）只声明、执行落 developer-loop 入口形态。**权威=[business-scope.md](business-scope.md) §4**（本文只留指针）。
+`builtin-default`（core 出厂）→ `business-template`（scope-service `defaultWorkflows`）→ `instance`（fork 副本）；Concern（业务关注项）只声明、执行落 developer-loop 入口形态。**权威=[scope-system.md](scope-system.md) §4**（本文只留指针）。
 
 ## 10. 审阅标注区
 

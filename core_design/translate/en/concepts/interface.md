@@ -105,7 +105,7 @@ See open-questions.md#interface
 
 ## 9. Business-domain-layer contracts (2026-11-29)
 
-core pre-defines two builtin Interfaces, `scope-contract` / `concern-contract` (owned by the core system), and a business-layer scope-service implements the same op set with `impl: ops` — core does not know Concern's internal structure. Same as rules 3/4. **Authority: [business-scope.md](business-scope.md) §3** (this document keeps only a pointer).
+core pre-defines two builtin Interfaces, `scope-contract` / `concern-contract` (owned by the core system), and a business-layer scope-service implements the same op set with `impl: ops` — core does not know Concern's internal structure. Same as rules 3/4. **Authority: [scope-system.md](scope-system.md) §3** (this document keeps only a pointer).
 
 ## 10. Review annotation area
 

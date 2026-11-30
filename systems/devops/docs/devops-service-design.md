@@ -96,7 +96,7 @@ agentJudge:
 ## 6. 前置依赖
 
 1. **#93**：judge prompt 硬编码 + 输出 schema 只有 fix/defer —— 本设计 §2.2 一并解；
-2. **#97**：宿主 core_design / common_bussiness_system 落后 GitHub main 一个提交、docs DB 无 business-scope —— 落库前先 fetch/pull + Apply 最新基线；
+2. **#97**：宿主 core_design / common_bussiness_system 落后 GitHub main 一个提交、docs DB 无 scope-system —— 落库前先 fetch/pull + Apply 最新基线；
 3. **#88**：Escalate dedup 契约不一致 —— §3 已按 `<workflow>:<reason>` 设计；
 4. **#90/#82**：batch 252 挂死根因（重启丢 service 会话 + 缺 lazy 恢复）—— 与 §3 的 10min 判据同一时钟，需一致。
 

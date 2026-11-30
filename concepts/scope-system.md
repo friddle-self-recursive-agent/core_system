@@ -1,4 +1,4 @@
-# BusinessScope — 业务域层（scope-service / Concern / 默认 Workflow 层级 / 软隔离）
+# ScopeSystem — 业务域层（scope-service / Concern / 默认 Workflow 层级 / 软隔离）
 
 | 项 | 值 |
 |---|---|
@@ -64,7 +64,7 @@ spec:
 
 **层级**：`builtin-default`（core 出厂，immutableNodes 不动）→ `business-template`（scope-service 的 `defaultWorkflows`，导入即带）→ `instance`（fork 副本，只改绑定值/审批档）。core 只认默认实现+契约。
 
-**Concern（关注项）**：业务词形的 Monitor+AgentRun 声明，**只声明不执行**。详细 schema 见 CBS 仓 `docs/concerns.md`；编译映射：`target`→WorkService.data、`watch+condition`→Metrics/DataMetrics 阈值→`MetricThreshold` 事件、`action`→Event dispatch / 三段式 draft / Workflow（core-system-developer-loop 入口形态）。`gate` 缺省 human，`brakes` 复用 workflow 强制默认。**gate/brakes 与 CBS 五闸的档位对齐=暂缓项**。
+**Concern（关注项）**：业务词形的 Monitor+AgentRun 声明，**只声明不执行**。概念权威已移入 CBS 仓（common_bussiness_system）`docs/concerns.md`（2026-11-30 用户裁决：Concern 概念归业务侧仓库）——定义/schema/编译映射/规则/场景全在该文件；core 侧只留 `core/scheme.yaml` kind=Concern 机读契约与 `concern-contract` Interface。机制承载方式（底层概念如何托起 scope 的 docType）见 [doctype-scope.md](doctype-scope.md)。
 
 **BusinessMetrics 不建**：Metrics 已 appliesTo ServiceDesc（业务系统也是 ServiceDesc），业务指标 = Metrics@business scope；再建即双源。
 

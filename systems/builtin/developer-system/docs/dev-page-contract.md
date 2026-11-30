@@ -9,7 +9,7 @@ tags: [domain:dev, surface:dev-page, scope:developer]
 # CodeDesign — dev 工作台页面契约（#139：developer 域首屏 + scope 声明）
 
 > 权威：[../system.yaml](../system.yaml) `spec.domains=[dev]` / `spec.pages[0]` / `spec.concepts.metrics`；
-> 域模型=concepts/business-scope.md §2（devops 第四域之后的 dev 域）；形态对齐
+> 域模型=concepts/scope-system.md §2（devops 第四域之后的 dev 域）；形态对齐
 > systems/devops/docs/devops-sre-page-contract.md（#116 样板）。本文只固化前端模块、
 > 读面与空态契约，不新建执行机制、不改全局 scheme。
 

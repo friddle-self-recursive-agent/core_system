@@ -111,7 +111,7 @@ service_group 是 ServiceDesc `metadata.serviceGroup` 上的一个**纯管理分
 
 ## 9. scope-service（域的唯一接缝，2026-11-29）
 
-ServiceDesc 可选角色 `scopeRole: scope-agent` + 双向唯一 `agentBinding` + `concepts`/`defaultWorkflows`/`provides(scope-contract,concern-contract)`；一 scope 一 service 一 agent。**权威=[business-scope.md](business-scope.md) §3**（本文只留指针）。
+ServiceDesc 可选角色 `scopeRole: scope-agent` + 双向唯一 `agentBinding` + `concepts`/`defaultWorkflows`/`provides(scope-contract,concern-contract)`；一 scope 一 service 一 agent。**权威=[scope-system.md](scope-system.md) §3**（本文只留指针）。
 
 ## 10. 审阅标注区
 
