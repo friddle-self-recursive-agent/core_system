@@ -469,6 +469,7 @@ spec:
     - {on: SessionHealed,    for: "any",            dispatch: dead-letter}   # 恢复=活性事实非处置触发（自愈动作在 watchdog 侧已执行）——dead-letter 观测兜底可见
     - {on: LongTaskRunning,  for: "any",            dispatch: dead-letter}   # 长任务显式汇报=进展事实（有进展心跳=不判停滞）；dead-letter 观测兜底可见
     - {on: BugReport,        for: "any",            dispatch: workflows/core-system-developer-loop, cc: root-agent}   # 运行期异常统一进 core-system-developer-loop
+    - {on: GhIssueEvent,     for: "owner:stand-user-system", dispatch: workflows/sybran-stand-user-install}   # stand-user-system 落地安装（2026-11-30 用户令：GhIssueEvent involved=Repository/stand-user-system→本 workflow 派发 sybran-test-agent 装 LDAP+导入服务+建用户 friddle.l——表序首行胜出，owner 谓词精确分流，不扰 gh-issue-trigger 主路）
     - {on: GhIssueEvent,     for: "any",            dispatch: workflows/gh-issue-trigger, cc: root-agent}   # GitHub Issue 事件进 gh-issue-trigger（workflow.md §9c——定时整理+事件即时双入口）
     - {on: GhReleaseEvent,   for: "any",            dispatch: workflows/sybran-release-update, cc: root-agent}   # GitHub Release 到货进 sybran-release-update（2026-11-28 用户自有 workflow——发布→更新派发闭环）
     - {on: "*",              for: "scope:builtin/*", dispatch: workflows/builtin-root}
