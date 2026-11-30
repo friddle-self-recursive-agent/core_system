@@ -496,6 +496,13 @@ spec:
       maxConcurrent: 10             # 全局并发上限（可调）——2026-11-29 一波 6 并发：10 留出队列余量
       perService: 6                 # 同服务并发上限——6 条 developer 子链可并行
       perRepo: 6                    # 同仓并发（worktree/合并安全；可调）——6 worktree 并行，冲突仍走 serialize-overlap + Apply 闸
+    ghIssueWatch:                   # GitHub Issue 事件源内置化（2026-11-30 用户裁决「gh 改成 cored 内置 scheme 读取配置；cored 自动拉起 event；再调用 connectOps 的命令或 cli 获得完整数据；service systemctl 管理的都去掉」）：cored 内部 timer 按 interval 轮询 connectops-gh issue-list，新开/重开 needs-triage issue 自产 GhIssueEvent 进总线（source=connector、dedupKey=gh-issue:<repo>:<num> 与外部桥同词形零旁路）；外部 gh-watch systemd 服务不再需要。任一键缺席/间隔非法/连接器缺席=不启动（cored 启动锚 stderr 可见）。
+      interval: 1m                  # 轮询间隔（Go duration）
+      repos: [core_system_workservice]
+      label: needs-triage           # 只产带此标签的 issue（空=不过滤）
+      state: open                   # issue 状态过滤
+      seenPath: ~/.dsh/gh-watch-seen.json   # 幂等账（与外部 gh-watch 同文件可迁移；部署侧绝对路径）
+      maxPerPoll: 20                # 单轮最多发布事件数（首次启动防重放风暴）
       strategy: independent-first
       conflictPolicy: serialize-overlap   # dependsOn 交叠 / touches 交叠 / exclusive 同值 → 串行/阻塞
       applyConflictGate: "ask(pause-first|abort-current)"   # 两个并发任务在 Apply 关口冲突拦截：第一个任务 Apply 后，第二个任务判断有无实质冲突；有冲突直接询问暂停第一个任务(pause-first)还是放弃当前任务(abort-current)
