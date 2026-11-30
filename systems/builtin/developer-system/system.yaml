@@ -11,7 +11,7 @@ spec:
   goalRef: goal.md
   descRef: desc.md
   implementationRef: system://core_system_instance/impl/developer-system.md   # 设计（非实现）在 instance 仓
-  domains: [dev]                          # dev 域（#139；concepts/business-scope.md §2 域模型——devops 域之后第五域：SRE 之于 devops = 构建健康之于 developer）
+  domains: [dev]                          # dev 域（#139；concepts/scope-system.md §2 域模型——devops 域之后第五域：SRE 之于 devops = 构建健康之于 developer）
   concepts:
     metrics: [build-gate.last, build-gate.fail, push-receipt.last, delivery-verdict.last]   # 构建健康指标面（scope=developer；数据面经 GET /v1/metrics/query 查询投影）
   pages:

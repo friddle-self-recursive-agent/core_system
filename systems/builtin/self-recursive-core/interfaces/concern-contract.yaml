@@ -5,7 +5,7 @@ metadata:
   scope: builtin/self-recursive-core
 spec:
   version: v1
-  semantics: "Concern（业务关注项）与 core 的交互契约：声明在业务层、执行落 workflow；core 只按契约编译映射，不知道 Concern 内部业务语义（权威=concepts/business-scope.md §4 + CBS docs/concerns.md）"
+  semantics: "Concern（业务关注项）与 core 的交互契约：声明在业务层、执行落 workflow；core 只按契约编译映射，不知道 Concern 内部业务语义（权威=concepts/scope-system.md §4 + CBS docs/concerns.md）"
   ops:
     - {op: concern-validate, params: {target, condition, action, gate}, idempotent: true}   # 声明形态校验（target 引用/Watch 引用/条件谓词/动作/闸）
     - {op: concern-compile, params: {concern}, idempotent: true}                            # 编译映射：watch+condition→MetricThreshold/DriftReport 事件；action→dispatch/draft/workflow

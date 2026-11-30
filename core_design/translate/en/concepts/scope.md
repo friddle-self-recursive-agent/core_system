@@ -86,7 +86,7 @@ Scope is fixed at object creation and cannot change afterwards (changing ownersh
 
 ## 8. Top-level domain cut (2026-11-29)
 
-The four-level ownership is unchanged; on top of it add `core`/`business`/`shared` top-level domains, with directory = domain+scope, registration surfaces `domains`/`defaultScope`, and domain-default views in the console — **authority: [business-scope.md](business-scope.md) §2** (this document keeps only a pointer).
+The four-level ownership is unchanged; on top of it add `core`/`business`/`shared` top-level domains, with directory = domain+scope, registration surfaces `domains`/`defaultScope`, and domain-default views in the console — **authority: [scope-system.md](scope-system.md) §2** (this document keeps only a pointer).
 
 ## 9. Open questions
 

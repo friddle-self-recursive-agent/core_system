@@ -69,7 +69,7 @@ Instance → System → Global → Builtin
 
 ## 8. 顶层域切面（2026-11-29）
 
-四层归属不变；在其上加 `core`/`business`/`shared` 顶层域、目录即域+scope、注册面 `domains`/`defaultScope`、控制台分域默认视图——**权威=[business-scope.md](business-scope.md) §2**（本文只留指针）。
+四层归属不变；在其上加 `core`/`business`/`shared` 顶层域、目录即域+scope、注册面 `domains`/`defaultScope`、控制台分域默认视图——**权威=[scope-system.md](scope-system.md) §2**（本文只留指针）。
 
 ## 9. 待决问题
 

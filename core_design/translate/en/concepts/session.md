@@ -160,7 +160,7 @@ Intent input
 
 ## 10. Session forms in the business-domain layer + dialogue-turn convention (2026-11-29)
 
-A scope-service agent runs two session forms (consultation = three-part producing only drafts / execution = workflow service node producing op results), differing in `sessionScheme`/`llmPrompt`/`docsPolicy.read`; soft isolation = default visibility ≠ maximum visibility (onDemand drill-down); dialogue-turn convention (read→answer→survey→ask→PLAN→confirm→draft+Chinese summary→editable→apply→attribute reconciliation→reconciliation) — **authority: [business-scope.md](business-scope.md) §5** (this document keeps only a pointer).
+A scope-service agent runs two session forms (consultation = three-part producing only drafts / execution = workflow service node producing op results), differing in `sessionScheme`/`llmPrompt`/`docsPolicy.read`; soft isolation = default visibility ≠ maximum visibility (onDemand drill-down); dialogue-turn convention (read→answer→survey→ask→PLAN→confirm→draft+Chinese summary→editable→apply→attribute reconciliation→reconciliation) — **authority: [scope-system.md](scope-system.md) §5** (this document keeps only a pointer).
 
 ## 11. Open questions
 

@@ -122,7 +122,7 @@ corectl loop
 
 ## 10. 域过滤（2026-11-29）
 
-`--view core|business|all` 域过滤（默认随 profile：core profile=core、business profile=business；过渡期 all）、`get Concern`、`get ServiceDesc --scope business/<s>`——与控制台同源投影。**权威=[business-scope.md](business-scope.md) §2/§6**（本文只留指针）。
+`--view core|business|all` 域过滤（默认随 profile：core profile=core、business profile=business；过渡期 all）、`get Concern`、`get ServiceDesc --scope business/<s>`——与控制台同源投影。**权威=[scope-system.md](scope-system.md) §2/§6**（本文只留指针）。
 
 ## 11. 自更新声明面（部署侧；CLI 只读）
 

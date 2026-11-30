@@ -1,20 +1,20 @@
 ---
 lang: en
-translation_of: "../../../../concepts/business-scope.md"
+translation_of: "../../../../concepts/scope-system.md"
 translation_date: 2026-11-29
 authoritative: false
 authoritative_language: zh
 non_authoritative_notice: >-
   Non-authoritative English translation. The Chinese source at
-  ../../../../concepts/business-scope.md is authoritative; consult it before
+  ../../../../concepts/scope-system.md is authoritative; consult it before
   relying on any wording here.
 glossary: ../GLOSSARY.md
 ---
 
-# BusinessScope — the business-domain layer (scope-service / Concern / default Workflow hierarchy / soft isolation)
+# ScopeSystem — the business-domain layer (scope-service / Concern / default Workflow hierarchy / soft isolation)
 
 > **Non-authoritative translation** of
-> [business-scope.md](../../../../concepts/business-scope.md). Terms follow
+> [scope-system.md](../../../../concepts/scope-system.md). Terms follow
 > [GLOSSARY.md](../GLOSSARY.md).
 
 | Item | Value |

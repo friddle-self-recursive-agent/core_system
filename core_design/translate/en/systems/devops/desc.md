@@ -23,7 +23,7 @@ source_frontmatter:
 
 ## overview
 
-devops is the **fourth domain** besides `core`/`business`/`shared`, with `systems/devops/` as its domain directory (the directory is the domain; authority: [business-scope.md](../../concepts/business-scope.md) §2). It is self-contained within its domain: the scope-service, default workflows, rules, SRE pages and metrics all belong via `scope: devops` / `labels.domain: devops`.
+devops is the **fourth domain** besides `core`/`business`/`shared`, with `systems/devops/` as its domain directory (the directory is the domain; authority: [scope-system.md](../../concepts/scope-system.md) §2). It is self-contained within its domain: the scope-service, default workflows, rules, SRE pages and metrics all belong via `scope: devops` / `labels.domain: devops`.
 
 - **identity**: `scope=devops` itself is the sole scope-service (`scopeRole: scope-agent`, `agentBinding: agent/devops-agent`), obeying the three lints of one scope one service one agent (① a domain prefix ② at most one scope-service per scope ③ at most one scope-service bound per agent).
 - **responsibility**: declare the SRE closed loop of "discover—judge—handle—self-heal—monitor" as reconcilable documents and workflows, writing no execution code and adding no execution mechanism.

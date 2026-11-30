@@ -8,7 +8,7 @@ ownerRefs: [{kind: ServiceDesc, name: devops}]
 
 ## overview
 
-devops 是 `core`/`business`/`shared` 之外的**第四域**，以 `systems/devops/` 作为域目录（目录即域，权威=[business-scope.md](../../concepts/business-scope.md) §2）。它在本域内自包含：scope-service、默认 workflow、规则、SRE 页面与指标，全部以 `scope: devops` / `labels.domain: devops` 归属。
+devops 是 `core`/`business`/`shared` 之外的**第四域**，以 `systems/devops/` 作为域目录（目录即域，权威=[scope-system.md](../../concepts/scope-system.md) §2）。它在本域内自包含：scope-service、默认 workflow、规则、SRE 页面与指标，全部以 `scope: devops` / `labels.domain: devops` 归属。
 
 - **身份**：`scope=devops` 本体即唯一 scope-service（`scopeRole: scope-agent`、`agentBinding: agent/devops-agent`），遵守一 scope 一 service 一 agent 的三条 lint（① 域前缀 ② 每 scope 至多一个 scope-service ③ 每 agent 至多绑一个 scope-service）。
 - **职责**：把 SRE 运维的"发现—判定—处置—自愈—监控"闭环声明为可对账的文档与 workflow，不写执行代码、不新增执行机制。
