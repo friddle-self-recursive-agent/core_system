@@ -11,6 +11,11 @@ spec:
   goalRef: goal.md
   descRef: desc.md
   implementationRef: system://core_system_instance/impl/developer-system.md   # 设计（非实现）在 instance 仓
+  domains: [dev]                          # dev 域（#139；concepts/business-scope.md §2 域模型——devops 域之后第五域：SRE 之于 devops = 构建健康之于 developer）
+  concepts:
+    metrics: [build-gate.last, build-gate.fail, push-receipt.last, delivery-verdict.last]   # 构建健康指标面（scope=developer；数据面经 GET /v1/metrics/query 查询投影）
+  pages:
+    - {id: dev-overview, kind: native, section: dev, title: dev 工作台, selfControlled: true, defaultOn: true}
   docs:
     - rule: 默认本地 build（executor=dsh 本机插件），不改 Desc 不许上远端池
     - rule: 'develop 作业三闸（#70/#72；词形载体=I 仓 examples/developer-system/system.yaml spec.ops[develop].job）：①build 闸=会话内 build/vet（有测试再 test）全绿才算完成，不是只靠 Verifying 相位事后审计；②push 闸=commit 后立即 push origin agent/issue-<N>，push 失败不得 converged、如实 blocked；③交付闸=[decision:done]/[decision:blocked] 词形且 push 回执缺失禁 done。声明漂移由 workservice cmd/cored/dev_gate_lint.go 的 LintDeveloperServiceDesc 机读（纯声明 lint，不执行命令）。'

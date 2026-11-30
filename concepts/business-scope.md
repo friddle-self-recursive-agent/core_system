@@ -49,12 +49,12 @@ spec:
     - {ruleId: R-BIZ-C1, type: lint, checker: concern-gate-check}
 ```
 
-### 3.1 scope ↔ system 绑定（scope-core-system，2026-11-30 用户裁决）
+### 3.1 scope ↔ system 绑定（scope-management-system，2026-11-30 用户裁决）
 
-- **一个 scope 只能绑定一个 system** 作为该 scope 底层「可自定义界面做解析」的宿主；绑定属性名 **`scope-core-system`**。lint 强制：同 scope 出现第二个 `scope-core-system` 绑定 → 拒绝。
+- **一个 scope 只能绑定一个 system** 作为该 scope 底层「可自定义界面做解析」的宿主；绑定属性名 **`scope-management-system`**（指向 scope-management-system）。lint 强制：同 scope 出现第二个 `scope-management-system` 绑定 → 拒绝。
 - **一个 system 可以绑定多个 scope**（system 是属性方）：如 deploy-system 同时被 devops（运维关注）与 business（商业关注）绑定——绑定写在 system 侧，scope 侧只有唯一指回。
 - **UI 落地**：工作台切换=品牌行「系统工作台 ▼」下拉选择（不同 scope 不同工作台）；header 顶栏的「XX 工作台」tab 全部退场（#157 已实现下拉形态，本裁决把 tab 退场固化为规则）。
-- 与既有三条 lint 并列：`scope-core-system` 绑定是第四条——scope 唯一宿主、system 多 scope 双向关系由 scheme 校验。
+- 与既有三条 lint 并列：`scope-management-system` 绑定是第四条——scope 唯一宿主、system 多 scope 双向关系由 scheme 校验。
 
 **三条 lint**（scheme 校验）：① `scopeRole=scope-agent` 的 scope 必须带域前缀；② 每个 scope 至多一个 scope-service；③ 一个 agent 至多绑一个 scope-service（双向唯一）。
 
