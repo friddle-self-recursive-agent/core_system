@@ -1,0 +1,5 @@
+apiVersion: core/v1
+kind: Scope
+metadata: {name: shared, scope: builtin}
+spec: {name: shared}
+status: {}
