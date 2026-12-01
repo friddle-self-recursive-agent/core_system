@@ -80,3 +80,7 @@ Instance → System → Global → Builtin
 | 标记 | 位置 | 说明 |
 |---|---|---|
 | | | |
+
+## 11. Scope 对象（#170 C1 引擎级）
+
+顶层域 namespace 由 `kind: Scope`（storage `core/scopes/<name>.yaml`）物化为可查询对象：`spec.{name, parent?, system?, bindings?}`。builtin 五域（core/business/shared/devops/develop）声明缺席也自注册；system 安装时把自带 scope/domains 注册进运行时注册表（scope-system.md §8）。`metadata.scope` 仍是四层归属/寻址键，与顶层域 namespace 正交——两者不混判。

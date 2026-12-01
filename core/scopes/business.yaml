@@ -1,0 +1,5 @@
+apiVersion: core/v1
+kind: Scope
+metadata: {name: business, scope: builtin}
+spec: {name: business}
+status: {}
