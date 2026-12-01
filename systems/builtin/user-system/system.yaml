@@ -14,6 +14,11 @@ spec:
     - {interface: user-directory, version: v1, impl: builtin}   # 契约对象=interfaces/user-directory.yaml（ldap-user-system 等外部 provider 以 impl: ops 接入）
     - {interface: role-holders, version: v1, impl: builtin}
     - {interface: contact-resolution, version: v1, impl: builtin}
+  auth:                                      # #169 基础协议（builtin v0=单用户+token；值只存 secretstore 引用）
+    mode: token
+    login: /v1/users/login                   # POST token→会话 cookie；GET /v1/users/me 主体投影；失败审计 UserLoginFailed
+  pages:
+    - {id: console-users-panel, kind: native, section: core, title: 用户, selfControlled: true, defaultOn: true}   # 控制台用户面板（登录态/绑定/通知偏好 + 一键安装入口）
   install:                                   # 一键安装向导（user-system.md §6：use-session 一路询问搭建用户体系）
     template: user-system-install            # 权威 YAML=core_system_instance/examples/templates/user-system-install.yaml
     entry: console-users-panel               # 控制台用户体系面板「一键安装」按钮 → 创建 use-session

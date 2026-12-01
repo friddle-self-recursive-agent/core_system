@@ -45,7 +45,35 @@ status:
  lastSeen: 2026-11-27T09:00:00Z # console 登录/操作时间（审计）
 ```
 
-Scheme 侧（core/scheme.yaml）：`User.builtinSet: [builtin-user]`（不可删）；`spec.auth.mode: token`（ldap/sso 阶段扩展 `idp` 取值）。多用户/Group/组织结构对象在 builtin 阶段**休眠不预埋**——ldap/sso 落地轮才启用。
+Scheme 侧（core/scheme.yaml）：`User.builtinSet: [builtin-user]`（不可删）；`spec.auth: {mode: token, tokenRefs: ?[]string}`（ldap/sso 阶段扩展 `idp` 取值）。`tokenRefs` 只存 secretstore 引用（`secret:`/`env:`/`vault:`/`keychain:` 前缀），凭据值零明文、只进不出。多用户/Group/组织结构对象在 builtin 阶段**休眠不预埋**——ldap/sso 落地轮才启用。
+
+### 3.1 基础协议对象（#169）
+
+```yaml
+# UserBinding —— 人↔身份↔渠道账面化（一个渠道一种绑定）
+kind: UserBinding
+metadata: {name: ub-builtin-user-dsh-token, scope: global}
+spec: {user: user/global/builtin-user, kind: dsh-token, ref: "secret:builtin-token", boundBy: console:user/global/builtin-user}
+status: {active: true, boundAt: 2026-12-01T10:00:00Z}
+
+# NotificationPreference —— 用户级通知偏好（notification.md route.to 解析到人后裁剪）
+kind: NotificationPreference
+metadata: {name: np-builtin-user, scope: global}
+spec: {user: user/global/builtin-user, channels: [{kind: im}, {kind: email}], minLevel: info, quietHours: {from: "22:00", to: "07:00"}}
+status: {updatedAt: 2026-12-01T10:00:00Z}
+```
+
+协议面（HTTP，写面随 `--allow-apply` 同门）：
+
+| 端点 | 语义 |
+|---|---|
+| `POST /v1/users/login` | token 校验→会话 cookie（HttpOnly；票据随机 256bit，零用户凭据成分）；失败=401 粗粒度词 + UserLoginFailed 审计 |
+| `POST /v1/users/logout` | 注销（幂等） |
+| `GET /v1/users/me` | 现登录主体投影（user/display/roles/lastSeen；无票=401） |
+| `GET/POST /v1/users/bindings`、`DELETE /v1/users/bindings/{kind}` | 绑定列出/创建/撤销（同 user+kind 冲突=409） |
+| `GET/PUT /v1/users/notify-prefs` | 本人通知偏好（未配置=诚实缺省：全渠道、minLevel=info） |
+
+事件：`UserLogin`/`UserLoginFailed`/`UserBindingChanged`/`NotificationPrefsChanged`（scheme.eventTypes 已注册；失败事件只记粗粒度词，原因细节零泄漏）。运行面=`internal/usersys`（判定/账本）+ `internal/apiserver/routes_users.go`（HTTP 投影）+ `cmd/cored` 装配（文档面 User.auth.tokenRefs 经 secretstore 解析）。
 
 ## 4. 生命周期
 
@@ -101,6 +129,9 @@ Template `user-system-install`（appliesTo: system/user-system）权威 YAML 存
 5. **密码/凭据零明文**：向导收集的凭据一律 secret 引用式落 Provider（R-PUB-1/运行时配置与真实值分离）。
 6. **contact 只存引用/地址，不存 IM 凭证**（凭证在 Provider.auth.secret）。
 7. **切 IdP 后权威转移**：User spec 标 `syncedFrom: workservice/<idp>`，本地写只读；用户缓存（TTL/失效事件）随该阶段声明。
+8. **登录凭据只走引用**：`User.auth.tokenRefs[]` 只允许 secretstore 引用前缀（写路径 credential 闸同源）；登录值校验即弃，响应/日志/事件零回显。
+9. **一个渠道一种绑定**：同 `user+kind` 在册即拒绝新建（409 显式冲突）；撤销=active 翻转，不物理删除账行。
+10. **通知偏好是用户级裁剪**：偏好缺席=缺省放行（全渠道、info）；静默窗内只留 error|fatal；等级低于 minLevel 不投。
 
 ## 8. 可行性分析
 
