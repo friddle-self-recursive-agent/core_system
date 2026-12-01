@@ -1,0 +1,27 @@
+# Interface gh-issue/v1 —— gh 仓议题服务契约（OpsInterface 示范：concepts/ops-interface.md §4）
+# 2026-12-01 用户裁决「connectGhOps 支持 github issue 的展示」——展示面消费接口（issue-display），
+# 不直连 gh 私有词形；实现=connectops-gh（implements 本契约），cli/api 双通道同 op 语义。
+apiVersion: core/v1
+kind: Interface
+metadata:
+  name: gh-issue
+  scope: builtin/connector
+spec:
+  version: v1
+  invocation: api
+  protocolDoc: "OpsProtocol/builtin/connector/gh-issue-protocol"
+  semantics: "GitHub 仓议题（issue）的列举/读取/回评/展示——console gh issue 展示与 gh-issue-trigger 消费同走本契约；换仓后端（GitLab 等）=实现同接口的新 Ops，消费面零改"
+  ops:
+    - op: issue-list
+      params: {repo: "!string", state: "?string (=open)", labels: "?[]string", limit: "?int (=20)"}
+      idempotent: true
+    - op: issue-get
+      params: {repo: "!string", number: "!int"}
+      idempotent: true
+    - op: issue-comment
+      params: {repo: "!string", number: "!int", body: "!string"}
+      idempotent: false
+    - op: issue-display                        # 展示投影（console 消费——用户视角字段规范化）
+      params: {repo: "!string", number: "?int", limit: "?int (=20)"}
+      idempotent: true
+status: {}
