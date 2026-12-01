@@ -6,7 +6,7 @@
 
 | 角色 | scheme 标注 | 语义 |
 |---|---|---|
-| **system template** | ServiceDesc.spec.`requires: [{interface, version?}]` | 模板主动声明**必须提供哪些服务**（缺提供者=准入拒绝） |
+| **system template** | ServiceDesc.spec.`requires: [{interface, version?, level: must\|optional\|disable}]` | 模板主动声明**必须提供哪些服务**——三态开关：**must**=必须有满足者（缺=准入拒绝）；**optional**=可选（缺=诚实缺席降级，不阻断）；**disable**=开关关闭（未勾选=不开启该能力，运行时不启用、Lint 不校验） |
 | **system 实例** | ServiceDesc.spec.`provides: [{interface, version?, impl: builtin\|ops}]` | 本系统实现哪些接口（builtin 进程内直调 / ops 外部实现同一契约） |
 | **Ops 实现** | ConnectorOps.spec.`implements: []ref` | 本 Ops 实现了哪个接口（ops 面 ⊇ interface.ops，Lint 对账——可多不可少） |
 
@@ -19,7 +19,7 @@
 ## 3. 类型完整性校验（Lint/准入，机械可判）
 
 - **R1 实现完备**：ConnectorOps.implements 的每个 interface——`connector.ops ⊇ interface.ops`（可多不可少）；implements 指向不在册 interface=准入拒绝。
-- **R2 依赖满足**：system.requires 的每个 interface 必须有满足者（某 system.provides 该 interface ∧ impl 词形合法，或某 ops.implements 该 interface）——否则准入拒绝（「必须有接口的才能让 system 使用」）。
+- **R2 依赖满足**：system.requires 的每个 `level=must` interface 必须有满足者（optional=缺席降级可观测、disable=跳过）（某 system.provides 该 interface ∧ impl 词形合法，或某 ops.implements 该 interface）——否则准入拒绝（「必须有接口的才能让 system 使用」）。
 - **R3 调用合法**：workflow/service 节点引用 service+op 时，该 service 的 requires 声明必须已被满足（接口缺位=调度面拒绝，故障前移到声明期）。
 - **R4 协议在册**：implements 的 interface 必须有 protocolDoc（OpsProtocol 在册）——无协议的接口不可实现（实现无契约=不可校验）。
 
@@ -40,3 +40,7 @@
 2. ConnectorOps.implements ⊆ Interface 在册集 ∧ ops 覆盖 interface.ops；
 3. system.requires 全部有满足者（provides∨implements 可达）；
 4. doctypes 注册含 OpsProtocol（sections: [channels, protocol]）。
+
+## 7. session-stats 示范（magpie devops 落地）
+
+`session-stats/v1`（invocation=api；ops=`session-summary / session-usage`）——会话维度统计接口（会话量/token 用量/时长分布）。**实现者=connectops-magpie**（magpie 网关 devops 面——usage/统计已有数据源，#202 同源）；消费=console 会话统计视图与巡检简报。system 对它可 must（统计强依赖）/optional（仅展示）/disable（不要统计）——三态开关即「勾选与否」的语义落点。
