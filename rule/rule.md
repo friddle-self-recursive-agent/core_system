@@ -24,6 +24,8 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 | rule_ctx.md | 上下文与记忆：索引 / 检索 / tag / 缓存 | R-CTX-* |
 | rule_pub.md | 公开暴露面：脱敏 / 决策台账 / 运行时产物 | R-PUB-* |
 | rule_type.md | 规则类型与 checker 契约 + 规则索引 | R-TYPE-* |
+| brand.md | 品牌与对象名：Fio 品牌词 / 系统 agent 对象命名 / 各覆盖面改哪里 | — |
+| issue-judge.md | GitHub issue 判官：作者分域 / 他人 issue 六重安全闸 / bind 与拉黑 / 判定留痕 | — |
 
 ## 2. 文档模型（rule 也是一个文档）
 
@@ -43,5 +45,7 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 - 人机交互：[rule_ux.md](rule_ux.md)
 - 上下文与记忆：[rule_ctx.md](rule_ctx.md)
 - 公开暴露面：[rule_pub.md](rule_pub.md)
+- 品牌与对象名：[brand.md](brand.md)
+- Issue 判官：[issue-judge.md](issue-judge.md)
 
 终态制：本文档只展示最终结果，变更历史只在 git 历史（[rule.md](rule.md)）。
