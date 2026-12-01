@@ -402,6 +402,8 @@ spec:
   scopes:
     - name: core
     - name: business
+      bindings:                                 # #170 C2 KindView：business 域下 ServiceDesc 必填闭集（零新 kind，字段视图按域绑定）
+        - {kind: ServiceDesc, required: [goalRef, descRef]}
     - name: shared
     - name: devops
     - name: develop
