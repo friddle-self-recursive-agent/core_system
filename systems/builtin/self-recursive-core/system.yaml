@@ -17,4 +17,6 @@ spec:
   workflows:
     - {name: core-self-check, resync: 10m}    # Core 自身一致性对账
   connectors: [dsh, gitfs, opslog]
+  requires:
+    - {interface: gh-issue, level: must}   # issue #213 模板标注示范（OpsInterface 三态 must）：gh-issue-trigger 修复闭环强依赖 gh 议题面（契约=interfaces/gh-issue.yaml；满足者=connectops-gh implements + builtin-connector provides）
 status: {}   # Instance 侧回写（core_system_instance/instance.yaml 聚合）
