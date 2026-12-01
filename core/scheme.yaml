@@ -261,17 +261,38 @@ spec:
         template: "?{ref}"                       # 文案模板=引用包装对象（{ref: <ref>}——notification.md §3 例与存量对象同形态；v0.48 净入 lint 对账修正：?ref 标量声明与概念例/存量对象劈叉，声明面单点修正收口)
       status: {delivered: "{last24h, failed}"}
 
-    - kind: User                     # 用户系统 builtin（2026-11-27 用户裁决：builtin=单用户+token 授权，concepts/user-system.md）
+    - kind: User                     # 用户系统 builtin（2026-11-27 用户裁决：builtin=单用户+token 授权，concepts/user-system.md；#169 登录协议落地：auth 增机读 tokenRefs）
       builtin: true
       storage: global/users/<name>.yaml
       spec:
         display: "!string"
-        auth: "{mode: token|idp (=token)}"               # v0 唯一授权方式=现有 token 授权（gate/dsh token 机制声明引用现状）；idp 取值=ldap/sso 落地轮启用
+        auth: "{mode: token|idp (=token), tokenRefs: ?[]string}"   # v0 唯一授权方式=现有 token 授权（gate/dsh token 机制声明引用现状）；idp 取值=ldap/sso 落地轮启用；#169 tokenRefs=secretstore 引用清单（secret:<name>/env:<VAR> 前缀集合，凭据零明文——provider.md 规则 2 同闸，值只进不出）
         contact: "{im: {provider, userId}, email}"       # 完整用户结构=ldap/sso 阶段才有（builtin 阶段休眠不预埋）
         roles: "[]ref"
         groups: "[]ref"                                  # builtin 阶段恒空
       status: {lastSeen: timestamp}
       builtinSet: [builtin-user]     # 内置单用户不可删（role/global/admin 同款防锁死）
+
+    - kind: UserBinding               # 绑定协议（#169 用户提报：人↔身份↔渠道账面化——登录方式/渠道与 User 绑定的对象化；agent/workflow 派发主体 bind 与本账对齐，ldap-user-system provider 绑定走同一对象）
+      builtin: true
+      storage: global/user-bindings/<name>.yaml
+      spec:
+        user: "!ref"                             # 被绑用户锚（global/users/<name>）
+        kind: "dsh-token|ldap|sso|web-session"   # 绑定渠道词形（dsh-token=builtin 唯一登录方式；ldap/sso=演进带；web-session=控制台会话）
+        ref: "?string"                           # 渠道引用（dsh-token=secret: 引用词；ldap/sso=provider 目录条目；凭据零明文）
+        boundBy: "?string"                       # 绑定主体（igniter/console/agent——审计留痕）
+      status: {active: bool, boundAt: timestamp, revokedAt: "?timestamp"}
+      rules: [一个渠道一种绑定（同 user+kind 在册即拒绝新建，冲突显式拒绝）]
+
+    - kind: NotificationPreference    # 通知管理协议（#169 用户提报：通知管理=用户级偏好对象——notification.md route.to 解析到人后按此裁剪渠道/下限/静默）
+      builtin: true
+      storage: global/user-notify-prefs/<name>.yaml
+      spec:
+        user: "!ref"                             # 偏好所属用户锚（global/users/<name>）
+        channels: "![]{kind: im|email|webhook, route: ?string}"   # 启用的通知渠道清单（Notification channel.kind 同词汇）
+        minLevel: "debug|info|warn|error|fatal (=info)"           # 用户级等级下限（低于下限不投——notification.md §3 minLevel 用户级投影）
+        quietHours: "?{from: string, to: string}"                 # 静默时段（HH:MM–HH:MM；窗口内只留 error|fatal）
+      status: {updatedAt: timestamp}
 
     - kind: Group                    # 组只绑 role
       builtin: true
@@ -442,6 +463,10 @@ spec:
     # Apply 前不触 docsRoot——「会话直改=草稿进审、经 Apply 才生效」双轨口径。
     - {type: SessionDocEdited, source: agent,     defaultLevel: info,  tier: domain,    visibility: default-visible, dedup: "sessiondoc:<session>:<repo>/<path>:<hash>", route: dead-letter}
     - {type: DocDeleted,       source: human,     defaultLevel: info,  tier: domain,    visibility: default-visible, dedup: "doc-deleted:<obj>",   route: dead-letter}   # 对象删除（DELETE /v1/objects 面——2026-11-26 假数据清理批；involved=被删对象锚；删除已成事实事件 best-effort，账面=doc_history 终态行+apply_log deleted）；bug 生命周期 §9a「修复后删临时 BugDoc」即走此词
+    - {type: UserLogin,        source: "core|agent", defaultLevel: info, tier: domain,  visibility: default-visible, dedup: "user-login:<user>:<window>", route: dead-letter}   # 登录成功（token 校验过→会话 cookie；source=core 服务侧判定；失败不留此行——失败走 UserLoginFailed，原因细节零泄漏）
+    - {type: UserLoginFailed,  source: "core|agent", defaultLevel: warn, tier: domain,  visibility: default-visible, dedup: "user-login-failed:<user>:<window>", route: dead-letter}   # 登录失败审计留痕（不泄漏原因细节——词形=unauthorized 一类粗粒度词）
+    - {type: UserBindingChanged, source: "core|agent", defaultLevel: info, tier: domain, visibility: default-visible, dedup: "user-binding:<user>:<binding>", route: dead-letter}   # 绑定关系变化（创建/撤销——UserBinding 账面变迁留痕）
+    - {type: NotificationPrefsChanged, source: "core|agent", defaultLevel: info, tier: domain, visibility: default-visible, dedup: "notify-prefs:<user>", route: dead-letter}   # 通知偏好变更（NotificationPreference Apply/编辑后留痕——路由裁剪依据随之可见）
     - {type: DriftFixed,       source: engine,    defaultLevel: info,  tier: domain,    visibility: default-visible, dedup: "<workflow>:<tick>",       route: observation-bus}
     - {type: ApprovalNeeded,   source: "permission|core",defaultLevel: warn, tier: attention, visibility: default-visible, dedup: "<rule>:<obj>",    route: notification/*}   # 双产源：permission=人审档拒绝路径（v0.21）；core=Proposal 提交高危分流自产（v0.51，dedup=proposal:<obj>——concepts/proposal.md 规则 5）
     - {type: ApprovalGranted,  source: human,     defaultLevel: info,  tier: domain,    visibility: default-visible, dedup: "approval:<obj>",      route: dead-letter}   # 审批通过信号（workflow.md 规则 13 / proposal.md）：involved 支持 Workflow/<scope>/<name>（run 闸锚续行）、Proposal/<scope>/<name>（提案批准落账与派单）及草稿审批锚；dispatch 派发面无目标
