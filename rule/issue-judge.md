@@ -47,7 +47,7 @@
 | builtin-devops-core | I/examples/workflows/builtin-devops-core.yaml 既有 `globalRuleRefs/refRules: [rule/issue-judge]` + `agentJudgeAdapter.llm.prompt.system` 明文引用本规则 | 文件头明示「仅声明目标词形，未接线」；D/systems/devops/docs/builtin-devops-core-workflow-contract.md:115 明示「不宣称 prompt 注入已实现」；D/core/scheme.yaml:531 `agentJudge` adapter 尚无 `prompt/ruleRefs` 字段（scheme 全局禁改，本批未动） | **声明到位、执行未通**（待主 agent 裁决） |
 | 引用消费面 | W/internal/flowbind/flowbind.go:64/105 投影节点 `globalRuleRefs`；W/web/src/screens/workflow-studio.js 配置屏读写 | W/internal/workflow/objspec.go `NodeView` 已加 `ruleRefs/globalRuleRefs` 字段与节点级投影；W/internal/approvaldiff/w6rule_inject.go `RuleRefsOf` 归一消费；W 全仓首个「按 ref 读 Rule 正文 → 拼 judge system prompt」实现已落地 | 声明面与执行面已接（节点级） |
 | §5 判定留痕 | 本文件 §5 要求 issue 评论 `judge: <结论> | 依据: <闸条目>` | w6rule_inject.go `ParseRulePlanJSON` 消费 judge/basis 字段，把 `judge: <结论> | 依据: <闸条目>` 固化进 WorkflowPlan 计划项 reason（回评链读 `planItems`），`JudgeVerdictLines` 供审计抽取；runner.go `planDoc` 原有落库词形未改 | 留痕进计划实体/回评理由；GitHub 评论模板机械拼行仍待接线 |
-| 安全处置面 | 闸7/8/9=直接 B（关闭+拉黑）；§3 bind=needs-friddle | close/blacklist/bind 三词已进 judge prompt schema 并被 `ParseRulePlanJSON` 消费：归一为 defer（**系统不自动关 issue**），回评带关闭/拉黑建议 + 依据；拉黑名单写部署侧状态文件属部署面 | 判定词可表达、建议可达回评；自动关/自动写黑名单未实现（按用户「修完不自动关」口径保留人工执行） |
+| 安全处置面 | 闸7/8/9=直接 B（关闭+拉黑）；§3 bind=needs-friddle | close/blacklist/bind 三词已进 judge prompt schema 并被 `ParseRulePlanJSON` 消费：闸7/8/9 关闭词归一 defer 回评建议；拉黑名单写部署侧状态文件属部署面 | 判定词可表达、建议可达回评；**fix 路径「修完验证通过→主动关闭」已落地**（ops 桥 issue-comment 成功后同拍补 issue-close，#226——2026-12-01 用户令推翻旧「修完不自动关」口径；判据=Verifying→Feedback 轨迹行，defer 路径只回评不关）；闸7/8/9 close 判定的自动执行未接线（当前只回评建议，人工执行） |
 
 ### 6.2 人工执行与未覆盖面口径（机械注入已落，仍按此核验）
 
