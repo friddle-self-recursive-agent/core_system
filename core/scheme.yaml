@@ -498,6 +498,11 @@ spec:
       maxConcurrent: 10             # 全局并发上限（可调）——2026-11-29 一波 6 并发：10 留出队列余量
       perService: 6                 # 同服务并发上限——6 条 developer 子链可并行
       perRepo: 6                    # 同仓并发（worktree/合并安全；可调）——6 worktree 并行，冲突仍走 serialize-overlap + Apply 闸
+    refCache:                       # 对外 ref 自动缓存（2026-12-01 用户裁决「ref 对外自动有缓存，缓存到文档存储；时间可配置默认永久；默认简单展示描述，详细直接看缓存」；词形见 concepts/ref-external-cache.md）
+      defaultTTL: 0s                # 缓存 TTL（duration；0=永久）——每读热取；对象 frontmatter refCacheTTL 可逐 ref 覆盖
+      connectors:                   # ref 词形→连接器映射（connectorLark 供给 Ref 使用的 scheme）
+        lark_doc: connectops-feishu # lark_doc:url → connectorLark（op=lark-doc）
+        url: connectops-docs        # url:<url> → 通用抓取（op=fetch）
     ctxPackCache:                   # 装配包缓存相关性复用（2026-12-01 用户裁决「按tag*tag相关性匹配，多tag算整体相关性来触发缓存；阈值通过后面做另外workflow定时分析修改」）：装配器每拍热读 relevanceThreshold——近邻 tag 集（tagAffinity 整体均值）≥ 阈值即复用已装包（docTypes/记忆尾/索引版本仍须全等，动态面不模糊）；定时分析 workflow 可改此处或 POST /v1/context/cache-tune 热调
       relevanceThreshold: 80        # tag×tag 整体相关性门槛 ∈[0,100]
     ghIssueWatch:                   # GitHub Issue 事件源内置化（2026-11-30 用户裁决「gh 改成 cored 内置 scheme 读取配置；cored 自动拉起 event；再调用 connectOps 的命令或 cli 获得完整数据；service systemctl 管理的都去掉」）：cored 内部 timer 按 interval 轮询 connectops-gh issue-list，新开/重开 needs-triage issue 自产 GhIssueEvent 进总线（source=connector、dedupKey=gh-issue:<repo>:<num> 与外部桥同词形零旁路）；外部 gh-watch systemd 服务不再需要。任一键缺席/间隔非法/连接器缺席=不启动（cored 启动锚 stderr 可见）。
