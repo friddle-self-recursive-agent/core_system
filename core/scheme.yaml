@@ -138,6 +138,8 @@ spec:
       spec:
         version: "string"                          # scheme 版本化：name 不变 version 递增（同 major 兼容演进，破坏性变更升 major）
         semantics: "?string"
+        invocation: "?cli|web|api (=api)"          # 调用方式（2026-12-01 OpsInterface 裁决：cli/web/api——多通道同 op 语义同实现；concepts/ops-interface.md）
+        protocolDoc: "?ref"                        # 代码协议文档（docType=OpsProtocol——接口字面契约，implements 前置条件 R4）
         ops: "[]{op, params: map, idempotent: bool}"   # 契约 op 集（外部接入=用 ops 实现同一 op 集，可多不可少，Lint 对账）
       status: {}                                   # 无 Status（P2）；消费对账走 Lint
 
@@ -153,6 +155,7 @@ spec:
         llm: "?{provider: ?ref (=openai-default), model: ?string, tier: ?low|standard|high}"   # 算子级模型配置（重复性/日志清洗算子用 low 低智商轻量模型，设计/复杂诊断算子用 high 高智商推理模型）
         config: "?map"                               # 逻辑声明（endpointRef 等，A46）
         auth: "?{provider: ref}"
+        implements: "?[]ref"                         # 实现标注（2026-12-01 OpsInterface 裁决：实现哪个 Interface——ops 面 ⊇ interface.ops，Lint R1 对账可多不可少）
         ops: "[]string"                              # ⊆ WorkService.tools（Lint）
         flow: "?{nodes: []{name: !string, phase: ?string, title: ?string, unit: connectops|agent|service|gate, op: ?string, connector: ?string, provider: ?string, model: ?string, modelTier: ?low|standard|high, refDocs: ?[]ref, refRules: ?[]ref, refTags: ?[]string, tagRules: ?[]ref, tools: ?[]string, service: ?string, contextPassing: ?{previousRound: ?bool, fields: ?[]string}, permissionRole: ?ref, entryEvents: ?[]string}}"   # 节点流转骨架（workflow.md §1.3 执行模型·2026-11-27 用户裁决）：执行单元三型 connectops|agent|service（gate=控制节点非执行单元；旧 session 词形退役）——agent=判断执行单元点进即配（默认 LLM provider/model/modelTier、ref 文档 refDocs、ref 规则 refRules、默认 ref tag refTags、tag 规则 tagRules、随身工具 tools），service=调用目标系统且 service 内部用自己 agent 执行（contextPassing 必传上一轮详细上下文；permissionRole 权限随文档授予 P7），多入口 entryEvents。缺失/骨架态的 ConnectorOps 可直接拉出代码开发任务由 developer-system 实现
 
@@ -379,6 +382,7 @@ spec:
     - {name: ImplDoc,        mandatory: required, category: design,  exportDefault: true,  sections: [how, mapping],                writers: [agent],              appliesTo: ServiceInstance, admission: normal}
     - {name: VerifyDoc,      mandatory: required, category: design,  exportDefault: true,  sections: [guarantees, probes],          writers: [agent, "role:owner"], appliesTo: ServiceInstance, admission: normal}
     - {name: DriftReport,    mandatory: auto,     category: runtime, exportDefault: false, sections: [drifts, actions],             writers: [workflow-engine],    appliesTo: ServiceInstance, admission: normal}
+    - {name: OpsProtocol,    mandatory: default,  category: design,  exportDefault: true,  sections: [channels, protocol],          writers: [human, agent],       appliesTo: Interface, admission: normal}   # 代码协议（2026-12-01 OpsInterface：接口字面契约——invocation 通道词形/回执 JSON/错误码；无协议的接口不可实现）
     - {name: DocumentDiff,   mandatory: optional, category: runtime, exportDefault: false, sections: [changes, verdict],            writers: [workflow-engine],    appliesTo: ServiceInstance, admission: normal}   # 审批判决文档（2026-11-28 用户裁定 ops_core_inner_agent：审批裁定走小内置 agent[调 LLM]整理 DocumentDiff 生成 Diff 文档——改了什么/为什么/影响面；同名幂等防重）
     - {name: WorkflowPlan,   mandatory: optional, category: runtime, exportDefault: false, sections: [items],                       writers: [workflow-engine],    appliesTo: Workflow, admission: normal}   # 批量执行计划实体（2026-11-28 用户令「judge判断哪些要下发」：batch-judge 产出 fix/defer 项集——fanout launcher 读源，defer 项回评链解释为什么不做；同名幂等防重）
     - {name: Runbook,        mandatory: optional, category: design,  exportDefault: true,  sections: [],                            writers: [human],              appliesTo: ServiceInstance, admission: normal}
