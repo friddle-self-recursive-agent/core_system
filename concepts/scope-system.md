@@ -174,3 +174,28 @@ scope-service 绑的 agent 跑两种 session 形态，差异只在注入：
 - `R-SCOPE-1`（词形，已落代码）：管**长得像不像 scope**（拒路径形/拼形）。
 - `R-SCOPE-2`（本节的语义，尚未可机判）：管**名字对不对**——`deploy-system` 词形合法但语义错（它是实现体名）。机判形态先做「scope 末段不得以 `-system` 结尾」这一条（可 lint），「是不是好切片名」仍需人审（切片划分是业务决策）。
 - 改名顺序（安全序）：①先建新 scope 的对象（apply）→ ②`rehome` 搬旧对象（缺该端点，见 §8.4）→ ③删旧 scope 残留 → ④更新所有声明面（system.yaml / connector-ops / instance / 文档）。
+
+### 9.4 由此收口一个概念矛盾：**「域（Domain）」并入 scope，取消双轨**
+
+本文 §2 现存两级分类是**并行双轨**，这是真正需要优化的不合理处：
+
+| 轨 | 取值 | 用途 | 问题 |
+|---|---|---|---|
+| 域 Domain | `core` / `business` / `shared` | 顶层切片（谁管什么） | 只有三档，粗到无法承载 devops/develop/user 这类切片；且与 scope 无映射规则 |
+| scope | `builtin` / `global` / `<system>` / `<system>/<instance>` | 物化寻址键（对象住哪） | 用 system 名当切片名（§9.1 已判错） |
+
+两级各自成体系、又都声称自己描述「切片」，结果：`deploy-system` 既是 system 名又是 scope 值，而它属于哪个「域」没有任何机读声明——**同一个问题有两套答案，且两套都不完整**。
+
+**收口口径（R-SCOPE-3）**：`域` 不再作为独立层级存在，**域 = scope 第一段**：
+
+```
+scope = <域>            // builtin | global | develop | devops | user | business | observe …
+      | <域>/<实例>      // 例：core_system/default、devops/prod
+```
+
+- `core` 域 → 拆成 `builtin`（出厂本体）+ `global`（跨切片共享）；`shared` → 就是 `global`，删词。
+- `business` 域 → 就是 scope `business`（原 common-business-system 的切片）。
+- 新增切片（devops/develop/user/observe）= **新增一个 scope 词**，不再走「域 + system」两套登记。
+- 判据：任意对象只回答一次「我属于哪块」——看 `metadata.scope` 第一段即可，不再需要「域」字段二次声明。
+
+这样 §2 那张「域 / 目录 / 覆盖 / 谁的视角」表可以退休（历史保留在 git），scope 一张表说完全部。
