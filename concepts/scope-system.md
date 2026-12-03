@@ -141,3 +141,36 @@ scope-service 绑的 agent 跑两种 session 形态，差异只在注入：
 3. ⛔ `self-recursive-core` 的 8 个 Task 迁 `global`、系统三件（ServiceDesc/ServiceInstance/ConnectorOps）迁 `builtin`——同被第 2 步挡住。
 
 **结论**：闸门已补齐（新写入不会再产生这两类误形），但**存量搬移缺一个能力**——建议加 `POST /v1/objects/{kind}/{name}/rehome?from=<scope>&to=<scope>`：一次事务搬 scope（乐观锁 + apply_log 留痕 + DocApplied 事件），比「删了重建」安全得多，也是以后作用域治理的常规工具。缺它时本节的第 2/3 步无法闭环。
+
+## 9. scope 命名规则：scope = 系统切片，不是 system 名（2026-12-03 用户裁决）
+
+> 用户原话：「其中 scope 也有规则。作用域名字都不对。作用域名字应该是类比整个系统切片。比如 deploy-system 应该是 devops，develop-system 是 develop，stand-user-system 改成 user，以此类推。有更好的名字可以提案。」
+
+### 9.1 R-SCOPE-2：scope 是切片名，不是实现体名字
+
+**scope 回答「这是哪一块业务/职责的切片」，不回答「这是哪个系统」**。system（ServiceDesc）是**该切片的实现体**，可以换实现（install/import/替换供应商）而切片名不变——这正是 scope 存在的理由：切片稳定，实现可换。
+
+推论：
+1. scope 里**不出现 `-system` 后缀**（那是实现体的名字后缀）；
+2. 一个切片可以有多个实现体（`deploy-system` / 未来 `argocd-system` 都住 `devops`）——所以 scope 不能等于 system 名；
+3. 切片名是**业务词**（devops/develop/user/business），不是技术词（system/service/agent）。
+
+### 9.2 改名对照表（本轮裁决 + 提案）
+
+| 现 scope（=system 名） | 目标切片 | 备选提案 | 切片语义 |
+|---|---|---|---|
+| `deploy-system` | **`devops`** | `ops`（更短，但丢掉「dev」一半语义） | 部署/发布/运维/环境 |
+| `developer-system` | **`develop`** | `dev`（最短）、`build`（只覆盖构建，太窄） | 研发：拉码/分支/编辑/构建/提交/验收 |
+| `stand-user-system` | **`user`** | `identity`（更准但偏认证，用户域还含绑定/通知） | 用户/身份/绑定/通知通道 |
+| `common-business-system` | **`business`** | `biz`（最短） | 业务约束层（StateModel/Finance） |
+| `self-recursive-core` | —（本体不是切片） | — | 按 §8 裁决拆到 `builtin`（系统本体）+ `global`（Task） |
+| `builtin` / `global` | 不变 | — | 底座两层（出厂本体 / 跨切片共享） |
+| （新增，未来） | `observe` | `metrics` / `sre` | 可观测切片（指标/日志/告警），现在这些能力散在 devops 里 |
+
+**我的推荐取舍**：`devops` / `develop` / `user` / `business` 四个全写——它们既是业务词又不歧义；`dev` 和 `biz` 省两个字母但和变量名/缩写混在一起时更难读，不建议为短而短。
+
+### 9.3 命名与现有闸门的关系
+
+- `R-SCOPE-1`（词形，已落代码）：管**长得像不像 scope**（拒路径形/拼形）。
+- `R-SCOPE-2`（本节的语义，尚未可机判）：管**名字对不对**——`deploy-system` 词形合法但语义错（它是实现体名）。机判形态先做「scope 末段不得以 `-system` 结尾」这一条（可 lint），「是不是好切片名」仍需人审（切片划分是业务决策）。
+- 改名顺序（安全序）：①先建新 scope 的对象（apply）→ ②`rehome` 搬旧对象（缺该端点，见 §8.4）→ ③删旧 scope 残留 → ④更新所有声明面（system.yaml / connector-ops / instance / 文档）。
