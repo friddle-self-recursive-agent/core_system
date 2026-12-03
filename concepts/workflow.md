@@ -431,7 +431,7 @@ Workflow 天生跨权限：一轮 core-workflow 要穿过五个权限域。逐�
 
 **内置默认对齐 gh-issue-trigger**：
 1. **对齐**：`core-system-developer-loop` 内置默认设置向 `gh-issue-trigger` 对齐——同一套九相位词汇、**判断分叉边**（Verifying 的 `advance`=跳过发版默认 / `release`=批完成才发版）、**自审批缺省 mode=agent**（规则 23）、**批量合判→扇出→join 汇总**形态、**执行前 plan session**（§9c——apply 后先 agent session 出 PlanDoc+设计文档且可见）、systemBindings/verification/globalRuleRefs 同构；差异只在入口（developer-loop=DocApplied/多节点切入；gh-issue-trigger=GhIssueEvent+timer）与发版通道绑定；
-2. **子 workflow 引用**：gh-issue-trigger 子链中「文档更新→开发→验证」段（doc-apply→developer-system→verify）**整体引用内置 workflow 跑**——`unit: workflow, workflow: core-system-developer-loop, entryNode: doc-apply` 词形（§1.4 子 workflow 引用）；嵌套 run 共用 parentRun/join 机制，引用循环 Apply 拒绝；
+2. **子 workflow 引用**：~~gh-issue-trigger 子链中「文档更新→开发→验证」段整体引用 core-system-developer-loop~~ —— **已被 §9e 取代**（2026-12-03 用户裁决：开发段唯一权威=builtin-devops-core，developer-loop 自己也是引用方，两者不再互为引用目标）；嵌套 run 共用 parentRun/join 机制，引用循环 Apply 拒绝；
 3. **前端 headless 会话透明**：`headless_chat.js` 复用 `chat.js` 渲染管线（run→session 下钻可见对话与行为过程，agent.md 两类形态段同账）。
 
 **现状勘误（2026-11-28 全链复盘补条）**：①运行时 BugDoc 对象当前借 `kind: Agent`+`docType: BugDoc` 落库（如 `Agent/global/bug-workflow-agent-502-20261127`）——scheme 未注册 `BugDoc` kind，属过渡载体，待 scheme 注册 BugDoc kind 后迁正；②`gh-issue-trigger` 权威 YAML 的 doc-apply/report-archive 节点已随执行单元三型把旧 `unit: session` 词形退役为 `agent`；③**自审批未接线**：`approval.mode: agent` 声明面已有，引擎闸锚只挂不判（2026-11-28 实证：85 run 挂 AwaitingApproval 无人批，含 09:54 一批 8 个）——规则 23 判决通路待接线；④**执行面空转实证**：runs 41-43（九相位 converged）sessionId 全空、30s 定时机械推进、无 commit 产出、release v0.1.0（15:25:48）早于 run 受理（15:30:30）、#3 回评系人账号（friddle）代发——**相位机流转=真通路，节点真实执行通路（session 拉起/LLM 判决/代码修复/回评）=缺口**，本批（规则 22/23+子 workflow 词形）接线收口。
@@ -439,6 +439,38 @@ Workflow 天生跨权限：一轮 core-workflow 要穿过五个权限域。逐�
 ## 9d. 默认 Workflow 层级 + Concern 执行落点（2026-11-29）
 
 `builtin-default`（core 出厂）→ `business-template`（scope-service `defaultWorkflows`）→ `instance`（fork 副本）；Concern（业务关注项）只声明、执行落 developer-loop 入口形态。**权威=[scope-system.md](scope-system.md) §4**（本文只留指针）。
+
+## 9e. 内部开发流程单点化：`builtin-devops-core` 承载开发段（2026-12-03 用户裁决）
+
+> 用户原话：「builtin-devops-core 是开发流程。然后 gh-issue-trigger 依赖它。然后 core-system-developer-loop 依赖它，请完善这个内部开发流程。尤其是开发的 loop，**设计图像的图片认证**。」
+
+**裁决**：开发段（落稿→计划设计→审批→开发→验收→设计图像认证→发版→收尾）只声明**一次**，住 `builtin-devops-core`；其余 loop 一律引用，不再各写一套（此前 devops-core 的 A 路与 developer-loop 逐节点重复声明同一段，两份声明必然漂移，且 devops-core 从未被物化）。
+
+**依赖图（DAG，引用循环 Apply 拒绝）**：
+
+```
+core-system-developer-loop ──(unit: workflow, entryNode: plan-design)──┐
+                                                                        ├──> builtin-devops-core（开发流程本体）
+gh-issue-trigger 子链      ──(unit: workflow, entryNode: developer-system)┘
+```
+
+**三个引用锚（目标节点 `entryEvents` 首项 = 子 run 切入事件）**：
+
+| 锚 | 目标节点 | 切入事件 | 语义 | 引用方 |
+|---|---|---|---|---|
+| 全段 | `doc-apply` | `DocApplied` | 从头走完整开发流程（落稿→计划→审批→开发→验收→认证→发版→收尾） | DocApplied 入参（对话/控制台 docApply） |
+| 审批后半段 | `plan-design` | `sub:dev-plan` | 已过审批，从计划设计接 | `core-system-developer-loop`（自己已有 approval-gate） |
+| 执行段 | `developer-system` | `sub:dev-execute` | 已有落稿，直接开发 | `gh-issue-trigger` 子链（自己已有 doc-apply） |
+
+**scope 上提 global**：`builtin-devops-core` 由 `scope: devops` 改 `scope: global`（域标签降为 `labels.domain: devops`）。理由：devops 域未安装时 `Workflow/devops/*` 不可解析，跨 workflow 引用必然悬空（实证 404）；且开发流程本就是全局能力。devops 异常入口（inspection-hang/ServiceAbnormal/MetricThreshold/ReconcileTick/SrePageRequested）保留为第二入口。
+
+**设计图像认证（R-DIM，新增 `Certifying` 相位）**：开发段在 `Verifying` 之后加一步 `image-certify`（unit=agent，executor=dsh，`op: certify-design-image`），判据=「设计图 vs 实拍逐屏比对」，规则正文 `systems/builtin/developer-system/verify-design-image.md`（R-DIM-1..6）。与既存 R-VLM 分工：**R-VLM 判「有没有变」，R-DIM 判「变得像不像设计图」**，两者都过前端改动才算验收通过。报告落 `VerifyDoc`（运行时临时文档，不进 doc-apply/发布导出/mandatory），fail 走 `retry-develop` 回开发。缺渲染面/缺 image 模型档=显式失败并报能力缺口，**不得默认通过、不得静默降级**。
+
+**运行期前置（未完成即流程不可跑，勿误读为已实现）**：
+
+1. `DocApplied` 派发行当前=`owner-workflow`（scheme `dispatch` 表）→ 落到对账锚 `core-workflow`，**不落 `builtin-devops-core`**；要让 docApply 直接触发开发流程，需在 dispatch 表加一行显式目标（`workflows/builtin-devops-core`）或让 `owner-workflow` 解析支持 Workflow 主体——两者都要改 scheme 并重建/重启 cored。
+2. 新落库/改动的 workflow 的 `triggers.timer` 与触发订阅在装配期注册——**应用后需重启 cored 才生效**（实证：apply 后 10m 定时未起 run、DocApplied 有 6 个订阅者但零 run）。
+3. 设计图像认证依赖 chrome-driverless 截图通道 + 具备 `image` 输入的模型档；`openai-default` 目前只有文本档，认证会按 R-DIM-6 显式失败。
 
 ## 10. 审阅标注区
 
