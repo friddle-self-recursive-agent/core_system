@@ -106,44 +106,38 @@ scope-service 绑的 agent 跑两种 session 形态，差异只在注入：
 
 **结论：可行。业务扩展=Apply 一个 scope-service；core 零硬编码、零新执行逻辑；软隔离保同语境理解总体。**
 
-## 8. 引擎级落地（#170 C1-C4）
+## 8. 作用域实测梳理（2026-12-03 用户令「作用域梳理下」）
 
-> 本节是 scope 引擎面的落地锚（C1 Scope 一等对象 → C2 kind 按 scope 绑定 → C3 system 安装翻译器 → C4 wake 声明化）；概念口径以 §1-§5 为准。
+### 8.1 实测清单（运行期快照，scope × kind）
 
-### 8.1 C1 Scope 命名空间注册表（已落：scheme.scope_registry + kind=Scope）
+| scope | 在册对象 | 判定 |
+|---|---|---|
+| `global` | Agent 1 · ConnectorOps 8 · DocumentDiff 1223 · Group 1 · Proposal 2 · Provider 6 · Role 1 · Template 3 · WorkService 6 · Workflow 8 · WorkflowPlan 164 | ✅ 跨系统共享运行期对象 |
+| `builtin` | Scheme 1（`Scheme/default`） | ✅ core 出厂本体（暂只住 Scheme，偏少） |
+| `self-recursive-core` | ServiceDesc 1 · ServiceInstance/headless 1 · ConnectorOps/dev-delivery 1 · **Task 8** | ❌ 用户裁决「这个作用域不存在」→ 系统对象进 `builtin`、Task 进 `global` |
+| `stand-user-system` | ServiceDesc 1 | ✅ 系统自有作用域 |
+| `systems/stand-user-system` | ConnectorOps 3（feishu/ldap/mail） | ❌ **路径形**：storage 模板路径被当成 scope 写进对象 |
+| `developer-system` / `deploy-system` / `common-business-system` | ServiceDesc 各 1 | ✅ 系统自有作用域 |
+| `core_system/default` | （文档面） | ⚠️ 两段合法，但系统段名与 ServiceDesc 名（self-recursive-core）不一致，目标态需统一 |
 
-- **声明面**：`Scheme.spec.scopes: []ScopeDecl{name, parent?, system?, bindings?}`——`system`=宿主绑定（§3.1 **scope-management-system** 同词形，一个 scope 至多一个宿主；一 system 多 scope 合法）。
-- **对象面**：builtin kind `Scope`（storage `core/scopes/<name>.yaml`，scope=builtin）把域 namespace 物化为可查询对象；五个内置域对象随 docsRoot 种子导入（`core/scopes/*.yaml`）。
-- **自注册**：builtin 五域 `core/business/shared/devops/develop` 启动即在册（声明缺席也在册——域 namespace 不是「声明了才存在」的词表，是引擎既有事实的显式化）；`dev` 是 `develop` 的声明别名（developer-system 既有词形）。声明同名词形覆盖内置缺省。
-- **判定面**（单点导出）：`Scheme.LookupScope` / `ScopeRegistered` / `ValidateScopeRegistered`；`RegisterScope` 供安装翻译器运行期注册（声明面优先，动态注册不覆盖权威声明）。空词=不涉域恒放行。
-- **admission 接线（已落 apply ③c）**：`ServiceDesc.spec.scopeRef` / `spec.domains` 与 `Agent.spec.eventScopes` 的域 namespace 未注册=写路径拒绝并列出在册域（`internal/apply/scope_admit.go`）。`metadata.scope` 四层物化词（builtin/global/`<system>`/`<instance>`）不在此判——那是「目录即 scope」的寻址键，与顶层域 namespace 正交（误判会把存量系统 scope 全部拦死）。
-- **热刷新**：声明域随 `Scheme.Replace` 原子生效；动态注册由安装翻译器在启动/apply 后重放。
+### 8.2 成因（不是「有人写错」，是闸门缺一类词形）
 
-### 8.2 C2 KindView（`(scope,kind)` 字段视图/必填闭集）
+- **路径形**：`system.yaml` 里把 `storage: systems/<s>/connector-ops/<name>.yaml` 的**路径前缀**抄进了 `scope:`。安装器按字面落库，于是同一系统的对象分居两个 scope——按 scope 过滤永远漏一半。
+- **拼形**：`builtin-<s>`（如 `builtin-self-recursive-core`）把「层级」和「名字」拼成一个词；层级本该是 scope 第一段，不该长在名字里。
+- 根因：`internal/apply/scope_admit.go` 原文明确「metadata.scope 四层物化词不在此判（那是寻址键）」——只判了 `spec.scopeRef`/`domains` 的域注册，**从不判 scope 本人词形**。
 
-- **声明面**：`ScopeDecl.bindings: []ScopeBinding{kind, required[], defaults}`——kind 全局唯一（Metrics/ServiceDesc/Workflow…），按 scope 绑定字段视图；不是 kind 繁殖（BussinessMetrics 不建）。
-- **继承**：子域未声明该 kind 时沿 `parent` 逐级向上找（子域声明=覆盖/加严；至多 8 层防环）。
-- **写路径**：apply ③c 按 `(scope,kind)` 查绑定——`required[]` 字段（点号路径）缺席/空值=admission 拒绝并列出全部缺字段；`defaults` 只在声明面显式给出时注入（零声明零字节翻转）。读面 `/v1/scheme` 直出 `spec.scopes` 绑定声明，控制台按域投影。
-- **兼容**：零绑定=既有行为面零翻转；存量对象首次写回时按绑定校验。
+### 8.3 R-SCOPE-1 scope 词形准入（已落代码）
 
-### 8.3 C3 system 安装翻译器（`cmd/cored/system_translate.go`）
+`apply.ValidateScopeForm`（`internal/apply/scope_admit.go`，测试 `scope_form_test.go`）在 apply 准入段拦：
 
-- **输入**：`ServiceDesc`（`systems/<s>/system.yaml`，即安装清单）+ 安装模板目录（`CORE_SYSTEM_INSTANCE_ROOT`；缺省取 docsRoot 同级 `core_system_instance`）。
-- **翻译**：① system 自带 `scope`/`domains`/`scopeRef` → 运行时 Scope 注册表；② `spec.defaultWorkflows[]` → Workflow 对象物化（缺对象才写，模板 `examples/workflows/<name>.yaml` 或 `workflows/<name>.yaml`，全走 apply 同一闸门）；③ pages 已是 ServiceDesc 读面既有投影（`/v1/objects` + 控制台域过滤），无需二次物化。
-- **幂等/失败语义**：已存在同名 Workflow=跳过不覆盖；单 system 失败只记 skipped、不阻塞启动。启动翻译早于 flowbind 存量枚举，新对象随即可被 materializer 看到。
-- **闭环**：#166 的 `builtin-devops-core` 缺席由本翻译器在启动时补齐；#165 的重启自循环拉起依赖 C4 声明表 + wake 桥。
+- 放行：`builtin` / `global` / `<system>` / `<system>/<instance>`（以及存量 `core_system/default` 这类在册词——只收口确定的误形，不半翻转）；
+- 拒绝：`systems/...`（路径形）、`builtin-...`（拼形）、段数 >2、空 scope；
+- 报错给**正确词形建议**（`systems/stand-user-system` → 提示应为 `stand-user-system`）。
 
-### 8.4 C4 wake/escalate 声明化（`EventType.wake`）
+### 8.4 迁移（三步，第 2 步当前被权限挡住）
 
-- 事件注册行新增 `wake: bool`：`Escalate` / `LoopRequested` 在核心 scheme 声明 `wake: true`；`cmd/cored/wake_bridge.go` 按声明决定是否 `POST /wake/spawn`，不再是硬编码类型白名单。
-- 部署面 `CORE_SYSTEM_WAKE_TYPES` 显式清单仍优先（逃生阀）；事件未注册/scheme 缺席时回退既有两型（纯投影/测试零翻转）。
-- 拉起结果回填 wake 投影 sessionId/status 的既有链路不变（#49 回执）。
+1. ✅ 声明面修正（本轮已做）：`stand-user-system` 仓 `system.yaml` + 3 份 connector-ops 的 `scope:` 去路径前缀；instance 仓 `impl/feedback-workflow.md` 的 `builtin-self-recursive-core` → `builtin`。
+2. ⛔ **运行期搬 scope**：需要在正确 scope 建新对象再删旧对象。匿名写面 apply 可过、**DELETE 恒 403**（`permission: denied write on global (subject=anonymous)`），所以现在只能建重不能删旧 → 会留重复。
+3. ⛔ `self-recursive-core` 的 8 个 Task 迁 `global`、系统三件（ServiceDesc/ServiceInstance/ConnectorOps）迁 `builtin`——同被第 2 步挡住。
 
-### 8.5 验收映射
-
-1. Scope 对象可注册/查询 + 未注册引用被拒 → §8.1（kind=Scope 对象 + apply ③c）。
-2. system.yaml apply 后 workflows/scope 绑定物化 → §8.3（启动翻译；apply 热路径复用同一函数）。
-3. 按 scope 绑定的必填闭集拒绝并列出缺字段 → §8.2。
-4. devops 工作台 workflow 页 → builtin-devops-core 对象由 §8.3 物化，页面走既有 workflows 模块。
-5. Escalate 按声明拉起 + wake 投影回填 → §8.4。
-6. 契约测试 → `internal/scheme/scope_binding_test.go`、`internal/apply/scope_admit_test.go`、`cmd/cored/system_translate_test.go`、`cmd/cored/wake_bridge_test.go`。
+**结论**：闸门已补齐（新写入不会再产生这两类误形），但**存量搬移缺一个能力**——建议加 `POST /v1/objects/{kind}/{name}/rehome?from=<scope>&to=<scope>`：一次事务搬 scope（乐观锁 + apply_log 留痕 + DocApplied 事件），比「删了重建」安全得多，也是以后作用域治理的常规工具。缺它时本节的第 2/3 步无法闭环。
