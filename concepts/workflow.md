@@ -471,6 +471,7 @@ gh-issue-trigger 子链      ──(unit: workflow, entryNode: developer-system)
 1. `DocApplied` 派发行当前=`owner-workflow`（scheme `dispatch` 表）→ 落到对账锚 `core-workflow`，**不落 `builtin-devops-core`**；要让 docApply 直接触发开发流程，需在 dispatch 表加一行显式目标（`workflows/builtin-devops-core`）或让 `owner-workflow` 解析支持 Workflow 主体——两者都要改 scheme 并重建/重启 cored。
 2. 新落库/改动的 workflow 的 `triggers.timer` 与触发订阅在装配期注册——**应用后需重启 cored 才生效**（实证：apply 后 10m 定时未起 run、DocApplied 有 6 个订阅者但零 run）。
 3. 设计图像认证依赖 chrome-driverless 截图通道 + 具备 `image` 输入的模型档；`openai-default` 目前只有文本档，认证会按 R-DIM-6 显式失败。
+4. **实证（2026-12-03 18:0xZ 活体）**：`core-system-developer-loop` 曾 `enabled:false`，DocApplied 派发被「模具态门」拦成零 run（2026-11-28 之后 DocApplied 累计 0 新 run）；置 `enabled:true` 后立即恢复——一次 apply 触发 4 条 `core-system-developer-loop` run，history 首行 `Idle --entry:DocApplied--> Planning`（本 §9e 入口边生效实证），第二行 `Planning --inner-spawn--> Planning`（`suspendWhy=inner-agent`）。**流程卡点=内置轻量 agent（ops_core_inner_agent）不返回**：`doc-apply` 落稿不走完，就永远到不了 plan-design/审批/开发/验收/设计图像认证/发版。同一卡点使 `gh-issue-trigger` 每小时 `batch-judge`（同为 `executor: inner`）全部 failed（why=inner-agent）。修它属于 Provider/模型通路问题（先查 `openai-default` 的 `taskModelMapping.ops_core_inner_agent` 所指模型在网关上是否可用），不是 workflow 声明问题。
 
 ## 10. 审阅标注区
 
