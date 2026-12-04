@@ -142,3 +142,6 @@
 - 引擎健康：93 runs/24 advances/0 braked，产出限速器工作正常；cored 30 分钟 0 核心错误（无 event=无触发，符合「不做假数据」）。
 - issue 消化：仅余 stand-user-system#1（网关联调，等待窗口）。
 - **stand-developer-system OneDev cli 通道落地**（@5138509）：project-list/get（含 path 客户端过滤）、build-list（projectId 客户端过滤）真实集成 5/5 PASS；新 issue：project-get path 截断与 build 过滤效率（OneDev API 能力确认）。
+
+## 追加（第 17 轮）
+- **标准维护 workflow 设计文档落库**（docs 面 workflow-design/standard-maintain.md，commit 39f16be）：镜像更新→换装→探针→版本留痕的例行发布链；按用户裁决先设计文档（scheme 复用既有 kinds 零新增，代码面=引擎+已落地 cli 通道），出厂 enabled=false 不激活（唯一激活仍=developer-loop）。设计依据=第 12/14 轮两次真实换装 SOP。
