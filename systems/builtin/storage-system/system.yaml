@@ -13,7 +13,7 @@ spec:
   connectors: [gitfs, localfs]   # gitfs=文档轨（builtin，workservice 仓）；localfs=files/snapshots/templates 本机目录读写。nas/oss 驱动=用法型（部署侧用法仓，rule.md R-ENG-3），部署方可选接入、不在本系统 connectors 内
   root: 本机目录（随实例配置）
   layout:
-    - {dir: docs/,      desc: "文档库本体：本地文件夹 git（权威；Apply=commit）"}
+    - {dir: docs/,      desc: "文档库：权威=sqlite docs DB（运行时权威，R-DOC-7）；本目录=git 导出/发布格式——经 release 节点（connectops-docs git-push / release-publish）从 docs DB 导出，非逐次写账本；rev 内容历史=doc_history（可回溯 rv 内容）"}
     - {dir: files/,     desc: "产物/大文件：digest 命名，不进 git"}
     - {dir: snapshots/, desc: "ops DB 每日快照：sqlite 文件级"}
     - {dir: templates/, desc: "模板镜像：install 取件，digest 校验"}

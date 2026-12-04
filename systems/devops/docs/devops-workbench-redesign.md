@@ -72,6 +72,10 @@ MetricThreshold / ReconcileTick / SrePageRequested）、judge 分叉、A/B 双�
 
 - `builtin-devops-core` 降为 **legacy**（不默认开启；保留声明供追溯，A/B 双路与 judge 分叉
   在个人部署里不再作为默认路径）。
+- **双流拆分（终态口径，workflow.md §9e 同账）**：研发流归 **develop 域**
+  （`builtin-developer-core` / `dev-delivery`），运维流归 **devops 域**
+  （`devops-patrol` / `devops-respond` / `inspection-hang` 自愈）——本文档 §2/§3 的三流程
+  即运维流的全部；devops 域不承载研发段。
 - 新流程只把「事件」当接口：巡检只产事件，处置只消费事件，页面只读事件与运行账——
   三者零耦合，任一环节缺席页面仍诚实（空态说明"没接"而不是"正常"）。
 

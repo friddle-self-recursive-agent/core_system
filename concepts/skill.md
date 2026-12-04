@@ -1,20 +1,22 @@
-# Skill — 工具使用的缓存（会话层经验）
+# Skill — Provider 的只读能力缓存（自动沉淀视图）
 
 | 项 | 值 |
 |---|---|
 | K8s 对照 | 无对应（镜像 layer cache 的类比：用过就留，下次直接用） |
-| 形态 | 缓存对象：Instance/Agent 会话层（systems/<s>/instances/<i>/skills/<name>.yaml） |
-| 作用域 | Instance（高频可提升为 Global） |
+| 形态 | 只读缓存视图：Provider 名下自动沉淀（`internal/skill/provider_cache.go`；读面 `GET /v1/skills?provider=<name>`；控制台 `#/providers` 技能缓存片） |
+| 作用域 | Provider（缓存挂 Provider 名下，随 Provider 契约失效） |
 | 状态 | 定稿（终态制，rule/rule.md） |
 
 ## 1. 定义
 
-Ops 在某处被成功使用后，**使用方式可缓存为 Skill**：一份"这个工具在这里怎么用"的实战经验（注入提示+调用示例），供后续会话按需加载——Agent 不必每次重学工具用法。
+**Skill = Provider 的只读能力缓存**：某 Provider 名下的 ConnectorOps 调用**成功后自动沉淀**的"这个工具在这里怎么用"实战记录（注入提示+成功调用示例），供后续会话/验收节点按需注入——Agent 不必每次重学工具用法。控制台**可查看**（`#/providers` 页该 Provider 的技能缓存，只读——改声明仍走 Provider 人审）。
 
-来源有三：
-1. **Provider.llmPrompt**（出厂说明书，静态）；
-2. **实战调用模式**（SessionLog 里的成功调用：参数、顺序、坑位）→ 自动/半自动沉淀；
-3. **人写**（Runbook 精华片段提升）。
+**职责单一（Provider=配置+提示词，Skill=缓存视图）**：提示词模板的**配置权威**在 Provider（`spec.promptTemplates`，provider.md §1 五要素）；Skill 不再承载提示词库语义——控制台上**原先把 Provider 配置与 Skill 提示词混在一起的页面必须拆分**：Provider 页=账号/模型分级/提示词模板（配置面，人审可改）；Skill=该 Provider 的缓存视图（只读，自动沉淀/自动失效/复活）。
+
+来源（沉淀通路）：
+1. **ConnectorOps 成功调用自动沉淀**（主通路：connectops op 成功回执处，connector→Provider 解析后落缓存，幂等名=`CacheNameFor(provider, connector/op)`）；
+2. **Provider.promptTemplates**（出厂底稿——配置权威在 Provider，Skill 只是投影）；
+3. **手写/对话沉淀**（origin=dialogue/human，不参与自动作废）。
 
 ## 2. 边界
 
@@ -32,11 +34,11 @@ apiVersion: core/v1
 kind: Skill
 metadata:
  name: onedev-build-report
- scope: builtin-developer-system/local-ci
+ scope: builtin # 缓存挂 Provider 名下（scope 词形按 R-SCOPE-1；只读缓存不寻址）
 spec:
  sourceOps: ops/onedev-ci # 来源工具
  when: {task: build-and-verify} # 适用条件（任务/场景）
- prompt: | # 注入提示（派生自 provider.llmPrompt + 实战修正）
+ prompt: | # 注入提示（派生自 Provider.promptTemplates + 实战修正——只读缓存投影）
  回写构建状态用 build-status 而非直接 REST；失败重试前先 gate-status 读现状…
  examples: # 成功调用示例（脱敏）
  - {op: checkout, args: {ref: main}, outcome: ok}
@@ -46,18 +48,18 @@ spec:
 
 ## 4. 生命周期
 
-使用处缓存（Session 成功调用后沉淀）→ 会话按需加载（与文档按需加载同机制，docs权限系统.onDemand）→ 高频 Skill 提升为 Global（多人/多实例复用）或反哺回 Provider.usage/llmPrompt → 过期/失效（TTL、provider 版本变更、示例失败率升高）自动丢弃。
+自动沉淀（ConnectorOps 成功调用回执处）→ 会话/验收节点按需注入（provider.md 规则 8 实现落点：`skill_deposit.go` / `skill_cache.go`）→ 失效（Provider 契约变更/版本升级→订阅 `DocApplied` 自动标 stale，`PromptSection` 立即停注**不删文件**，重新成功调用一次即复活；示例失败率升高）→ 观测面只读可查。
 
 ## 5. 与其他概念的关系
 
-- 上游：ConnectorOps（来源工具）、Provider.llmPrompt（出厂底稿）、SessionLog（实战记录）。
+- 上游：ConnectorOps（来源工具）、Provider.promptTemplates（提示词配置权威，provider.md §1）、Provider 契约（失效锚）。
 - 消费：Agent 会话按需注入（与 L0 最低必载同级的是"任务相关 Skill 集"）。
 - console：Skill 可视（哪些工具用得熟、缓存了多少经验）——资源树一类节点。
 
 ## 6. 设计规则
 
-1. Skill 是缓存不是真相：任何 Skill 与 Provider 契约冲突时，以契约为准并使 Skill 失效。
-2. 沉淀自动、提升人工（提升到 Global 走 Apply+人审）。
+1. Skill 是缓存不是真相：任何 Skill 与 Provider 契约/`promptTemplates` 冲突时，以配置权威为准并使 Skill 失效。
+2. 沉淀自动、只读（Skill 不是可编辑配置面——改提示词/改配置一律走 Provider 人审；缓存视图仅查看）。
 3. 示例必须脱敏（凭证模式扫描同规则）。
 4. invalidateOn.providerVersionChange 默认 true（工具变了经验作废）。
 - 终态制：本文档只展示最终结果，变更历史只在 git 历史（[rule.md](../rule/rule.md)）。

@@ -3,7 +3,7 @@
 | 项 | 值 |
 |---|---|
 | K8s 对照 | kube-apiserver + etcd + controller-manager（合并为一个小进程） |
-| 形态 | **默认由 dsh plugin 承载**：core plugin 于 dsh 宿主内提供控制面；P9 例外清单不变 |
+| 形态 | **Core 监护 dsh（Core 管 DSH）**：Core 是宿主/监督进程，dsh 是被 Core 拉起、管理、崩溃重启的子程序（child program）；Core 崩溃由 builtinRoot 拉起。单进程、Non-HA |
 | 作用域 | Builtin |
 | 状态 | 定稿（终态制，rule/rule.md） |
 
@@ -11,7 +11,7 @@
 
 Core 是控制面运行时：它读文档面、跑 Workflow 引擎、分发 Event、执行 Apply 写路径。它**自己不定义任何意图**——其行为由 core.desc 等 Builtin 文档声明（自描述，见 instance 仓 runtime/bootstrap.md）。
 
-**承载形态**：默认用 **dsh plugin 承接 Core**——Apply/Event 分发/Workflow 引擎/Scheme/权限系统 打包为 dsh 宿主里的 `core` 插件，不再另立独立服务形态；**单独的 Core 界面暂缓**——界面就是 console plugin，后面做通畅了再单独做 Core 界面。
+**承载形态（唯一口径：Core 管 DSH）**：**Core 是 dsh 的 supervisor**——Core 常驻进程持有控制面（Apply/Event 分发/Workflow 引擎/Scheme/权限系统），dsh 作为子程序由 Core 拉起、健康探针监护、缺席退避重启、restart-loop 升级告警不自愈；声明删除对应监护项=dsh 程序停止。Core 与 dsh 合计为**单进程部署形态、Non-HA**（崩溃靠 builtinRoot/看门狗逐级拉起，不做多实例高可用）。**单独的 Core 界面暂缓**——界面就是 console plugin，后面做通畅了再单独做 Core 界面。
 
 职责五件套：
 
@@ -58,7 +58,7 @@ status: # 由 builtinRoot Agent 回写
 
 ## 4. 生命周期
 
-启动（bootstrap 点火 → 起 dsh 宿主 → 载入 core plugin）→ 加载 Scheme → 校验文档库自洽 → 启动 Workflow 引擎 → 常驻（驻于 dsh 宿主内）。升级 = Apply 新的 core.desc + builtinRoot 滚动重启自身（类似 k8s self-hosting）。Core 崩溃 → builtinRoot 拉起；builtinRoot 崩溃 → 看门狗（进程级，文档外最后一道，见 bootstrap）。
+启动（bootstrap 点火 → 起 Core 常驻进程 → 由 Core 拉起 dsh 子程序）→ 加载 Scheme → 校验文档库自洽 → 启动 Workflow 引擎 → 常驻（监护 dsh）。升级 = Apply 新的 core.desc + builtinRoot 滚动重启自身（类似 k8s self-hosting）。Core 崩溃 → builtinRoot 拉起；builtinRoot 崩溃 → 看门狗（进程级，文档外最后一道，见 bootstrap）；dsh 崩溃/缺席 → Core 监护退避重拉（hostPrograms，restart-loop 只告警不自愈）。
 
 ## 5. 与其他概念的关系
 
@@ -80,7 +80,7 @@ status: # 由 builtinRoot Agent 回写
 |---|---|---|---|
 | git 目录无事务/watch | ⚠️ 中 | 并发写、变更通知都要自己做 | 单写者队列 + 轮询 diff/git hook 模拟 watch；Repository 接口留换 DB 的缝 |
 | Core 自管自举 | ⚠️ 中 | 升级自己时最容易锁死 | 双分区法：新 Core 就绪前旧 Core 不退场；回滚 = reset 到上一代 core.desc |
-| 多实例性能/可用性 | ⚠️ 低（当前） | Core **默认不是单进程**：核心=workflow 解释器+默认 workflow 实现+builtin 实现，本身不可替换；**每个对外的 ConnectorOps 可替换**。不同组件抽象同一套 connector，全局启动标志参数可配部署模式：单机 / 高可用 / 吞吐量 | 高可用暂无要求；预期瓶颈=event 过滤与多调用性能——现在不考虑，真有瓶颈按模式自动演进（换 HA 模式=改启动参数，不改代码） |
+| 多实例性能/可用性 | ⚠️ 低（当前） | Core **是单进程、Non-HA**：核心=workflow 解释器+默认 workflow 实现+builtin 实现，本身不可替换；**每个对外的 ConnectorOps 可替换**，不同组件抽象同一套 connector。dsh 为被 Core 监护的子程序（拉起/健康探针/崩溃重启）。高可用暂无要求；预期瓶颈=event 过滤与多调用性能——真有瓶颈按部署模式演进（改启动参数，不改代码） |
 
 **结论：可行，条件是接受"git 后端 + 串行写"的 v1 约束。**
 

@@ -37,17 +37,17 @@ spec:
                                    doc-alignment: doc, docs: doc}}}
       rules: [禁止多Scheme在一个文件(导入除外,落库必拆单文件,R-DOC-8), 改已支持Scheme值免改代码/值不支持或改Scheme契约必触发代码改动(R-ENG-4)]
 
-    - kind: Scope                     # #170 C1：Scope=可注册命名空间（引擎一等对象；storage 落 core/scopes/——builtin 起源标记）
+    - kind: Scope                     # #170 C1：Scope=可注册 Scheme 对象（引擎一等对象；注册表权威=Scheme，storage core/scopes/<name>.yaml 仅物化导出）
       builtin: true
       storage: "core/scopes/<name>.yaml"
       spec:
         name: "!string"                               # 域 namespace 名（小写词形；与 metadata.name 同值）
         parent: "?string"                             # 父域（嵌套 namespace；空=顶层）
-        system: "?string"                             # 宿主 system 引用（scope-management-system——一个 scope 至多一个宿主）
+        system: "?string"                             # 宿主 system 引用（scope-management-system——一个 scope 至多一个宿主；一 system 可承载多 scope，N:1 显式允许：develop+devops 同宿主）
         bindings: "?[]{kind: string, required: ?[]string, defaults: ?map}"   # #170 C2 KindView：按 scope 绑定的 kind 字段视图（required 闭集/defaults 注入）
-        isolation: "?soft|hard (=soft)"               # 事件隔离分级（soft=默认可见性裁剪不硬拦；hard 才硬拦未注册 scope 事件）
+        isolation: "?soft|hard (=soft)"               # 两级隔离（scope-system.md §5.1）：soft=eventScopes 只作订阅路由+默认视图过滤，跨 scope 内部消费允许、缺声明不打断告警/审批链；hard=AgentScopeGate 派发+消费双闸门（internal/flowbind/scope.go），越界可见告警不静默
       status: {}
-      rules: [未注册 scope 默认归 builtin；软隔离默认，hard 才硬拦, 一个 scope 至多一个宿主 system（scope-management-system）]
+      rules: [Scope 注册表权威=Scheme（core/scopes/ 仅物化导出）, 未注册且非系统自有 scope 默认归 builtin（无两段式默认）, 一个 scope 至多一个宿主 system（N:1：一 system 可多 scope）]
 
     - kind: DocType                   # 文档类型注册（本系统的 CRD 机制）
       builtin: true
@@ -113,7 +113,7 @@ spec:
         refs: "?[]ref"
         roles: "?[]ref"                           
         docsPolicy: "{read: []scopePattern, onDemand: bool}"
-        eventScopes: "[]scopePattern"             # 明确该 Agent 可消费/处理的 Event scope 范围（event.md 规则 19）
+        eventScopes: "[]scopePattern"             # 订阅/处理的事件 scope 范围（event.md 规则 19：soft 域=路由+视图过滤不硬拦；hard 域=AgentScopeGate 双闸门强制）
         subAgents: "[]{name, spawn: machine-instance}"   
         retry: "{maxAttempts, backoff, escalateTo: root}" 
       status:
@@ -201,7 +201,7 @@ spec:
         onFailed: "{backoff, maxAttempts, rollbackPolicy: ?never|auto|ask|by-step, escalate: {to: root, notify: role-holders}}"
         trustGate: "?{enabled: bool, mode: code|agent|both, verifierRef?: string, onReject: block|ask|sanitize}"   # 针对 trustLevel=external 的 ConnectorOps/Provider 外部返回内容，Workflow 级可配由代码或 Agent 先判断一遍内容是否 OK
         brakes: "{cooldown, maxMutationsPerTick, avoidRepeatFix}"    # 强制默认（可收紧不可关闭；cooldown 强制默认 2m ∧ 变更上限强制默认 10）
-        circuitBreaker: "?{maxConsecutiveFailures: int (=3), action: pause|escalate (=escalate), cooldown: ?duration}"   # Workflow 连续失败自动熔断闸（scheme 可配置：连续失败达上限即暂停或升级，冷却后可恢复）
+        circuitBreaker: "?{maxConsecutiveFailures: int (=3), action: pause|escalate (=escalate), cooldown: ?duration}"   # 熔断闸（workflow.md §9f）：同 workflow 连续失败达 maxConsecutiveFailures 时自动暂停 timer 触发并升级上报（escalate 走 onEscalate 通知链）；cooldown 冷却窗过后半开试探自动恢复——连续成功即复位计数；熔断态在关注报告亮灯不静默
         approval: "{mode: human|auto|agent, autoCriteria: ?string, maxRiskLevel: ?low|medium|high}"   # 节点 3 审批策略（2026-11-27 扩展：human=人工审批挂起；auto=全自动放行；agent=Agent 按 autoCriteria/maxRiskLevel 自动判断审批，不满足转人工；前端可直接编辑）
         regression: "{statusWriteback: bool, bugDocPolicy: ?invalidate|delete|keep, cleanTempBugDoc: ?bool, targetPhaseOnConverge: ?string (=InSync), postActions: ?[]{id: ?string, kind: ?string, targetDocType: ?string, action: ?string, enabled: ?bool, title: ?string}, reports: [DriftReport, SessionLog]}"   # 总结最后一步（Reporting）：通用解释器按 postActions/bugDocPolicy 声明对临时 BugDoc 执行标记失效(invalidate)/删除(delete)/保留不删(keep)（可自由添加/删除该动作项）并将 ServiceInstance 状态回写为 InSync
       builtinSet: [core-system-developer-loop, default-task]   # 2026-11-27 用户裁决：内置 workflow 为 core-system-developer-loop（研发迭代主干，出厂默认不启动）+ default-task（内置任务相位机，Session Agent 可 ref globalRule）；其余旧名由 runtime.workflows.aliases 在 Scheme Adapter 层兼容映射
@@ -253,7 +253,8 @@ spec:
         kind: "llm|openai|im|email|cloud|network|generic"   # openai/llm=OpenAI 兼容大模型账号包（账号/secret + baseUrl + models + modelTiers/taskModelMapping）；network=网络出口（代理/DNS/域名转发，声明/运行时分离见 concepts/provider.md 规则 6）
         trustLevel: "?trusted|external (=trusted)"   # 默认内部系统均为 trusted；外部系统显式设 external（Workflow 级可配 code/agent 检验内容是否 OK）
         auth: "{scheme, account: ?string, secret: {source: 'secret:|vault:|env:|keychain:', rotation}}"   # 明文禁（引用式取值四前缀——provider.md 规则 2；secret:=部署侧秘密库 runtime.storage.secrets，v0.34 起与 vault:/env:/keychain: 并列）
-        config: "?map"                               # OpenAIProvider 含 {baseUrl, defaultModel, models: []string, modelTiers: {low, standard, high}, taskModelMapping: map}
+        config: "?map"                               # OpenAIProvider 含 {baseUrl, defaultModel, models: []string, modelTiers: {low, standard, high}, taskModelMapping: map}；模型分级/默认模型归 Provider
+        promptTemplates: "?[]{name: string, template: string, appliesTo: ?map}"   # 全局提示词模板（原 Skill 提示词语义归位——provider.md §1 五要素；Skill=其只读缓存视图，skill.md）
         connector: "?ref"                            # 可为空
       builtinSet: [openai-default]                   # Session / ConnectorOps / Workflow 的默认 OpenAIProvider（点击 Provider 即可配置账号、baseUrl 与模型映射）
 
@@ -473,7 +474,7 @@ spec:
     - {name: SessionLog,     mandatory: required, category: runtime, exportDefault: false, sections: [phases, docsLoaded, outcome], writers: [agent],              appliesTo: ServiceInstance, admission: normal}
     - {name: StateModel,     mandatory: default,  category: design,  exportDefault: true,  sections: [objects, transitions],        writers: [human, "role:owner"], appliesTo: ServiceDesc, admission: normal}   # 业务对象状态词表+迁移表（闭合集+主体纪律；R-BIZ-1）——common-business-system 约束层（concepts/business-system.md §4.1）
     - {name: Finance,        mandatory: default,  category: design,  exportDefault: true,  sections: [budget, gates],               writers: [human, "role:owner"], appliesTo: ServiceDesc, admission: normal}   # 预算科目+闸门规则（现状数字禁手填，只许从流水推导——R-BIZ-2）——common-business-system 约束层
-    - {name: BugDoc,         mandatory: optional, category: runtime, exportDefault: false, sections: [repro, impact, fix],          writers: [agent, human],         appliesTo: ServiceInstance, admission: normal}   # 运行期临时 bug 文档（发现 bug 不改设计时也可触发 BugDoc 走流程；总结最后一步 Reporting 删除 BugDoc 并回写 InSync；默认不导出，由数据库导出配置项控制）
+    - {name: BugDoc,         mandatory: optional, category: runtime, exportDefault: false, sections: [repro, impact, fix],          writers: [agent, human],         appliesTo: ServiceInstance, admission: normal}   # 运行期临时 bug 文档（发现 bug 不改设计时也可触发 BugDoc 走流程；总结最后一步 Reporting 对 BugDoc 执行 invalidate 失去效应/失效标记——不物理删除，R-DOC-10；默认不导出）
     # mandatory=注册级；Service 可加严；Builtin 无特殊档
 
   # ============================================================
@@ -628,7 +629,7 @@ spec:
       escalationRequest: "{sandbox_permissions: string, justification: string}"   # 升级声明格式（danger-full-access 等）；justification 随审计账留存
     workflows:
       default: core-system-developer-loop
-      builtin: [core-system-developer-loop, default-task]
+      builtin: [core-system-developer-loop, default-task, builtin-developer-core, dev-delivery, devops-patrol, devops-respond]   # 双流拆分（workflow.md §9e）：研发流=develop 域 builtin-developer-core/dev-delivery；运维流=devops 域 devops-patrol/devops-respond/inspection-hang 自愈；builtin-devops-core 退役为 legacy
       factoryEnabledDefault: false  # core-system-developer-loop 出厂默认不启动（core-system 自我迭代显式开启；对外业务项目默认关闭，经 developer-system/deploy-system 逐层询问绑定后按需启用）；default-task 为通用任务相位状态机
       immutableNodes: true          # 内置 core-system-developer-loop 主干节点拓扑锁定（不可删除、不可增删/重排节点，但全节点参数/Adapter 在 Scheme 与文档层可配置）
       undeletable: true             # 内置核心工作流禁止删除

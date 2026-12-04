@@ -30,7 +30,7 @@
 归类判据：
 
 - D 回答"系统该是什么/怎么实现"——Goal/Desc/Rule/对象 YAML、ImplDoc/VerifyDoc 等持久设计文档；
-- R 回答"系统刚才发生了什么/算出了什么"——BugDoc、SessionLog、PlanDoc、DriftReport、Proposal、Memory、Ref；
+- R 回答"系统刚才发生了什么/算出了什么"——BugDoc、SessionLog、PlanDoc、DriftReport、Proposal、Ref；
   - **Ref 形状是声明对象，生命周期是运行时**（TTL + 运行时随手入册），按 R 管；
 - A 回答"谁在何时做过什么"——账本类，是事实不是投影，冷化只做物理分层。
 

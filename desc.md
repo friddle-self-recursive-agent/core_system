@@ -8,7 +8,7 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 
 ## overview
 
-core_system 是自递归（self-recursive）控制面的根声明：一套用文档声明意图、用 Workflow 拉齐现实的机制（概念全集见 concepts/）。它管理的第一个对象是它自己——本仓的三仓拆分就是 Desc/Instance/WorkService 三个概念的第一次落地：
+core_system 是自递归（self-recursive）控制面的根声明：一套用文档声明意图、用 Workflow 拉齐现实的机制（概念全集见 concepts/）。宪法口径：**一切设计是文档，一切文档是管理的对象；运行态数据非文档**（运行时缓存、运行时 scheme 参数、事件、kv-cache 是运行态，不是文档；文档=声明面设计意图）。它管理的第一个对象是它自己——本仓的三仓拆分就是 Desc/Instance/WorkService 三个概念的第一次落地：
 
 | 仓 | 对应概念 | 内容 |
 |---|---|---|

@@ -14,7 +14,7 @@
 1. **索引（DocIndex）**：全部文档 + 事件 + 近期 Session + 声明面的结构化投影（级别 / 模块 / tag / 章节 / 摘要 / 内容指纹），是先决条件——**没有索引就没有检索**；
 2. **全局相关性与打分（`Relevance(A, B) ∈ [0, 100]`）**：全系统一切分数（`importance`、`tagRelevance`、`affinity`、`humanScore`、事件 `importance`）统一为 **`0–100` 标度**；任意两实体（任务、文档、chunk、缓存分片、事件、提案、会话）的相关性由同一全局公式 `Relevance(A, B) ∈ [0, 100]` 计算；
 3. **按 Tag 细粒度分片缓存（`CtxCache`：`TagCtxShard` + `ComboCache`）**：替代粗粒度整包 Cosine 匹配，**按单 Tag（`tagType:tag`）细粒度切分缓存分片**（命中任一 Tag 即触发对应分片缓存），辅以非对称加权覆盖率（`TagCoverage ≥ 90`）组合复用；**`CtxCache` 的存储总容量/分片大小与每次会话提取的预算（`takeBudget`）均可动态调整**；
-4. **三段式 Session（2026-11-27 落地定稿，权威见 [session.md](session.md)）**：**第一段·背景装配**（LLM 描述命令→tag 分析与缓存命中→三路注入→builtin RAG→类似 session→developer_system 仓库发现→层层整理→产出背景 ≤5k 字逐块溯源可点击）；**第二段·预更新执行**（反复 ask 询问；**会话没有命令**——能做的永远是文档预更新 draft，命令执行都到 workflow 的 agent 节点；用户 apply 后进第三段）；**第三段·属性回整**（apply 触发：LLM 判断哪些文档的 ref/tag/重要程度/metainfo 要改，**默认自动更新**）；旧「会话自复用执行段/异步总结演化段+Judge 闸」定义作废——机制层（KV 前缀稳定/缓存/公式）全部保留；
+4. **双轨 Session（权威见 [session.md](session.md)）**：**Chat Session 三段**=背景装配（tag 分析与缓存命中→三路注入→builtin RAG→类似 session→仓库发现→层层整理→背景 ≤5k 字逐块溯源可点击）→预更新草稿（反复 ask；**会话没有命令**，产出只有 draft，命令执行都到 workflow 的 agent 节点；用户 apply 后进第三段）→属性回整（`DocApplied` 触发：LLM 判断 ref/tag/重要程度/metainfo 要不要改，**默认自动更新**；判定裁决只闸内容类 Proposals）。**Worker Session**（workflow unit:service 执行体）=只读装配（无 draft 流程）+结束写 `session_writeback` 结构账（filesTouched/verdict/lessons，运行态非文档）。机制层（KV 前缀稳定/缓存/公式）全轨共用；
 5. **按相关性阈值抑制重建（防写放大雪崩）**：`DocApplied` 仅对满足 $\text{Relevance}(D_{\text{updated}}, B) \ge \theta_{\text{rebuild}}$ 的高相关文档/缓存触发重算与失效，靠调整相关度算法与阈值降低级联重建。
 
 ### 1.1 Tag 模型与 0–100 统一标度（RAG 核心）
@@ -71,7 +71,7 @@ $$\text{RankScore}(A \to B) = \text{clamp}_{0..100}\Big( 0.70 \cdot \text{Releva
 
 **不是**：
 - 不是文档权威（权威是 SQLite `docs DB`；索引与 `CtxCache` 是**派生物**，删掉可重建）；
-- 不是无门槛自动篡改器（第三段异步总结产出的 Rerank / 缓存更新 / Proposal 草案，**必须经另一独立审核 Agent 裁决**，不会无脑直接 Apply）；
+- 不是无门槛自动篡改器（第三段属性回整默认自动只碰元数据；内容级 Proposal 走查重+人审闸，不无脑直接 Apply）；
 - 不破坏 Prefix KV Prompt Cache（多轮对话复用本 Session，前缀规范化定序，不每轮推翻重建 prompt 头部）；
 - 不做全量灌入（"把 13MB 文档全读一遍"是本概念明确要消灭的反模式）；
 - 不是权限面（tag 不替代 role/scope 过滤；检索与 ctx 展示都在调用者权限域内进行）。
@@ -141,7 +141,7 @@ spec:
   citations: ["<repo>@<commit>:<path>#<anchor>"]
   tokens: 24500                                    # ≤ takeBudget
   cacheKey: "pack:<canonical-tagSig>:<indexVersion>"
-  provenance: {discoverySession: "<侦察段 id>", tagShardHitRate: 75, comboCoverage: 92}
+  provenance: {discoverySession: "<第一段会话 id>", tagShardHitRate: 75, comboCoverage: 92}
 
 # ContextPolicy（可配置因子；声明面对象，走 apply）
 apiVersion: context.core/v1
@@ -162,7 +162,7 @@ spec:
     levelBases:  {L0: 98, L1: 80, L2: 70, L3: 40, L4: 30}
     humanWeight: 0.60         # 界面人类评论/审核因子权重
     diversityDiscount: true   # 启用 w_div = 1 - max Relevance(T_i, T_j)/100
-    requireJudgeAgent: true   # 第三段总结产出必须经另一独立审核 Agent 裁决
+    contentProposalHumanGate: true   # 内容级 Proposal 走查重+人审闸（session.md §5 闸门口径；属性回整默认自动）
   recency: {halfLifeDays: 30}
   budget:                     # CtxCache 容量与单次提取大小均可调
     cachePoolMaxTokens: 500000
@@ -187,7 +187,7 @@ spec:
 
 1. **第一段·背景装配（2026-11-27 落地定稿，权威见 [session.md](session.md) §3）**：LLM 描述命令 → tag 分析并**先查 CtxCache**（`TagCtxShard`/`ComboCache` 命中直接切片取用，非对称覆盖率复用与 `takeBudget` 不变；未命中差量走检索）→ 三路注入（工具使用规范 / service 描述及 tag / global index 及 tag）→ **builtin RAG 查询相关文档**（核心约束：尽量使用系统查找上下文）→ 类似 session 导入描述 → 经 developer_system 定位代码仓库 → 层层整理产出**背景**：默认最多 5k 字、每一块明确标识哪个资源哪个文件、点击可对应上下文；
 2. **第二段·预更新执行（会话零执行）**：会话内反复 ask 询问（同一会话保 Prefix KV Cache、JIT 补拉 `context.find/expand`、归因轨迹记录不变）；**会话没有命令**——能做的永远是**文档预更新（draft）**，命令执行都到 workflow 的 agent 节点（headless，agent.md 两类形态）；用户查看 draft diff → apply 后进第三段；
-3. **第三段·属性回整（apply 触发，默认自动）**：LLM 判断过程中哪些文档的 **ref / tag / 重要程度(importance) / metainfo** 属性要改，**默认自动更新**（写 metadatainfo 侧车+索引投影）；缓存归因裁剪（`used_effective`/`queried_irrelevant`/`missed_in_phase1` 补偿进 `TagCtxShard`）随回整自动；**内容级 Proposal 仍查重+人审**；「Judge Agent 裁决一切第三段产出」已收窄为只闸内容类（session.md §5 闸门收窄口径）；防刷分 Importance/TagRelevance Rerank 算法（多样性折扣 $w_{\text{div}}$ 与 `humanScore` 因子）在回整中照常使用；
+3. **第三段·属性回整（apply 触发，默认自动）**：LLM 判断过程中哪些文档的 **ref / tag / 重要程度(importance) / metainfo** 属性要改，**默认自动更新**（写 metadatainfo 侧车+索引投影）；缓存归因裁剪（`used_effective`/`queried_irrelevant`/`missed_in_phase1` 补偿进 `TagCtxShard`）随回整自动；**内容级 Proposal 仍查重+人审**（session.md §5 闸门口径——判定裁决只落在内容类）；防刷分 Importance/TagRelevance Rerank 算法（多样性折扣 $w_{\text{div}}$ 与 `humanScore` 因子）在回整中照常使用；
 4. **文档更新 → 相关性阈值过滤 → 局部提示与重建**：
    - `DocApplied` 发生时，计算 $\text{Relevance}(D_{\text{updated}}, B) \in [0, 100]$；
    - **仅对 $\text{Relevance}(D_{\text{updated}}, B) \ge \theta_{\text{rebuild}}$（缺省 75，可调）的关联文档与 `TagCtxShard` / `ContextPack` 标 `stale:true` 并触发重建**；靠调整相关度算法得出的值降低无关/弱相关文档重建，阻断写放大雪崩。
@@ -209,9 +209,9 @@ spec:
 2. **Tag 核心、四族+Event+Session 入池与 0–100 统一标度**：tag∈唯一 tagType，词表无全局上限；**Document / Scheme / Provider / ServiceDesc / Event / 近期 Session** 共享同一 tag 池；全系统 `importance`、`tagRelevance`、`affinity`、`humanScore` 与全局相关性函数 `Relevance(A, B)` **一律统一为 `0–100` 标度**。
 3. **限制在装配面**：ContextPack 携带的 tag 集受限——每 tagtype ≤5、总计 ≤20（ContextPolicy 可配）；**词表不设限，会话上下文设限**。
 4. **检索而非全量**：agent 默认不得整篇读设计文档；顺序恒为 `TagCtxShard / index 命中 → chunk 摘要 → 按需展开原文`。
-5. **三段式 Session 与异步总结**：①获取上下文段（最小底座预插 + 按 Tag 触发 `TagCtxShard` + 仅对未命中 Tag 差量侦察四族/Event/近期 Session）→ ②任务执行段（**会话自复用保 Prefix KV Cache** + 动态触发任务缓存 + JIT 增量更新）→ ③**异步**总结与演化段（提 Proposal / 正向归因补缓存 / 防刷分 Rerank）。
+5. **双轨 Session（session.md §1 权威）**：Chat Session 三段=①背景装配段（最小底座预插 + 按 Tag 触发 `TagCtxShard` + 仅对未命中 Tag 差量侦察四族/Event/近期 Session）→ ②预更新草稿段（**会话自复用保 Prefix KV Cache** + JIT 增量更新；产出只有 draft）→ ③属性回整段（`DocApplied` 触发，默认自动只碰元数据；内容级 Proposal 查重+人审）。Worker Session=只读装配（无 draft 流程）+结束写 `session_writeback`（filesTouched/verdict/lessons 结构账，运行态非文档）。
 6. **按 Tag 细粒度触发缓存 + 容量/提取大小双可调**：`CtxCache` 以单 Tag 分片 `TagCtxShard[tagType:tag]` 为原子触发单元，辅以非对称覆盖率 `TagCoverage(Task, Cache) ≥ 90`；**缓存总大小/分片大小与每次会话拿到的 `takeBudget` 均支持动态调整**。
-7. **独立审核 Agent + 人类评论因子 + 防同质刷分算法**：第三段总结不是自动直通 Apply——必须由**另一独立审核 Agent（Judge Agent）**审校通过；全局 `importance` 重算必须乘以跨任务多样性折扣 $w_{\text{div}}(T_i) = 1 - \max_{j<i}\text{Relevance}(T_i,T_j)/100$（5 个高相关任务只升局部 `tagRelevance` 不刷全局 `importance`），叠加 L0 宪法保底（95–100）与界面**人类审核评论因子（`humanScore`）**。
+7. **内容人审 + 人类评论因子 + 防同质刷分算法**：第三段属性回整默认自动（只碰元数据）；**内容级 Proposal 永远走查重+人审闸**；全局 `importance` 重算必须乘以跨任务多样性折扣 $w_{\text{div}}(T_i) = 1 - \max_{j<i}\text{Relevance}(T_i,T_j)/100$（5 个高相关任务只升局部 `tagRelevance` 不刷全局 `importance`），叠加 L0 宪法保底（95–100）与界面**人类审核评论因子（`humanScore`）**。
 8. **按相关性阈值抑制重建写放大**：`DocApplied` 时仅对满足 $\text{Relevance}(D_{\text{updated}}, B) \ge \theta_{\text{rebuild}}$（缺省 75，可配）的关联文档与缓存分片触发失效与重建，通过调整相关度算法分值降低级联重建。
 9. **ref+hash 引用**：pack 与缓存分片中每条摘要必带 `ref` + `hash`，可展开回原文；摘要与原文冲突以原文为准。
 10. **提案查重门槛**：第三段提 Proposal 必带实测冲突/阻塞 `ref+hash` 证据，且先算 `Relevance(Draft, Existing)`（`≥ 85` 自动合并补充，不重复提单）。
@@ -226,8 +226,8 @@ spec:
 | 文档更新写放大雪崩 | ⚠️ 中→低 | 频繁 Apply 若全量重建会拖垮索引与缓存 | 按 `Relevance(UpdatedDoc, B) ≥ rebuildThreshold` 局部失效重建；侧车仅在 release 节点导出 Git 时刷新（R-DOC-7 2026-11-28 修订——导出=workflow 节点执行面） |
 | 每轮新建侦察破环 Prefix KV Cache | ⚠️ 高→低 | 每轮重排头部或重开会话导致 Prefill 成本飙升 | 会话本身跨轮自复用 + `TagCtxShard` 规范字典序定序拼装 + 第一段仅差量侦察未命中 Tag |
 | 离散 Cosine ≥ 0.9 漏判与误判 | ⚠️ 中→低 | 整包 Cosine 命中率极低 | 改为按单 Tag 细粒度触发 `TagCtxShard` + 非对称覆盖率 `TagCoverage(Task, Cache) ≥ 90` |
-| 同质任务刷分导致 Importance 通胀 | ⚠️ 高→低 | 连续 5 个同类任务把边缘文档刷到 100 | 跨任务多样性折扣 $w_{\text{div}}$ + 局部/全局解耦 + L0 刚性保底 95 + 独立审核 Agent + 人类评论因子 |
-| 第三段总结增加主链路时延 | ✅ 低 | 若同步执行会拖慢每次响应 | 第三段总结天然异步（`SessionClosed` 后台触发），主链路零阻塞 |
+| 同质任务刷分导致 Importance 通胀 | ⚠️ 高→低 | 连续 5 个同类任务把边缘文档刷到 100 | 跨任务多样性折扣 $w_{\text{div}}$ + 局部/全局解耦 + L0 刚性保底 95 + 内容级人审闸 + 人类评论因子 |
+| 第三段总结增加主链路时延 | ✅ 低 | 若同步执行会拖慢每次响应 | 属性回整由 `DocApplied` 事件驱动，主链路零阻塞 |
 | 摘要失真 | ⚠️ 中 | 压缩丢关键约束 | 强制 ref+hash 可展开；冲突以原文为准 |
 
 **结论：可行。三段式异步闭环 + 按 Tag 细粒度分片缓存 + 0–100 全局相关性公式，既保住了 Prefix KV Cache 性能，又通过双 Agent 审校与多样性折扣实现了安全的自递归演化。**

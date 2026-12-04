@@ -13,7 +13,7 @@
 
 1. **权限域按 scope**：global 有 global 权限（管 global 起头的对象与全局动作）；**system 开头的有 system 权限**（各系统域内对象由该系统权限管）。对象落在哪个 scope，就受哪层权限管（scope.md 联动）。
 2. **默认 `global/admin` 拥有所有权限**（内置 role，不可删、不可降权——锁死管理的最后一道门）。
-2a. **登录的 builtin 最小实现**：默认用 **dsh 的 token** 即可（dsh 下直接复用，先不单独建用户登录系统，以后再写）；user-system 必须提供一组 ConnectorOps 让登录非常方便（认证协议实现：login/me/token 交换）。本条是最小起步路径，不是永久形态。
+2a. **登录的 builtin 最小实现（token）**：builtin 侧的 token 取自**启动环境变量**（部署侧 env 注入，不入库）；HTTP 入口支持 **`?token=xxx` 查询参数**——首个请求经 URL 携带 token，校验通过后服务端把 token 写入会话 **cookie**，后续请求一律凭 cookie 认证（URL 不再携带 token）。**SSO 模式走服务端会话校验（session cookie）**——不在 URL 传裸 token；user-system 提供一组 ConnectorOps 让登录非常方便（认证协议实现：login/me/token 交换）。本条是最小起步路径，不是永久形态。
 2b. **builtinRoot 挂内置 `global/admin`**（默认内置绑定，不可更改：不可删/不可换绑/不可降权）——root **有权限标志、走统一权限管理**，无任何旁路；其"最高权限"来自该 role 的授权面，不是身份特权。
 3. **一切只绑 role**：权限只授予 role；**用户绑 role**（user→role）、**用户绑 group**、**group 绑 role**（user→group→role）。**用户和 group 都不直接绑权限**——没有例外通道。
 3b. **对象挂 role**（原 Bind 并入）：`Role.spec.on: [对象]`——哪个 Agent/系统挂了这个 role；持有者可处理该对象（与 root 双通道， 语义不变）。
@@ -89,8 +89,10 @@ spec:
 6. **权限双态：默认直给 + 越权弹窗**：
    - **默认直给态**：权限默认不需要控制——**所有权限直接给**（agent 日常动作零审批摩擦，不逐条拦）；
    - **越权弹窗态**：显式越权/升级请求**默认触发弹窗授权**（内建默认，不依赖配置开启）——工具调用声明升级权限级别（如 `sandbox_permissions: danger-full-access`）并附 `justification` 理由时，走 ApprovalNeeded→控制台**授权弹窗**（人批=放行，拒=记录），复用既有审批闸锚（headless 询问同款通路），全程留痕；
+   - **同一 workflow 首次授权记忆**：弹窗授权可按 **`(workflow, permissionScope/action)` 键记忆**——批准一次后，同 workflow 对同 permissionScope/action 的后续升级请求免弹窗直接放行。记忆的失效只有两条：**人工吊销**（控制台授权账面撤销）或 **Workflow 对象的 `resourceVersion` 变更**（rv 变更=声明面已变，自动失效全部已记忆授权，重新弹窗）。是否启用记忆、记忆粒度在 **Workflow spec 可配置**（缺省启用）；
    - 两态并存不矛盾：直给是日常默认，弹窗是**升险动作的强制闸**——请求方自己声明要越界，就必须当面拿到授权；`justification` 随审计账留存。
    - **spawn 侧同口径**：调用 dsh agent 的权限档=**显式配置**（`default-dsh-agent/v1` 契约 spawn-agent 参数 `permissionMode`，builtin-connector interfaces/），不是宿主脚本隐式全权——缺省 danger-full-access 与默认直给态一致，覆写降档/升级声明都走契约参数显式传递。**配置源=scheme**（`runtime.dshAgent.permissionMode/allowedModes`，scheme 作为配置修改 dsh-agent 行为，改 scheme 零代码）；优先级=Task.spec.permissionMode 覆写 > scheme 缺省 > 契约声明；白名单外回落缺省。
+7. **授权与审批语义分立（Authorization/Grant ≠ Approval）**：**授权（Authorization/Grant）=权限面**——回答"这个主体能不能做这个动作"（越权弹窗=授权放行：人批的是权限升级，数据模型=权限授予记录，键=主体×permissionScope/action，可记忆、可吊销）；**审批（Approval）=内容审计面**——回答"这份变更内容该不该通过"（`ApprovalNeeded` 是内容审计：审的是 diff/提案/变更本身，数据模型=待审内容对象+判决留痕，一批一效不记忆）。两者是**不同的流程、不同的数据模型**：控制台必须分面渲染——**审批页**（内容审计队列：diff 预览、批准/驳回）与**授权弹窗**（权限放行：升级声明+justification，批的是能力不是内容）不得混用同一个视图与交互；同一动作可能先授权（拿到能力）再审批（内容过审），两闸串联但账面分立。
 - 终态制：本文档只展示最终结果，变更历史只在 git 历史（[rule.md](../rule/rule.md)）。
 
 ## 7. 可行性分析

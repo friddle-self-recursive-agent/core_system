@@ -9,12 +9,13 @@
 
 ## 1. 定义
 
-Provider 回答："用谁家的 API、拿什么钥匙、怎么配、走哪个连接"。Agent 理论上要绑定 Provider——提供相应的 API 账号密码或接口（LLM API、IM 通知、云厂商……）。四要素：
+Provider 回答："用谁家的 API、拿什么钥匙、怎么配、走哪个连接"。Agent 理论上要绑定 Provider——提供相应的 API 账号密码或接口（LLM API、IM 通知、云厂商……）。五要素：
 
 - **auth**（属于）：认证方式与归属（scheme + secret）；
 - **config**：baseUrl、模型列表、限流等环境参数；
 - **connector**：走哪个 ConnectorOps（**可为空**——本地工具/无接口依赖的能力）；
-- **secret**：密钥的取值来源与轮换（** 起 Credential 概念删除，：secret 是 Provider 的字段**；明文永不入库——source 只允许 vault/env/keychain 引用式取值）。
+- **secret**：密钥的取值来源与轮换（** 起 Credential 概念删除，：secret 是 Provider 的字段**；明文永不入库——source 只允许 vault/env/keychain 引用式取值）；
+- **promptTemplates**：**全局提示词模板（原 Skill 提示词语义归位）**——可复用的注入提示（`[]?{name, template, appliesTo?}`，按 Provider 能力域组织）；Provider 是提示词模板的承载者（配置面），Skill 只是这些提示经成功调用后沉淀的**只读缓存视图**（skill.md）。Provider 同时拥有**模型分级/默认模型**（`config.defaultModel` / `config.modelTiers: {low, standard, high}` / `taskModelMapping`——low 重复性任务 / standard 常规任务 / high 设计与根因评审，scheme.yaml `runtime.llm.tiers` 同源）。
 
 ## 2. 边界
 
@@ -42,7 +43,11 @@ spec:
  config:
  baseUrl: https://api.example.com/v1
  models: [main-model, flash-tier]
+ defaultModel: standard-tier # 模型分级/默认模型归 Provider（runtime.llm.tiers 同源）
+ modelTiers: {low: flash-tier, standard: standard-tier, high: reasoning-tier}
  rateLimit: {rpm: 60}
+ promptTemplates: # 全局提示词模板（原 Skill 提示词归位；Skill=其只读缓存视图）
+ - {name: build-verify, template: "回写构建状态用 build-status 而非直接 REST…", appliesTo: {task: build-and-verify}}
  connector: "" # 可为空（直连 HTTP，无 ConnectorOps）
 ---
 apiVersion: core/v1
