@@ -115,4 +115,24 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 3. **checker**：mode=agent——agent 侧自查：修改任何仓内容前先确认工作目录在仓内（`git rev-parse --show-toplevel`）；`ls` 出现仓库外补丁词形目录即迁移进仓或删除。
 4. **判据（机读）**：① 仓外零补丁词形目录（`_fix*`/`patch*` 等）；② 每笔落仓修改有 git commit 锚；③ 历史可由 git log / sqlite 账双面回查。
 
+## R-ENG-12 功能拆解按模块归属（实现落在所属模块的实现面）
+
+做功能拆解时先回答一个问题：**这块实现属于哪个模块**（哪个 ServiceDesc / plugin / builtin 系统）——
+然后实现就落在该模块自己的实现面，**不落进调用方模块**。（2026-12-04 用户令）
+
+| 层 | 归属位置 | 不允许 |
+|---|---|---|
+| Go 逻辑 | `internal/<module>/` 自持口径、进程内状态（如单例采集器）、错误词形；模块自带 `Face`/handler | 业务语义散落在通用路由/调用方包里 |
+| 路由 | 通用读路由只做**注册一行**（`mux.Handle("GET /v1/x", mod.NewFace())`） | 在通用路由里持有插件的状态与换算 |
+| 前端 | `web/src/screens/<module>.js` 自持渲染、单位换算、刷新定时器；页面只**挂载**（调 block + hydrate） | 把别的模块的读数/单位/定时器写进本页屏文件 |
+| 声明 | `systems/**/<module>.yaml`：`pages.mount` / `pages.zone` 指路真实挂载位 | 声明一个没有路由的独立页，与实现不一致 |
+
+**反例（同日实证）**：本机资源采集先塞进 `internal/apiserver` 的通用读路由、渲染塞进
+`devops-sre.js`——改一个口径要跨三处改，且 SRE 屏替部署模块背口径。收口后：
+`internal/hostmetrics`（含 `face.go` 自持读面）+ `web/src/screens/deploy-metric.js`
+（自持块/单位/10s 定时器），SRE 页只剩两行挂载。
+
+**验收判据（机读）**：把模块文件搬走，调用方只应留下「一行挂载」与「一个挂载位断言」；
+`grep` 调用方文件里不得出现该模块的单位换算、刷新周期、读面 URL 字面量。
+
 终态制：本文档只展示最终结果，变更历史只在 git 历史（[rule.md](rule.md)）。
