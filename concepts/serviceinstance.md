@@ -41,7 +41,7 @@ status:
  phase: InSync | Drifting | Remediating | Failed | Escalated
  drift:
  summary: "3 项偏差：runner 数不足/1 条 rule 未满足/…"
- reportRef: docs/drift-2026-11-20.md # DriftReport 文档（Workflow 生成）
+ reportRef: docs/drift-<date>.md # DriftReport 文档（Workflow 生成）
  conditions:
  - {type: Ready, status: "False", reason: runners-shortage}
  - {type: RulesHeld, status: "True"}
@@ -94,10 +94,4 @@ metricsInfo: # ：查询入口声明，非数据本体
 
 ## 8. 待决问题
 
-见 open-questions.md#serviceinstance
-
-## 9. 审阅标注区
-
-| 标记 | 位置 | 说明 |
-|---|---|---|
-| | | |
+见 [open-questions.md#serviceinstance--metrics](../open-questions.md#serviceinstance--metrics)。

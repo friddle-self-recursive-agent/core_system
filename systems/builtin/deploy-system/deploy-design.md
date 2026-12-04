@@ -5,7 +5,7 @@ scope: builtin
 labels: {domain: platform, aspect: deploy}
 ownerRefs: [{kind: ServiceDesc, name: builtin-deploy-system}]
 ---
-# DeployDesign — builtin-deploy-system 部署渠道声明（2026-11-29 补齐）
+# DeployDesign — builtin-deploy-system 部署渠道声明
 
 > 权威链：`goal.md` A1–A4（询问留痕/幂等/三段 undo/纳管登记）→ `desc.md`（本机执行器，非通用远程部署）→
 > `system.yaml`（connectors=[dsh,gitfs]、install-workflow）→ I `impl/deploy-system.md` §5/§7。
@@ -61,12 +61,12 @@ envs:
 | 失败回滚 | 镜像/配置/服务三段 undo；不可回滚项事前人审，不尝试回滚 | `rollback: {policy: auto\|ask, type: code\|irreversible, description}`（I `examples/deploy-system/system.yaml` 作业面 / W `internal/repository/h5_lint.go` 闸） |
 | 健康门槛 | deploy/restart 后必须跑 `healthprobe`，任一 check `ok:false`=结论 `[decision:blocked]` | W `connectors/deployhealth`（`healthprobe` op） |
 | 版本可见 | 部署结论必须携带回读版本，缺席=显式缺口不冒充 | W `connectors/deployhealth`（`version` op） |
-| 询问留痕 | 白名单外命令 / TemplateFound→安装前询问，均产 ApprovalNeeded 且获确认才执行；与 issue#98 fork-bind 询问同族 | W `connectors/dsh`（ErrApprovalNeeded）+ 审批主干（见 I impl §8） |
+| 询问留痕 | 白名单外命令 / TemplateFound→安装前询问，均产 ApprovalNeeded 且获确认才执行；与 fork-bind 询问同族 | W `connectors/dsh`（ErrApprovalNeeded）+ 审批主干（见 I impl §8） |
 
 ```yaml
 rollout:
   healthGate: {op: healthprobe, required: true, failDecision: blocked}
   versionGate: {op: version, required: true, missing: explicit-gap}
   idempotency: {op: version, compare: exact, hit: noop}
-  askGate: {decision: ApprovalNeeded, sameFamilyAs: "issue#98 fork-bind ask"}
+  askGate: {decision: ApprovalNeeded, sameFamilyAs: "fork-bind ask"}
 ```

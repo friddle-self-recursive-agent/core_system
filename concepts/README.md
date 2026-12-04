@@ -1,6 +1,6 @@
 # 概念文档总索引（终态制）
 
-> 每个概念一份文档，统一模板：定义 / 边界 / 对象结构 / 生命周期 / 关系 / 设计规则 / 可行性 / 待决问题 / 审阅标注区。
+> 每个概念一份文档，统一模板：定义 / 边界 / 对象结构 / 生命周期 / 关系 / 设计规则 / 可行性 / 待决问题。
 > 终态制（[rule.md](../rule/rule.md)）：本表与各文档只展示最终结果；被删除/合并的概念不留墓碑，历史只在 git 历史。
 
 ## 核心概念
@@ -19,9 +19,9 @@
 | [event.md](event.md) | Event | 短生命周期信号（log 式 Level；dsh 队列） | Event/watch |
 | [apply.md](apply.md) | — | 文档面唯一写路径 = 系统间调用 | kubectl apply |
 | [workflow.md](workflow.md) | Workflow | 循环本体（触发→整理→处理→回归；Workflow=其实例） | Controller/Reconciler + 相位机 |
-| [proposal.md](proposal.md) | Proposal | 需求提案（console 提需求→审批→派工的一等对象） | Issue/Enhancement 提案 |
+| [proposal.md](proposal.md) | Proposal | 需求提案（多主体提需求→审批双路→派工的一等对象；对话为主入口，机制层/审计层留存） | Issue/Enhancement 提案 |
 | [task-scheme.md](task-scheme.md) | TaskScheme | 确定性步骤图（四层执行第三层） | Job spec |
-| [template.md](template.md) | Template | 统一模具×四层 appliesTo（要求语义/Resolver/逐层询问） | Helm Chart |
+| [template.md](template.md) | Template | 统一模具×五层 appliesTo（要求语义/Resolver/逐层询问；含 workflow 层与下探层序） | Helm Chart |
 | [business-system.md](business-system.md) | — | 企业业务系统层（common-business-system 约束库：状态/财务/业务/监控/事务五域纪律，零新机制） | K8s 之上应用语义层 |
 | [provider.md](provider.md) | Provider | 外部能力账号包（auth.secret 内化） | Secret+ConfigMap+Endpoint 聚合 |
 | [notification.md](notification.md) | Notification | 通知渠道（一 Scheme 一 Instance） | Alertmanager route |
@@ -38,6 +38,20 @@
 | [rule-verification.md](rule-verification.md) | — | 规则验证（code→scheme→ConnectorOps；agent→丢规则给 agent） | admission/policy audit |
 | [task-scheduler.md](task-scheduler.md) | Task | 多任务并发调度（无关并行 agent，相关串行；并发度可调） | Job/queue controller |
 | [engineering.md](engineering.md) | — | 高性能与工程化建议基线（lint 族基线含 R-ENG-7/读侧性能/库选型/RuntimeStore） | —（工程基线） |
+
+## 扩展概念
+
+| 文档 | Kind | 一句话 |
+|---|---|---|
+| [doctype-scope.md](doctype-scope.md) | — | DocType@Scope：scope 自定义文档类型的承载原理（以 Concern 为例；scheme+原始概念+core 代码翻译） |
+| [interface.md](interface.md) | Interface | builtin 系统能力契约（Ops 声明支持/scheme 有即实现/代码协议 cli·web·api） |
+| [node-execute.md](node-execute.md) | NodeExecuteOps | workflow 节点执行面（独立概念，不复用 ConnectorOps） |
+| [ops-interface.md](ops-interface.md) | OpsInterface | Ops 接口协议与类型完整性（session-stats 等 interface 的三态标注与实现者映射） |
+| [ref-external-cache.md](ref-external-cache.md) | — | RefCache：对外 ref 自动缓存（缓存入文档存储、时长/scheme 可配、默认展示描述） |
+| [scope-system.md](scope-system.md) | ScopeSystem | Scope 单轨模型（可注册 scheme 对象/scope-service 接缝/软硬两级隔离） |
+| [session.md](session.md) | Session | 会话三段式（背景装配→预更新执行→属性回整；ref 冲突判定闸 R-SESSION-1） |
+| [spawn-bridge-addr.md](spawn-bridge-addr.md) | — | spawn 桥地址解析（R-BRIDGE-1：地址文件即真相 + 交付前逐源 TCP 探活） |
+| [workflow-close-loop.md](workflow-close-loop.md) | — | Workflow 交付闭环不变量（修复账/交付账分离，关闭证据=基线分支提交，八条不变量 I1–I8） |
 
 ## 边界矩阵（一屏总览）
 

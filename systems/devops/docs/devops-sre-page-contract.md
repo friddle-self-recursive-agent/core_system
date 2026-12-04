@@ -21,11 +21,11 @@ tags: [domain:devops, surface:sre-page, scope:devops]
 
 两文件均为独占新文件（`devops-sre*` 前缀）；零 DOM 依赖的纯函数供 Node 单测直测。`render` 沿用既有屏惯例：`location.hash` 作注水戳，单项请求独立兜底，失败不拖垮其他区。
 
-## 页面声明（与 system.yaml 逐字对齐，本轮不改 system.yaml）
+## 页面声明（与 system.yaml 逐字对齐）
 
 | 字段 | 值 | 来源 |
 |---|---|---|
-| `id` | `devops-sre` | `system.yaml:26`（已声明，本轮未改） |
+| `id` | `devops-sre` | `system.yaml:26`（已声明） |
 | `kind` | `native` | 同上（控制台原生区渲染，非独立 URL 插件） |
 | `section` | `devops` | 同上 |
 | `title` | `SRE 服务监控` | 同上 |
@@ -45,7 +45,7 @@ tags: [domain:devops, surface:sre-page, scope:devops]
 | `resource` 资源占用 | `service-cpu`、`service-memory` | `avg` |
 
 - 聚合只需 `count/sum/avg/max/min/last` 声明面内词形（`W/internal/metricsinfo/metricsinfo.go`）；`window` 缺省空=跨窗口全量（后端查询语义），不编造窗口标签；生产者声明后再透传。
-- 六项按 `service-abnormal.reason` 闭集展示 reason 徽标（见 [metrics.md](metrics.md) §thresholds 2），有样本且带 reason 才显示；本轮不在前端重做阈值判定。
+- 六项按 `service-abnormal.reason` 闭集展示 reason 徽标（见 [metrics.md](metrics.md) §thresholds 2），有样本且带 reason 才显示；前端不重做阈值判定。
 
 ## 读面契约
 
@@ -76,16 +76,16 @@ tags: [domain:devops, surface:sre-page, scope:devops]
 - 读数失败：显示 `读取失败 HTTP <status>` 与错误文本，失败态不显示成正常/空；`Promise.all` 前每项请求各自 `catch`，单项失败不影响其他区。
 - 首屏为骨架（`skeletonRows`），不先填假数据；`hash` 戳变化即丢弃在途结果，避免串屏。
 
-## 路由注册 notes（交主 agent；W/web/src/main.js 被占用，本轮未改）
+## 路由注册 notes（待实现）
 
-需主 agent 或被授权 agent 在 `W/web/src/main.js` 补四处（本文件不改）：
+路由注册在 `W/web/src/main.js` 补四处（本文件只声明）：
 
 1. `import * as devopsSre from './screens/devops-sre.js';`
 2. 路由 `router.route('devops-sre', screenOf(devopsSre.render))`（与 `PAGE_DECL.id` / `SRE_ROUTE` 同名）。
 3. `NAV_TREE` 增加入口（建议「系统底层」子组：['devops-sre', 'SRE 监控', '◉']），`devops` profile 默认可见。
 4. `crumbLabel` / `paintNav` 映射补 `devops-sre`（面包屑显示 `PAGE_DECL.title`，导航高亮同 route）。
 
-另外两项交主 agent：`W/web/src/core/{i18n-en.js,locales/}`（被占用）补本文新增中文键的英译，缺失时按既有 i18n 语义回退中文（诚实降级）；`D/systems/devops/system.yaml` 的 `docs:` 段如需纳入 DocIndex 可追加 `docs/devops-sre-page-contract.md`（本轮未获授权修改）。
+另两项待实现：`W/web/src/core/{i18n-en.js,locales/}` 补本文新增中文键的英译，缺失时按既有 i18n 语义回退中文（诚实降级）；`D/systems/devops/system.yaml` 的 `docs:` 段如需纳入 DocIndex 可追加 `docs/devops-sre-page-contract.md`（待 scheme/system.yaml 修订时一并落地）。
 
 ## 验收
 

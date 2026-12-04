@@ -3,7 +3,7 @@
 | 项 | 值 |
 |---|---|
 | 问题 | 一个 scope 想有自己的文档类型/对象类型，core 如何**零改动**托起它 |
-| 2026-11-30 用户裁决 | scope=namespace 可注册；系统就是 system（system 默认带作用域，可带 HTML 注入与自定义对话流程）；自定义 workflow / 自定义 doctype 的 scope 的 system 只有一个；默认这些自定义都是对象、可注册；默认通过 **scheme + 原始概念 + core 代码** 进行翻译 |
+| 裁决 | scope=namespace 可注册；系统就是 system（system 默认带作用域，可带 HTML 注入与自定义对话流程）；自定义 workflow / 自定义 doctype 的 scope 的 system 只有一个；默认这些自定义都是对象、可注册；默认通过 **scheme + 原始概念 + core 代码** 进行翻译 |
 | 权威分层 | 本文档=机制承载原理（通用方法）；Concern 业务语义=CBS 仓 `docs/concerns.md`；机读契约=`core/scheme.yaml` |
 | 状态 | 定稿 |
 

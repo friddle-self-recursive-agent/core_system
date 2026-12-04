@@ -6,7 +6,7 @@ ownerRefs: [{kind: ServiceDesc, name: builtin-developer-system}]
 ---
 # Rule — 验收报告 AcceptanceDoc 词形与数据链（R-VLM-7/8）
 
-> 承接 `verify-vlm-frontend.md` R-VLM-4/5（issue #69）。本文件给验收报告的**落库正文格式**与 run 卡点击的**数据面契约**；规则 ID 连续、稳定。
+> 承接 `verify-vlm-frontend.md` R-VLM-4/5。本文件给验收报告的**落库正文格式**与 run 卡点击的**数据面契约**；规则 ID 连续、稳定。
 
 ## R-VLM-7 AcceptanceDoc 正文格式（运行时临时文档）
 
@@ -43,10 +43,10 @@ ownerRefs: [{kind: ServiceDesc, name: builtin-developer-system}]
    - 读：`GET /v1/objects/AcceptanceDoc/acceptance-run<N>?scope=global` → `{kind, name, scope, resourceVersion, content}`（content=上节 YAML 正文）。
 2. 过滤判据：对象名等于 `acceptance-run<N>` ∧ 正文 `metadata.labels['core/origin'] === 'workflow-engine'` ∧ `String(labels.run) === String(N)`；三者缺一即不可点（显式空态，不拿别的 run 的报告顶替）。
 3. 深链由既有 `docRoute(kind, scope, name)` 生成：`doc/AcceptanceDoc/global/acceptance-run<N>`，拼接成 `#/doc/AcceptanceDoc/global/acceptance-run<N>`，落在文档渲染视图（markdown + 截图内嵌）。
-4. run 卡接线点=Feedback/终态相位（既有反馈/收束展示区）；只加链接 chip，不改相位机、不改 run 状态词形。web 屏文件本批被占用，测试以 `web/test/w4vlm_*.mjs` 锚定数据面；接线待屏文件释放后按本节实现。
+4. run 卡接线点=Feedback/终态相位（既有反馈/收束展示区）；只加链接 chip，不改相位机、不改 run 状态词形。测试以 `web/test/w4vlm_*.mjs` 锚定数据面；接线按本节实现。
 
 ## R-VLM-9 核心循环零污染校验
 
 1. `AcceptanceDoc` 不出现在：workflow `entryPoints[].docTypes`、`regression.reports`、`doc-apply` 的 `refDocs`、发布导出 `includeRuntimeDocs` 面、mandatory docTypes 校验面。
-2. scheme 注册词形严格等于 R-VLM-4 声明（optional/runtime/exportDefault=false/writers=[agent]/appliesTo=ServiceInstance/admission=normal）；**注册动作因 `D/core/scheme.yaml` 全局禁改不在本批**，未注册前不得声称验收报告已能在真实 GET 面落库。
+2. scheme 注册词形严格等于 R-VLM-4 声明（optional/runtime/exportDefault=false/writers=[agent]/appliesTo=ServiceInstance/admission=normal）；scheme 注册随 scheme.yaml 修订落地，未注册前不得声称验收报告已能在真实 GET 面落库。
 3. 验收自检四问：①前端改动 verify 阶段是否有截图动作；②报告是否逐条 `ok|fail` + 证据；③VLM fail 是否真的卡 verify 并 retry-develop；④run 卡点击是否打开**本 run** 的 doc。四问全绿才算 R-VLM 生效。

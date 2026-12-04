@@ -1,6 +1,6 @@
 # RefCache — 对外 ref 自动缓存与展示
 
-**裁决**（2026-12-01 用户令）：ref 对外自动有缓存，缓存到文档存储中；缓存时间可配置，默认永久；scheme 可配置。默认查看对外的 ref **简单展示描述**，详细直接看缓存。ref 必须支持 `lark_doc:url` 词形——connectorLark 支持给 Ref 使用的 scheme。
+**裁决**：ref 对外自动有缓存，缓存到文档存储中；缓存时间可配置，默认永久；scheme 可配置。默认查看对外的 ref **简单展示描述**，详细直接看缓存。ref 必须支持 `lark_doc:url` 词形——connectorLark 支持给 Ref 使用的 scheme。
 
 ## 1. 词形（外部 ref）
 

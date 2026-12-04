@@ -2,7 +2,7 @@
 
 | 项 | 值 |
 |---|---|
-| K8s 对照 | kubectl apply（文档级）——**不再对标 SSA 字段归属（ 删除）** |
+| K8s 对照 | kubectl apply（文档级）——**不再对标 SSA 字段归属（字段归属已否决）** |
 | 形态 | Core 暴露的写接口（动词），不是存储对象 |
 | 作用域 | 全局 |
 | 状态 | 定稿（终态制，rule/rule.md） |
@@ -78,10 +78,4 @@ apply(obj, opts)
 
 ## 8. 待决问题
 
-见 open-questions.md#apply
-
-## 9. 审阅标注区
-
-| 标记 | 位置 | 说明 |
-|---|---|---|
-| | | |
+见 [open-questions.md](../open-questions.md)。

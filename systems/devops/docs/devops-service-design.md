@@ -108,7 +108,7 @@ agentJudge:
 | P1 | devops 域/scope/scope-service 注册（system.yaml 本文） | `corectl get ServiceDesc devops` 可见；控制台 devops profile |
 | P2 | builtin-devops-core A/B 双路 + judge 交叉 | inspection-hang 触发 judge；proposal 进 approval-gate；up→watch 三连判 |
 | P3 | SRE 页面 + MetricsInfo | 安装 builtin-deploy-service 后页面默认可见，四区有数 |
-| P4 | stand 模板切换 + fork/rebind（#98） | 同 scope 切模板；安装后 agent 询问 fork 并 rebind |
+| P4 | stand 模板切换 + fork/rebind | 同 scope 切模板；安装后 agent 询问 fork 并 rebind |
 | P5 | 漂移/去重/审批留痕对账 | 三态一致；dedup 按契约；判定留痕 100% |
 
 ## 8. 可行性结论

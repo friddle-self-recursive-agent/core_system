@@ -20,7 +20,7 @@
 **是**：写路径的并发正确性 + 历史与审计 + 语义 diff 的触发点。
 
 **不是**：
-- **不再有字段归属/managedFields/三方合并**（ 删除：不做字段级 ownership）；
+- **不再有字段归属/managedFields/三方合并**（字段级 ownership 已否决，不做）；
 - 不是 generation（generation 数 Spec 语义变更；resourceVersion 数每次写入）；
 - 不是备份/发布版本。
 
@@ -60,17 +60,11 @@ resourceVersion：Core 每次成功写入自增；Apply 提交带回读到的版
 |---|---|---|---|
 | LLM diff 幻觉/漏判 | ⚠️ 中 | 语义归类可能错 | 文本 diff 为事实底座；LLM 只解读+提案；高危合并人裁 |
 | 文档级锁粒度粗 | ⚠️ 低 | 大文档并发互踩 | 写者少+拆文档；Conflict 率观测 |
-| sqlite 做乐观锁吞吐 | ⚠️ 低 | 单写者队列已串行化 | 同 结论；WAL+busy_timeout |
+| sqlite 做乐观锁吞吐 | ⚠️ 低 | 单写者队列已串行化 | 结论不变；WAL+busy_timeout |
 | sqlite 无逐次正文历史 | ⚠️ 中 | rev-content/编辑器历史降级 | apply_log 有操作流水；doc_history 下一段；git 导出仅快照不冒充逐次 |
 
 **结论：可行。删除 SSA 后复杂度显著下降；LLM 语义 diff 的风险被"提案制"框住。**
 
 ## 8. 待决问题
 
-见 open-questions.md#revision
-
-## 9. 审阅标注区
-
-| 标记 | 位置 | 说明 |
-|---|---|---|
-| | | |
+见 [open-questions.md](../open-questions.md#storage文档库-sqlite--git-导出)（逐次正文历史与读面）。

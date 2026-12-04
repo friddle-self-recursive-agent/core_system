@@ -93,9 +93,3 @@ common-bussiness-system（独立 system）    业务控制台=它的操作视角
 ## 9. 待决问题
 
 见 [open-questions.md](../open-questions.md#business-system)；新增：systems/common-business-system/ 声明面迁移时点、codie-bi 导入首窗范围。
-
-## 10. 审阅标注区
-
-| 标记 | 位置 | 说明 |
-|---|---|---|
-| | | |

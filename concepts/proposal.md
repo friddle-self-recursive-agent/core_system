@@ -33,7 +33,7 @@ Proposal 把"一次跨系统或高危变更意图"结构化为**一等文档对�
 
 **是**：需求的一等对象化（意图层的结构化载体）；审批链的复用方（ApprovalNeeded/ApprovalGranted/
 ApprovalRejected 事件族 + approval_log 判定账 + `console:approve`/`console:reject` 约定串）；
-派单面的第二来源（flowbind 派单投影 `kind=proposal` 行——v0.50 workflow 骨架派单之外的新触发源）。
+派单面的第二来源（flowbind 派单投影 `kind=proposal` 行——workflow 骨架派单之外的新触发源）。
 
 **不是**：
 - 不是 Workflow（Workflow=对账节拍/相位机，由事件触发循环；Proposal=一次需求的静态载体，
@@ -121,7 +121,7 @@ Proposal 的录入**默认是对话**（session 对话），不是表单（表�
    分流配置经 stderr 装配锚在册可查。
 4. **产物指针声明式**：`spec.landing.target` ∈ `doc|task`——批准后执行体的落点声明；产物真实落盘
    =apply-workflow agent 真实拉起段（declared-deferred），落盘后状态回写 `landed`（该回写动作亦走
-   apply 管线，写主体=执行体）。本轮（v0.51）打通到派单受理+产物指针，不冒充产物已在。
+   apply 管线，写主体=执行体）。proposal 打通到派单受理+产物指针，不冒充产物已在。
 5. **R-PUB 纪律随行**：提案正文属公开仓内容（docsRoot git 权威）——标题/目标/验收禁真实 IP/凭据/
    内网信息；secret 只引用式（provider.md 规则 2 前缀集合）。
 6. **多主体入口**：提案人不限于 console——人经界面/对话、agent 节点、API/CLI 都可提需求提更新；
@@ -159,9 +159,3 @@ Proposal 的录入**默认是对话**（session 对话），不是表单（表�
 | 派工文档更新拖欠 | ⚠️ 中 | 实现完成但文档没回写 | docsUpdate 缺省 true + landed 回写前置检查 + supplements 清单随载荷 + declared-deferred 显式出口 |
 
 **结论：可行。需求先成为对象再成为工作——多主体入口、审批双路、上下文对照、文档回写全程可审计，执行面零即兴。**
-
-## 8. 审阅标注区
-
-| 标记 | 位置 | 说明 |
-|---|---|---|
-| | | |

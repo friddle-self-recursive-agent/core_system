@@ -118,15 +118,15 @@ corectl loop
 
 ## 9. 待决问题
 
-见 [open-questions.md#cli](../open-questions.md)（多 profile 地址文件命名、审批/会话命令、CLI watch 三项）。
+见 [open-questions.md#cli](../open-questions.md#cli)（多 profile 地址文件命名、审批/会话命令、CLI watch 三项）。
 
-## 10. 域过滤（2026-11-29）
+## 10. 域过滤
 
 `--view core|business|all` 域过滤（默认随 profile：core profile=core、business profile=business；过渡期 all）、`get Concern`、`get ServiceDesc --scope business/<s>`——与控制台同源投影。**权威=[scope-system.md](scope-system.md) §2/§6**（本文只留指针）。
 
 ## 11. 自更新声明面（部署侧；CLI 只读）
 
-issue #41（2026-11-29）：**自更新是部署侧换装序列，不是 CLI v1 命令**。§2 的边界不因自更新松动——CLI 仍不直接操作进程/文件/不拼 shell；它只读同一控制面的审计投影（`corectl get ServiceInstance`、`corectl events`），不新增写路径。
+**自更新是部署侧换装序列，不是 CLI 的自带命令**。§2 的边界不因自更新松动——CLI 仍不直接操作进程/文件/不拼 shell；它只读同一控制面的审计投影（`corectl get ServiceInstance`、`corectl events`），不新增写路径。
 
 声明序列（顺序即契约，缺一步不得声称「已上线」）：
 
@@ -139,9 +139,3 @@ pull --ff-only → build（-ldflags 带 commit 戳）→ md5 比对 → 换装�
 - **失败显式**：`pull` 只快进，分叉=失败退出（不 merge/reset）；构建/换装失败保留现版；探针失败=unverified，不冒充上线。
 - **执行闸**：参考实现 `core_system_workservice/deploy/selfupdate_core.sh` 默认 dry-run（只把将执行的动作写进审计账）；只有部署侧显式 `SELFUPDATE_APPLY=1` 才真实换装并 restart。设计仓/单测机不置该变量——本文档只声明面，不在本机执行 restart。
 - **可对账**：七步各自一行审计账（pull/build/md5+swap/restart/probe/trail），与 ServiceInstance.status 回写 + event_log 同口径。
-
-## 12. 审阅标注区
-
-| 标记 | 位置 | 说明 |
-|---|---|---|
-| | | |

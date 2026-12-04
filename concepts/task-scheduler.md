@@ -158,10 +158,4 @@ Task(queued) → 调度器（依赖/写集/上限）
 
 ## 8. 待决问题
 
-见 [open-questions.md#task-scheduler](../open-questions.md)（并发上限默认值、任务 DAG 持久化、spawn 桥会话关联、合并队列实现）。
-
-## 9. 审阅标注区
-
-| 标记 | 位置 | 说明 |
-|---|---|---|
-| | | |
+见 [open-questions.md#task-scheduler（多任务并发）](../open-questions.md#task-scheduler多任务并发)（并发上限默认值、任务 DAG 持久化、spawn 桥会话关联、合并队列实现）。

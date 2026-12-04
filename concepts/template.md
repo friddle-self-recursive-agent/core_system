@@ -166,10 +166,4 @@ spec:
 
 ## 8. 待决问题
 
-见 open-questions.md#template
-
-## 9. 审阅标注区
-
-| 标记 | 位置 | 说明 |
-|---|---|---|
-| | | |
+见 [open-questions.md](../open-questions.md)（业务系统模具时机等）。

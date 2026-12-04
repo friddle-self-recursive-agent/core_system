@@ -159,10 +159,4 @@ spec:
 
 ## 8. 待决问题
 
-见 [open-questions.md#rule-verification](../open-questions.md)（`connectops-code-audit` 实现范围、ruleChecks 首批条目、agent verdict schema）。
-
-## 9. 审阅标注区
-
-| 标记 | 位置 | 说明 |
-|---|---|---|
-| | | |
+见 [open-questions.md#rule-verification（规则验证）](../open-questions.md#rule-verification规则验证)（`connectops-code-audit` 实现范围、ruleChecks 首批条目、agent verdict schema）。

@@ -35,7 +35,7 @@ inspection-hang 专用声明（`spec.inspectionHang`）：
 
 - `scope: devops` —— 目标词形：事件 scope 从 global 改为 devops；event.metadata.scope ∈ agent.spec.eventScopes 强制校验。
 - `gracePeriod: 10m` + `graceFrom: cored-ready` —— 以 cored ready（重启完成）时刻起算，10min 内 session 未拉起不判异常（避开正常拉起，与 #90/#82 同一时钟）。
-- `dedup: "<workflow>:<reason>"` —— 与 scheme.yaml:423 Escalate dedup 契约同语义键（#88）：同因刷新不新建 run；`payloadRunIds: true` 表示 run 号进 payload 列表。
+- `dedup: "<workflow>:<reason>"` —— 与 scheme.yaml:423 Escalate dedup 契约同语义键：同因刷新不新建 run；`payloadRunIds: true` 表示 run 号进 payload 列表。
 - `target: agent-judge` —— EventBind 落点=agent-judge 控制节点。
 
 ## 3. A/B 双路拓扑（设计 §2.1）
@@ -84,7 +84,7 @@ event-bind(gate, 5 entryEvents) ──→ agent-judge(op=judge-devops, globalRul
 
 ```bash
 cd W/web && npm test   # 本波未改 web；仅作全仓回归可选
-export PATH=/home/friddle/sdk/go/bin:$PATH
+export PATH=<GO_BIN>:$PATH
 CORE_SYSTEM_SCHEME=D/core/scheme.yaml \
 CORE_DOCS_ROOT=I/examples/workflows \
   go test ./internal/scheme/... ./internal/workflow/... -count=1
@@ -92,24 +92,22 @@ CORE_DOCS_ROOT=I/examples/workflows \
 
 实测结果：`internal/scheme`、`internal/workflow` 均 ok；新文件单独隔离目录跑 `TestAuthoritativeWorkflowDeclsPass` 亦 PASS。
 
-## 6. 前置依赖（未接线项，须主 agent 在 P0 解锁 G4 后补 implementation）
+## 6. 前置依赖（未接线项，须随 scheme/实现修订补 implementation）
 
-1. **judge scheme 扩展（#93）**：D/core/scheme.yaml:531 `agentJudge` adapter 仍为旧形
+1. **judge scheme 扩展**：D/core/scheme.yaml:531 `agentJudge` adapter 仍为旧形
    `{unit, llm:{provider,model,tier}, globalRuleRefs, criteria, outputs:[worth_fixing,ignore]}`；
    需扩 `llm.prompt.system/ruleRefs/userTemplate/fewShot`、`outputs[]{id,kind,to}`、`branches`、`maxRounds`、`attachments`。
-   D/core/scheme.yaml 全局禁改，本 agent 不碰。
 2. **runner.go 硬编码**：W/internal/approvaldiff/runner.go:136 system prompt 与 fix|defer 输出 schema 需改为读
    `llm.prompt.system` + `ruleRefs` 注入，并把输出 schema 扩到 proposal/up/close/blacklist/bind；
-   W/internal/** 全树被 G3/G4/G5/G6/G7 占用，本 agent 不碰。
 3. **事件词注册**：scheme.eventTypes 当前无 `inspection-hang`/`ServiceAbnormal`/`SrePageRequested` 三词
    （`MetricThreshold`/`ReconcileTick` 已注册）。`ValidateDecl(raw, sch)` 传真实 scheme 时第 ⑤ 项会拒未注册事件词；
-   现有权威测试用 `ValidateDecl(raw, nil)` 故通过。需主 agent 在解锁 scheme.yaml 后补注册 + dispatch 行
+   现有权威测试用 `ValidateDecl(raw, nil)` 故通过。随 scheme.yaml 修订补注册 + dispatch 行
    （inspection-hang 的 scope 由 global 改 devops）。
 4. **builtin 注册**：scheme.yaml:527 `runtime.workflows.builtin=[core-system-developer-loop, default-task]` 尚未含
-   builtin-devops-core；`builtinSet` 同步。需主 agent 在 P1/P2 注册（本 agent 禁改 scheme.yaml）。
+   builtin-devops-core；`builtinSet` 同步。随 scheme.yaml 修订注册。
 5. **developer-loop 闸复用**：A 路 `approval-gate` 复用现成闸而非新建，本 YAML 仅以 `reuseRef` 标注；
-   运行期引用解析/嵌套 run 的 `entryNode` 接线需主 agent 在 G3 解锁 developer-loop 相关文件后确认。
-6. **前端配置面板**：workflow-config 的 agent-judge 配置面板（绑 agent、模型、提示词、输出分支）属 G1/G6 占用面，
+   运行期引用解析/嵌套 run 的 `entryNode` 接线随 developer-loop 修订确认。
+6. **前端配置面板**：workflow-config 的 agent-judge 配置面板（绑 agent、模型、提示词、输出分支）属 web 实现面，
    本波未改；声明面已备齐目标词形。
 
 > 本契约只描述声明面与前置缺口，不宣称 judge 判定、prompt 注入、事件注册或闸复用已在代码实现。

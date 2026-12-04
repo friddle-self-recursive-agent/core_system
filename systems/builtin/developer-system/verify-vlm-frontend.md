@@ -6,7 +6,7 @@ ownerRefs: [{kind: ServiceDesc, name: builtin-developer-system}]
 ---
 # Rule — verify 前端验证（截图 + VLM 视觉判定，R-VLM）
 
-> 归属：builtin-developer-system 的 verify 相位规则（issue #69）。规则 ID 全局稳定、只增不改号。
+> 归属：builtin-developer-system 的 verify 相位规则。规则 ID 全局稳定、只增不改号。
 > 配套文档：`verify-vlm-report.md`（验收报告/数据链词形）；workflow 模具：`core_system_instance/examples/workflows/verify-vlm-frontend.yaml`（复用既有 `verify` 相位 + `report-archive` 通道）。
 > 规则挂在 verify 相位（connectops-code-audit / developer-system Agent 验收 session，op=acceptance），**不是**新增旁路审核通路：判定失败即 verify gate 不通过，走既有 `onFail: retry-develop` 回 #39 修复回路。
 
@@ -31,7 +31,7 @@ ownerRefs: [{kind: ServiceDesc, name: builtin-developer-system}]
 
 1. 截图交视觉模型（VLM）判定「改动是否**真实生效**」：逐条对照改动意图给出 `ok|fail` 结论 + 理由 + 证据（哪张截图/哪个区域证明了什么）。示例：布局对齐=截图里 dock 与转录列同轴；文案修复=截图里不再出现实现腔词。
 2. 判定必须与 R-VLM-1 的改动条目一一对应；缺项、只给总评不给逐条结论、只贴截图不给判定，均视为 verify 条件失败。
-3. 任一 `required` 条件判 `fail` ⇒ verify gate `OK=false` ⇒ 走既有 `onFail: retry-develop`（#39 回 developer-system 重修 → 重验），不得直接 advance 到发版/回评相位。
+3. 任一 `required` 条件判 `fail` ⇒ verify gate `OK=false` ⇒ 走既有 `onFail: retry-develop`，不得直接 advance 到发版/回评相位。
 4. VLM 不可用/调用失败同样是 verify 未通过（显式失败，规则 18「不得默认通过」）；重试或降级须如实记入报告，不得静默跳过。
 
 ## R-VLM-4 验收报告 = 运行时临时文档（不入核心循环）
@@ -40,11 +40,11 @@ ownerRefs: [{kind: ServiceDesc, name: builtin-developer-system}]
 2. 性质=**运行时临时文档**：`{name: AcceptanceDoc, mandatory: optional, category: runtime, exportDefault: false, writers: [agent], appliesTo: ServiceInstance, admission: normal}`（对照 DocumentDiff/WorkflowPlan 同款 runtime 族）。
    - 不进 doc-apply 入口、不进 `PlanDoc`/`ImplDoc` 那套 apply 循环、不占 mandatory docTypes、不触发发布导出链（默认不导出）。
    - 只在 verify/report-archive 相位由 agent 写入，同名幂等（`acceptance-run<N>`）；run 终态归档后按保留策略清理（默认 14 天供回溯，GC 面后续定）。
-3. 落地状态：**`D/core/scheme.yaml` 全局禁改，本批只写规则/声明/测试，未在该文件注册 `AcceptanceDoc` kind**；待主 agent 统一在 scheme 注册上述词形后方可真正落库（未注册前后端 GET 面按 scheme 查不到该 kind——不得假装已生效）。
+3. 落地状态：`AcceptanceDoc` kind 的 scheme 注册随 scheme.yaml 修订统一落库；注册前（未注册前后端 GET 面按 scheme 查不到该 kind——不得假装已生效）。
 
 ## R-VLM-5 run 卡可点：反馈/终态相位显示「验收报告」
 
 1. verify agent 写 `AcceptanceDoc`（labels: `core/origin: workflow-engine`、`run: <N>`，name=`acceptance-run<N>`，scope=global）；run 卡在 Feedback/终态相位显示「验收报告」链接。
 2. 数据链：run 号 → 既有对象查询面（`GET /v1/objects/AcceptanceDoc?scope=global` 列键 → `GET /v1/objects/AcceptanceDoc/acceptance-run<N>?scope=global` 取正文）→ 校验 labels 匹配 run → 深链 `#/doc/AcceptanceDoc/global/acceptance-run<N>` 打开 doc 渲染视图（markdown + 截图内嵌）。
 3. 未生成/查询失败/标签不匹配=显式「验收报告未生成（不可读）」，**不伪造链接**、不用别的 run 的文档顶替；点击必须落到该 run 自己的报告。
-4. 本批 web 屏文件被其它 agent 占用，链接渲染接线不在本批改动内；数据面契约由 `web/test/w4vlm_*.mjs` 机械锚定，接线待屏文件释放后按本节词形落地。
+4. 链接渲染接线属 web 屏实现面；数据面契约由 `web/test/w4vlm_*.mjs` 机械锚定，接线按本节词形落地。

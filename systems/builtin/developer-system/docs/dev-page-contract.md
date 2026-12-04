@@ -6,11 +6,11 @@ labels: {domain: dev, surface: console, audit: 20261130}
 ownerRefs: [{kind: ServiceDesc, name: builtin-developer-system}]
 tags: [domain:dev, surface:dev-page, scope:developer]
 ---
-# CodeDesign — dev 工作台页面契约（#139：developer 域首屏 + scope 声明）
+# CodeDesign — dev 工作台页面契约
 
 > 权威：[../system.yaml](../system.yaml) `spec.domains=[dev]` / `spec.pages[0]` / `spec.concepts.metrics`；
 > 域模型=concepts/scope-system.md §2（devops 第四域之后的 dev 域）；形态对齐
-> systems/devops/docs/devops-sre-page-contract.md（#116 样板）。本文只固化前端模块、
+> systems/devops/docs/devops-sre-page-contract.md。本文只固化前端模块、
 > 读面与空态契约，不新建执行机制、不改全局 scheme。
 
 ## modules
@@ -42,7 +42,7 @@ sys→devops→dev 三态轮转（`cc.level` 记忆同源）。
 |---|---|---|
 | `pipeline` 开发流水线 | snapshot.runs（在途=非终态）/ snapshot.sessions（`/v1/sessions` 心跳行） | 「没有在途 run 或会话 · developer-loop 未在跑——零计数不代表流水线健康。」 |
 | `build` build 闸 | `GET /v1/metrics/query`（build-gate.last=1 达标 / build-gate.fail=0 达标 / push-receipt.last=1 达标） | 「暂无样本」——零样本不冒充常绿 |
-| `version` 产物版本 | `GET /v1/version`（#107 构建注入） | 「版本未注入」——不编造版本号 |
+| `version` 产物版本 | `GET /v1/version` | 「版本未注入」——不编造版本号 |
 | `deliver` 待审交付 | snapshot.deliveries（status=accepted 未收尾行） | 「没有待审交付 · accepted 未收尾的交付为零——不代表交付闸无事发生。」 |
 
 指标词形与阈值见 `spec.concepts.metrics`：`build-gate.last`（1=最近一次 build/vet/test 全绿）、

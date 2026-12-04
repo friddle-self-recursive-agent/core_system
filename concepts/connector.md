@@ -94,14 +94,8 @@ spec:
 |---|---|---|---|
 | Ops 与 WorkService.tools 描述漂移 | ⚠️ 低 | 工具变更后子集悬空 | 规则 2 Lint + WorkService 变更触发相关 Workflow 对账 |
 
-**结论：可行。职责比 更薄（描述全在 WorkService），风险更小。**
+**结论：可行。职责更薄（描述全在 WorkService），风险更小。**
 
 ## 8. 待决问题
 
-见 open-questions.md#connector
-
-## 9. 审阅标注区
-
-| 标记 | 位置 | 说明 |
-|---|---|---|
-| | | |
+见 [open-questions.md](../open-questions.md#scheme)（capabilities 词表等）。
