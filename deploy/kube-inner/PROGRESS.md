@@ -67,3 +67,11 @@
 - lint 误报处理：workflows.md『owner-workflow/root/通知』被 R-PUB-1 path 规则误当部署路径——源仓已改写规避并 push；误报本身提 issue core_system#4。
 - 限制记录：design-docs 面只收 .md；service.yaml（SystemImport，biz/v1）不走此面——标准导入动作属业务控制台导入流程（待控制台页面上线后走导入，不从旁路）。
 - 目录预建扩到 specs/docs 子级（issue#266 绕过模板）。
+
+## 追加（第 6 轮）
+- **stand-deploy-system 仓库创建完成**（github friddle-self-recursive-agent/stand-deploy-system，private，@ad04151+枚举修正 commit）：ServiceDesc（serviceGroup=inner-services）+ 8 个 provider（全带 systemGroup 标签，真实实测 targets：kube-inner/inner-dockerd/zhtest/zh/pressure/pve/proxy/registry）+ 4 组 ConnectorOps（k8s/docker/ssh/pve）+ Go 骨架（go build 通过）。
+- **对象面全量落 cored**：ConnectorOps×4 + Provider×8 全 create；真实凭据入 secrets.db（deploy/kube-inner-kubeconfig、deploy/ssh-key）。
+- **设计文档面**：goal.md/desc.md/README.md 已落 docs git 仓——IP/域名按 R-PUB-1 脱敏为 provider-ref（真实值只在 Provider 对象+secret，声明/运行时分离口径正确）。
+- **实测连通性**：zhtest/zh/pressure 全走 :2222（22 拒绝）、pve pvesh 可用、kube-inner apiserver 经 piko 通。
+- 遗留（→后续 issue）：connector 协议实现落地轮；Provider.spec.kind 枚举缺 ssh/docker/k8s（现用 generic，子类型在 labels——建议 scheme 扩枚举）。
+- 注意：本机 ~/.gitconfig 的 github proxy=socks5://127.0.0.1:1081 已失效，push 需 -c 覆盖为 http://10.10.32.14:7890。
