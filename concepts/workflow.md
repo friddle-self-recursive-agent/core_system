@@ -24,9 +24,9 @@ Workflow 是**完整的循环流程**：**触发规则 → 事件整理 → 事�
 >    - 其余历史名称（`core-workflow`、`bug-lifecycle`、`bug-workflow`、`dev-delivery`、`apply-workflow`、`simple-shot`、`watch-only`）全部退入 `core/scheme.yaml` 的 `runtime.workflows.aliases` 做 Scheme Adapter 兼容映射，不再作为独立内置 workflow 存在。
 > 2. **出厂默认不启动（`spec.enabled: false`）**：`core-system-developer-loop` 在 `core_system` 自身实例中因需要自我迭代才显式开启（`enabled: true`），而在 `业务实例` 等对外交付项目中**默认不启动**，需先通过 `systemBindings` 选择或配置绑定的 `developer-system` 与 `deploy-system`（`default` 默认开源习惯 / `install` 模板安装 / `import` 导入外部系统，一层层询问下去）后按需开启。
 > 3. **不可删除，但主干节点可在前端加删、全节点参数与环境绑定在 Scheme/文档与前端可配置**（`undeletable: true`、`immutableNodes: false`）：配置下沉到 `scheme.yaml` 的 `adapters` 与 `Workflow` 文档对象层，不再修改 Go 代码层级。
-> 4. **多节点与多入口触发 + 临时 `BugDoc` 运行时闭环（不改设计也可触发，最后一步删 `BugDoc` 并回写 `InSync`）**：
+> 4. **多节点与多入口触发 + 临时 `BugDoc` 运行时闭环（不改设计也可触发，最后一步 BugDoc 标记失效（invalidate）并回写 `InSync`）**：
 >    - 不仅可以从首节点（监听日志/Event）触发完整闭环，当**用户通过对话/控制台修改设计文档**或**发现 Bug（不修改设计文档）产出/直接提交临时 `BugDoc`** 触发 `DocApplied` 时，直接从第 4 节点 **`doc-apply`（`Planning` 相位）** 切入，走同一条后续链路（`doc-apply → developer-system → 验收 → deploy-system → report-archive`）。
->    - 等整个流程改完并通过发版后，在 workflow 总结的最后一步 **`report-archive`（`Reporting` 相位）** 自动**删除临时 `BugDoc`**（调用 `DELETE /v1/objects/...` 发出 `DocDeleted`）并将目标 `ServiceInstance` 的状态修改回 **`InSync`**（清零 drift）。
+>    - 等整个流程改完并通过发版后，在 workflow 总结的最后一步 **`report-archive`（`Reporting` 相位）** 对临时 `BugDoc` 执行 **`invalidate` 失去效应（失效标记，不物理删除）**（`bugDocPolicy: invalidate` 终态口径，R-DOC-10）并将目标 `ServiceInstance` 的状态修改回 **`InSync`**（清零 drift）。
 >    - **`BugDoc` 属于运行时文档（`category: runtime, exportDefault: false`），默认不导出**：文档导出是一个**单独的数据库配置项目**（`docs_export_config` 表 + `GET/PUT /v1/docs-export/config`，种子初值由 `scheme.yaml` 的 `docTypes[].exportDefault` 决定，绝不在 Go 代码中写死类型判断）。
 > 5. **默认 `OpenAIProvider` 点击即配 + 不同任务/不同 `ConnectorOps` 模型智商分级映射**：
 >    - 所有 `session`、`connectOps`、`workflow` 均关联默认 Provider（`openai-default`）；在控制台点击任意 Provider 徽章即可弹出 **`OpenAIProvider` 配置抽屉**（配置账号/密钥引用、Base 地址 `baseUrl`、可用模型清单与任务模型映射）。
@@ -47,7 +47,7 @@ Workflow 是**完整的循环流程**：**触发规则 → 事件整理 → 事�
    ↓
   ⑥ verify (Verifying：验收 —— 可配置怎么验收 code|agent|human|both 与自定义验收条件清单)
    ↓
-  ⑦ deploy-system (Deploying → Reporting：调用绑定的 deploy-system 发版上线 → 清理临时 BugDoc + 文档/记忆回归收束 converged)
+  ⑦ deploy-system (Deploying → Reporting：调用绑定的 deploy-system 发版上线 → BugDoc 标记失效 invalidate + 文档回归收束 converged)
 ```
 
 **`core-system-developer-loop` 标准 7 节点与引擎相位词汇映射表**（`global/workflows/core-system-developer-loop.yaml` 文档对象与 `scheme.yaml` 同源）：
@@ -60,7 +60,7 @@ Workflow 是**完整的循环流程**：**触发规则 → 事件整理 → 事�
 | 4 | `doc-apply` | `Planning` | Doc Apply（文档修改汇聚点） | **`DocApplied`（第二入口：对话/手动改文档直接切入）** | **`docApplyEntry` Adapter**：既承接前序审批通过后的文档落库，又作为**多入口切入点**——用户对话修改文档触发 `DocApplied` 时跳过前 3 步直接从本节点进入 `developer-system` |
 | 5 | `developer-system` | `Executing` | developer-system（代码开发） | —（由节点 4 推进） | **`systemBinding` Adapter (`developerSystem`)**：首先 `requires/select` 绑定 `developer-system`，按 `default`（默认开源习惯：`agent/<name>` 分支、`worktrees/<repo>/<slug>`、`tmp/`、单文件≤800行）/ `install`（模板安装）/ `import`（导入已有系统）逐层询问；支持拉出缺失 `ConnectorOps` 的代码开发与编辑 |
 | 6 | `verify` | `Verifying` | 验收（Verify） | —（由节点 5 推进） | **`verification` Adapter**：可配置怎么验收（`mode: both | code | agent | human`）、绑定 `connectops-code-audit`、自由增删改验收条件清单（`conditions[]`）与失败策略（`onFail: retry-develop | block | ask`） |
-| 7 | `deploy-system` | `Deploying` → `Reporting` | deploy-system（发版与回归） | —（由节点 6 推进） | **`systemBinding` Adapter (`deploySystem`)**：`requires/select` 绑定 `deploy-system`（`default | install | import` 逐层询问）、目标环境 `envs`、生产确认闸，完成后进入 `Reporting` 删临时 `BugDoc` 并归档 `DriftReport`/`SessionLog` |
+| 7 | `deploy-system` | `Deploying` → `Reporting` | deploy-system（发版与回归） | —（由节点 6 推进） | **`systemBinding` Adapter (`deploySystem`)**：`requires/select` 绑定 `deploy-system`（`default | install | import` 逐层询问）、目标环境 `envs`、生产确认闸，完成后进入 `Reporting` 将临时 `BugDoc` 标记失效（invalidate）并归档 `DriftReport`/`SessionLog` |
 
 > **正向相位序列与侧轨态严格分轨（修正 `Reporting --advance--> Failed` 缺陷）**：
 > - `spec.phases` **只声明正向业务步序**；异常终态 **`Failed`** 与挂起态 **`Paused`** 属**侧轨态**，禁止列在 `spec.phases` 线性末尾。默认物化相邻 `advance` 边止于正向序列末步（`Reporting` 完成后单次 run 落正常收束态 **`converged`**，Workflow 本体按 P5 持续监听下一触发——绝不允许从 `Reporting` 经 `advance` 自动落入 `Failed`）。
@@ -193,7 +193,7 @@ spec:
       - {id: lint-rules, kind: code, title: "代码 Lint 与规则审核 (R-PUB-1 / R-DOC-6 / R-ENG-7 ≤800行)", command: "connectops-code-audit/audit", required: true}
       - {id: unit-tests, kind: test, title: "后端与前端单元/集成测试全绿 (go test ./... & npm test)", command: "go test ./... && npm test", required: true}
       - {id: live-probe, kind: agent, title: "活体探针与页面无假数据/无报错验证", command: "agent-verify", required: true}
-      - {id: bugdoc-clean, kind: agent, title: "临时 BugDoc 验证通过后清理 (R-DOC-10)", command: "doc-clean-check", required: false}
+      - {id: bugdoc-clean, kind: agent, title: "临时 BugDoc 验证通过后失效处理 (R-DOC-10 invalidate)", command: "doc-clean-check", required: false}
   phases:
     - {name: log-event,        phase: Idle,             title: "1. 监听日志与 Event",        unit: connectops, connector: connectops-log-collector, op: collect-logs, provider: openai-default, modelTier: low,      entryEvents: [BugReport, MetricThreshold, ExternalChanged, ReconcileTick, LoopRequested]}
     - {name: agent-judge,      phase: Analyzing,        title: "2. Agent 判断（或产出 BugDoc）", unit: agent,      op: judge-issue,  provider: openai-default, modelTier: high,     refRules: [rule/rule_eng, rule/rule_doc]}
@@ -202,7 +202,7 @@ spec:
     - {name: developer-system, phase: Executing,        title: "5. developer-system 研发（service 内部 agent 执行）", unit: service, connector: connectops-developer, op: develop, service: developer-system, contextPassing: {previousRound: true, fields: [judge, plan, diff, approval]}, permissionRole: role/developer-system-ops}
     - {name: verify,           phase: Verifying,        title: "6. 验收（developer-system Agent 验收 session）", unit: service, service: developer-system, op: acceptance, contextPassing: {previousRound: true, fields: [diff, verifyConditions]}}
     - {name: deploy-system,    phase: Deploying,        title: "7. deploy-system 发版（service 内部 agent 执行）", unit: service, connector: connectops-deploy, op: release, service: deploy-system, contextPassing: {previousRound: true, fields: [verifyReport, release]}, permissionRole: role/deploy-system-ops}
-    - {name: report-archive,   phase: Reporting,        title: "8. 总结删 BugDoc + 回写 InSync", unit: agent, op: archive-report, provider: openai-default, modelTier: low, tools: [findings-read, doc-draft, tag-write]}
+    - {name: report-archive,   phase: Reporting,        title: "8. 总结 BugDoc 失效 + 回写 InSync", unit: agent, op: archive-report, provider: openai-default, modelTier: low, tools: [findings-read, doc-draft, tag-write]}
   transitions:
     - {from: Idle,             on: advance,          to: Analyzing}
     - {from: Idle,             on: "entry:DocApplied", to: Planning}
@@ -234,10 +234,10 @@ spec:
     avoidRepeatFix: true
   regression:
     statusWriteback: true
-    bugDocPolicy: invalidate        # delete（删除）| invalidate（标记失效归档）| keep（保留不删除）——可配置、可增删动作项
-    cleanTempBugDoc: false          # 兼容简写开关（true 等价于 bugDocPolicy=delete；默认走可增删 postActions 声明）
+    bugDocPolicy: invalidate        # invalidate（标记失效/失去效应——缺省终态）| delete（删除）| keep（保留不删除）——可配置、可增删动作项
+    cleanTempBugDoc: false          # 兼容简写开关（缺省 false——invalidate 为终态，R-DOC-10）
     postActions:                    # 解释器通用收尾动作列表（前端/文档可自由添加、删除或启停任一条目）
-      - {id: bugdoc-lifecycle, kind: doc-lifecycle, targetDocType: BugDoc, action: invalidate, enabled: true, title: "临时 BugDoc 收尾处理（可选：标记失效 invalidate / 删除 delete / 保留 keep，或直接删去此项）"}
+      - {id: bugdoc-lifecycle, kind: doc-lifecycle, targetDocType: BugDoc, action: invalidate, enabled: true, title: "临时 BugDoc 收尾处理（缺省=标记失效 invalidate 失去效应；可选 delete/keep，或直接删去此项）"}
       - {id: status-insync,    kind: status-writeback, targetPhase: InSync, enabled: true, title: "回写 ServiceInstance.status.phase = InSync"}
     reports: [DriftReport, SessionLog]
 ```
@@ -264,7 +264,7 @@ spec:
 1. 相位/迁移纯声明（相位机=标准 FSM：引擎按声明执行，规则之外无动作；失败走 onFailed）。
 2. 刹车三件套（cooldown/maxMutations/avoidRepeatFix）为 Workflow 级强制默认，可收紧不可关闭。
 3. **预算/成本不在核心循环语义内**：budget 是 metrics 关注的东西（由 ConnectorOps 收集→agent 报告的默认 workflow 承接），暂不做——核心循环只有触发/整理/相位/回归，不再往里加预算机器。
-4. builtin Workflow（**双内置基座：`core-system-developer-loop`、`default-task`**——2026-11-27 通用解释器收敛；core-workflow/simple-shot/watch-only/dev-delivery/apply-workflow/bug-lifecycle 等旧名退入 scheme `runtime.workflows.aliases` 兼容映射，不再独立占册）修改属高敏 权限系统 项；builtin 正向相位词汇映射（§1 映射表）是声明面，运行时注册表与它同源——映射未落设计的 workflow 不进注册表（不即兴发明）；`Failed`/`Paused` 为侧轨态，默认物化 `advance` 边止于正向序列末步（落 `converged`），绝不自动 advance 至 `Failed`。
+4. builtin Workflow（**基座：`core-system-developer-loop`、`default-task`**——通用解释器收敛；**双流拆分见 §9e**：研发流=develop 域 `builtin-developer-core`/`dev-delivery`，运维流=devops 域 `devops-patrol`/`devops-respond`/`inspection-hang` 自愈；`builtin-devops-core` 退役为 legacy；core-workflow/simple-shot/watch-only/apply-workflow/bug-lifecycle 等旧名退入 scheme `runtime.workflows.aliases` 兼容映射，不再独立占册）修改属高敏 权限系统 项；builtin 正向相位词汇映射（§1 映射表）是声明面，运行时注册表与它同源——映射未落设计的 workflow 不进注册表（不即兴发明）；`Failed`/`Paused` 为侧轨态，默认物化 `advance` 边止于正向序列末步（落 `converged`），绝不自动 advance 至 `Failed`。
 5. 触发规则必须与事件 Level 联动（minLevel 过滤）。
 6. **核心定时驱动**：存在一个核心定时器——system 的 agent 定期处理 event 与报告，转给上游 global 汇聚（上游再 workflow 分析）；**builtin 域不走远端，event/报告本地处理**。timer.resync 是这条链的保险丝（level-triggered，丢事件靠巡检兜底）。
 7. **流程可读性**：workflow spec 由 LLM 生成本段白话描述 + 流程图（mermaid），随对象详情展示——规则是数据，解释与图按需生成，不入库为准（重新可生成）。
@@ -431,7 +431,7 @@ Workflow 天生跨权限：一轮 core-workflow 要穿过五个权限域。逐�
 
 **内置默认对齐 gh-issue-trigger**：
 1. **对齐**：`core-system-developer-loop` 内置默认设置向 `gh-issue-trigger` 对齐——同一套九相位词汇、**判断分叉边**（Verifying 的 `advance`=跳过发版默认 / `release`=批完成才发版）、**自审批缺省 mode=agent**（规则 23）、**批量合判→扇出→join 汇总**形态、**执行前 plan session**（§9c——apply 后先 agent session 出 PlanDoc+设计文档且可见）、systemBindings/verification/globalRuleRefs 同构；差异只在入口（developer-loop=DocApplied/多节点切入；gh-issue-trigger=GhIssueEvent+timer）与发版通道绑定；
-2. **子 workflow 引用**：~~gh-issue-trigger 子链中「文档更新→开发→验证」段整体引用 core-system-developer-loop~~ —— **已被 §9e 取代**（2026-12-03 用户裁决：开发段唯一权威=builtin-devops-core，developer-loop 自己也是引用方，两者不再互为引用目标）；嵌套 run 共用 parentRun/join 机制，引用循环 Apply 拒绝；
+2. **子 workflow 引用**：~~gh-issue-trigger 子链中「文档更新→开发→验证」段整体引用 core-system-developer-loop~~ —— **已被 §9e 取代**（双流拆分：开发段唯一权威=develop 域 `builtin-developer-core`/`dev-delivery`，developer-loop 自己也是引用方，两者不再互为引用目标）；嵌套 run 共用 parentRun/join 机制，引用循环 Apply 拒绝；
 3. **前端 headless 会话透明**：`headless_chat.js` 复用 `chat.js` 渲染管线（run→session 下钻可见对话与行为过程，agent.md 两类形态段同账）。
 
 **现状勘误（2026-11-28 全链复盘补条）**：①运行时 BugDoc 对象当前借 `kind: Agent`+`docType: BugDoc` 落库（如 `Agent/global/bug-workflow-agent-502-20261127`）——scheme 未注册 `BugDoc` kind，属过渡载体，待 scheme 注册 BugDoc kind 后迁正；②`gh-issue-trigger` 权威 YAML 的 doc-apply/report-archive 节点已随执行单元三型把旧 `unit: session` 词形退役为 `agent`；③**自审批未接线**：`approval.mode: agent` 声明面已有，引擎闸锚只挂不判（2026-11-28 实证：85 run 挂 AwaitingApproval 无人批，含 09:54 一批 8 个）——规则 23 判决通路待接线；④**执行面空转实证**：runs 41-43（九相位 converged）sessionId 全空、30s 定时机械推进、无 commit 产出、release v0.1.0（15:25:48）早于 run 受理（15:30:30）、#3 回评系人账号（friddle）代发——**相位机流转=真通路，节点真实执行通路（session 拉起/LLM 判决/代码修复/回评）=缺口**，本批（规则 22/23+子 workflow 词形）接线收口。
@@ -440,38 +440,37 @@ Workflow 天生跨权限：一轮 core-workflow 要穿过五个权限域。逐�
 
 `builtin-default`（core 出厂）→ `business-template`（scope-service `defaultWorkflows`）→ `instance`（fork 副本）；Concern（业务关注项）只声明、执行落 developer-loop 入口形态。**权威=[scope-system.md](scope-system.md) §4**（本文只留指针）。
 
-## 9e. 内部开发流程单点化：`builtin-devops-core` 承载开发段（2026-12-03 用户裁决）
+## 9e. 双流拆分：研发流归 develop 域、运维流归 devops 域
 
-> 用户原话：「builtin-devops-core 是开发流程。然后 gh-issue-trigger 依赖它。然后 core-system-developer-loop 依赖它，请完善这个内部开发流程。尤其是开发的 loop，**设计图像的图片认证**。」
+**终态口径（双流拆分）**：流程按域分轨，`builtin-devops-core` **退役为 legacy**（不默认开启；声明保留供追溯，A/B 双路与 judge 分叉不再作为任何默认路径）：
 
-**裁决**：开发段（落稿→计划设计→审批→开发→验收→设计图像认证→发版→收尾）只声明**一次**，住 `builtin-devops-core`；其余 loop 一律引用，不再各写一套（此前 devops-core 的 A 路与 developer-loop 逐节点重复声明同一段，两份声明必然漂移，且 devops-core 从未被物化）。
+| 流 | 归属域 | 承载 workflow |
+|---|---|---|
+| **研发流**（落稿→计划设计→审批→开发→验收→设计图像认证→发版→收尾） | **develop 域** | `builtin-developer-core` / `dev-delivery`（开发段只声明一次，其余 loop 引用，不再各写一套） |
+| **运维流**（巡检→异常→处置→自愈） | **devops 域** | `devops-patrol`（巡检，只读+产事件）/ `devops-respond`（处置，危险动作必过审批闸）/ `inspection-hang` 自愈（拉起卡死会话） |
 
-**依赖图（DAG，引用循环 Apply 拒绝）**：
+`builtin-devops-core` 曾承载开发段单点化（引用锚/依赖 DAG/入口边机制随其退役归档于 git 历史）；R-DIM 设计图像认证口径不变，随研发流住 develop 域（`systems/builtin/developer-system/verify-design-image.md`）。devops 域的页面/指标/事件契约见 systems/devops/docs/devops-workbench-redesign.md。
 
+## 9f. Workflow 熔断闸（circuitBreaker）
+
+连续失败达到阈值的 workflow **自动熔断**：暂停 timer 触发并升级上报，防止坏循环烧预算、刷告警、打爆下游系统。
+
+**spec 字段（scheme.yaml Workflow spec 同源）**：
+
+```yaml
+circuitBreaker:
+  maxConsecutiveFailures: 3   # 连续失败阈值（缺省 3）
+  action: escalate            # pause（只暂停）| escalate（缺省：暂停 timer + 升级上报）
+  cooldown: 30m               # 可选冷却窗；窗过后半开试探
 ```
-core-system-developer-loop ──(unit: workflow, entryNode: plan-design)──┐
-                                                                        ├──> builtin-devops-core（开发流程本体）
-gh-issue-trigger 子链      ──(unit: workflow, entryNode: developer-system)┘
-```
 
-**三个引用锚（目标节点 `entryEvents` 首项 = 子 run 切入事件）**：
+**语义**：
 
-| 锚 | 目标节点 | 切入事件 | 语义 | 引用方 |
-|---|---|---|---|---|
-| 全段 | `doc-apply` | `DocApplied` | 从头走完整开发流程（落稿→计划→审批→开发→验收→认证→发版→收尾） | DocApplied 入参（对话/控制台 docApply） |
-| 审批后半段 | `plan-design` | `sub:dev-plan` | 已过审批，从计划设计接 | `core-system-developer-loop`（自己已有 approval-gate） |
-| 执行段 | `developer-system` | `sub:dev-execute` | 已有落稿，直接开发 | `gh-issue-trigger` 子链（自己已有 doc-apply） |
-
-**scope 上提 global**：`builtin-devops-core` 由 `scope: devops` 改 `scope: global`（域标签降为 `labels.domain: devops`）。理由：devops 域未安装时 `Workflow/devops/*` 不可解析，跨 workflow 引用必然悬空（实证 404）；且开发流程本就是全局能力。devops 异常入口（inspection-hang/ServiceAbnormal/MetricThreshold/ReconcileTick/SrePageRequested）保留为第二入口。
-
-**设计图像认证（R-DIM，新增 `Certifying` 相位）**：开发段在 `Verifying` 之后加一步 `image-certify`（unit=agent，executor=dsh，`op: certify-design-image`），判据=「设计图 vs 实拍逐屏比对」，规则正文 `systems/builtin/developer-system/verify-design-image.md`（R-DIM-1..6）。与既存 R-VLM 分工：**R-VLM 判「有没有变」，R-DIM 判「变得像不像设计图」**，两者都过前端改动才算验收通过。报告落 `VerifyDoc`（运行时临时文档，不进 doc-apply/发布导出/mandatory），fail 走 `retry-develop` 回开发。缺渲染面/缺 image 模型档=显式失败并报能力缺口，**不得默认通过、不得静默降级**。
-
-**运行期前置（未完成即流程不可跑，勿误读为已实现）**：
-
-1. `DocApplied` 派发行当前=`owner-workflow`（scheme `dispatch` 表）→ 落到对账锚 `core-workflow`，**不落 `builtin-devops-core`**；要让 docApply 直接触发开发流程，需在 dispatch 表加一行显式目标（`workflows/builtin-devops-core`）或让 `owner-workflow` 解析支持 Workflow 主体——两者都要改 scheme 并重建/重启 cored。
-2. 新落库/改动的 workflow 的 `triggers.timer` 与触发订阅在装配期注册——**应用后需重启 cored 才生效**（实证：apply 后 10m 定时未起 run、DocApplied 有 6 个订阅者但零 run）。
-3. 设计图像认证依赖 chrome-driverless 截图通道 + 具备 `image` 输入的模型档；`openai-default` 目前只有文本档，认证会按 R-DIM-6 显式失败。
-4. **实证（2026-12-03 18:0xZ 活体）**：`core-system-developer-loop` 曾 `enabled:false`，DocApplied 派发被「模具态门」拦成零 run（2026-11-28 之后 DocApplied 累计 0 新 run）；置 `enabled:true` 后立即恢复——一次 apply 触发 4 条 `core-system-developer-loop` run，history 首行 `Idle --entry:DocApplied--> Planning`（本 §9e 入口边生效实证），第二行 `Planning --inner-spawn--> Planning`（`suspendWhy=inner-agent`）。**流程卡点=内置轻量 agent（ops_core_inner_agent）不返回**：`doc-apply` 落稿不走完，就永远到不了 plan-design/审批/开发/验收/设计图像认证/发版。同一卡点使 `gh-issue-trigger` 每小时 `batch-judge`（同为 `executor: inner`）全部 failed（why=inner-agent）。修它属于 Provider/模型通路问题（先查 `openai-default` 的 `taskModelMapping.ops_core_inner_agent` 所指模型在网关上是否可用），不是 workflow 声明问题。
+1. **计数**：按 workflow（非按 run）计**连续**失败数——任一次 run 落 `converged` 即复位计数（失败中断连击，不累计历史失败）；
+2. **触发**：连续失败达 `maxConsecutiveFailures` 时——**自动暂停该 workflow 的 timer 触发**（事件触发面保留观测可见，不落新 run）；`action: escalate` 同时走 `onEscalate` 通知链升级（root 上报 + bind 通知送达）；
+3. **恢复**：声明了 `cooldown` 的——冷却窗过后**半开试探**（放行一次触发），成功即复位恢复常态、失败则重新熔断并延长等待；未声明 cooldown 的——人工 Resume（=Apply）恢复；
+4. **可见性**：熔断态在 workflow 详情与关注报告亮灯（`circuitOpen` + 连续失败数 + 触发原因），**不静默停摆**——停了必须看得见为什么停；
+5. **与刹车的关系**：brakes（cooldown/maxMutations）是**频度刹车**（限每拍动作量），circuitBreaker 是**健康熔断**（连续失败=流程本体坏了，停止自触发）；两者正交并存。
 
 ## 10. 审阅标注区
 

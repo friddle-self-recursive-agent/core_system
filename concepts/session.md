@@ -1,21 +1,28 @@
-# Session — 会话（三段式：背景装配→预更新执行→属性回整）
+# Session — 会话（双轨：Chat 三段式 / Worker 执行体）
 
 | 项 | 值 |
 |---|---|
 | K8s 对照 | —（类比 kubectl exec 的交互面：会话只装配上下文与改声明，绝不直接动运行实体） |
-| 形态 | 机制概念（Session 落 dsh 宿主会话；产物 SessionLog/ContextNotes/draft） |
+| 形态 | 机制概念（Session 落 dsh 宿主会话；产物 SessionLog/ContextNotes/draft；Worker Session 另产 session_writeback 结构账） |
 | 作用域 | Global / System |
-| 状态 | 定稿（本文档=三段式 Session 的落地权威描述，非重构；机制层 Relevance/CtxCache/Importance 见 concepts/context.md） |
+| 状态 | 定稿（本文档=双轨 Session 的落地权威描述；机制层 Relevance/CtxCache/Importance 见 concepts/context.md） |
 
-## 1. 定义（本文=三段式 Session 的落地权威）
+## 1. 定义（双轨 Session：Chat 三段式 + Worker 执行体）
 
-一个逻辑意图/任务由**三段式 Session** 完成（不是新设计，是既有三段的落地定稿）：
+Session 有且只有两条轨，机制层（背景装配/CtxCache）共用，产出与询问词形分轨：
+
+**轨一·Chat Session（人与文档，三段式）**：
 
 | 段 | 名称 | 一句话 | 触发/结束 |
 |---|---|---|---|
 | **第一段** | **背景装配** | LLM 描述命令→tag 分析与缓存命中→三路注入→builtin RAG→类似 session→developer_system 仓库发现→层层整理→产出**背景**（≤5k 字，逐块溯源可点击） | 意图进入即开始；背景就绪即结束 |
-| **第二段** | **预更新执行** | 反复 ask 询问；**能做的永远是文档预更新（draft）**——**没有命令**，命令都到 workflow 的 agent 节点执行 | 用户 apply 预更新即结束 |
-| **第三段** | **属性回整** | LLM 判断过程中哪些文档的 ref/tag/重要程度/metainfo 属性要改，**默认自动更新** | apply 事件触发；回整完成即闭环 |
+| **第二段** | **预更新草稿** | 反复 ask 询问；**会话没有命令**——产出永远是**文档预更新（draft）**，命令都到 workflow 的 agent 节点执行 | 用户 apply 草稿即结束 |
+| **第三段** | **属性回整** | LLM 判断过程中哪些文档的 ref/tag/重要程度/metainfo 属性要改，**默认自动更新**（`DocApplied` 触发；Judge 闸只闸内容类 Proposals） | apply 事件触发；回整完成即闭环 |
+
+**轨二·Worker Session（Workflow unit:service 执行体）**：run 落到 service 节点时，引擎为该系统的 agent 开的执行会话——
+
+- **只读装配**：沿用第一段背景装配管线（CtxCache/RAG/contextPassing 上一轮上下文注入），**没有 draft 流程**（它是执行体不是咨询面，"会话没有命令"铁律不适用于它——它的命令就是 service ops）；
+- **结束写 `session_writeback`**：会话终结时落一份**结构账**（运行态数据，非文档）：`{filesTouched: []（本会话触碰的文件/对象）, verdict: pass|fail|partial（结论）, lessons: []（本次学到的可复用经验条目）}`——跨任务经验账，供下轮同类任务装配注入（经验延续的载体），不进文档面、可丢弃可重建。
 
 **两条铁律**：
 1. **会话没有命令**：第二段的会话（chat 面，挂人）**不具备任何命令执行能力**——一切命令执行都由 **workflow 的 agent 节点**（headless agent，agent.md 两类形态）承担。会话的产出物只有一种：**文档预更新（draft）**。
@@ -28,7 +35,7 @@
 **不是**：
 - 不是命令执行器（会话零执行；执行=workflow agent 节点）；
 - 不是文档内容直改器（内容变更只有 draft→apply 一条路）；
-- 不是记忆系统本体（记忆=文档域 Memory DocType+CtxCache，concepts/context.md）。
+- 不是记忆系统本体（记忆=**CtxCache（热上下文缓存）+ session_writeback（运行时跨任务经验账，运行态非文档）**，concepts/context.md）。
 
 ## 3. 第一段·背景装配
 
@@ -98,12 +105,12 @@
 
 **自动但不隐身**：属性类回整**免人审**但**必须可见**——每次自动回整落一条属性变更账（哪个文档、哪些属性、改前→改后、由哪次 apply 触发），控制台属性回整账面可查；人看到改错了可以手动改回（属性可逆），但不需要逐条批。
 
-**闸门收窄（当前口径）**：
-| 产出 | 旧规则 | 新规则 |
-|---|---|---|
-| 属性类（ref/tag/importance/metainfo） | Judge Agent 裁决才生效 | **默认自动更新** |
-| 缓存补全（TagCtxShard 归因裁剪） | Judge 裁决 | 随属性回整自动（缓存=派生物可丢弃可重建，本无风险） |
-| 内容级 Proposal | Judge+查重 | 不变：查重+人审闸保留（内容不是属性） |
+**闸门口径**：
+| 产出 | 规则 |
+|---|---|
+| 属性类（ref/tag/importance/metainfo） | **默认自动更新**（免审） |
+| 缓存补全（TagCtxShard 归因裁剪） | 随属性回整自动（缓存=派生物可丢弃可重建，本无风险） |
+| 内容级 Proposal | 查重+人审闸保留（内容不是属性；判定裁决只落在内容类） |
 
 ## 6. 与旧设计的机制衔接（保留不变）
 
@@ -115,7 +122,7 @@
 ## 7. 与其他概念的关系
 
 - **Agent（两类形态）**：会话挂 chat agent（人的交互面）；执行走 workflow 的 headless agent 节点——本设计彻底贯彻两类形态的边界；
-- **Workflow service 节点**：service 内部 agent 的执行载体=**本文档同一 session 机制层**（workflow.md §1.3）——run 落 unit=service 节点 → 引擎为 service 的 agent（`ServiceDesc.instances.agentRefs`）开一个执行 session，`contextPassing` 上一轮上下文（判断结论/plan 与 diff/验收 findings/审批记录）作为**首轮输入注入**，run 挂起在该节点等 session 心跳终结 → 沿表续行且 `history.sessionId` 回填真实会话锚。与三段式的关系：三段式=「人与文档」的会话形态（第二段只产 draft），service 执行 session=「引擎与系统」的会话形态（工具面=该系统 ops，产出=op 执行结果）——机制层（背景装配/CtxCache/回整）共用，第二段「会话没有命令」铁律对它不适用（它是执行体不是咨询面）；
+- **Workflow service 节点**：service 内部 agent 的执行载体=**本文档同一 session 机制层**（workflow.md §1.3）——run 落 unit=service 节点 → 引擎为 service 的 agent（`ServiceDesc.instances.agentRefs`）开一个执行 session，`contextPassing` 上一轮上下文（判断结论/plan 与 diff/验收 findings/审批记录）作为**首轮输入注入**，run 挂起在该节点等 session 心跳终结 → 沿表续行且 `history.sessionId` 回填真实会话锚。与三段式的关系：三段式=「人与文档」的会话形态（第二段只产 draft），service 执行 session=「引擎与系统」的会话形态（工具面=该系统 ops，产出=op 执行结果）——机制层（背景装配/CtxCache）共用，第二段「会话没有命令」铁律对它不适用（它是执行体不是咨询面）；执行结束写 `session_writeback` 结构账（§1 轨二），`filesTouched/verdict/lessons` 随 run history 可查；
 - **Workflow**：会话预更新 apply → DocApplied → workflow 引擎（developer-loop 主干或 default-task）接管执行；
 - **developer_system**：第一段⑦仓库发现的通路（ServiceInstance impl/docs 引用链）；
 - **Draft 管线**：第二段的唯一产出通道（design-docs/draft→apply）；
@@ -130,7 +137,42 @@
 5. **第一段约束**：尽量使用系统查找上下文（RAG/缓存/索引优先）；类似 session 只导入描述不导入全文。
 6. **回答先过 ref 冲突判定**（R-SESSION-1，回答≠直接落库）：agent 询问得到的回答不是可直接落库的事实；先按 ref 读规则/现有设计文档比对，冲突则拦下并给出冲突条款（ref+原文），无冲突才产 draft/apply。该规则必须随 LLM 提示词下发，代码闸门只做声明/冲突兜底，不得替代语义判断。
 
-## 9. 可行性分析（含现状账）
+## 9. 会话内容契约：富类型展示与复杂 ask
+
+### 9.1 富类型展示（两条会话形态共用同一渲染管线）
+
+**Chat Session 与 Workflow/Worker Session 的转录共用同一渲染管线，零双源**：
+
+- **正文=Markdown，词形白名单**：标题（h1–h6）、代码块（pre+code，带语言标签）、表格（table/thead/tbody/th/td）、引用块（blockquote）、行内强调（em/strong/del/行内 code）、图片（img）、链接；白名单外词形不渲染原样转义；
+- **工具调用=卡片词形**：工具名+时长+折叠步骤，**不裸吐 JSON**；
+- **渲染落单一模块**：web `render/md.js` 词形白名单——Workflow 会话的节点产出区复用同一管线，**禁止第二套渲染器**。
+
+### 9.2 复杂 ask（结构化提问）= 一等会话能力
+
+工具词形 **`ask_user_question`**，载荷 `questions[]`，每题字段：
+
+| 字段 | 形态 | 说明 |
+|---|---|---|
+| `id` | string | 稳定键（回答回指锚） |
+| `question` | string | 题面 |
+| `header` | ?string | 短标题 |
+| `detail` | ?string | 补充说明 |
+| `options[]` | ?[]{label, description} | 选项（label+一句描述）；**可空=自由输入** |
+| `multiSelect` | ?bool（缺省 false） | 多选开关 |
+
+语义：`options` 为空=开放回答；有 `options` 且 `multiSelect=false`=单选；`multiSelect=true`=多选；**用户跳过某题=该题不产生答案**（不得把跳过当默认选）。
+
+### 9.3 作答通路（headless 与 console 同一契约）
+
+- **console**：前端按 `callId` 渲染作答卡，走宿主 `chatFaces.answerQuestion`；宿主旧版未接线时**降级** `POST /core-console/chat-answer`（同载荷）；两条通路都缺席=显式错误词形，**绝不把「普通消息发送」冒充「已回答」**；
+- **询问状态机**：`pending`（可迟答/continued）→ `settled`（答案批）→ `closed`（失败销账）；
+- **「Agent 辅助」页**：按 `callId` 折叠展示全部未答题（跨会话扫最近 40 个会话的转录）。
+
+### 9.4 Workflow agent 节点 / Worker Session 同样可发起 ask
+
+审批闸、越权授权弹窗（permission.md 规则 6/7）、人工确认（危险动作）**都复用同一 `ask` 词形与作答通路**——ask 是会话层通用能力，不绑定 Chat Session 专属。
+
+## 10. 可行性分析（含现状账）
 
 | 环节 | 状态 |
 |---|---|
@@ -153,15 +195,15 @@
 
 **结论：可行。三段中两段半的底座已实现（RAG/draft/tag 面）；本次改造主要是管线重排+闸门收窄+两个新面（背景溯源 UI、属性回整器）。**
 
-## 10. 业务域层的 session 形态 + 对话回合规范（2026-11-29）
+## 11. 业务域层的 session 形态 + 对话回合规范
 
 scope-service 的 agent 跑两种 session 形态（咨询态=三段式只产 draft / 执行态=workflow service 节点产出 op 结果），差异在 `sessionScheme`/`llmPrompt`/`docsPolicy.read`；软隔离=默认看多少≠能看到多少（onDemand 下钻）；对话回合规范（读→答→盘→问→PLAN→确认→draft+中文小结→可改→apply→属性回整→对账）——**权威=[scope-system.md](scope-system.md) §5**（本文只留指针）。
 
-## 11. 待决问题
+## 12. 待决问题
 
 见 open-questions.md#session
 
-## 12. 审阅标注区
+## 13. 审阅标注区
 
 | 标记 | 位置 | 说明 |
 |---|---|---|

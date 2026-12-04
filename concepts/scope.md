@@ -67,9 +67,9 @@ Instance → System → Global → Builtin
 
 **结论：可行。目录即 scope 让 v1 零成本实现。**
 
-## 8. 顶层域切面（2026-11-29）
+## 8. scope 注册面（单轨模型指针）
 
-四层归属不变；在其上加 `core`/`business`/`shared` 顶层域、目录即域+scope、注册面 `domains`/`defaultScope`、控制台分域默认视图——**权威=[scope-system.md](scope-system.md) §2**（本文只留指针）。
+四层归属与名字解析不变；**scope 同时是可注册的 Scheme 对象（`kind: Scope`）**——注册表权威=Scheme，`core/scopes/<name>.yaml` 仅物化导出；域=scope 第一段，无独立 Domain 层；未注册且非系统自有 scope **默认归 `builtin`**（无两段式默认）；scope 注册项带 `isolation: soft|hard`（缺省 soft）两级隔离——**权威=[scope-system.md](scope-system.md) §2/§5.1**（本文只留指针）。
 
 ## 9. 待决问题
 
@@ -83,4 +83,4 @@ Instance → System → Global → Builtin
 
 ## 11. Scope 对象（#170 C1 引擎级）
 
-顶层域 namespace 由 `kind: Scope`（storage `core/scopes/<name>.yaml`）物化为可查询对象：`spec.{name, parent?, system?, bindings?}`。builtin 五域（core/business/shared/devops/develop）声明缺席也自注册；system 安装时把自带 scope/domains 注册进运行时注册表（scope-system.md §8）。`metadata.scope` 仍是四层归属/寻址键，与顶层域 namespace 正交——两者不混判。
+scope namespace 由 `kind: Scope`（storage `core/scopes/<name>.yaml`，**注册权威=Scheme**，该目录仅物化导出）物化为可查询对象：`spec.{name, parent?, system?, bindings?, isolation?}`。builtin 域（global/develop/devops/user/business）声明缺席也自注册；**未注册且非系统自有 scope 的对象默认准入归 `builtin`**（一次性落位，无两段式默认）；`spec.system` 宿主绑定 N:1——一个 scope 至多一个宿主 system，一个 system 可承载多个 scope（develop+devops 同宿主显式允许）；`isolation: soft|hard`（缺省 soft）承载事件订阅与跨 scope 消费的分级隔离（scope-system.md §5.1）。`metadata.scope` 仍是四层归属/寻址键，与 scope 注册面同轨不混判。

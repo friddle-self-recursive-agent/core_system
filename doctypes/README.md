@@ -31,7 +31,8 @@
 | `PlanDoc` | required | intent / steps | Agent | v0.3：Agent 每次 PLAN 必须落档；含引用的 TaskScheme/Workflow |
 | `SessionLog` | required | phases / docsLoaded / outcome | Agent/dsh 会话 | v0.3：每完成一次 Session 记录；态机可回放、上下文可审计 |
 | `Runbook` | optional | — | 人 | 人肉处理手册（Escalate 后人看的东西） |
-| `Memory` | optional | content / refs（+tags/importance/digest 通用检索元数据，scheme.yaml conventions.tags） | Agent | **Agent 记忆条目**（默认记忆系统的载体）：经验/偏好/上下文延续，存 Service 文档域，随 docs_operator 管理；运行中也可提交（如 Ref 记录随手入册） |
+
+> 记忆不走 DocType：记忆 = **CtxCache（热上下文缓存）+ session_writeback（运行时跨任务经验账，运行态非文档）**（concepts/session.md §1、concepts/context.md）。
 
 ## 3. 必带级别归属（v0.5，A37：与 Builtin 无关）
 
@@ -52,7 +53,7 @@ Builtin 只是起源标记（core_system 自带开发，concepts/builtin.md v0.5
 | 类别 | 导出 | 保留策略 | 类型 |
 |---|---|---|---|
 | **D** declared（持久/声明） | `exportDefault: true`（release 节点导出 git） | 无 `retention`，永不冷化；删除走 Apply + 人审 | Goal / Desc / Rule / WorkflowDesign / Metrics / DataDesign / DataMetrics / Auth / DeployDesign / CodeDesign / StateModel / Finance；**ImplDoc / VerifyDoc**（Agent 撰写但属持久实现设计，参与 R-DOC-9 追踪）；全局对象 YAML（Agent / Workflow / Role / Group / WorkService / ConnectorOps / Scheme） |
-| **R** runtime（运行时/可重建） | `exportDefault: false` | `retention.after: terminal` + `idle`；两路清理 | Ref（TTL + 运行时随手入册，`delete`）；中间产物 BugDoc / 可行性表（验证 OK 即 `delete`，R-DOC-10）；审计价值产物 DriftReport / PlanDoc / SessionLog / Proposal / Memory（`archive` 冷存） |
+| **R** runtime（运行时/可重建） | `exportDefault: false` | `retention.after: terminal` + `idle`；两路清理 | Ref（TTL + 运行时随手入册，`delete`）；中间产物 BugDoc / 可行性表（验证 OK 后 `invalidate` 失去效应，R-DOC-10）；审计价值产物 DriftReport / PlanDoc / SessionLog / Proposal（`archive` 冷存） |
 | **A** audit（审计账本） | 不导出 | 只增不删；到期冷存，查询面照常可见 | `event_log` / `apply_log` / `cleanup_log` / 属性回整账（表族，非 DocType；保留期 30d / critical 1y 见 event.md 规则 4） |
 
 判据：回答"系统该是什么/怎么实现"= D；回答"系统刚才发生了什么/算出了什么"= R；回答"谁在何时做过什么"= A。Ref 形状是声明对象、生命周期是运行时（TTL + 随手入册），按 R 管。

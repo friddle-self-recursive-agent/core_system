@@ -21,14 +21,14 @@ Agent 是干活的最小自治单元：领任务 → 按需加载文档 → 分�
 - **默认 Workflow 只可能是后台执行（headless）agent**：Workflow run 不落对话 agent（§4；workflow.md §5）；**边界（service 内部 agent 用 session 执行）**：拒绑 chat / headless 词形只约束 workflow **直接挂载**的 agent 节点（引擎派发校验 `spec.mode` 的对象面）——service 节点的内部 agent 挂 `ServiceDesc.instances.agentRefs`（ServiceDesc 文档面，非 workflow spec 直挂），由 service 以 **session** 驱动执行（workflow.md §1.3）：session 是完整执行形态（多轮/工具/三段式机制层），其「询问」仍走 headless 双默认工具（通知+审批）——形态突破的是「workflow 直挂」限制，不是询问词形分轨；
 - 与既有「两类」（builtinRoot/ServiceAgent）正交：那是 scope 分类，这是执行形态分类——每个 scope 类都可落 chat 或 headless 形态。
 
-**三段式 Session 与上下文按需装配（R-CTX-4，2026-11-27 落地定稿——权威见 [session.md](session.md)）**：一个逻辑意图/任务由**三段式 Session** 完成：**第一段·背景装配**（LLM 描述命令→tag 分析先查 CtxCache→三路注入（工具使用/service 描述及 tag/global index 及 tag）→builtin RAG→类似 session→developer_system 定位仓库→层层整理→背景 ≤5k 字逐块溯源可点击）；**第二段·预更新执行**（反复 ask 询问；**会话没有命令**——能做的永远是文档预更新 draft，**命令都到 workflow 的 agent 节点执行的 agent**（headless，§1 两类形态）；用户 apply 后进第三段）；**第三段·属性回整**（apply 触发：LLM 判断哪些文档的 ref/tag/重要程度/metainfo 要改，**默认自动更新**——Judge 闸收窄为只闸内容类 Proposal）。机制层（Relevance 0-100/CtxCache/Importance 防刷分/KV 前缀稳定）不变，见 concepts/context.md。
+**双轨 Session 与上下文按需装配（R-CTX-4——权威见 [session.md](session.md)）**：Chat Session 三段=**背景装配**（LLM 描述命令→tag 分析先查 CtxCache→三路注入→builtin RAG→类似 session→仓库定位→层层整理→背景 ≤5k 字逐块溯源可点击）→**预更新草稿**（反复 ask；**会话没有命令**——产出只有 draft，命令都到 workflow 的 agent 节点执行的 agent（headless，§1 两类形态）；用户 apply 后进第三段）→**属性回整**（`DocApplied` 触发：LLM 判断哪些文档的 ref/tag/重要程度/metainfo 要改，**默认自动更新**——判定裁决只闸内容类 Proposal）。**Worker Session**（workflow unit:service 执行体）=只读装配（无 draft 流程）+结束写 `session_writeback`（filesTouched/verdict/lessons 结构账，运行态非文档）。机制层（Relevance 0-100/CtxCache/Importance 防刷分/KV 前缀稳定）不变，见 concepts/context.md。
 
 **一个 Service 一个 Agent**：每个 Service（系统）一个负责 Agent（ServiceAgent）；**Agent↔Service 沟通协议的完整设计见 instance 仓 runtime/agent-service-protocol.md**。要点：
 - **第一段最小底座预插入**：Agent 处理意图时，第一段先注入基础命令规范与 Service 资源目录 Index（catalog 货架标签），优先触发 `TagCtxShard` 缓存分片，并对差量 Tag 自行拉取全文；
 - **Service 内 Agent 信息不隔离**：不做 SubAgent 级信息隔离——ServiceAgent 自己判断读什么、给谁看；
-- **一个意图 = 一个三段式逻辑 Session**（侦察段→执行段自复用→异步总结演化段）；
-- Service 可在运行或第三段异步总结中**提议更新文档**（Proposal，先查重后提单），也可**在运行时提交 Ref 类型**记录（解析到的资源随手入册）；
-- **默认记忆系统就在 Service 的文档管理与 CtxCache 中**：持久经验以文档形式存 Service 文档域（Memory DocType，SQLite `docs DB` 权威 + release 节点导出 Git——R-DOC-7 2026-11-28 修订），会话热记忆落按 Tag 分片的 `CtxCache`（容量与提取大小均可调）。
+- **一个意图 = 一个 Chat Session 三段**（背景装配→预更新草稿→属性回整）；
+- Service 可在运行或第三段属性回整中**提议更新文档**（Proposal，先查重后提单），也可**在运行时提交 Ref 类型**记录（解析到的资源随手入册）；
+- **默认记忆系统 = CtxCache + session_writeback**：会话热记忆落按 Tag 分片的 `CtxCache`（容量与提取大小均可调）；跨任务经验由 Worker Session 终结写 `session_writeback` 结构账（filesTouched/verdict/lessons——**运行时跨任务经验账，运行态非文档**）。
 
 **默认 Skill（系统文档与上下文查询）**：agent 被调用（root/上游派任务）时，默认把"查本系统与上下文"作为 skill 喂给它（第一段预插底座）——一组命令式工具（`context.find / pack / expand`、按 scope/name/DocType 取文档、读 Status/最近事件/近期相关 Session），agent 靠调用命令获取上下文，不靠记忆猜。该 skill 属 builtin 基础循环调用代码（concepts/builtin.md），随代码自带、自动生效。
 
@@ -76,7 +76,7 @@ metadata:
  docs权限系统:
  read: [{scope: systems/developer-system/*}]
  onDemand: true # 按需加载：dsh 会话自实现
- eventScopes: # 明确该 Agent 可消费/处理的 Event scope 范围（event.md 规则 19）
+ eventScopes: # 订阅/处理的事件 scope 范围（event.md 规则 19：soft=路由+视图过滤，hard=双闸门强制）
  - systems/developer-system
  - systems/developer-system/*
  subAgents:
@@ -139,7 +139,7 @@ Idle → (派发) Analyzing → Planning → [权限系统命中→AwaitingAppro
 5. SubAgent 权限=Parent 一次性全量下发（⊆父，只减不增；不做按步骤细粒度裁剪），运行时缺权限直接 ask 上级整包重发；环状父子拒绝入库。
 6. AUTOLEVEL 变更走 Apply+权限系统（提权动作）；`all` 需显式授权。
 7. builtinRoot 不可删（硬规则不变）。
-8. **Agent 处理 Event 的 `scope` 范围强制约束（event.md 规则 19）**：每个 Agent 必须通过 `spec.eventScopes` 明确其允许处理的事件 `scope` 范围（ServiceAgent 缺省锁定为其所属 `systems/<s>` 及 `systems/<s>/instances/*`，子 Agent `eventScopes` 必须 $\subseteq$ ParentAgent 的 `eventScopes`；仅 `builtinRoot` 可持 `["*"]`）；派发路由与拉取消费双侧强制校验 `event.metadata.scope ∈ agent.spec.eventScopes`，严禁跨 scope 越界消费事件，且第一段侦察拉取「近期关联事件」时默认只检索本 Agent `eventScopes` 内的非隐藏事件（自动过滤 `Heartbeat` 等 `visibility: default-hidden` 的底层事件）。
+8. **Agent 处理 Event 的 `scope` 范围与两级隔离（event.md 规则 19；权威=[scope-system.md](scope-system.md) §5.1）**：每个 Agent 通过 `spec.eventScopes` 明确其事件 scope 范围（ServiceAgent 缺省锁定为其所属 `systems/<s>` 及 `systems/<s>/instances/*`，子 Agent `eventScopes` 必须 $\subseteq$ ParentAgent 的 `eventScopes`；仅 `builtinRoot` 可持 `["*"]`）。隔离强度由 Agent 所在 scope 注册项的 `isolation` 决定（缺省 soft）：**soft（builtin/global/develop/devops 内部控制面域）**=`eventScopes` 只作订阅路由与默认视图过滤，跨 scope 内部消费允许、缺声明不打断告警/审批链；**hard（business/租户/敏感域）**=AgentScopeGate 派发+消费双闸门强制 `event.metadata.scope ∈ agent.spec.eventScopes`，越界记审计转 `escalate: root` 或死信且**可见不静默**。第一段侦察拉取「近期关联事件」时默认只检索本 Agent `eventScopes` 内的非隐藏事件（自动过滤 `Heartbeat` 等 `visibility: default-hidden` 的底层事件）。
 9. **进程与会话活性靠 `Heartbeat`（`pingheart`）盯着恢复，本层级不考虑高可用**：本层级明确不设计多副本高可用（Non-HA）或复杂级联进程租约；Agent 与机器级子 Agent 活性统一由 `Heartbeat`（`pingheart`）看门狗盯着恢复——失活触发 `SessionStalled` / `HeartbeatLost` 自愈链（先注入「继续」唤醒 → 诊断重启/重派 → 上报）。
 - 终态制：本文档只展示最终结果，变更历史只在 git 历史（[rule.md](../rule/rule.md)）。
 

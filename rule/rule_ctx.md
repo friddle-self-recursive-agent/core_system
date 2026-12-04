@@ -9,7 +9,7 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 > 所属：[rule.md](rule.md) 规则目录。规则 ID 全局稳定，拆分不改号。
 
 > 文档先有 **index**，再分级别/分模块/打 tag/相关度；**动态调用工具取上下文，不读全量**；内置 RAG；类型对应缓存（类 Skill）+ 文档更新主动失效。（跨轮交接维持 `loop-next.md` 散文。）
-> **tag 是这个 RAG 的核心**——tag 带 tagType；**文档 / scheme / provider / service 描述四族都打 tag**；词表无全局数量上限，**数量限制在会话装配面**（pack：每 tagType ≤5、总计 ≤20，可配）；**全系统分数统一 0–100**（`importance`、`tagRelevance`、`affinity`、全局相关性基元 `Relevance(A, B) ∈ [0, 100]`）；**三段式 Session**（①获取上下文侦察段→②任务执行段（会话自复用保 Prefix KV Cache + 动态增量更新 + 触发任务缓存）→③**异步**总结与演化段：提 Proposal / 正向归因补缓存 / 防刷分 Rerank + **独立审核 Agent 裁决与界面人类评论因子**）；**CtxCache 按 Tag 细粒度分片触发（`TagCtxShard`）+ 非对称覆盖率拼装**，缓存容量与单次提取大小（`takeBudget`）均可动态调整；文档更新按 `Relevance(UpdatedDoc, Target) ≥ rebuildThreshold` 控制关联重建（避免全量写放大雪崩）；**ctx 在 session 界面可视，可设缓存实效**。本规则组是**底层系统规则**。
+> **tag 是这个 RAG 的核心**——tag 带 tagType；**文档 / scheme / provider / service 描述四族都打 tag**；词表无全局数量上限，**数量限制在会话装配面**（pack：每 tagType ≤5、总计 ≤20，可配）；**全系统分数统一 0–100**（`importance`、`tagRelevance`、`affinity`、全局相关性基元 `Relevance(A, B) ∈ [0, 100]`）；**双轨 Session**（权威见 [concepts/session.md](../concepts/session.md) §1）：**Chat Session 三段**=①背景装配→②预更新草稿（会话没有命令，产出只有 draft）→③属性回整（`DocApplied` 触发默认自动；判定裁决只闸内容类 Proposals）；**Worker Session**（workflow unit:service 执行体）=只读装配+结束写 `session_writeback`（filesTouched/verdict/lessons 结构账，运行态非文档）；**CtxCache 按 Tag 细粒度分片触发（`TagCtxShard`）+ 非对称覆盖率拼装**，缓存容量与单次提取大小（`takeBudget`）均可动态调整；文档更新按 `Relevance(UpdatedDoc, Target) ≥ rebuildThreshold` 控制关联重建（避免全量写放大雪崩）；**ctx 在 session 界面可视，可设缓存实效**。本规则组是**底层系统规则**。
 
 ## R-CTX-1 索引先行
 
@@ -26,22 +26,22 @@ agent 默认**不得整篇读设计文档**（尤其 >20KB 的单篇）；顺序
 - **系统内部权威 + 侧车导出**：所有 tag/relevance/importance（含界面人类审核评分 `humanScore`）在系统内部（SQLite `docs DB` / `DocIndex`）维护并随 Rerank 动态演化；同目录 `<name>.md.metadatainfo` 侧车是内部元数据的**导出快照**（R-DOC-6/7），导出/GitHub 镜像保留。
 - **数量限制只在会话装配面**：ContextPack 携带的 tag 集每 tagType ≤5、总计 ≤20（ContextPolicy 可配）。tag 亲和矩阵由 `connectops-context` 周期重算，**因子可配置、版本化后生效**。
 
-## R-CTX-4 三段式 Session + 按 Tag 细粒度触发 CtxCache + 会话自复用
+## R-CTX-4 双轨 Session + 按 Tag 细粒度触发 CtxCache + 会话自复用
 
-一个逻辑任务/意图由**三段式 Session** 协同完成，兼顾 **Prefix KV Prompt Caching** 与自递归演化：
+**Chat Session 三段**（兼顾 Prefix KV Prompt Caching 与属性自演化；权威=concepts/session.md §1）：
 
-1. **第一段·获取上下文 Session（侦察段）**：
+1. **第一段·背景装配**：
    - **最小底座预插入**：仅预插基础命令使用规范（查本系统的 CLI/Skill 工具说明）+ 相应顶层目录 Index（Catalog 一句话货架）；
-   - **按 Tag 细粒度触发 CtxCache + 差量侦察**：Agent 先识别任务目标 Tag 集，直接按单 Tag 触发细粒度缓存分片 **`TagCtxShard[tagType:tag]`**（或通过非对称加权覆盖率 `TagCoverage(Task, ComboCache) ≥ 90` 命中组合缓存）；**已命中且未失效的 Tag 分片直接提取（提取大小 `takeBudget` 可动态调整）**；侦察会话**只对未命中/stale 的差量 Tag** 调用命令拉取（完整 Tag 词表与 TagRule、四族对象 Rule/Doc/Scheme/Provider/Service、当前活跃/近期关联 Event、**近期相关 Session**、各对象 `importance` 与 `Relevance(A,B)`），装配产出 `ContextPack`。
-2. **第二段·任务执行 Session（执行段）**：
-   - **会话自复用（保 Prefix KV Cache）**：多轮对话与连续执行**始终复用当前 Session 本身**（固定规范化前缀顺序，不每轮推翻重排头部 Prefix），在会话中按需触发和拉取任务缓存（`CtxCache` 容量上限与每次拿到的 `takeBudget` 均可调）；
-   - **动态增量更新（JIT）**：执行中途发现背景不足或跨模块时，再次调用上下文命令增量拉取并更新当前会话持有的上下文集，忠实记录引用轨迹（`used_effective` / `queried_irrelevant` / `missed_in_phase1`）。
-3. **第三段·总结与演化 Session（异步后台段 + 独立 Agent 裁决）**：
-   - **天然异步**：第二段结束即向用户/上游返回结果（零主链路时延阻塞），由 `SessionClosed` 事件异步触发第三段总结 Session（类 Sleep-Time Compute）；
-   - **固定产出三项候选，经独立审核 Agent（Judge Agent）+ 界面人类评论因子裁决后才可 Apply**：
-     1. **不合理处提 Proposal（带门槛与查重）**：仅当任务遇到真实阻塞、规则冲突或文档与代码实测不一致（必带 `ref+hash` 证据）时才生成提案草稿；提单前先算 `Relevance(DraftProposal, ExistingProposals & Docs)`（`≥ 85` 自动合并补充至已有单据，不重复建单）；
-     2. **正向归因裁剪生成/补充记忆缓存（Attribution Pruning）**：将实际引用的 `used_effective` 提权入缓存（`+5~+15`）、试错无关的 `queried_irrelevant` 剔除并降权（`-5~-10`）、第一段漏召回靠第二段补拉救场的 `missed_in_phase1` 补打当前任务 Tag 并重点写入对应 `TagCtxShard`；
-     3. **防同质刷分的 Importance / TagRelevance Rerank**：局部高频只调 `tagRelevance(doc, tag)`；全局 `importance(doc)` 必须叠加**跨任务多样性折扣** $w_{\text{div}}(T_i) = 1 - \max_{j<i}\text{Relevance}(T_i,T_j)/100$（5 个高相关同质任务不抬升全局 `importance`）+ **L0 宪法刚性保底（95–100）** + **界面人类审核/评论因子（`humanScore`）**，且总结产出的 Rerank/Cache/Proposal 草案**必须经另一独立审核 Agent 校验通过**（高危或人类钉住项经界面人审）后方可生效。
+   - **按 Tag 细粒度触发 CtxCache + 差量装配**：先识别目标 Tag 集，直接按单 Tag 触发细粒度缓存分片 **`TagCtxShard[tagType:tag]`**（或经非对称加权覆盖率 `TagCoverage(Task, ComboCache) ≥ 90` 命中组合缓存）；**已命中且未失效的分片直接提取（`takeBudget` 可动态调整）**；只对未命中/stale 的差量 Tag 调用命令拉取（四族对象、当前活跃/近期关联 Event、**近期相关 Session**、各对象 `importance` 与 `Relevance(A,B)`），装配产出 `ContextPack`。
+2. **第二段·预更新草稿**：
+   - **会话自复用（保 Prefix KV Cache）**：多轮对话**始终复用当前 Session 本身**（固定规范化前缀顺序，不每轮推翻重排头部），按需触发和拉取任务缓存（`CtxCache` 容量与 `takeBudget` 均可调）；
+   - **动态增量更新（JIT）**：中途背景不足或跨模块时再次增量拉取并更新当前上下文集，忠实记录引用轨迹（`used_effective` / `queried_irrelevant` / `missed_in_phase1`）；
+   - **会话没有命令**：产出只有**文档预更新 draft**（人 apply 才生效）。
+3. **第三段·属性回整（`DocApplied` 触发，默认自动）**：
+   - LLM 判断过程中哪些文档的 **ref / tag / importance / metainfo** 属性要改，**默认自动更新**（写 metadatainfo 侧车+索引投影）；缓存归因裁剪随回整自动；**判定裁决只闸内容类 Proposals**（查重 `Relevance ≥ 85` + 人审闸；必带 `ref+hash` 证据）；
+   - **防同质刷分的 Importance / TagRelevance Rerank**：局部高频只调 `tagRelevance(doc, tag)`；全局 `importance` 必须叠加跨任务多样性折扣 $w_{	ext{div}}(T_i) = 1 - \max_{j<i}	ext{Relevance}(T_i,T_j)/100$（高相关同质任务不抬升全局 `importance`）+ **L0 宪法刚性保底（95–100）** + **界面人类审核/评论因子（`humanScore`）**。
+
+**Worker Session**（Workflow unit:service 执行体）：**只读装配**（同第一段管线 + `contextPassing` 上一轮上下文注入；**没有 draft 流程**），会话终结写 **`session_writeback`** 结构账（`{filesTouched, verdict, lessons}`——运行态跨任务经验账，非文档、可丢弃可重建），供下轮同类任务装配注入。
 
 ## R-CTX-5 ref+hash 引用与可调预算压缩
 
@@ -53,9 +53,9 @@ pack 与 `CtxCache` 分片中每条摘要必须带 **`ref`（系统地址=`<repo
 - **按相关性阈值抑制重建写放大**：`DocApplied` / 仓 commit 发生时，仅增量重算变更文档自身 chunk；对关联文档与下游 `CtxCache` 条目 $B$，先通过全局相关性算法计算 $\text{Relevance}(D_{\text{updated}}, B) \in [0, 100]$——**仅当 $\text{Relevance}(D_{\text{updated}}, B) \ge \theta_{\text{rebuild}}$（`ContextPolicy.cache.rebuildThreshold`，缺省 75，可调）时才标 `stale:true` 并触发失效与预热重建**；低相关条目不重建，依靠调整相关度算法与阈值消灭全量写放大雪崩。
 - **ctx 在 session 界面可视且人类可评**：展示 tagSig / 命中的 `TagCtxShard` / chunks(ref+hash) / tokens / 来源 / 命中统计，支持手动失效、改 TTL、改提取大小，并在界面审核时提供**人类评论/评分因子（`humanScore` 0–100）**直接锚定文档/缓存重要度；写操作走写面门控，审计面（event_log）不受缓存影响。
 
-## R-CTX-7 异步总结回写与双 Agent 审校闭环
+## R-CTX-7 属性回整与经验账闭环
 
-第二段会话结束即异步启动第三段总结 Session，把日志压缩为 ContextNotes 并产出归因统计（`used_effective / queried_irrelevant / missed_in_phase1`）、`TagCtxShard` 增量更新与 Rerank 候选；经独立审核 Agent（Judge Agent）判定通过后落入会话上下文缓存与索引元数据，形成「检索 → 执行轨迹 → 异步归因 → 独立审校/人评 → 缓存与分值进化」的闭环。
+Chat Session 第三段由 `DocApplied` 触发（不是异步 `SessionClosed`）：压缩日志为 ContextNotes 并产出归因统计（`used_effective / queried_irrelevant / missed_in_phase1`）、`TagCtxShard` 增量更新与 Rerank 候选，属性类默认自动落账（免审但必须可见——属性变更账可查）；内容级 Proposal 走查重+人审闸。Worker Session 终结写 `session_writeback`（filesTouched/verdict/lessons），形成「检索 → 执行轨迹 → 归因回整 / 经验账 → 缓存与分值进化」的闭环。
 
 ## R-CTX-8 底座规则（按 Tag 装载四族上下文 + 近期 Session）
 
