@@ -115,3 +115,7 @@
 - **cored 换装完成**：build-image run 47406071003 绿 → pull ghcr latest（commit dd25169）→ push registrylanbk → rollout（pod cored-8c46778fc-vsfz4，1/1 Ready）。scheme/setup/对象面全量持久完好（hostPath 卷验证通过）。
 - **#266 修复部署侧实测通过**：新多级路径 stand-user-system/pages/user-scope.md 免预建目录直接 create（commit 7a848a3）——顺带把 user scope 页面设计首稿落库。
 - 换装 SOP 已成型：build-image(dispatch) → 本机 pull → tag/push registrylanbk → rollout。后续 cored 迭代照此链。
+
+## 追加（第 13 轮）
+- issue 消化：core_system#4（R-PUB-1 path lint 误报）已修复关闭——根因=docrepo Lint path 正则无词边界；改为词首起始（(?:^|[\s（(「【"'[])+回归测试；workservice 已 push，镜像 rebuild 已触发（下轮换装）。
+- 常规化：gh/git 走 10.10.32.14:7890 代理；lint 误报修复走「workservice Go 收编面」不是 core_system shell 脚本（两份清单同源，Go 面是 cored 部署侧生效面）。
