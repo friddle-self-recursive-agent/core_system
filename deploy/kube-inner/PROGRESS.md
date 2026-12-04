@@ -98,3 +98,7 @@
 - **日志关注过滤规则落定**：core-system-developer-loop logSource.keywordMatch 配置核心错误词形（panic/fatal/ErrImagePull/CrashLoopBackOff/OOMKilled/probe failed/unhealthy/database locked/connection refused 等），常规 WARN/健康检查噪音被滤除；query=namespace=service level>=error。
 - **workflow 引擎已实证活动**：apply workflow 自身产生的 DocApplied 事件真实进入 developer-loop（runs 47/48/50，judge→approval 链在跑）——事件驱动是真实通路，非模拟。
 - stand-deploy-system 仓 go test 全绿（@a268e43）。
+
+## 追加（第 10 轮）
+- **kube-inner 已作为一个系统导入 cored**：ServiceDesc/kube-inner（scope=kube-inner，serviceGroup=inner-services，provides deploy-target）+ docs 面 kube-inner/{desc.md,README.md}（README 内嵌仓库↔部署 mapping 镜像，IP/域名脱敏）。目标「导入 kube-inner 一个系统」达成。
+- ServiceDesc 准入要点：goalRef/descRef 必填。
