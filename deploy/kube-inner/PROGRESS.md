@@ -93,3 +93,8 @@
 ## 追加（第 8 轮·续）
 - **日志 connector cli 通道落地**（stand-deploy-system@a268e43）：k8s-logs（kubectl argv，kubeconfig 仅环境变量注入）+ docker-logs（ssh argv）。真实集成测试 PASS：cored pod 50 行真实日志、onedev 容器 5 行真实 WARN。唯一 workflow 的 collector（connectops-k8s/k8s-logs）从此有真实载体。
 - 新 issue：stand-deploy-system#1（deployment 名解析）#2（docker params 补声明）。
+
+## 追加（第 9 轮）
+- **日志关注过滤规则落定**：core-system-developer-loop logSource.keywordMatch 配置核心错误词形（panic/fatal/ErrImagePull/CrashLoopBackOff/OOMKilled/probe failed/unhealthy/database locked/connection refused 等），常规 WARN/健康检查噪音被滤除；query=namespace=service level>=error。
+- **workflow 引擎已实证活动**：apply workflow 自身产生的 DocApplied 事件真实进入 developer-loop（runs 47/48/50，judge→approval 链在跑）——事件驱动是真实通路，非模拟。
+- stand-deploy-system 仓 go test 全绿（@a268e43）。
