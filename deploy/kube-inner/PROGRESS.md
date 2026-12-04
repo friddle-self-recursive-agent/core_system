@@ -145,3 +145,6 @@
 
 ## 追加（第 17 轮）
 - **标准维护 workflow 设计文档落库**（docs 面 workflow-design/standard-maintain.md，commit 39f16be）：镜像更新→换装→探针→版本留痕的例行发布链；按用户裁决先设计文档（scheme 复用既有 kinds 零新增，代码面=引擎+已落地 cli 通道），出厂 enabled=false 不激活（唯一激活仍=developer-loop）。设计依据=第 12/14 轮两次真实换装 SOP。
+
+## 追加（第 18 轮）
+- **四系统页面设计全部落 docs 面**：user-scope（登录/用户/角色/绑定/审计五区）、stand-bussiness（导入台/系统树/Concern/知识）、deploy targets（分组探测/k8s/docker/pve/日志查看器）、developer repos（对账/build 监控/编辑工作台/issue 台账）。全部真实数据源+空态诚实+ask 闸口径；user-scope 为 update（复用第 12 轮占位路径，baseSha 乐观锁）。
