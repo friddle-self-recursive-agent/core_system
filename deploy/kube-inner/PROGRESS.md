@@ -75,3 +75,10 @@
 - **实测连通性**：zhtest/zh/pressure 全走 :2222（22 拒绝）、pve pvesh 可用、kube-inner apiserver 经 piko 通。
 - 遗留（→后续 issue）：connector 协议实现落地轮；Provider.spec.kind 枚举缺 ssh/docker/k8s（现用 generic，子类型在 labels——建议 scheme 扩枚举）。
 - 注意：本机 ~/.gitconfig 的 github proxy=socks5://127.0.0.1:1081 已失效，push 需 -c 覆盖为 http://10.10.32.14:7890。
+
+## 追加（第 7 轮）
+- **stand-developer-system 仓库创建完成**（private）：ServiceDesc（serviceGroup=inner-services）+ provider-onedev（token 引用式）+ connectops-onedev（7 ops：project-list/get、build-list/get/watch、commit、issue-create）+ Go 骨架（build 过）。已 push。
+- **实测关键发现**：OneDev /~api/builds 是全局列表，不支持 project 过滤参数——项目级 build 过滤需客户端按 commitHash/jobName 做（已记入 desc）。
+- **仓库↔部署台账（真实）**：9 对匹配（bug-management/kol-contract/erp/feedback/financial/employee/version-manager/annimation/chrome-driverless）；repoOnly：codie-bi(-show)、codiehub-bi、secret-and-api-proxy；deployOnly：homeassistant、private-contract-view、trivy-server。mapping.yaml 进仓，文档面以 mapping.md 镜像落 docs git 仓。
+- developer/onedev-token 已入 secrets.db。
+- 四个 stand 系统至此全部创建并落 cored（声明面+文档面）；代码面 connector 实现为后续落地轮（issue 清单见各仓）。
