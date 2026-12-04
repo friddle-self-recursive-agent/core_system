@@ -119,3 +119,7 @@
 ## 追加（第 13 轮）
 - issue 消化：core_system#4（R-PUB-1 path lint 误报）已修复关闭——根因=docrepo Lint path 正则无词边界；改为词首起始（(?:^|[\s（(「【"'[])+回归测试；workservice 已 push，镜像 rebuild 已触发（下轮换装）。
 - 常规化：gh/git 走 10.10.32.14:7890 代理；lint 误报修复走「workservice Go 收编面」不是 core_system shell 脚本（两份清单同源，Go 面是 cored 部署侧生效面）。
+
+## 追加（第 14 轮）
+- **lint 修复镜像换装完成**：run 47407232133 绿 → pull/push/rollout → cored commit fce8a57。部署侧实测：『owner-workflow/root/通知』正文 apply 不再误报（tmp/lint-verify.md create 成功后已清理）。换装 SOP 第二次走通。
+- 备忘：design-docs apply 更新需带 baseSha（乐观锁，409 提示 HEAD）。
