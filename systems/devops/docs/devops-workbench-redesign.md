@@ -83,3 +83,38 @@ MetricThreshold / ReconcileTick / SrePageRequested）、judge 分叉、A/B 双�
 4. `devops-patrol` 每 5 分钟一拍，产物只有事件（`/v1/events?scope=devops` 可查），零写面。
 5. `devops-respond` 的提案进审批页；危险动作无批准不执行（审批闸 fail-closed）。
 6. ⑤ 自报区每项带单位与口径，非 k8s phase 词形显示「未上报」，不冒充相位。
+
+## 5. 工作台首页（2026-12-04 补充：与主首页一致 = Chat + 能干啥）
+
+路由 `#/devops-home`（`pages.devops-home`），版型与 sys 首页同构，差别只有两处：
+
+| 差异 | 做法 |
+|---|---|
+| 会话身份 | 建会话时带 `{agent: devops-core-agent, scope: devops}`——**scheme 调用**，不是无约束闲聊 |
+| 入口卡 | devops 域四个面：这台机器（devops-sre）/ 工作流运行 / LLM 指标 / usage 追踪 |
+
+页面结构：体检条（结论先说，与 §2 同源阈值）→ 大 composer（示例问题取 Agent 的 `defaultTasks`）
+→ 知识内核条（流程/规则/文档/事件域各几个 + 流程名）→ 能干啥四卡。
+
+### 5.1 知识内核（注入什么、从哪来）
+
+`Agent/global/devops-core-agent` 是唯一真源，cored 在建会话时按声明装配并注入 **system 段**
+（不进用户可见转录）：
+
+| 声明字段 | 注入内容 | 目的 |
+|---|---|---|
+| `globalRuleRefs` | `rule/rule_eng`、`rule/rule_ux`、`rule/rule_ctx` | 回答守本仓规则，不是通用闲聊 |
+| `refs`（`Workflow/…`） | `builtin-devops-core`、`devops-patrol` | 涉处置时按域内流程走，不现编流程 |
+| `refs`（其余） | 工作台重设计、SRE 指标契约 | 页面与指标口径的唯一真源 |
+| `docsPolicy.read` | `devops/**` | **为了做区分**：默认只把 devops 当上下文 |
+| `eventScopes` | `devops` | 只消费本域事件，不接管全局审批流水 |
+
+「不限死」= `docsPolicy.onDemand: true`：域外文档不禁，而是按需检索，不开场灌满上下文。
+声明缺席/解析失败/锚全空 → 会话照建，但 `Knowledge.Error` 与页面「知识内核未接入/为空」显式提示，
+**不假装已注入**。
+
+### 5.2 已知口径
+
+- 会话持久化在会话 JSON 里（`Session.Knowledge`），页面刷新后仍显示同一份注入账。
+- 首页不静态 import 页面模块：`DEVOPS_HOME_ROUTE` 常量放 `devops-sre-status.js`，
+  否则整页依赖会被拖进 entry 包，破首屏体积预算（实测踩过）。

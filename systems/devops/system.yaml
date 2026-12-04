@@ -23,10 +23,14 @@ spec:
   rules:
     - {ruleId: R-DEVOPS-1, type: lint, checker: devops-scope-gate}
   pages:
+    # 2026-12-04 用户令：工作台首页=Chat+能干啥（会话走 devops-core-agent 的 scheme 调用，
+    # 注入本 scope 默认相关的流程/规则/文档）；SRE 监控页降为域内页面（同一工作台 tab）。
+    - {id: devops-home, kind: native, section: devops, title: 工作台首页, selfControlled: true, defaultOn: true}
     - {id: devops-sre, kind: native, section: devops, title: SRE 服务监控, selfControlled: true, defaultOn: true}
     - {id: devops-usage, kind: native, section: devops, title: developer 产物与 usage（magpie 统计深链 plugin）, selfControlled: true, defaultOn: false}   # 可开关 plugin（docs/usage-plugin.md），缺省关
   docs:
     - docs/devops-service-design.md
     - docs/sre-metrics.md
     - docs/usage-plugin.md
+    - docs/devops-workbench-redesign.md
 status: {}
