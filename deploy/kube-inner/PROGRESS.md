@@ -123,3 +123,7 @@
 ## 追加（第 14 轮）
 - **lint 修复镜像换装完成**：run 47407232133 绿 → pull/push/rollout → cored commit fce8a57。部署侧实测：『owner-workflow/root/通知』正文 apply 不再误报（tmp/lint-verify.md create 成功后已清理）。换装 SOP 第二次走通。
 - 备忘：design-docs apply 更新需带 baseSha（乐观锁，409 提示 HEAD）。
+
+## 追加（第 15 轮）
+- issue 消化：stand-deploy-system#2 已关闭——connectops-docker docker-logs 声明补 host/port/user/keyFile 参数 + stderr 回退行为约定（与实现 @a268e43 对齐）。
+- stand-user-system#3（登录实时 LDAP bind）实现中（子 agent，workservice usersys tokenRefs 扩 connector: 词形，fail-closed 红线）。
