@@ -102,10 +102,4 @@ spec:
 
 ## 7. 待决问题
 
-见 open-questions.md#task-scheme
-
-## 8. 审阅标注区
-
-| 标记 | 位置 | 说明 |
-|---|---|---|
-| | | |
+见 [open-questions.md#task-scheme](../open-questions.md#task-scheme)。

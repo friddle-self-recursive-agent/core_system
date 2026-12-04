@@ -48,11 +48,24 @@ Rule 文档内的每条规则条目可携带 `type` 字段（缺省 `policy`）�
 | R-DOC-10 | policy | —（Bug 文档为中间临时产物；任务完成且 Verify 验证 OK 后直接删除对应条目或整个 `bug.md` 临时文档） |
 | R-DOC-11 | policy | —（category/exportDefault/retention 注册 + cleanup workflow 节点水位幂等由部署验收判据判定；checker 暂缓） |
 | R-ENG-1..4 | policy | —（R-ENG-4 Scheme 值修改免改代码 vs 契约改动必触发代码构建） |
-| R-ENG-7 | **lint** | lint/max-file-lines.sh（单文件≤800 行——代码/标记语言全适用；dist 与 lockfile 豁免） |
+| R-ENG-5 | policy | —（多任务并发调度：无关才并发/默认保守/隔离工作区/每任务一 session/失败隔离/可观测；判据进部署验收与任务中心巡检） |
+| R-ENG-6 | policy | —（并发分支 `agent/<name>` 前缀 + worktree 放 `worktrees/<repo>/<slug>`；`git worktree list`/`git branch` 可机查，checker 暂缓） |
+| R-ENG-7 | **lint** | lint/max-file-lines.sh（单文件≤800 行——代码/标记语言全适用；**tracked `dist/` 构建产物=违规拒绝**（不豁免），豁免仅剩 lockfile 词形） |
 | R-ENG-8 | **agent** | 临时/验证文件一律仓内 `tmp/` + `.gitignore` 永不提交（agent 侧自查；验收证据长期留存走 acceptance/<主题>/ 分层例外） |
+| R-ENG-9 | policy | —（数据零编造：查不到/未就绪/失败必须显式，不编造数字与结论） |
+| R-ENG-10 | policy | —（实现对账六判据：实现 vs 设计逐条对账，偏差显式列出） |
+| R-ENG-11 | policy | —（仓库外补丁目录禁止：仓外零 `_fix*`/`patch*` 词形目录，修改直接落各自主仓） |
+| R-ENG-12 | policy | —（功能拆解按模块归属：实现落所属模块实现面，不落调用方模块） |
+| R-BIZ-1..7 | pointer | 业务域规则寄居于 [systems/common-business-system/rule/biz-rules.md](../systems/common-business-system/rule/biz-rules.md)（R-BIZ-1 状态闭合集=lint、R-BIZ-2/3/5/6/7=policy、R-BIZ-4 流必须声明=lint；索引不复制正文） |
+| R-SESSION-1 | pointer | [concepts/session.md](../concepts/session.md) §4.1（回答≠直接落库：ref 冲突判定闸，规则正文随 session 概念承载） |
+| R-BRIDGE-1 | policy | —（spawn 桥地址解析：地址文件即真相 + 交付前逐源 TCP 探活，见 [concepts/spawn-bridge-addr.md](../concepts/spawn-bridge-addr.md)） |
+| R-VLM-* | policy | —（设计图像图片认证 verify 规则，见 systems/builtin/developer-system/verify-vlm-frontend.md；判定进 verify gate，checker 随 acceptance 探针） |
+| R-TYPE-2（checker 契约落地） | **lint** | lint/docsroot-admission.sh（docsRoot 存量对象净入 lint wrapper，回指 scheme.md 设计规则 6 应用点②） |
 | R-PUB-1 | **lint** | lint/personal-info.sh |
-| R-PUB-2 | lint（部分） | personal-info.sh 扫 friddle_decision.md 残留引用 |
-| R-PUB-3 | lint（目录级） | acceptance/ 根在 .gitignore、acceptance/<主题>/ 入库；checker 暂缓 |
+| R-PUB-2 | lint（部分） | personal-info.sh 扫 IP/绝对路径/个人标识（内网域名词表、企业词、provider 选型残留、个人邮箱词形）；**friddle_decision.md 台账在排除清单内（不扫其残留）** |
+| R-PUB-3 | policy | acceptance/ 根在 .gitignore、acceptance/<主题>/ 入库；checker 待补 |
+| R-BRAND-*（rule/brand.md） | policy | —（品牌恒名：Fio 词条不进翻译键值；判据为人工审阅+巡检） |
+| R-JUDGE-*（rule/issue-judge.md） | policy | —（九重安全闸：语义判定为主；判定留痕可审计，机械 checker 不适用） |
 | R-TYPE-* | policy | —（R-TYPE-3 的 `ruleChecks`/`connectops-code-audit` 由 Verify/CI 判据；实现落地后可转 lint） |
 | R-CTX-* | policy | —（tag 核心索引/两段会话/缓存为运行期机制；pack 记录可审计，lint 暂缓） |
 | R-UX-* | policy | —（界面文案/结构判据进 prep 探针与 DOM 断言，见 core_system_instance acceptance/console/console-ui.md §13.4/§14.7） |

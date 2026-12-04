@@ -42,25 +42,25 @@ spec:
  contact: {} # ldap/sso 阶段才启用完整 contact 解析
  roles: [role/global/admin] # 单用户缺省持管理员 role（role/global/admin 不可删，Scheme builtinSet 同款防锁死）
 status:
- lastSeen: 2026-11-27T09:00:00Z # console 登录/操作时间（审计）
+ lastSeen: <时间戳>T09:00:00Z # console 登录/操作时间（审计）
 ```
 
 Scheme 侧（core/scheme.yaml）：`User.builtinSet: [builtin-user]`（不可删）；`spec.auth: {mode: token, tokenRefs: ?[]string}`（ldap/sso 阶段扩展 `idp` 取值）。`tokenRefs` 只存 secretstore 引用（`secret:`/`env:`/`vault:`/`keychain:` 前缀），凭据值零明文、只进不出。多用户/Group/组织结构对象在 builtin 阶段**休眠不预埋**——ldap/sso 落地轮才启用。
 
-### 3.1 基础协议对象（#169）
+### 3.1 基础协议对象
 
 ```yaml
 # UserBinding —— 人↔身份↔渠道账面化（一个渠道一种绑定）
 kind: UserBinding
 metadata: {name: ub-builtin-user-dsh-token, scope: global}
 spec: {user: user/global/builtin-user, kind: dsh-token, ref: "secret:builtin-token", boundBy: console:user/global/builtin-user}
-status: {active: true, boundAt: 2026-12-01T10:00:00Z}
+status: {active: true, boundAt: <时间戳>T10:00:00Z}
 
 # NotificationPreference —— 用户级通知偏好（notification.md route.to 解析到人后裁剪）
 kind: NotificationPreference
 metadata: {name: np-builtin-user, scope: global}
 spec: {user: user/global/builtin-user, channels: [{kind: im}, {kind: email}], minLevel: info, quietHours: {from: "22:00", to: "07:00"}}
-status: {updatedAt: 2026-12-01T10:00:00Z}
+status: {updatedAt: <时间戳>T10:00:00Z}
 ```
 
 协议面（HTTP，写面随 `--allow-apply` 同门）：
@@ -87,7 +87,7 @@ builtin v0：Igniter 装载 `builtin-user`（一个用户，至少持 admin role
 - **Interface（interface.md）**：`user-directory/v1` 契约归本 builtin 系统所有；ldap-user-system 等外部 provider 用 ops 实现接入（`impl: ops`）。
 - **Template resolver（workflow.md §9b）**：一键安装向导的询问阶梯机制来源（默认/安装/导入）。
 
-## 6. 一键安装向导（use-session 一键安装用户体系）——需求方案（2026-11-27 需求要求）
+## 6. 一键安装向导（use-session 一键安装用户体系）——需求方案
 
 **需求原话要点**：「界面可以 use-session 一键安装。然后一路询问具体配置或者安装一路下来能把用户体系搭建了。」
 
@@ -147,10 +147,4 @@ Template `user-system-install`（appliesTo: system/user-system）权威 YAML 存
 
 ## 9. 待决问题
 
-见 open-questions.md#user-system
-
-## 10. 审阅标注区
-
-| 标记 | 位置 | 说明 |
-|---|---|---|
-| | | |
+见 [open-questions.md#permission--user-system](../open-questions.md#permission--user-system)。

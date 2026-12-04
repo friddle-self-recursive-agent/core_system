@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # lint/max-file-lines.sh — R-ENG-7 单文件行数硬上限 checker（rule/rule_eng.md，ruleId=R-ENG-7）
-#   一切代码与标记语言文件不允许超过 800 行（含注释与空行；dist/ 构建输出与 lockfile 豁免）。
+#   一切代码与标记语言文件不允许超过 800 行（含注释与空行；lockfile 豁免，tracked dist/ 构建产物=违规）。
 #   超限必须拆分：Go 按职责拆文件/子包；TS/JS 按模块/屏拆；CSS 按组件域拆（重构零语义变化）。
 # 用法：lint/max-file-lines.sh [repo-root]（缺省=本仓根；可传 ../core_system_instance）
 # 退出码：0=全绿（无超限）  1=有超限文件（输出文件名与行数）
@@ -13,8 +13,7 @@ fail=0
 dist_tracked=0
 while IFS= read -r f; do
   base="${f##*/}"
-  # 2026-11-29 用户裁决：构建产物不入库——tracked dist/ 文件=违规（不再豁免）。
-  # 豁免只剩 lockfile。产物本地构建（web/: npm run build）或 env 指路，不入 git。
+  # 构建产物不入库：tracked dist/ 文件=违规（不豁免）；豁免只剩 lockfile。
   case "$f" in
     dist/*|*/dist/*)
       echo "OVER  $f  tracked dist/ 构建产物（不入库——git rm --cached 后加入 .gitignore）"

@@ -1,6 +1,6 @@
 # OpsInterface — Ops 接口协议与类型完整性
 
-**裁决**（2026-12-01 用户令）：一个 Ops 可以声明其支持（support）的接口定义；docType 增加**代码协议**概念——描述该接口支持 cli / web / 接口（api）哪种调用方式，以及对应的代码协议；**scheme 有就代表了实现**。任何涉及这类解耦的地方都按此重构。按类型系统做完整性校验：必须有接口（在册实现）的才能让某些 system 使用；system template 主动标注必须提供哪些服务；system 标注使用了哪个 interface；Ops 实现则标注实现了哪个接口。**gh-issue 是示范**：概念核心设计落 core_design（本文档），具体实现落到各服务仓（connectops-gh），example 以 gh-issue 举例落地。
+**裁决**：一个 Ops 可以声明其支持（support）的接口定义；docType 增加**代码协议**概念——描述该接口支持 cli / web / 接口（api）哪种调用方式，以及对应的代码协议；**scheme 有就代表了实现**。任何涉及这类解耦的地方都按此重构。按类型系统做完整性校验：必须有接口（在册实现）的才能让某些 system 使用；system template 主动标注必须提供哪些服务；system 标注使用了哪个 interface；Ops 实现则标注实现了哪个接口。**gh-issue 是示范**：概念核心设计落本文档，具体实现落到各服务仓（connectops-gh），example 以 gh-issue 举例落地。
 
 ## 1. 三元标注（类型系统角色）
 
@@ -43,4 +43,4 @@
 
 ## 7. session-stats 示范（magpie devops 落地）
 
-`session-stats/v1`（invocation=api；ops=`session-summary / session-usage`）——会话维度统计接口（会话量/token 用量/时长分布）。**实现者=connectops-magpie**（magpie 网关 devops 面——usage/统计已有数据源，#202 同源）；消费=console 会话统计视图与巡检简报。system 对它可 must（统计强依赖）/optional（仅展示）/disable（不要统计）——三态开关即「勾选与否」的语义落点。
+`session-stats/v1`（invocation=api；ops=`session-summary / session-usage`）——会话维度统计接口（会话量/token 用量/时长分布）。**实现者=connectops-magpie**（magpie 网关 devops 面——usage/统计已有数据源，同源）；消费=console 会话统计视图与巡检简报。system 对它可 must（统计强依赖）/optional（仅展示）/disable（不要统计）——三态开关即「勾选与否」的语义落点。

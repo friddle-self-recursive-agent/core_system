@@ -52,7 +52,7 @@ metadata:
 ## 6. 设计规则
 
 1. Builtin 只回答"从哪来"（core_system 自带开发），不回答"必须怎样"。
-2. 任何把要求（必带文档/人审/成员审批）绑死在 Builtin 概念上的设计即违宪（本文件 就是反例）。
+2. 任何把要求（必带文档/人审/成员审批）绑死在 Builtin 概念上的设计即违宪（把 Builtin 当特权层的设计都是反例）。
 3. 起源标记用 scope+label 双表达：scope 管住哪，label 供 权限系统 匹配。
 4. builtinRoot 不可删为独立硬规则（保护关键对象），不泛化为类规则。
 - 终态制：本文档只展示最终结果，变更历史只在 git 历史（[rule.md](../rule/rule.md)）。
@@ -68,10 +68,4 @@ metadata:
 
 ## 8. 待决问题
 
-见 open-questions.md#builtin
-
-## 9. 审阅标注区
-
-| 标记 | 位置 | 说明 |
-|---|---|---|
-| | | |
+见 [open-questions.md](../open-questions.md)。

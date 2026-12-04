@@ -6,11 +6,11 @@ labels: {domain: platform, aspect: deploy-forkbind}
 ownerRefs: [{kind: ServiceDesc, name: builtin-deploy-system}]
 issueRefs: [friddle-self-recursive-agent/core_system_workservice#98]
 ---
-# ForkBindContract — 安装后 fork 询问与 rebind 契约（issue#98）
+# ForkBindContract — 安装后 fork 询问与 rebind 契约
 
 > 权威链：`goal.md` A1（TemplateFound→ApprovalNeeded 询问留痕）→ `system.yaml`（install-workflow，
 > watch [InstallRequested, TemplateFound]）→ `deploy-design.md` §rollout `askGate.sameFamilyAs:
-> "issue#98 fork-bind ask"` → I `impl/deploy-system.md` §8（同族判定）→ 本文件（专属契约词形）。
+> "fork-bind ask"` → I `impl/deploy-system.md` §8（同族判定）→ 本文件（专属契约词形）。
 >
 > 位置声明：本文件只声明**询问词形、fork→rebind 步骤契约、页面导入默认值、模板切换判据与台账字段**，
 > 不含任何具体 GitHub org/repo、机器或凭据值。执行接线（W connectors / workflow 引擎）不在本文件范围，
@@ -108,9 +108,9 @@ origin:
 ## 7. 与相邻机制的关系
 
 - 与 goal A1 询问族：ask-fork 是 TemplateFound→ApprovalNeeded 同一闸的第二个应用点（第一个是安装确认本身）。
-- 与 deploy-design.md §rollout `askGate.sameFamilyAs: "issue#98 fork-bind ask"`：本文件是该钩子的展开。
+- 与 deploy-design.md §rollout `askGate.sameFamilyAs: "fork-bind ask"`：本文件是该钩子的展开。
 - 与 I `impl/deploy-system.md` §8：那边记同族判定与接线边界，本文件记契约词形；两侧以四元组/台账字段互引。
-- 与 issue#96（三仓 submodule 拆分）：#96 解决仓的物理形态，本契约解决安装后的派生与绑定，互不替代。
+- 与 （三仓 submodule 拆分）：#96 解决仓的物理形态，本契约解决安装后的派生与绑定，互不替代。
 - 与 system-import / page-mount（common_bussiness_system）：词形同构，builtin 侧默认合流（§4）。
 
 ## 8. 落地状态（诚实边界，2026-11-29）
@@ -120,9 +120,9 @@ origin:
 | TemplateFound/InstallRequested 事件注册 | 🟢 在位 | D/core/scheme.yaml:426-427,460-461 |
 | 询问闸同族（ErrApprovalNeeded / 审批主干） | 🟢 在位 | W `connectors/dsh`、deploy-design.md rollout.askGate |
 | gitfs 挂载 / healthprobe / version op | 🟢 在位 | W `connectors/gitfs`、`connectors/deployhealth`（impl §7 六例单测） |
-| connectops-gh `fork-repo` op | 🔴 未接线 | W connectors 无 fork 词形；需 gh connector 侧扩 op（交主 agent） |
+| connectops-gh `fork-repo` op | 🔴 未接线 | W connectors 无 fork 词形；需 gh connector 侧扩 op（待实现） |
 | ask-fork workflow 节点 + 四元组询问载荷 | 🔴 未接线 | install-workflow 对象本身未建（impl §0 审计行）；本文件只落词形 |
-| ServiceDesc `origin` 字段 | 🔴 目标词形 | scheme.yaml 禁改，准入/校验交主 agent |
+| ServiceDesc `origin` 字段 | 🔴 目标词形 | scheme.yaml 权威面统一收敛，准入/校验随 scheme 修订落地 |
 | 页面导入 default-on 开关 | 🔴 目标词形 | 依赖安装链 postInstall 自动登记（impl §0 🟡 项） |
 | stand-deploy-service 模板目录 | 🔴 未建 | 未来切换点（§5 判据先行声明） |
 | forkbind 台账行 | 🔴 未接线 | 字段词形已定（§6），落库点随 ask-fork 节点接线 |

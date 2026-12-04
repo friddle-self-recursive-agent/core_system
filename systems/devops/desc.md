@@ -26,7 +26,7 @@ devops 是 `core`/`business`/`shared` 之外的**第四域**，以 `systems/devo
 - 不写 WorkService 实现代码、不绑具体厂商/实例（能力声明归本域，实现归实例层/ops）；
 - 不新建执行机制：A/B 双路、judge、审批闸、watch、MetricsInfo 全部落在既有 Workflow 相位机 + gate + service + MetricsInfo + Apply 上；唯一扩展是 agent-judge 的 scheme 配置面与 LLM 输出 schema（设计 §2.2，属配置声明而非新机制）；
 - 不另造状态机：`Status` 直接取 k8s phase（`Running/Pending/Failed/Unknown`），`ServiceStatus` 只是该相位的只读投影词形；
-- 不修改 `core/scheme.yaml`（全局禁改）：域注册项随本 ServiceDesc 声明，需 scheme 落库的部分由主 agent 统一处理（见本文末"未决/交接"）；
+- 不直接修改 `core/scheme.yaml`：域注册项随本 ServiceDesc 声明，需 scheme 落库的部分随 scheme 修订统一处理（见本文末"未决/交接"）；
 - 不是 business 域的业务逻辑层，也不是 core 机制层；与二者仅通过 `scope-contract` 接缝交互。
 
 ## 契约面（contracts）
@@ -36,7 +36,7 @@ devops 是 `core`/`business`/`shared` 之外的**第四域**，以 `systems/devo
 | scope 身份 | `scope: devops`、`domains: [devops]`、`scopeRole: scope-agent` | 一 scope 一 service 一 agent；`agent/devops-agent` 双向唯一 |
 | 默认 workflow | `builtin-devops-core` @ `builtin-default` | 内置默认；未来可换用户自建 deploy-service（同 scope 契约，换 Ref） |
 | 接口 A | `scope-contract`（v1，`impl: ops`） | core 在册契约；ops 集 ⊇ `domain-resolve` / `concept-list` / `workflow-bind` / `rule-check`（见 `systems/builtin/self-recursive-core/interfaces/scope-contract.yaml`） |
-| 接口 B | `sre-metrics`（v1，`impl: ops`） | SRE 指标查询/投影契约；Interface 注册项待主 agent 统一落库（见末节） |
+| 接口 B | `sre-metrics`（v1，`impl: ops`） | SRE 指标查询/投影契约；Interface 注册项随 scheme 修订统一落库（见末节） |
 | 概念 kinds | `ServiceStatus`、`ServiceMetric` | 业务层词形；`ServiceStatus` 投影 k8s phase，不另造状态机 |
 | 指标六项 | `service-up`、`service-status`、`service-runtime`、`service-cpu`、`service-memory`、`service-abnormal` | 对应设计 §4 的 `service-up / status / runtime / cpu / memory / abnormal`，统一 `service-` 前缀词形；落 `MetricsInfo`（scheme.yaml:78） |
 | 页面 | `devops-sre`（`kind: native`、`selfControlled: true`、`defaultOn: true`） | 安装 `builtin-deploy-service` 默认开启、可关；四区取上述六指标 |
@@ -55,10 +55,10 @@ devops 是 `core`/`business`/`shared` 之外的**第四域**，以 `systems/devo
 
 `scope=devops` 是 System 层取值，与 `labels.domain=devops` 的顶层域切面正交叠加，不冲突。
 
-## 未决/交接（本域不改，交主 agent）
+## 未决/交接
 
 - `sre-metrics@v1` Interface 尚无注册文件；`core/scheme.yaml` 亦未登记 `ServiceStatus`/`ServiceMetric` kind 与六项 metrics 词形（全局禁改，本域不自改）。
-- `B/specs/scope-domains.md` 的域表由 S1 占用，需补第四域 devops 行（本 agent 不触碰 B 仓）。
+- `B/specs/scope-domains.md` 的域表需补第四域 devops 行。
 - agent-judge scheme 扩展（`scheme.yaml:531`）、`inspection-hang` 事件 scope 改 devops、`builtin-devops-core` workflow 本体分别属其他批次；本域仅声明引用名。
 
 ## 验收条款

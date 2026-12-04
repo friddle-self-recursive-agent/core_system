@@ -118,7 +118,7 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 ## R-ENG-12 功能拆解按模块归属（实现落在所属模块的实现面）
 
 做功能拆解时先回答一个问题：**这块实现属于哪个模块**（哪个 ServiceDesc / plugin / builtin 系统）——
-然后实现就落在该模块自己的实现面，**不落进调用方模块**。（2026-12-04 用户令）
+然后实现就落在该模块自己的实现面，**不落进调用方模块**。
 
 | 层 | 归属位置 | 不允许 |
 |---|---|---|
@@ -127,7 +127,7 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 | 前端 | `web/src/screens/<module>.js` 自持渲染、单位换算、刷新定时器；页面只**挂载**（调 block + hydrate） | 把别的模块的读数/单位/定时器写进本页屏文件 |
 | 声明 | `systems/**/<module>.yaml`：`pages.mount` / `pages.zone` 指路真实挂载位 | 声明一个没有路由的独立页，与实现不一致 |
 
-**反例（同日实证）**：本机资源采集先塞进 `internal/apiserver` 的通用读路由、渲染塞进
+**反例**：本机资源采集先塞进 `internal/apiserver` 的通用读路由、渲染塞进
 `devops-sre.js`——改一个口径要跨三处改，且 SRE 屏替部署模块背口径。收口后：
 `internal/hostmetrics`（含 `face.go` 自持读面）+ `web/src/screens/deploy-metric.js`
 （自持块/单位/10s 定时器），SRE 页只剩两行挂载。

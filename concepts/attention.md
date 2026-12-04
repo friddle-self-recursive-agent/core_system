@@ -35,8 +35,8 @@
 # ops DB attention_report（派生记录；示例）
 report:
   id: ar-20261126-001
-  asOf: 2026-11-26T12:00:00+08:00
-  window: {from: 2026-11-25T12:00:00+08:00, to: 2026-11-26T12:00:00+08:00}
+  asOf: <时间戳>T12:00:00+08:00
+  window: {from: <时间戳>T12:00:00+08:00, to: <时间戳>+24h}
   scope: {kind: global | service | workflow | instance, ref: "..."}  # 主界面=global；workflow 页=该 workflow
   viewer: {subject: user/root, scopes: [core_system, developer-system], permHash: sha256(...)}
   generatedBy: llm | rules                 # rules=降级
@@ -116,10 +116,4 @@ report:
 
 ## 8. 待决问题
 
-见 [open-questions.md#attention](../open-questions.md)（条数阈值 / 缓存粒度与 TTL / clear 窗口三项）。
-
-## 9. 审阅标注区
-
-| 标记 | 位置 | 说明 |
-|---|---|---|
-| | | |
+见 [open-questions.md#attention（关注报告）](../open-questions.md#attention关注报告)（条数阈值 / 缓存粒度与 TTL / clear 窗口三项）。

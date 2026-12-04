@@ -3,7 +3,7 @@
 | 项 | 值 |
 |---|---|
 | K8s 对照 | Node + 其上的 exporter/工具面（一个对象管全一个外部节点） |
-| 形态 | global/workservices/<name>/workservice.yaml（六面体 spec；作用域=Global 同表行——v0.44 起物化落 global/ 桶，根级旧布局随同轮迁移） |
+| 形态 | global/workservices/<name>/workservice.yaml（六面体 spec；作用域=Global 同表行，物化落 global/ 桶） |
 | 作用域 | Global |
 | 状态 | 定稿（终态制，rule/rule.md） |
 
@@ -58,7 +58,7 @@ spec:
  usage: "REST+git 双通道…"
  llmPrompt: "你可用 onedev 工具…"
  observation: # 观测面
- metrics: [{name: pickup_p95, query: "...", thresholds: [{op: gte, limit: 5}]}, {name: runners, query: "..."}] # thresholds=告警面声明（gt|gte|lt|lte；装配层阈值桥绑定锚，声明面外谓词不绑定；apply 落库即生效——DocApplied 驱动绑定表热重绑免重启，event.md 规则 13 v0.47 注记；自参考阈值 events.<type> 的样本源持续性=部署侧职责——注入/真实流量，绑定摘除即断流、重绑首窗零样本=合法等待态，event.md 规则 13 v0.48 注记）
+ metrics: [{name: pickup_p95, query: "...", thresholds: [{op: gte, limit: 5}]}, {name: runners, query: "..."}] # thresholds=告警面声明（gt|gte|lt|lte；装配层阈值桥绑定锚，声明面外谓词不绑定；apply 落库即生效——DocApplied 驱动绑定表热重绑免重启，event.md 规则 13 注记；自参考阈值 events.<type> 的样本源持续性=部署侧职责——注入/真实流量，绑定摘除即断流、重绑首窗零样本=合法等待态，event.md 规则 13 注记）
  logs: {ref: ref/onedev-logs}
  data: # 数据面
  entities: [{name: project, store: ref/onedev-db, access: via-connector}]
@@ -126,10 +126,4 @@ status:
 
 ## 9. 待决问题
 
-见 open-questions.md#workservice
-
-## 10. 审阅标注区
-
-| 标记 | 位置 | 说明 |
-|---|---|---|
-| | | |
+见 [open-questions.md](../open-questions.md)。

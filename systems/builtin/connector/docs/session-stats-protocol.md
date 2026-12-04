@@ -1,6 +1,6 @@
 ---
 title: session-stats 代码协议（OpsProtocol）
-digest: interface session-stats/v1 的字面契约——api 通道词形、回执规范化、错误码（issue #214）
+digest: interface session-stats/v1 的字面契约——api 通道词形、回执规范化、错误码
 docType: OpsProtocol
 metadata:
   interface: "Interface/builtin/connector/session-stats"
@@ -15,7 +15,7 @@ tags:
 
 | 通道 | invocation | 词形映射 | 鉴权 |
 |---|---|---|---|
-| api | api | magpie 网关 usage/devops 面（connectops-magpie mode=http——Provider openai-default 同源端点，#202 同源） | Bearer（tokenEnv 引用式，声明面零明文） |
+| api | api | magpie 网关 usage/devops 面（connectops-magpie mode=http——Provider openai-default 同源端点，同源） | Bearer（tokenEnv 引用式，声明面零明文） |
 
 ## protocol
 

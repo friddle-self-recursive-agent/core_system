@@ -8,7 +8,7 @@ ownerRefs: [{kind: ServiceDesc, name: devops}]
 # devops 域 MetricsInfo 契约（SRE 数据面声明）
 
 > 权威：[devops-service-design.md](devops-service-design.md) §4 / `core/scheme.yaml` 的 `ServiceInstance.fields.metricsInfo` adapter / `eventTypes.Escalate.dedup`。
-> 本文件是**声明侧契约**：只定义 scope=devops 的 MetricsInfo 对象与判定词形；数据面装配在 W/internal（占用区），由主 agent 后续落点（见 §装配落点 notes），本文件不改任何 Go/web 代码。
+> 本文件是**声明侧契约**：只定义 scope=devops 的 MetricsInfo 对象与判定词形；数据面装配在 W/internal，落点见 §装配落点 notes，本文件不改任何 Go/web 代码。
 
 ## indicators
 
@@ -103,15 +103,15 @@ metricsInfo:
 - 与 #88 同锚：dedup 刷新也以 T0 为周期起点；重启后新周期不继承旧周期的 dedup 命中，避免旧记录误伤新窗口（重启即新 T0）。
 - 宽限只豁免「session 未拉起」这一类；`phase=Failed`/`phase=Unknown` 不受宽限豁免，即时判异常（避免把真故障藏进宽限期）。
 
-## 装配落点 notes（交主 agent；本文件不执行）
+## 装配落点 notes（本文件只声明，不执行）
 
-以下均为 W/internal 占用区，本轮只列落点、不改代码：
+以下均为 W/internal 实现面，本文件只列落点、不改代码：
 
 1. `W/internal/metricsinfo/`：注册 scope=devops 的 MetricsInfo 对象（`store: tsdb/prometheus-main` + §indicators 六个 query），使 `/v1/metrics` 不再返回空 `{"metrics":[],"total":0}`；读面 `/v1/metrics/query` 按 query key 可查。
 2. `W/internal/metricsrc/` + `W/internal/watchsrc/`：按 §indicators「采集源」列接入 k8s phase / readiness / startTime / metrics-server 采样，写 `scope=devops` 与 `service/namespace/pod` 标签；`service-status` 同时写 `phase` label 与数值投影。
 3. `W/internal/eventbus/`（MetricThreshold 桥）：从 §thresholds 阈值表读谓词，dedup 按 `<metric>:<window>`；判定在服务侧完成，数据面只产样本不带判定。
-4. `W/internal/patrol/` + `W/internal/workflow/`（builtin-devops-core judge）：读 `service-abnormal.reason` 闭集，按 `<workflow>:<reason>` 发 Escalate 并同因刷新 payload（#88）；10min 宽限锚取 cored ready（#90）。
+4. `W/internal/patrol/` + `W/internal/workflow/`（builtin-devops-core judge）：读 `service-abnormal.reason` 闭集，按 `<workflow>:<reason>` 发 Escalate 并同因刷新 payload；10min 宽限锚取 cored ready。
 5. `W/internal/scheme/`：若需把 `metricsInfo` adapter 的 `store` ref 解析到 devops scope，按 §indicators 的 ref 值绑定；不改 `core/scheme.yaml`（全局禁改）。
 6. `W/internal/apiserver/`：确认 `/v1/metrics` 与 `/v1/metrics/query` 对 scope=devops 过滤生效。
-7. `D/systems/devops/system.yaml`（本轮未获授权修改）：`docs:` 段需追加 `docs/metrics.md`，使本契约进入 DocIndex / Apply 范围。
-8. `W/web/src/screens/` 下 devops SRE 页（G1/G6 占用区，仅 notes）：四区分别绑定 §indicators 六项 query key；页面 `defaultOn: true` 已在 `system.yaml:26` 声明。
+7. `D/systems/devops/system.yaml`：`docs:` 段需追加 `docs/metrics.md`，使本契约进入 DocIndex / Apply 范围。
+8. `W/web/src/screens/` 下 devops SRE 页：四区分别绑定 §indicators 六项 query key；页面 `defaultOn: true` 已在 `system.yaml:26` 声明。

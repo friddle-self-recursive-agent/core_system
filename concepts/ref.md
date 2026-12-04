@@ -53,7 +53,7 @@ spec:
  ttl: 90d # 声明有效期（可选）
 status:
  lastResolution: # 由解析动作回写（缓存）
- at: 2026-11-20T10:00:00Z
+ at: <时间戳>T10:00:00Z
  by: developer-system/local-ci
  value: "git@host:onedev/onedev.git"
  cacheTtl: 10m
@@ -101,10 +101,4 @@ resolve(ref)
 
 ## 9. 待决问题
 
-见 open-questions.md#ref
-
-## 10. 审阅标注区
-
-| 标记 | 位置 | 说明 |
-|---|---|---|
-| | | |
+见 [open-questions.md#ref](../open-questions.md#ref)（解析缓存 TTL 数值）。

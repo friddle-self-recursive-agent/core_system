@@ -6,7 +6,6 @@ supersedes: []
 ---
 # Rule — 设计图像认证（R-DIM）
 
-> 用户 2026-12-03 裁决：「请完善这个内部开发流程。尤其是开发的 loop，**设计图像的图片认证**。」
 >
 > 本规则是 `builtin-devops-core` 开发流程 `Certifying` 相位（节点 `image-certify`）的判定口径，
 > 也是 `core-system-developer-loop` / `gh-issue-trigger` 引用该流程后继承的验收条件。

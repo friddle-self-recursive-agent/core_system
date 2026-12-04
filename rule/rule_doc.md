@@ -10,7 +10,7 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 
 ## R-DOC-1 终态展示
 
-概念文档（concepts/*.md）**只展示最终结果**：定义、边界、结构、生命周期、关系、设计规则、可行性、待决问题、审阅标注区。
+概念文档（concepts/*.md）**只展示最终结果**：定义、边界、结构、生命周期、关系、设计规则、可行性、待决问题。
 
 **不展示**：版本号（v0.x）、修正轮次（R1–R12）、A-编号引用、"原始设计标注"等任何变更叙事。读者拿到的就是当前有效的设计，不需要拼装演进史。
 
@@ -66,7 +66,7 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 1. **默认权威=sqlite**：文档内容权威=docs DB（`--docs-backend sqlite` 缺省；`doc` 表 `(kind,scope,name)` + `resourceVersion` 乐观锁），本地 storage 承载文件/产物；新建部署不再以 git 为权威。
 2. **git=导出/公开格式**：git 布局只作**导出/公开**（output/public）：从 sqlite 导出工作树（含 `.md.metadatainfo` 侧车）→ commit → push 远程；git 历史=导出快照，**不是逐次写账本**。**导出推送不再是常驻定时器功能，也不是独立配置面**（旧 `docs_export_config` 表 + `GET/PUT /v1/docs-export/config` + Run 定时拍已删）——导出=release 域 workflow 节点执行面（`connectops-docs` 连接器 `git-push` / `release-publish` op；gh-release 节点=docs git push + release 一步走），节点执行时拍一发一（幂等=水位无变化零提交零推送）；导出过滤=scheme.yaml `docTypes` 声明唯一真相源（`category: runtime` 缺省排除，零运行期可写口）。
 3. **root 不得选 git**：core_system（root）部署固定 sqlite + 本地 storage，启动参数不得出现 `--docs-backend git`；兼容期非 root 部署可显式 `--docs-backend git`，迁移后同上。
-4. **逐次内容历史=sqlite 侧待补**：当前 `apply_log` 有操作流水（谁/何时/哪个 rv/结果），但无逐次正文快照；`GET /v1/rev-content` 在 sqlite 后端诚实降级（503），不得冒充。补 `doc_history` 表或等价读面为下一段。
+4. **逐次内容历史=doc_history**：`apply_log` 有操作流水（谁/何时/哪个 rv/结果）；逐次正文快照由 `doc_history` 表承载（rv 内容可回溯，`GET /v1/rev-content` 按其返回），冷存策略随 A 类账本（只增不删、到期冷存）。
 5. **导出不阻塞写路径**：导出/推送失败=op 执行显式失败（run history `connectops-error` 行留痕，缺口可见不静默），不回滚 sqlite 写；导出目标（dir/remote）=ConnectorOps `connectops-docs` spec.config 声明值，规则写在本仓、实际值不入公开仓。
 6. **迁移**：`--docs <旧git布局根>` 对空库一次性种子导入，保留各对象 `resourceVersion`；非空库不导入（幂等）。
 7. 判据：cored stderr 有 sqlite 后端锚（`文档库已挂载 db=…（sqlite 后端…）`）；首启种子导入行；同一 apply 全周期（create→noop→409）在 sqlite 全绿；root 启动参数无 `--docs-backend git`；导出任务产出 git commit 且 push 成功（失败可见）。
@@ -93,17 +93,17 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
    - 声明了 `trace.requires` 但 `implemented_by` 为空的设计文档/章节，对账自动报警为「孤儿设计（Orphaned Design）」。
 4. **工作台可视**：通用对象工作台（R-UX-7）打开任一设计或实现文档时，直接展示 `1:N` / `N:1` 的 `trace` 关联树与 `synced | stale` 状态徽章，点击即可跨 `ServiceDesc ↔ ServiceInstance` 跳转。
 
-## R-DOC-10 Bug 文档为中间临时产物（任务完成验证 OK 后直接删除）
+## R-DOC-10 Bug 文档为中间临时产物（验证 OK 后 invalidate 失去效应）
 
 1. **Bug 的本质定位**：正式设计采取终态制（R-DOC-1），任何正式设计中不一致、矛盾或实现未对齐的地方就是 Bug。`bug.md`（及 `acceptance/bugs/bug.md`）属于**中间临时产物（临时文档，`Temporary / Ephemeral Doc`）**，仅用于驱动「发现不一致 → 对齐设计 → 代码修复 → 验证验收」这一过渡闭环。
-2. **验证 OK 即删除（不留永久 Bug 历史台账）**：
-   - 当某项 Bug 对应的任务完成且经 Verify 验证 OK 后，**该 Bug 条目从临时文档中直接删除**；
-   - 当 `bug.md` 中的待修条目全部验证 OK 后，**直接删除整个 `bug.md`（及其 `.md.metadatainfo` 侧车）**，不作为永久历史档案保留在正式设计仓中（历史修复过程查 git log 即可，正式设计仓库始终只保留收敛一致的终态设计）。
+2. **验证 OK 即 invalidate（失去效应/失效标记，不物理删除）**：
+   - BugDoc 的终态=**`invalidate`**：当某项 Bug 对应的任务完成且经 Verify 验证 OK 后，该 Bug 条目**标记失效（失去效应）**——不再进入任何待办/对账/导出视图，**不物理删除**（账面留痕可审计）；
+   - `bugDocPolicy` 缺省 `invalidate`，`cleanTempBugDoc: false` 不变；历史修复过程查 git 历史与 doc_history 即可，正式设计仓库始终只保留收敛一致的终态设计。
 
 3. **可行性总表同属中间临时产物**：
    - 集中的可行性总表（如 instance 仓 `feasibility.md`）的生命周期与 bug.md 同类：可行性判断是**驱动的中间产物**——条目随实现收敛逐条耗尽，loop 完成后整表无意义，**直接删除（含侧车），不做永久保留**；
    - **保留的可行性分析只有两处**：概念文档内的「可行性分析」小节（设计组成，裁决时人审用，随概念终态更新）与 runtime/ 验收判据（机械可验）；不再新建集中可行性总表常驻文档；
-   - instance `feasibility.md` 已于 2026-11-27 全文终态核验（零活口：概念表含已删概念墓碑/H2 已被 R-DOC-7 sqlite 权威取代/MVP 实证对策全落地）后删除。
+   - instance `feasibility.md` 已经终态核验后删除。
 
 ## R-DOC-11 文档生命周期内核：类别 / 分页 / 冷化 / 清理
 
@@ -114,7 +114,7 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 3. **分页 keyset 游标 + 水位快照**：List 契约 `(kind, scope, selector?, cursor?, limit, rv?, temperature?)`；游标不透明，内部 `(sortKey, lastRv, scopePath, temperature)`，**禁用 OFFSET**；一次对账/导出固定 `highWaterRv`，分页全程不漂移；列表投影不带 `content`，正文走 `Get(ref)`、冷层走 `Expand(ref)`。
 4. **冷层独立 sqlite、ref 统一**：冷层与 docs 主线一致性域隔离（对齐 event.md 规则 21③）；`(kind, scope, name)` / `ref + hash` 全层通用；冷化幂等（水位无变化零动作）；仍被活 ownerRef / D 类 `trace` 指向的对象不得成为悬空引用（否则 R-DOC-9 误判孤儿）。
 5. **清理是 workflow 节点**：读 DocType `retention` 声明执行，**绝不在 Go 代码中写死类型判断**（同 R-DOC-7 把导出改成 release 节点的口径）；`invalidate` / `archive` / `delete` 三语义分立；删除前过活引用闸、权限闸（P7）、高危 dry-run 人确认；每次动作落 `cleanup_log`，失败在 run history 留痕，不静默。
-6. **R 两路清理、A 冷存不删**：中间产物（BugDoc / 可行性表）验证 OK 直接删（R-DOC-10）；有审计价值的运行时产物（SessionLog / Proposal / DriftReport / 审批）`archive` 冷存；A 类账本（event_log / apply_log / cleanup_log / 属性回整账）到期只冷存、永不删除。
+6. **R 两路清理、A 冷存不删**：中间产物（BugDoc / 可行性表）验证 OK 后 `invalidate` 失去效应（R-DOC-10——失效标记不物理删除）；有审计价值的运行时产物（SessionLog / Proposal / DriftReport / 审批）`archive` 冷存；A 类账本（event_log / apply_log / cleanup_log / 属性回整账）到期只冷存、永不删除。
 7. **五条不变量**：P2 运行时不进权威写路径；P3 冷化/分页后仍能全量对账；P4 维护操作幂等；P6 R/A 不改 D 的 Spec；P7 冷数据读同样过权限域（冷层不是 bypass）。
 8. **落地顺序与并发前提**：① 注册字段 + lint → ② 分库 + 游标 → ③ 冷化 + Expand → ④ cleanup 节点 + 清理账 → ⑤ 索引按水位增量、冷数据不进热索引；每步独立可验。多 cored 共库须单写者归属 + DB 轮询代际通知（防分页快照与冷化水位打架）。
 
