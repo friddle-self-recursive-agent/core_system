@@ -268,6 +268,10 @@ spec:
         display: "!string"
         auth: "{mode: token|idp (=token), tokenRefs: ?[]string}"   # v0 唯一授权方式=现有 token 授权（gate/dsh token 机制声明引用现状）；idp 取值=ldap/sso 落地轮启用；#169 tokenRefs=secretstore 引用清单（secret:<name>/env:<VAR> 前缀集合，凭据零明文——provider.md 规则 2 同闸，值只进不出）
         contact: "{im: {provider, userId}, email}"       # 完整用户结构=ldap/sso 阶段才有（builtin 阶段休眠不预埋）
+        # 飞书账号（2026-12-03 用户令：加 attribute 实现发送，不再只认 open_id）
+        feishuAccountId: "?string"                       # 飞书账号标识，语义由 feishuAccountType 决定
+        feishuAccountType: "?open_id|user_id|email (=open_id)"   # 发送时映射为 receive_id_type
+        feishuNotify: "?bool (=true)"                    # 审批/通知是否发到这个账号（false=只登记不发）
         roles: "[]ref"
         groups: "[]ref"                                  # builtin 阶段恒空
       status: {lastSeen: timestamp}
