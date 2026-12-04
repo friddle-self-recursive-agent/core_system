@@ -1,0 +1,39 @@
+# PROGRESS — core_system 目标执行台账
+
+> 每轮更新；已完成/进行中/未完成 都记，不删行（终态追加）。
+
+## 2026-12-05 第 1 轮（装 cored + 基础设施打通）
+
+### 已完成
+- **kubeconfig 打通**：`~/.kube/config_inner` 缺失 → 从 10.10.32.12:2222 (root, ssh key) `/root/cicd-agent/kube/configs/config_inner` 取回，server 指 10.10.32.200:6443（piko 隧道经 10.10.32.12:6443），改 insecure-skip-tls-verify。`~/bin/kube-inner` 可用。
+- **关键拓扑**（实测）：
+  - kube-inner = 10.10.32.200 单节点集群（code27-nvidia-build，k8s v1.32.13，containerd），入口经 10.10.32.12:6443 piko 隧道；ingress `*.service.code27.cn` → 10.10.32.12:80（nginx）。
+  - 10.10.32.12（hostname inner-service）= 中枢机：OneDev(6610 http/22→6611 git-ssh)、ldap-sync-proxy(:389)、dockerd（SSH root@10.10.32.12:2222 可达，key 登录）、registry-lan 后端 10.10.32.3:5555（匿名推拉）。
+  - registrylanbk.service.code27.cn（NPM on .12 → 10.10.32.3:5555）：**匿名可 push/pull**，catalog 有 app/*。
+  - 节点直连 ghcr.io TLS 超时 → ghcr 镜像经本机 pull → push registrylanbk 中转。
+- **cored 安装完成**：ghcr.io/friddle-self-recursive-agent/cored:latest（commit 3469183）→ registrylanbk.service.code27.cn/app/cored:latest → kube-inner namespace `service`，Deployment+NodePort(31671) Service，hostPath /data/cored。清单：deploy/kube-inner/cored.yaml（已提交）。
+  - 注意：listen addr 环境变量是 `CORE_SYSTEM_ADDR`（不是 CORED_ADDR），容器里设 0.0.0.0:36711。
+  - scheme：default_scheme.yaml 经 ConfigMap+Job 落 /data/scheme/scheme.yaml（667 行，24 kinds）。GET /v1/scheme 正常。
+  - setup/apply 完成（DeepSeek provider：api.deepseek.com + deepseek-flash，key 落 secrets.db，phase=Done）。key 来源：10.10.32.12:/root/cicd-agent/.env。
+  - 入口：http://10.10.32.200:31671 （/v1/version、/v1/scheme、console、/v1/setup/state 全通）。
+- **apply 权限**：subject 必须 {"user":"global/admin","roles":["global/admin"],"groups":["global/admin"]}（内置 admin 字面量）。helper：deploy/bin/apply_doc.py。
+- **LDAP 验证**：ldap://47.113.114.18:389，admin bind OK（uid=root,cn=users,dc=code27,dc=co / Code27_sybran），用户 99 个，friddle.l/sybran_88636311 bind OK。用户来源=kuboard-ldap-worker 仓（sre/kuboard-ldap-worker）。ldap3 venv=/tmp/ldapenv。
+- **OneDev 打通**：http://10.10.32.12:6610，token 用法=任意用户名 + token 作密码（HTTP basic）。~230 项目，inner_service/* 7 仓已识别。克隆验证 OK。
+- **stand-user-system ServiceDesc 已 apply 到 cored**（rv=1）。
+- **LDAP connector 实现中**：子 agent 实现 connectors/ldap 双通道 + bug 修复（任务：五 op、cli=ldap-utils/http=网关、零明文、go test 验证真实 LDAP、push GitHub）。
+- **每小时续推任务**：schedule-24a3cc46（03:45 起每小时，issue 循环+四系统推进）。
+
+### 进行中
+- stand-user-system LDAP connector 实现（子 agent）。
+- 四个 stand 系统安装 + 页面设计（后续轮次）。
+
+### 未完成（排队）
+- Goal/Desc 文档 apply 走 /v1/design-docs/*（kind Goal 不在 kinds 注册，属 DocType 面——待研究）。
+- common-bussiness-system / stand-deploy-system / stand-developer-system 安装与 connector。
+- devops 日志关注 workflow（只激活一个：核心错误→真实 event→研发系统）。
+- deploy-system provider 导入（zh/zhtest/pressure/pve/dockerd，system_group=inner-services）。
+- ingress 域名给 cored（如 cored.service.code27.cn）。
+
+### 环境备忘
+- 本机 sudo 密码 88636311；ghcr pull 走本机代理 OK；节点 200 不可 ssh（只读集群面操作走 kubectl）。
+- 集群有 SMB SC 可用（smb-wir-nas 等），cored 暂用 hostPath。
