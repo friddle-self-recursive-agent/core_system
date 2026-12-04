@@ -73,6 +73,7 @@ spec:
         #   type=connectOps  name **必须 github.<owner>/<repo>**（裸名=拒绝：定位不到来源，安装器无从 clone/注册）
         #   type=interface   兼容旧词形（等价旧 {interface, version, level}）
         externalRefs: "?[]{capabilities: []string}"     # 按能力引用 WorkService
+        serviceGroup: "?string"                       # system_group 管理分组（servicedesc.md §3.1）：单值，一 system 至多一组；纯展示/管理分类，零运行语义
         permissionRole: "?string"                        # 权限随文档（P7——workflow systemBindings 同绑；2026-11-27 用户裁决）
         ops: "?[]{op: string, params: ?map, idempotent: ?bool, job: ?string}"   # 执行单元作业面（2026-11-28 用户裁决「都做到 developer/deploy-system 的 agent」：workflow unit=service 节点只声明 service+op，作业内容=本声明——develop=拉代码/分支/编辑/build/提交、deploy=部署/重启；job=宿主会话 prompt 组装源，引用式无凭据）
         instances: "[]{name: string, agentRefs: []ref}"
