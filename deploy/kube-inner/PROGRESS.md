@@ -82,3 +82,10 @@
 - **仓库↔部署台账（真实）**：9 对匹配（bug-management/kol-contract/erp/feedback/financial/employee/version-manager/annimation/chrome-driverless）；repoOnly：codie-bi(-show)、codiehub-bi、secret-and-api-proxy；deployOnly：homeassistant、private-contract-view、trivy-server。mapping.yaml 进仓，文档面以 mapping.md 镜像落 docs git 仓。
 - developer/onedev-token 已入 secrets.db。
 - 四个 stand 系统至此全部创建并落 cored（声明面+文档面）；代码面 connector 实现为后续落地轮（issue 清单见各仓）。
+
+## 追加（第 8 轮）
+- **唯一 workflow 激活完成**：Workflow/global/core-system-developer-loop（enabled=true，唯一激活）——logSource.collector 已改为 connectops-k8s/k8s-logs（真实 kube-inner service ns 日志，等 cli 通道落地后生效）；入口 events 全部真实事件词（无假数据；无 event=等待/timer 巡检真实日志）。
+- builtin-devops-core 落库（rv3，enabled=false——本体触发面停用，仅作 developer-loop 的子流程引用执行； triggers.events 里 3 个未注册事件词按 scheme 校验剔除（BugReport 等 6 词保留））。
+- default-task 为 builtin 基座（无 enabled 字段，非激活态）。
+- 备忘：workflow 更新必须带 resourceVersion（乐观锁）。
+- k8s-logs/docker-logs cli 通道实现进行中（子 agent）。
