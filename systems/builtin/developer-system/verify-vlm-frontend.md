@@ -48,3 +48,7 @@ ownerRefs: [{kind: ServiceDesc, name: builtin-developer-system}]
 2. 数据链：run 号 → 既有对象查询面（`GET /v1/objects/AcceptanceDoc?scope=global` 列键 → `GET /v1/objects/AcceptanceDoc/acceptance-run<N>?scope=global` 取正文）→ 校验 labels 匹配 run → 深链 `#/doc/AcceptanceDoc/global/acceptance-run<N>` 打开 doc 渲染视图（markdown + 截图内嵌）。
 3. 未生成/查询失败/标签不匹配=显式「验收报告未生成（不可读）」，**不伪造链接**、不用别的 run 的文档顶替；点击必须落到该 run 自己的报告。
 4. 链接渲染接线属 web 屏实现面；数据面契约由 `web/test/w4vlm_*.mjs` 机械锚定，接线按本节词形落地。
+## R-VLM-6 报告图片必须可见（不落地=verify 失败）
+
+验收报告里的截图证据必须达到「打开报告即能看到图」：①截图以附件/引用形态写入报告对象（AcceptanceDoc/VerifyReport），前端详情页直接渲染图片本体（非纯路径文本、非 base64 裸串）；②每张图带 changeId 对照，逐条判定可点图回看；③报告对象引用的截图文件缺失或不可渲染=verify 条件失败，不得只写「已截图存于 <路径>」。
+

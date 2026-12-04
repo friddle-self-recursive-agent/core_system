@@ -26,7 +26,7 @@ ownerRefs: [{kind: ServiceDesc, name: builtin-developer-system}]
      changed:                       # R-VLM-1 判别出的改动清单（逐条）
        - {id: c1, paths: [web/src/screens/<x>.js], kind: frontend}
      screenshots:                   # R-VLM-2 真截图证据（逐屏）
-       - {id: s1, changeId: c1, url: '#/<route>', src: <截图引用>, size: <尺寸>, at: <RFC3339>}
+       - {id: s1, changeId: c1, url: '#/<route>', src: <截图附件引用（详情页直接渲染图片本体，非纯路径——R-VLM-6）>, size: <尺寸>, at: <RFC3339>}
      verdicts:                      # R-VLM-3 逐条判定（一条改动一条结论）
        - {id: v1, changeId: c1, result: ok|fail, reason: <人话理由>, evidence: [s1]}
      summary: {ok: <n>, fail: <n>, decision: pass|blocked, at: <RFC3339>}
