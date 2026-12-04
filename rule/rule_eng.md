@@ -132,6 +132,10 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 `internal/hostmetrics`（含 `face.go` 自持读面）+ `web/src/screens/deploy-metric.js`
 （自持块/单位/10s 定时器），SRE 页只剩两行挂载。
 
+**与 R-ENG-3 的边界**：读本机 `/proc` 的**只读采样**（如 builtin-deploy-metric 的 hostmetrics）
+属引擎内最小驱动（与 `metricsrc`/`metricsinfo` 同类），不是「以代码承载的部署能力」，不迁
+`connectops-*` 仓；一旦要跨机采集/落库/告警（需要通道与凭据），即按 R-ENG-3 迁出。
+
 **验收判据（机读）**：把模块文件搬走，调用方只应留下「一行挂载」与「一个挂载位断言」；
 `grep` 调用方文件里不得出现该模块的单位换算、刷新周期、读面 URL 字面量。
 
