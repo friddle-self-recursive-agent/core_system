@@ -39,7 +39,7 @@ Session 有且只有两条轨，机制层（背景装配/CtxCache）共用，产
 
 ## 3. 第一段·背景装配
 
-**工具面铁律（2026-11-29 用户澄清「会话只有不停的read只读。不能修改系统」）**：
+**工具面铁律（会话只有不停的 read 只读，不能修改系统）**：
 - **会话零执行 ≠ 会话零工具**：chat 会话注入 **global 只读工具集**——查 ServiceDesc 货架（每个系统提供什么能力、能做什么）、`context.find/pack/expand` 读文档、读 Status/事件/run 状态——**全是 read 类**；
 - **执行类能力（git clone、跑构建、改代码、发请求写外部）只在 workflow 的 headless agent 节点**——会话工具面不含任何写/执行型 ops，由 profile 权限档机械强制（chat profile 无执行权限），不靠提示词自觉；
 - 用户在会话里问「service 能做什么」→ 走只读工具查 ServiceDesc/Interface 货架回答，不能替用户执行。
@@ -202,9 +202,3 @@ scope-service 的 agent 跑两种 session 形态（咨询态=三段式只产 dra
 ## 12. 待决问题
 
 见 open-questions.md#session
-
-## 13. 审阅标注区
-
-| 标记 | 位置 | 说明 |
-|---|---|---|
-| | | |

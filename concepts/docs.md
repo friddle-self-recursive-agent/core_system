@@ -176,9 +176,3 @@ List(kind, scope, selector?, cursor?, limit, rv?, temperature?)
 ## 8. 待决问题
 
 见 [open-questions.md#docs](../open-questions.md)（冷层物理形态、Expand 缓存策略、单写者落点）。
-
-## 9. 审阅标注区
-
-| 标记 | 位置 | 说明 |
-|---|---|---|
-| | | |

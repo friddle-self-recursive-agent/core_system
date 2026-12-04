@@ -87,9 +87,3 @@ status: # 由 builtinRoot Agent 回写
 ## 8. 待决问题
 
 见 open-questions.md#core
-
-## 9. 审阅标注区
-
-| 标记 | 位置 | 说明 |
-|---|---|---|
-| | | |

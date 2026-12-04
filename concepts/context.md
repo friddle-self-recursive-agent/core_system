@@ -83,7 +83,7 @@ $$\text{RankScore}(A \to B) = \text{clamp}_{0..100}\Big( 0.70 \cdot \text{Releva
 apiVersion: context.core/v1
 kind: DocIndex
 spec:
-  builtAt: "2026-11-26T00:00:00Z"
+  builtAt: "<RFC3339>"
   source: {backend: sqlite, highWaterRv: 128, commit: "<export-sha>"}
   docs:
     - path: concepts/event.md
@@ -119,8 +119,8 @@ spec:
   chunks:                     # 按 Relevance(tag, chunk) 与 importance 预排好序的摘要块
     - {ref: "core_design/concepts/context.md#3", hash: "<sha>", relevance: 95, importance: 90, tokens: 800, summary: "..."}
     - {ref: "core_system_instance/runtime/context-rag.md#6", hash: "<sha>", relevance: 92, importance: 85, tokens: 950, summary: "..."}
-  builtAt: "2026-11-26T03:00:00Z"
-  expiresAt: "2026-12-03T03:00:00Z"
+  builtAt: "<RFC3339>"
+  expiresAt: "<RFC3339+ttl>"
   hits: 14
   stale: false
 
@@ -136,7 +136,7 @@ spec:
   deltaSearched: ["mech:retrieval"]               # 仅对未命中/stale 的 Tag 做第一段差量侦察
   chunks:
     - {ref: "core_design/concepts/workflow.md#1.3", hash: "<blob sha>@<commit>", why: "TagShard domain:workflow 命中", score: 88, tokens: 900}
-    - {ref: "core_system_instance/acceptance/console/console-ui.md#11", hash: "<blob sha>@<commit>", why: "TagShard domain:console 命中", score: 84, tokens: 2400}
+    - {ref: "core_system_instance/acceptance/console/console-ui.md §11", hash: "<blob sha>@<commit>", why: "TagShard domain:console 命中", score: 84, tokens: 2400}
     - {ref: "loop-next.md#全文", hash: "<blob sha>@<commit>", why: "跨轮交接压缩摘要", score: 100, tokens: 800}
   citations: ["<repo>@<commit>:<path>#<anchor>"]
   tokens: 24500                                    # ≤ takeBudget
@@ -185,7 +185,7 @@ spec:
 
 ## 4. 生命周期（三段式 Session 闭环）
 
-1. **第一段·背景装配（2026-11-27 落地定稿，权威见 [session.md](session.md) §3）**：LLM 描述命令 → tag 分析并**先查 CtxCache**（`TagCtxShard`/`ComboCache` 命中直接切片取用，非对称覆盖率复用与 `takeBudget` 不变；未命中差量走检索）→ 三路注入（工具使用规范 / service 描述及 tag / global index 及 tag）→ **builtin RAG 查询相关文档**（核心约束：尽量使用系统查找上下文）→ 类似 session 导入描述 → 经 developer_system 定位代码仓库 → 层层整理产出**背景**：默认最多 5k 字、每一块明确标识哪个资源哪个文件、点击可对应上下文；
+1. **第一段·背景装配（权威见 [session.md](session.md) §3）**：LLM 描述命令 → tag 分析并**先查 CtxCache**（`TagCtxShard`/`ComboCache` 命中直接切片取用，非对称覆盖率复用与 `takeBudget` 不变；未命中差量走检索）→ 三路注入（工具使用规范 / service 描述及 tag / global index 及 tag）→ **builtin RAG 查询相关文档**（核心约束：尽量使用系统查找上下文）→ 类似 session 导入描述 → 经 developer_system 定位代码仓库 → 层层整理产出**背景**：默认最多 5k 字、每一块明确标识哪个资源哪个文件、点击可对应上下文；
 2. **第二段·预更新执行（会话零执行）**：会话内反复 ask 询问（同一会话保 Prefix KV Cache、JIT 补拉 `context.find/expand`、归因轨迹记录不变）；**会话没有命令**——能做的永远是**文档预更新（draft）**，命令执行都到 workflow 的 agent 节点（headless，agent.md 两类形态）；用户查看 draft diff → apply 后进第三段；
 3. **第三段·属性回整（apply 触发，默认自动）**：LLM 判断过程中哪些文档的 **ref / tag / 重要程度(importance) / metainfo** 属性要改，**默认自动更新**（写 metadatainfo 侧车+索引投影）；缓存归因裁剪（`used_effective`/`queried_irrelevant`/`missed_in_phase1` 补偿进 `TagCtxShard`）随回整自动；**内容级 Proposal 仍查重+人审**（session.md §5 闸门口径——判定裁决只落在内容类）；防刷分 Importance/TagRelevance Rerank 算法（多样性折扣 $w_{\text{div}}$ 与 `humanScore` 因子）在回整中照常使用；
 4. **文档更新 → 相关性阈值过滤 → 局部提示与重建**：
@@ -223,7 +223,7 @@ spec:
 
 | 风险 | 等级 | 说明 | 缓解 |
 |---|---|---|---|
-| 文档更新写放大雪崩 | ⚠️ 中→低 | 频繁 Apply 若全量重建会拖垮索引与缓存 | 按 `Relevance(UpdatedDoc, B) ≥ rebuildThreshold` 局部失效重建；侧车仅在 release 节点导出 Git 时刷新（R-DOC-7 2026-11-28 修订——导出=workflow 节点执行面） |
+| 文档更新写放大雪崩 | ⚠️ 中→低 | 频繁 Apply 若全量重建会拖垮索引与缓存 | 按 `Relevance(UpdatedDoc, B) ≥ rebuildThreshold` 局部失效重建；侧车仅在 release 节点导出 Git 时刷新（R-DOC-7 <RFC3339> 修订——导出=workflow 节点执行面） |
 | 每轮新建侦察破环 Prefix KV Cache | ⚠️ 高→低 | 每轮重排头部或重开会话导致 Prefill 成本飙升 | 会话本身跨轮自复用 + `TagCtxShard` 规范字典序定序拼装 + 第一段仅差量侦察未命中 Tag |
 | 离散 Cosine ≥ 0.9 漏判与误判 | ⚠️ 中→低 | 整包 Cosine 命中率极低 | 改为按单 Tag 细粒度触发 `TagCtxShard` + 非对称覆盖率 `TagCoverage(Task, Cache) ≥ 90` |
 | 同质任务刷分导致 Importance 通胀 | ⚠️ 高→低 | 连续 5 个同类任务把边缘文档刷到 100 | 跨任务多样性折扣 $w_{\text{div}}$ + 局部/全局解耦 + L0 刚性保底 95 + 内容级人审闸 + 人类评论因子 |
@@ -236,9 +236,3 @@ spec:
 
 - chunk 粒度（章节 vs 段落）与最大 chunk 大小的默认值，需实测（建议先按章节，超 2k tokens 再切段）。
 - tagtype 的初始命名集（domain/mech/surface/lifecycle/…）在首次全量打标时定，之后只增不改名（词表开放但改名=失效放大）。
-
-## 9. 审阅标注区
-
-| 标记 | 位置 | 说明 |
-|---|---|---|
-| | | |
