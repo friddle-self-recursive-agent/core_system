@@ -19,18 +19,18 @@ Workflow 是**完整的循环流程**：**触发规则 → 事件整理 → 事�
 
 > **核心口径**：
 > 1. **双内置基座（`core-system-developer-loop` + `default-task`），删除其余冗余内置 workflow**：
->    - **`core-system-developer-loop`**：管理自我迭代与研发发布闭环的主干工作流（出厂默认不启动 `spec.enabled: false`，不可删除 `undeletable: true`；节点拓扑**可在前端加删**——`immutableNodes: false`，加节点/删验收节点走 draft→apply）。
->    - **`default-task`**：内置通用任务相位状态机（`Idle → Analyzing → Planning → AwaitingApproval → Executing → Verifying → Reporting`），供单次任务与 Agent Session 执行，其中 `session` / `agent` 节点支持通过 `globalRuleRefs` 引用相应的 `global` 规则（如 `rule/rule_eng`、`rule/rule_doc`、`rule/rule_ux`、`rule/rule_ctx`、`rule/rule_pub`）。
->    - 其余历史名称（`core-workflow`、`bug-lifecycle`、`bug-workflow`、`dev-delivery`、`apply-workflow`、`simple-shot`、`watch-only`）全部退入 `core/scheme.yaml` 的 `runtime.workflows.aliases` 做 Scheme Adapter 兼容映射，不再作为独立内置 workflow 存在。
+> - **`core-system-developer-loop`**：管理自我迭代与研发发布闭环的主干工作流（出厂默认不启动 `spec.enabled: false`，不可删除 `undeletable: true`；节点拓扑**可在前端加删**——`immutableNodes: false`，加节点/删验收节点走 draft→apply）。
+> - **`default-task`**：内置通用任务相位状态机（`Idle → Analyzing → Planning → AwaitingApproval → Executing → Verifying → Reporting`），供单次任务与 Agent Session 执行，其中 `session` / `agent` 节点支持通过 `globalRuleRefs` 引用相应的 `global` 规则（如 `rule/rule_eng`、`rule/rule_doc`、`rule/rule_ux`、`rule/rule_ctx`、`rule/rule_pub`）。
+> - 其余历史名称（`core-workflow`、`bug-lifecycle`、`bug-workflow`、`dev-delivery`、`apply-workflow`、`simple-shot`、`watch-only`）全部退入 `core/scheme.yaml` 的 `runtime.workflows.aliases` 做 Scheme Adapter 兼容映射，不再作为独立内置 workflow 存在。
 > 2. **出厂默认不启动（`spec.enabled: false`）**：`core-system-developer-loop` 在 `core_system` 自身实例中因需要自我迭代才显式开启（`enabled: true`），而在 `业务实例` 等对外交付项目中**默认不启动**，需先通过 `systemBindings` 选择或配置绑定的 `developer-system` 与 `deploy-system`（`default` 默认开源习惯 / `install` 模板安装 / `import` 导入外部系统，一层层询问下去）后按需开启。
 > 3. **不可删除，但主干节点可在前端加删、全节点参数与环境绑定在 Scheme/文档与前端可配置**（`undeletable: true`、`immutableNodes: false`）：配置下沉到 `scheme.yaml` 的 `adapters` 与 `Workflow` 文档对象层，不再修改 Go 代码层级。
 > 4. **多节点与多入口触发 + 临时 `BugDoc` 运行时闭环（不改设计也可触发，最后一步 BugDoc 标记失效（invalidate）并回写 `InSync`）**：
->    - 不仅可以从首节点（监听日志/Event）触发完整闭环，当**用户通过对话/控制台修改设计文档**或**发现 Bug（不修改设计文档）产出/直接提交临时 `BugDoc`** 触发 `DocApplied` 时，直接从第 4 节点 **`doc-apply`（`Planning` 相位）** 切入，走同一条后续链路（`doc-apply → developer-system → 验收 → deploy-system → report-archive`）。
->    - 等整个流程改完并通过发版后，在 workflow 总结的最后一步 **`report-archive`（`Reporting` 相位）** 对临时 `BugDoc` 执行 **`invalidate` 失去效应（失效标记，不物理删除）**（`bugDocPolicy: invalidate` 终态口径，R-DOC-10）并将目标 `ServiceInstance` 的状态修改回 **`InSync`**（清零 drift）。
->    - **`BugDoc` 属于运行时文档（`category: runtime, exportDefault: false`），默认不导出**：文档导出是一个**单独的数据库配置项目**（`docs_export_config` 表 + `GET/PUT /v1/docs-export/config`，种子初值由 `scheme.yaml` 的 `docTypes[].exportDefault` 决定，绝不在 Go 代码中写死类型判断）。
+> - 不仅可以从首节点（监听日志/Event）触发完整闭环，当**用户通过对话/控制台修改设计文档**或**发现 Bug（不修改设计文档）产出/直接提交临时 `BugDoc`** 触发 `DocApplied` 时，直接从第 4 节点 **`doc-apply`（`Planning` 相位）** 切入，走同一条后续链路（`doc-apply → developer-system → 验收 → deploy-system → report-archive`）。
+> - 等整个流程改完并通过发版后，在 workflow 总结的最后一步 **`report-archive`（`Reporting` 相位）** 对临时 `BugDoc` 执行 **`invalidate` 失去效应（失效标记，不物理删除）**（`bugDocPolicy: invalidate` 终态口径，R-DOC-10）并将目标 `ServiceInstance` 的状态修改回 **`InSync`**（清零 drift）。
+> - **`BugDoc` 属于运行时文档（`category: runtime, exportDefault: false`），默认不导出**：文档导出是一个**单独的数据库配置项目**（`docs_export_config` 表 + `GET/PUT /v1/docs-export/config`，种子初值由 `scheme.yaml` 的 `docTypes[].exportDefault` 决定，绝不在 Go 代码中写死类型判断）。
 > 5. **默认 `OpenAIProvider` 点击即配 + 不同任务/不同 `ConnectorOps` 模型智商分级映射**：
->    - 所有 `session`、`connectOps`、`workflow` 均关联默认 Provider（`openai-default`）；在控制台点击任意 Provider 徽章即可弹出 **`OpenAIProvider` 配置抽屉**（配置账号/密钥引用、Base 地址 `baseUrl`、可用模型清单与任务模型映射）。
->    - 支持按任务类型与不同 `ConnectorOps`/节点配置不同模型档位：**重复性任务/日志清洗采集用低智商轻量模型（`tier: low`）**，常规研发任务用标准模型（`tier: standard`），**设计性任务/复杂根因诊断/Agent 评审用高智商推理模型（`tier: high`）**，可在界面自由修改映射。
+> - 所有 `session`、`connectOps`、`workflow` 均关联默认 Provider（`openai-default`）；在控制台点击任意 Provider 徽章即可弹出 **`OpenAIProvider` 配置抽屉**（配置账号/密钥引用、Base 地址 `baseUrl`、可用模型清单与任务模型映射）。
+> - 支持按任务类型与不同 `ConnectorOps`/节点配置不同模型档位：**重复性任务/日志清洗采集用低智商轻量模型（`tier: low`）**，常规研发任务用标准模型（`tier: standard`），**设计性任务/复杂根因诊断/Agent 评审用高智商推理模型（`tier: high`）**，可在界面自由修改映射。
 
 ```
 【入口 1：运行期日志 / Event 触发 / 定时收集】
@@ -87,7 +87,7 @@ Workflow 是**完整的循环流程**：**触发规则 → 事件整理 → 事�
 - 当用户在 `core-system-developer-loop`（或自定义业务 workflow）中配置了某个日志收集/过滤或业务交互 `ConnectorOps`（如 `connectops-bi-log-collector`），而该 `ConnectorOps` 尚不存在或仅处于 `workflow-bind` 骨架态（`skeleton: true`）时：
   - Workflow 定义保存（`Apply`）后，即可**直接拉出该 `ConnectorOps` 的代码开发任务**（生成 `ConnectorOps` 声明骨架并派发给 `developer-system` / `apply-workflow` agent 拉取代码仓库进行开发与编辑）；
   - 开发完成并通过 `verify` 节点（`connectops-code-audit` + 测试）验收后，由 `deploy-system` 构建生效。
-  - **自更新声明面（issue #41，2026-11-29）**：`deploy-system` 的换装动作在部署侧声明为七步序列——`pull --ff-only → build（-ldflags 带 commit 戳）→ md5 比对 → 换装（.bak 留档 + 同目录原子 mv）→ restart → 探针（在位 + version 回读 + 可选 HTTP）→ 留痕`；参考实现为 workservice `deploy/selfupdate_core.sh`，默认 dry-run，只有部署侧显式开关才 restart，设计/单测机不执行。幂等去抖三层=版本对齐跳过构建 / md5 相同跳过换装 / flock + 去抖窗口跳过重复调用；任一步缺席不得声称「已上线」。CLI 只读审计投影，不新增写路径（[cli.md](cli.md) §11）。实例样本 `gh-issue-trigger` 的 `deploy-system` 节点保留此声明锚，实际执行由绑定的 deploy-system service 负责。
+  - **自更新声明面**：`deploy-system` 的换装动作在部署侧声明为七步序列——`pull --ff-only → build（-ldflags 带 commit 戳）→ md5 比对 → 换装（.bak 留档 + 同目录原子 mv）→ restart → 探针（在位 + version 回读 + 可选 HTTP）→ 留痕`；参考实现为 workservice `deploy/selfupdate_core.sh`，默认 dry-run，只有部署侧显式开关才 restart，设计/单测机不执行。幂等去抖三层=版本对齐跳过构建 / md5 相同跳过换装 / flock + 去抖窗口跳过重复调用；任一步缺席不得声称「已上线」。CLI 只读审计投影，不新增写路径（[cli.md](cli.md) §11）。实例样本 `gh-issue-trigger` 的 `deploy-system` 节点保留此声明锚，实际执行由绑定的 deploy-system service 负责。
 
 ### 1.3 执行模型：执行单元三型 connectops/agent/service，gate=控制节点，默认绑定 ConnectorOps，apply 即实现
 
@@ -122,9 +122,9 @@ metadata:
   labels:
     core/origin: builtin
 spec:
-  enabled: false                    # 出厂默认不启动；core-system 实例自我迭代时显式置 true，对外业务项目默认 false
-  immutableNodes: false             # 主干节点可在前端加删，参数全可配；改动走 draft→apply
-  undeletable: true                 # 内置核心工作流不可删除
+  enabled: false # 出厂默认不启动；core-system 实例自我迭代时显式置 true，对外业务项目默认 false
+  immutableNodes: false # 主干节点可在前端加删，参数全可配；改动走 draft→apply
+  undeletable: true # 内置核心工作流不可删除
   services:
     involved: [core_system, developer-system, deploy-system]
     mode: act
@@ -137,7 +137,7 @@ spec:
       enabled: true
       interval: 10m
       resync: 10m
-  logSource:                        # 节点 1：监听日志 Event + ConnectorOps 收集过滤配置
+  logSource: # 节点 1：监听日志 Event + ConnectorOps 收集过滤配置
     events: [BugReport, MetricThreshold, ExternalChanged, ReconcileTick, LoopRequested]
     minLevel: warn
     services: [core_system]
@@ -147,8 +147,8 @@ spec:
       connector: connectops-log-collector
       op: collect-logs
       query: "level>=error"
-      autoDevelopOnMissing: true    # 若该 ConnectorOps 缺失/未实现，可一键拉出代码开发任务
-  entryPoints:                      # 多节点入口配置
+      autoDevelopOnMissing: true # 若该 ConnectorOps 缺失/未实现，可一键拉出代码开发任务
+  entryPoints: # 多节点入口配置
     - node: log-event
       phase: Idle
       enabled: true
@@ -160,17 +160,17 @@ spec:
       events: [DocApplied]
       docTypes: [Goal, Desc, Rule, WorkflowDesign, CodeDesign, DeployDesign, BugDoc, Workflow]
       description: "入口 2：用户对话或控制台修改文档触发 DocApplied，直接从 doc-apply 节点切入走 developer-system → 验收 → deploy-system"
-  approval:                         # 节点 3：审批 / Agent 自动判断审批配置（前端可直接编辑）
-    mode: agent                     # human（人工审批）| agent（Agent 规则自动判断审批）| auto（全自动放行）
+  approval: # 节点 3：审批 / Agent 自动判断审批配置（前端可直接编辑）
+    mode: agent # human（人工审批）| agent（Agent 规则自动判断审批）| auto（全自动放行）
     autoCriteria: "单模块非破坏性代码或文档修改、不涉及高敏权限与生产数据删除时自动批准；其余转人工审批"
     maxRiskLevel: low
-  systemBindings:                   # 节点 5 & 节点 7：研发与发布系统绑定（默认 | 安装 | 导入 逐层询问）
+  systemBindings: # 节点 5 & 节点 7：研发与发布系统绑定（默认 | 安装 | 导入 逐层询问）
     developerSystem:
       service: developer-system
-      resolution: default           # default（默认开源习惯）| install（模板安装）| import（导入外部系统）
+      resolution: default # default（默认开源习惯）| install（模板安装）| import（导入外部系统）
       connector: connectops-developer
       op: develop
-      permissionRole: role/developer-system-ops   # builtin developer_system 权限随文档授予（P7——Role.permissions {scope,actions} 条目）
+      permissionRole: role/developer-system-ops # builtin developer_system 权限随文档授予（P7——Role.permissions {scope,actions} 条目）
       conventions:
         branchPrefix: "agent/"
         worktreeDir: "worktrees/<repo>/<slug>"
@@ -178,45 +178,45 @@ spec:
         maxFileLines: 800
     deploySystem:
       service: deploy-system
-      resolution: default           # default | install | import
+      resolution: default # default | install | import
       connector: connectops-deploy
       op: release
-      permissionRole: role/deploy-system-ops      # 同上：权限随文档授予
+      permissionRole: role/deploy-system-ops # 同上：权限随文档授予
       envs: [staging, prod]
       requireProdApproval: false
-  verification:                     # 节点 6：验收方式与验收条件配置（前端可自由编辑增删）
-    mode: both                      # both（代码+Agent）| code（仅代码审核）| agent（仅Agent规则）| human（人工验收）
+  verification: # 节点 6：验收方式与验收条件配置（前端可自由编辑增删）
+    mode: both # both（代码+Agent）| code（仅代码审核）| agent（仅Agent规则）| human（人工验收）
     connector: connectops-code-audit
     op: audit
-    onFail: retry-develop           # retry-develop（打回 developer-system 重修）| block（阻断上报）| ask（人工裁决）
+    onFail: retry-develop # retry-develop（打回 developer-system 重修）| block（阻断上报）| ask（人工裁决）
     conditions:
       - {id: lint-rules, kind: code, title: "代码 Lint 与规则审核 (R-PUB-1 / R-DOC-6 / R-ENG-7 ≤800行)", command: "connectops-code-audit/audit", required: true}
       - {id: unit-tests, kind: test, title: "后端与前端单元/集成测试全绿 (go test ./... & npm test)", command: "go test ./... && npm test", required: true}
       - {id: live-probe, kind: agent, title: "活体探针与页面无假数据/无报错验证", command: "agent-verify", required: true}
       - {id: bugdoc-clean, kind: agent, title: "临时 BugDoc 验证通过后失效处理 (R-DOC-10 invalidate)", command: "doc-clean-check", required: false}
   phases:
-    - {name: log-event,        phase: Idle,             title: "1. 监听日志与 Event",        unit: connectops, connector: connectops-log-collector, op: collect-logs, provider: openai-default, modelTier: low,      entryEvents: [BugReport, MetricThreshold, ExternalChanged, ReconcileTick, LoopRequested]}
-    - {name: agent-judge,      phase: Analyzing,        title: "2. Agent 判断（或产出 BugDoc）", unit: agent,      op: judge-issue,  provider: openai-default, modelTier: high,     refRules: [rule/rule_eng, rule/rule_doc]}
-    - {name: approval-gate,    phase: AwaitingApproval, title: "3. 审批 / 自动判断审批",     unit: gate,       op: approval-check}
-    - {name: doc-apply,        phase: Planning,         title: "4. Doc Apply（设计/BugDoc 切入点）", unit: agent, op: apply-doc,    provider: openai-default, modelTier: standard, refDocs: [goal], refRules: [rule/rule_doc, rule/rule_eng], refTags: [audit, fix], tagRules: [rule/tag_default], entryEvents: [DocApplied]}
-    - {name: developer-system, phase: Executing,        title: "5. developer-system 研发（service 内部 agent 执行）", unit: service, connector: connectops-developer, op: develop, service: developer-system, contextPassing: {previousRound: true, fields: [judge, plan, diff, approval]}, permissionRole: role/developer-system-ops}
-    - {name: verify,           phase: Verifying,        title: "6. 验收（developer-system Agent 验收 session）", unit: service, service: developer-system, op: acceptance, contextPassing: {previousRound: true, fields: [diff, verifyConditions]}}
-    - {name: deploy-system,    phase: Deploying,        title: "7. deploy-system 发版（service 内部 agent 执行）", unit: service, connector: connectops-deploy, op: release, service: deploy-system, contextPassing: {previousRound: true, fields: [verifyReport, release]}, permissionRole: role/deploy-system-ops}
-    - {name: report-archive,   phase: Reporting,        title: "8. 总结 BugDoc 失效 + 回写 InSync", unit: agent, op: archive-report, provider: openai-default, modelTier: low, tools: [findings-read, doc-draft, tag-write]}
+    - {name: log-event, phase: Idle, title: "1. 监听日志与 Event", unit: connectops, connector: connectops-log-collector, op: collect-logs, provider: openai-default, modelTier: low, entryEvents: [BugReport, MetricThreshold, ExternalChanged, ReconcileTick, LoopRequested]}
+    - {name: agent-judge, phase: Analyzing, title: "2. Agent 判断（或产出 BugDoc）", unit: agent, op: judge-issue, provider: openai-default, modelTier: high, refRules: [rule/rule_eng, rule/rule_doc]}
+    - {name: approval-gate, phase: AwaitingApproval, title: "3. 审批 / 自动判断审批", unit: gate, op: approval-check}
+    - {name: doc-apply, phase: Planning, title: "4. Doc Apply（设计/BugDoc 切入点）", unit: agent, op: apply-doc, provider: openai-default, modelTier: standard, refDocs: [goal], refRules: [rule/rule_doc, rule/rule_eng], refTags: [audit, fix], tagRules: [rule/tag_default], entryEvents: [DocApplied]}
+    - {name: developer-system, phase: Executing, title: "5. developer-system 研发（service 内部 agent 执行）", unit: service, connector: connectops-developer, op: develop, service: developer-system, contextPassing: {previousRound: true, fields: [judge, plan, diff, approval]}, permissionRole: role/developer-system-ops}
+    - {name: verify, phase: Verifying, title: "6. 验收（developer-system Agent 验收 session）", unit: service, service: developer-system, op: acceptance, contextPassing: {previousRound: true, fields: [diff, verifyConditions]}}
+    - {name: deploy-system, phase: Deploying, title: "7. deploy-system 发版（service 内部 agent 执行）", unit: service, connector: connectops-deploy, op: release, service: deploy-system, contextPassing: {previousRound: true, fields: [verifyReport, release]}, permissionRole: role/deploy-system-ops}
+    - {name: report-archive, phase: Reporting, title: "8. 总结 BugDoc 失效 + 回写 InSync", unit: agent, op: archive-report, provider: openai-default, modelTier: low, tools: [findings-read, doc-draft, tag-write]}
   transitions:
-    - {from: Idle,             on: advance,          to: Analyzing}
-    - {from: Idle,             on: "entry:DocApplied", to: Planning}
-    - {from: Analyzing,        on: advance,          to: AwaitingApproval}
-    - {from: Analyzing,        on: worth_fixing,     to: AwaitingApproval}
-    - {from: Analyzing,        on: ignore,           to: Reporting}
-    - {from: AwaitingApproval, on: advance,          to: Planning}
-    - {from: AwaitingApproval, on: ApprovalGranted,  to: Planning}
+    - {from: Idle, on: advance, to: Analyzing}
+    - {from: Idle, on: "entry:DocApplied", to: Planning}
+    - {from: Analyzing, on: advance, to: AwaitingApproval}
+    - {from: Analyzing, on: worth_fixing, to: AwaitingApproval}
+    - {from: Analyzing, on: ignore, to: Reporting}
+    - {from: AwaitingApproval, on: advance, to: Planning}
+    - {from: AwaitingApproval, on: ApprovalGranted, to: Planning}
     - {from: AwaitingApproval, on: ApprovalRejected, to: Failed}
-    - {from: Planning,         on: advance,          to: Executing}
-    - {from: Executing,        on: advance,          to: Verifying}
-    - {from: Verifying,        on: advance,          to: Deploying}
-    - {from: Verifying,        on: retry-develop,    to: Executing}
-    - {from: Deploying,        on: advance,          to: Reporting}
+    - {from: Planning, on: advance, to: Executing}
+    - {from: Executing, on: advance, to: Verifying}
+    - {from: Verifying, on: advance, to: Deploying}
+    - {from: Verifying, on: retry-develop, to: Executing}
+    - {from: Deploying, on: advance, to: Reporting}
   onEscalate: {action: pause, notify: bind-role}
   onFailed:
     backoff: 30s*2^n
@@ -234,11 +234,11 @@ spec:
     avoidRepeatFix: true
   regression:
     statusWriteback: true
-    bugDocPolicy: invalidate        # invalidate（标记失效/失去效应——缺省终态）| delete（删除）| keep（保留不删除）——可配置、可增删动作项
-    cleanTempBugDoc: false          # 兼容简写开关（缺省 false——invalidate 为终态，R-DOC-10）
-    postActions:                    # 解释器通用收尾动作列表（前端/文档可自由添加、删除或启停任一条目）
+    bugDocPolicy: invalidate # invalidate（标记失效/失去效应——缺省终态）| delete（删除）| keep（保留不删除）——可配置、可增删动作项
+    cleanTempBugDoc: false # 兼容简写开关（缺省 false——invalidate 为终态，R-DOC-10）
+    postActions: # 解释器通用收尾动作列表（前端/文档可自由添加、删除或启停任一条目）
       - {id: bugdoc-lifecycle, kind: doc-lifecycle, targetDocType: BugDoc, action: invalidate, enabled: true, title: "临时 BugDoc 收尾处理（缺省=标记失效 invalidate 失去效应；可选 delete/keep，或直接删去此项）"}
-      - {id: status-insync,    kind: status-writeback, targetPhase: InSync, enabled: true, title: "回写 ServiceInstance.status.phase = InSync"}
+      - {id: status-insync, kind: status-writeback, targetPhase: InSync, enabled: true, title: "回写 ServiceInstance.status.phase = InSync"}
     reports: [DriftReport, SessionLog]
 ```
 
@@ -272,15 +272,15 @@ spec:
 9. **导入件治理**：origin=import 的 workflow 首期强制 observe 模式（只读跑一段再放开 act）；第三方编辑同权限系统裁剪（P7）。
 10. **暂停策略可配置（onEscalate）**：AUTO 处理不了的 Escalate 到达时——Workflow **可以判断是否暂停**，也可以**按策略自动暂停**；pause=立即挂起（Paused 相位），finish-tick=本轮跑完再停，continue=只通知不停。默认 pause。挂起现场与断点由 SessionLog 承载，恢复=人批 Resume（=Apply），通知走 bind-role 双通道（root 上报+Bind 发送）。
 11. **落地代码化**：workflow 的接线与连接层实现由 apply-workflow agent 经 developer-system 代码化完成；运行时不做即兴接线。
-12. **相位推进器首段——迁移判定=声明序列单调前进（引擎真实驱动）**：run 受理即启动信号——引擎在受理路径上执行**单步迁移判定**：builtin run 从声明首相位**沿声明相位序列（§1 映射表）单调前进一步**（Idle→Analyzing），run 状态词翻转 `triggered→running`（触发已受理→首步进行中）。迁移规则=**序列前进**（「相位机=标准 FSM，序即声明」的机读落点：builtin 相位序列为线性声明，序列本身即迁移声明；显式 Transition 表首段已落 v0.25=规则 14——判定器改查表、序列前进=表的特例；异步推进已落 v0.26=规则 15——受理之后由装配层定时驱动逐段承接）；object 源 run 相位不投影=无从迁移，status 恒 `triggered`；已居序列尾（Failed 等终点相位）不再前进。**run 出现 ≠ 对账执行完毕口径不变**：`running`=首步进行中（Analyzing 进行中），后续相位推进仍由引擎逐段承接，不冒充执行完毕。
+12. **相位推进器首段——迁移判定=声明序列单调前进（引擎真实驱动）**：run 受理即启动信号——引擎在受理路径上执行**单步迁移判定**：builtin run 从声明首相位**沿声明相位序列（§1 映射表）单调前进一步**（Idle→Analyzing），run 状态词翻转 `triggered→running`（触发已受理→首步进行中）。迁移规则=**序列前进**（「相位机=标准 FSM，序即声明」的机读落点：builtin 相位序列为线性声明，序列本身即迁移声明；显式 Transition 表首段已落 =规则 14——判定器改查表、序列前进=表的特例；异步推进已落 =规则 15——受理之后由装配层定时驱动逐段承接）；object 源 run 相位不投影=无从迁移，status 恒 `triggered`；已居序列尾（Failed 等终点相位）不再前进。**run 出现 ≠ 对账执行完毕口径不变**：`running`=首步进行中（Analyzing 进行中），后续相位推进仍由引擎逐段承接，不冒充执行完毕。
 13. **相位推进器后续段首段——挂起-恢复（闸锚挂起判定+审批信号迁移，引擎真实驱动）**：闸锚=声明相位序列中的 `AwaitingApproval` 锚（§7 出路 3 人批闸；dev-delivery 的 Gate=同词锚位——**闸锚必须在声明序列内**，无闸锚的序列无挂起面）。三层判定（迁移判定在序列前进之上的扩展，判定器同一落点）：
     - **闸锚挂起**：run 迁移判定落点=闸锚 → run 挂起（status 词=`suspended`）——挂起=相位机等待外部审批信号，非终态、非执行完毕；
     - **审批提升**：审批提升信号（`ApprovalNeeded`，involved=Workflow 对象引用，event.md 规则 11）到达 → 该锚最新 run 相位落闸锚挂起（§7「AwaitingApproval 相位插入」的机读落点）；声明无闸锚的序列=零动作；
     - **批准恢复/驳回终态**：批准信号（`ApprovalGranted`）→ 闸锚沿声明序列续行（status 翻回 `running`——恢复=序列续行，原相位不回跳；细粒度断点续跑靠 SessionLog，载体未落地挂账）；驳回信号（`ApprovalRejected`）→ 终态（相位=声明终点锚 Failed，status=`failed`）。
     审批信号按 involved 的 workflow 锚寻径（event.md 规则 11），作用于**该锚最新 run**；**审批信号是相位机的迁移事件，不是新对账触发**——不另起新 run（规则 6「事件只触发」的触发对象=run 相位机迁移判定）；零动作防御面：object 源无从迁移、终态不迁移、非挂起态无可恢复、锚无 run 无可作用。**run 出现 ≠ 对账执行完毕口径不变**（挂起/恢复都是相位机推进留痕）。
-14. **显式迁移表首段——判定器=查表（声明表驱动，引擎真实驱动）**：迁移判定从「序列前进」泛化为**声明表驱动**——builtin 表=声明序列**物化相邻行**（`from=seq[i] on=advance to=seq[i+1]`，序列前进=表的特例：表行全量物化，判定器纯查表 `from+on` 命中→`to`、未命中=零迁移）+**挂起-恢复审批边=表行先例**（批准边 `from=闸锚 on=ApprovalGranted to=闸锚后继`——与相邻行同目标、异事件名；驳回边 `from=闸锚 on=ApprovalRejected to=终点锚 Failed`——**表的首处非相邻迁移行**，机械判别器=非相邻迁移按表命中而非隐式走序列）。受理首步、批准恢复、驳回终态三路径共用同一查表落点；**行为面不变**（物化相邻行⟷序列前进等价，既有序列语义零翻转）。零动作面在表物化即收口：声明无闸锚/无终点锚的序列=无对应审批边（判定器无需特判）。查询面新增**声明表可见键**：run 投影新增 `transitions` 字段（表行 from/on/to 投影——**新载荷键出现=代际判别器**；object 源 spec 随文档面不在本进程，表不投影=空数组）。Workflow spec 声明终态形态 `transitions: ?[]{from, on, to}`（对象自声明迁移表解析首段已落 v0.27=规则 16——投影先行，对象源表投影见规则 16）。余量：对象源相位投影与迁移判定接线（下一段）。
-15. **异步推进首段——装配层定时驱动（run 推进 tick，引擎真实驱动）→ 事件驱动推进源首段（下一段已收口）**：受理之后的相位推进由引擎**逐段承接**——装配层定时器每拍对每个现势 run 执行**单步迁移判定**（查表 `on=advance`——判定器同一查表落点复用，本段只加驱动源不动判定器）。落点语义=**迁移判定落点的通用规则**（规则 13 第一层判定的推广，StartRun/ResumeSignal 同款落点口径）：落闸锚（`AwaitingApproval`）→挂起（status=`suspended`）；落终点锚（`Failed`）→终态（status=`failed`——RunFailed 词汇即迁移终点语义，非引擎失败语义）；序列尾（无 advance 行命中）→零动作停（status 保持 `running`——诚实投影不冒充执行完毕，**不新增 done 词形**）。零动作防御面：`triggered`（object 源相位不投影）、`suspended`（挂起面不前进——审批信号之前相位机等待）、`failed`（终态不迁移）一律原样保留；每拍每 run 至多一步（逐段承接，不跳步）。装配口径=巡检保险丝同款（event.md 规则 10 范式）：`--advance-interval` 显式开启、缺省关断零推进（缺省不改既有行为面——受理首步同步推进 v0.23 口径恒在）。查询面新增**推进可见键**：run 载荷新增 `advances`（累计推进 run·步计数——**新载荷键出现=代际判别器**）。机械判别器：run 相位随拍沿声明序列（表推进行）前进 ∧ 落闸锚挂起即停 ∧ 批准恢复后继续推进至落终态即停 ∧ 关断实例 run 相位不随时间变化。
-    **事件驱动推进源首段（v0.29——巡检拍与推进拍合一）**：推进的驱动源=二——装配层定时拍（上文）+**事件拍**：引擎内部源事件（source=`core`，event.md 规则 10 服务侧判定口径）落 run 的同拍，对该拍现势 run 全量执行一次单步推进（与定时拍同一查表落点、同一落点语义——判定器零改动，只加驱动源；本拍新落 run 参与本拍=全量口径不含特判，受理首步与事件拍是两条独立口径的拍步）。首段生产者=ReconcileTick（event.md 规则 10）；connector watch/metrics 阈值等其余引擎内部源随各自声明面顺延自动纳入同一拍面（落 run 同拍即拍，零新开关）。**connector watch 桥接源入拍面（v0.30——驱动源集合扩展）**：第二生产者=connector watch 桥（event.md 规则 12——装配层驱动 Watch 契约通道自产 ExternalChanged，source 服务侧判定恒 connector，dedupKey=驱动侧因由声明），落 run 同拍即拍——拍面驱动源集合=引擎装配的内部源（`core`=规则 10 巡检+`connector`=规则 12 watch 桥+`metrics`=规则 13 阈值桥；其余引擎内部源随各自声明面顺延），零新开关（事件拍仍是总闸连坐的事件面不是开关）。v0.29 判别器措辞收窄：人注事件落 run 不触发事件拍（注入通道 source 恒 human——不在拍面；权限自产 permission 同不在拍面）；connector watch 桥接源=引擎装配内部源，入拍面。**关断语义组合（声明面先定）**：推进总闸单一=`--advance-interval`（上文口径不变）——总闸关断=一切异步推进关断（定时拍与事件拍同闸连坐，事件驱动源不旁路总闸；巡检-only 部署行为面零翻转）；`--reconcile-interval` 关断（或 ReconcileTick 未注册）=无源事件→事件拍自然缺席（事件驱动源无独立开关——驱动源存在性随事件源，与「注册表是引擎内部源唯一开关」同口径）；双源同开=两拍面并行（各自独立拍面、各自每拍每 run 至多一步，相邻拍各一步不合并不跳步）；缺省（两旗标缺省 0）=零异步推进，行为面不变。机械判别器：总闸开启+巡检开启实例 run 相位随巡检到点沿声明表前进（含本拍新落 run 同拍第二拍步）∧ 总闸关断+巡检开启实例 run 相位恒受理首步形态（事件拍连坐关断）∧ 人注事件落 run 不触发事件拍（source 维度分立——事件拍只认引擎装配内部源集合，v0.30=core+connector）。**metrics 阈值桥接源入拍面（v0.31——驱动源集合扩展）**：第三生产者=metrics 阈值桥（event.md 规则 13——装配层阈值桥数据面样本通道服务侧判定自产 MetricThreshold，source 服务侧判定恒 metrics，dedupKey=`<metric>:<window>`），落 run 同拍即拍——拍面驱动源集合=引擎装配的内部源（core+connector+metrics），零新开关（事件拍仍是总闸连坐的事件面不是开关）。v0.29 判别器措辞收窄不变：人注事件落 run 不触发事件拍（注入通道 source 恒 human——不在拍面）；权限自产 permission 同不在拍面。机械判别器追加：metrics 阈值事件落 run 同拍两拍步（受理首步+事件拍——与 core/connector 同拍面同口径）。余量：其余引擎内部源事件拍声明面顺延、刹车/冷却/minLevel 与真实执行面接线。
+14. **显式迁移表首段——判定器=查表（声明表驱动，引擎真实驱动）**：迁移判定从「序列前进」泛化为**声明表驱动**——builtin 表=声明序列**物化相邻行**（`from=seq[i] on=advance to=seq[i+1]`，序列前进=表的特例：表行全量物化，判定器纯查表 `from+on` 命中→`to`、未命中=零迁移）+**挂起-恢复审批边=表行先例**（批准边 `from=闸锚 on=ApprovalGranted to=闸锚后继`——与相邻行同目标、异事件名；驳回边 `from=闸锚 on=ApprovalRejected to=终点锚 Failed`——**表的首处非相邻迁移行**，机械判别器=非相邻迁移按表命中而非隐式走序列）。受理首步、批准恢复、驳回终态三路径共用同一查表落点；**行为面不变**（物化相邻行⟷序列前进等价，既有序列语义零翻转）。零动作面在表物化即收口：声明无闸锚/无终点锚的序列=无对应审批边（判定器无需特判）。查询面新增**声明表可见键**：run 投影新增 `transitions` 字段（表行 from/on/to 投影——**新载荷键出现=代际判别器**；object 源 spec 随文档面不在本进程，表不投影=空数组）。Workflow spec 声明终态形态 `transitions: ?[]{from, on, to}`（对象自声明迁移表解析首段已落 =规则 16——投影先行，对象源表投影见规则 16）。余量：对象源相位投影与迁移判定接线（下一段）。
+15. **异步推进首段——装配层定时驱动（run 推进 tick，引擎真实驱动）→ 事件驱动推进源首段（下一段已收口）**：受理之后的相位推进由引擎**逐段承接**——装配层定时器每拍对每个现势 run 执行**单步迁移判定**（查表 `on=advance`——判定器同一查表落点复用，本段只加驱动源不动判定器）。落点语义=**迁移判定落点的通用规则**（规则 13 第一层判定的推广，StartRun/ResumeSignal 同款落点口径）：落闸锚（`AwaitingApproval`）→挂起（status=`suspended`）；落终点锚（`Failed`）→终态（status=`failed`——RunFailed 词汇即迁移终点语义，非引擎失败语义）；序列尾（无 advance 行命中）→零动作停（status 保持 `running`——诚实投影不冒充执行完毕，**不新增 done 词形**）。零动作防御面：`triggered`（object 源相位不投影）、`suspended`（挂起面不前进——审批信号之前相位机等待）、`failed`（终态不迁移）一律原样保留；每拍每 run 至多一步（逐段承接，不跳步）。装配口径=巡检保险丝同款（event.md 规则 10 范式）：`--advance-interval` 显式开启、缺省关断零推进（缺省不改既有行为面——受理首步同步推进 口径恒在）。查询面新增**推进可见键**：run 载荷新增 `advances`（累计推进 run·步计数——**新载荷键出现=代际判别器**）。机械判别器：run 相位随拍沿声明序列（表推进行）前进 ∧ 落闸锚挂起即停 ∧ 批准恢复后继续推进至落终态即停 ∧ 关断实例 run 相位不随时间变化。
+    **事件驱动推进源（巡检拍与推进拍合一）**：推进的驱动源=二——装配层定时拍（上文）+**事件拍**：引擎内部源事件（source=`core`，event.md 规则 10 服务侧判定口径）落 run 的同拍，对该拍现势 run 全量执行一次单步推进（与定时拍同一查表落点、同一落点语义——判定器零改动，只加驱动源；本拍新落 run 参与本拍=全量口径不含特判，受理首步与事件拍是两条独立口径的拍步）。首段生产者=ReconcileTick（event.md 规则 10）；connector watch/metrics 阈值等其余引擎内部源随各自声明面顺延自动纳入同一拍面（落 run 同拍即拍，零新开关）。**connector watch 桥接源入拍面（——驱动源集合扩展）**：第二生产者=connector watch 桥（event.md 规则 12——装配层驱动 Watch 契约通道自产 ExternalChanged，source 服务侧判定恒 connector，dedupKey=驱动侧因由声明），落 run 同拍即拍——拍面驱动源集合=引擎装配的内部源（`core`=规则 10 巡检+`connector`=规则 12 watch 桥+`metrics`=规则 13 阈值桥；其余引擎内部源随各自声明面顺延），零新开关（事件拍仍是总闸连坐的事件面不是开关）。 判别器措辞收窄：人注事件落 run 不触发事件拍（注入通道 source 恒 human——不在拍面；权限自产 permission 同不在拍面）；connector watch 桥接源=引擎装配内部源，入拍面。**关断语义组合（声明面先定）**：推进总闸单一=`--advance-interval`（上文口径不变）——总闸关断=一切异步推进关断（定时拍与事件拍同闸连坐，事件驱动源不旁路总闸；巡检-only 部署行为面零翻转）；`--reconcile-interval` 关断（或 ReconcileTick 未注册）=无源事件→事件拍自然缺席（事件驱动源无独立开关——驱动源存在性随事件源，与「注册表是引擎内部源唯一开关」同口径）；双源同开=两拍面并行（各自独立拍面、各自每拍每 run 至多一步，相邻拍各一步不合并不跳步）；缺省（两旗标缺省 0）=零异步推进，行为面不变。机械判别器：总闸开启+巡检开启实例 run 相位随巡检到点沿声明表前进（含本拍新落 run 同拍第二拍步）∧ 总闸关断+巡检开启实例 run 相位恒受理首步形态（事件拍连坐关断）∧ 人注事件落 run 不触发事件拍（source 维度分立——事件拍只认引擎装配内部源集合，=core+connector）。**metrics 阈值桥接源入拍面（——驱动源集合扩展）**：第三生产者=metrics 阈值桥（event.md 规则 13——装配层阈值桥数据面样本通道服务侧判定自产 MetricThreshold，source 服务侧判定恒 metrics，dedupKey=`<metric>:<window>`），落 run 同拍即拍——拍面驱动源集合=引擎装配的内部源（core+connector+metrics），零新开关（事件拍仍是总闸连坐的事件面不是开关）。 判别器措辞收窄不变：人注事件落 run 不触发事件拍（注入通道 source 恒 human——不在拍面）；权限自产 permission 同不在拍面。机械判别器追加：metrics 阈值事件落 run 同拍两拍步（受理首步+事件拍——与 core/connector 同拍面同口径）。余量：其余引擎内部源事件拍声明面顺延、刹车/冷却/minLevel 与真实执行面接线。
 16. **对象声明表解析首段——object 源 run 表投影（引擎真实驱动）→ 相位投影与迁移判定接线（下一段已收口）**：Workflow 对象的自声明 spec（`spec.phases` 相位序列+`spec.transitions` 迁移表，scheme.yaml 声明终态形态）随文档面存在——apply 落库（校验闸门=形态 `{from, on, to}` 行+`[]Phase` 序列）后，object 源 run 的查询面从恒空投影变为**对象 spec 投影**（相位序列+声明表行，声明→留痕面：原样、顺序保留、非相邻行原样投影不解释语义）。解耦口径：引擎不感知文档库——解析面由装配层注入（**可选能力**，ResumeSink 同款范式：未挂文档库/未命中/损坏文档/未声明=零投影，既有行为面不变）；零缓存=apply 落库即生效（热装载语义天然跟随，无失效窗口；单次 lookup 两面齐投）。**相位投影即点亮判定**：判定器与推进器已完全表驱动（规则 14/15），声明了 `phases` 的 object 源 run 参与同一查表判定——受理首步（`on=advance` 命中→相位沿声明表推进、status 翻 `running`）、审批信号（提升落闸锚挂起/批准边续行/驳回边终态）、异步推进（随拍单步查表，落闸锚挂起/落终点锚终态/序列尾零动作停）三路径自然生效，判定器零改动；相位词汇基座=Agent 八相位+Deploying（§1 映射表——闸锚 AwaitingApproval/终点锚 Failed 在词汇内，防御面自然生效）。**零投影口径不稀释**：未声明 `phases` 的对象=零相位投影（status 恒 `triggered`、相位恒空——三条判定路径零动作防御面原样生效）；只声明 `phases` 未声明表=相位投影起步（受理投影=声明首相位）但无 advance 行=零迁移（诚实投影不冒充推进）。机械判别器：object 源 run 载荷 `phases`=声明序列（顺序保留）∧ 声明 advance 行命中时受理首步 `phase`=第二相位∧`status=running` ∧ 审批信号按声明表迁移（闸锚挂起/续行/终态）∧ 未声明 phases 对象 run `status` 恒 `triggered`∧`phases` 空数组（对照面）。
 17. **刹车首段——冷却门与推进拍变更上限（表驱动，引擎真实驱动）**：刹车三件套的执行面首段——**强制默认**=cooldown 2m ∧ maxMutationsPerTick 10（§3 示例值升格为 builtin 强制默认；avoidRepeatFix 随 DriftReport 回归声明面顺延，本段不落）。**收紧判定（可收紧不可关闭的机读落点）**：spec.brakes 声明值只允许收紧——cooldown 只增 ∧ maxMutationsPerTick 只减；宽松方向声明（cooldown 小于默认、变更上限大于默认或非正值）一律**钳回强制默认**（运行时不即兴不拒绝——钳回=不可关闭的机械落点；声明形态合法性仍由写路径 scheme 校验闸门承担）。**刹车闸（装配层可选能力，ResumeSink 同款范式）**：刹车闸未挂接（缺省关断）=零刹车——触发全落 run、推进不限量，既有行为面零翻转（基线保护）；挂接后两路生效：
     - **冷却门（受理路径）**：同锚同 involved 窗口判——该锚该 involved 最新 run 受理时刻起 cooldown 窗口内的后续触发**不落 run**（触发留痕仍在，braked 计数可见）；窗口外照落；跨 involved 不互踩（防震荡语义粒度=同一对象——对象级修复互踩是震荡本体，锚级窗口会误伤并行对账）。cooldown 锚首段=run 受理时刻（完成语义缺位——「成功后最小间隔」的完成锚随真实执行面接线后切换，锚切换规则声明面先定）；冷却门只作用于受理落 run 路径且不区分 source（触发→run 转换的统一闸），审批信号面不经此门（审批信号是迁移事件不是对账触发，规则 13 口径不变）。
@@ -290,8 +290,8 @@ spec:
 19. **回滚区分「要不要回滚 + 四类回滚方式 + 回滚文档描述」**：Execute 相位失败时的回滚绝非一刀切，严格按步骤/工具声明的 `rollback: {policy: never|auto|ask|optional, type: irreversible|code|agent|human, description, docRef?}` 执行：有些根本没办法回滚（`irreversible`，事前人审、事后补救不逆操作）、有些不需要回滚（`never` 或 `ask` 决定不回滚而直修）、有些由代码确定性回滚（`code`）、有些由 Agent 读回滚文档描述诊断后回滚（`agent`）、有些挂起交给人按 Runbook 回滚（`human`）。
 20. **并发任务冲突在 Apply 关口拦截并直接询问「暂停第一个还是放弃当前任务」**：两个同时冲突的任务在 `Apply` 这一关就会被乐观锁拦截（保障最终一致）。第一个任务 Apply 后，第二个任务到达 Apply 关口判断有没有实质冲突；若有冲突，直接挂起并询问上级 Agent 或人：**暂停第一个任务（`pause-first`）还是放弃当前任务（`abort-current`）**。
 21. **外部系统 `trustLevel` 与 Workflow 级可配置内容检验门（`trustGate`）**：默认内部系统都是可信的（`trustLevel: trusted`）；对接外部系统的 `Provider` 与 `ConnectorOps` 声明 `trustLevel: external`。当 Workflow 节点消费 `trustLevel: external` 的外部内容时，由 Workflow 级可配置的 `spec.trustGate`（`mode: code | agent | both`）先让代码或 Agent 判断一遍外部内容是否 OK（无注入/越权/污染），通过后方可进入 Context 与下游相位。
-22. **批量合判与多 run 扇出**：批量入口（timer 全量扫描/多事件同拍）的 run 在 judge 节点**一次批量分析**全部待处理项，产出**执行计划**（条目=修复项 `{issues: [], scope, risk}`——合并判据：同模块/同根因/同文件合一项；噪声项合并直达 Reporting）；声明 `fanout` 的 workflow 由引擎按计划条目**扇出 N 个子 run**（规则 §1.3 第四词形），单条入口（单 GhIssueEvent）不声明 fanout=一事件一 run 不变。**join 语义**：父 run 扇出后挂起（status=`suspended`），全部子 run 落终态（converged/failed 均计入、部分失败不传染父 run）后 `fanout-complete` 迁移续行——合并节点汇总结果，逐项如实反馈（成功项带 release/commit 锚、失败项带原因原文）。判据=批量节流成本收益（一次 LLM 分析 N 条 < N 次单条拉起）。**执行面接线红线（2026-11-28 实证教训）**：相位流转 ≠ 执行完成——扇出/join/合并/反馈各节点必须产出真实载体（session/commit/回评），sessionId 空转推进=实现缺陷（runs 41-43 空转实证：release 先于 run 存在、回评系人账号代发、无 commit 产出）。
-23. **builtin workflow 自审批缺省**：builtin 四件（`core-system-developer-loop`/`default-task`/`gh-issue-trigger`/`agent-release`）的 approval-gate 缺省 `mode: agent`——LLM 按 `spec.approval.autoCriteria` 自主批准/驳回，判决经 ops_core_inner_agent 生成 **DocumentDiff 判决文档留痕**（§9c 审批判决文档机制，run/审批视图现读展示）；`maxRiskLevel` 超限自动回退人工（审批提升 §7 出路 3 通路不变）；声明 `mode: human` 仍是人工闸。**闸锚必须真判**：approval-gate 落闸锚后 agent 模式=引擎即刻拉判决（判决通过→自查自批 ApprovalGranted 续行/驳回→ApprovalRejected 终态），不得只挂不判（2026-11-28 实证缺口：mode=agent 已声明但引擎未接线，85 run 挂 AwaitingApproval 无人批）。
+22. **批量合判与多 run 扇出**：批量入口（timer 全量扫描/多事件同拍）的 run 在 judge 节点**一次批量分析**全部待处理项，产出**执行计划**（条目=修复项 `{issues: [], scope, risk}`——合并判据：同模块/同根因/同文件合一项；噪声项合并直达 Reporting）；声明 `fanout` 的 workflow 由引擎按计划条目**扇出 N 个子 run**（规则 §1.3 第四词形），单条入口（单 GhIssueEvent）不声明 fanout=一事件一 run 不变。**join 语义**：父 run 扇出后挂起（status=`suspended`），全部子 run 落终态（converged/failed 均计入、部分失败不传染父 run）后 `fanout-complete` 迁移续行——合并节点汇总结果，逐项如实反馈（成功项带 release/commit 锚、失败项带原因原文）。判据=批量节流成本收益（一次 LLM 分析 N 条 < N 次单条拉起）。**执行面接线红线（<RFC3339> 实证教训）**：相位流转 ≠ 执行完成——扇出/join/合并/反馈各节点必须产出真实载体（session/commit/回评），sessionId 空转推进=实现缺陷（runs 41-43 空转实证：release 先于 run 存在、回评系人账号代发、无 commit 产出）。
+23. **builtin workflow 自审批缺省**：builtin 四件（`core-system-developer-loop`/`default-task`/`gh-issue-trigger`/`agent-release`）的 approval-gate 缺省 `mode: agent`——LLM 按 `spec.approval.autoCriteria` 自主批准/驳回，判决经 ops_core_inner_agent 生成 **DocumentDiff 判决文档留痕**（§9c 审批判决文档机制，run/审批视图现读展示）；`maxRiskLevel` 超限自动回退人工（审批提升 §7 出路 3 通路不变）；声明 `mode: human` 仍是人工闸。**闸锚必须真判**：approval-gate 落闸锚后 agent 模式=引擎即刻拉判决（判决通过→自查自批 ApprovalGranted 续行/驳回→ApprovalRejected 终态），不得只挂不判（<RFC3339> 实证缺口：mode=agent 已声明但引擎未接线，85 run 挂 AwaitingApproval 无人批）。
 
 - 终态制：本文档只展示最终结果，变更历史只在 git 历史（[rule.md](../rule/rule.md)）。
 
@@ -302,7 +302,7 @@ Workflow 天生跨权限：一轮 core-workflow 要穿过五个权限域。逐�
 | # | 穿越点 | 涉及权限 | 谁持有 | 越权风险 | 机制 |
 |---|---|---|---|---|---|
 | 1 | 事件读取 | bus 订阅（按 selector/level） | Workflow 引擎（core plugin） | 低（读信号非资源） | 引擎统一订阅，按 triggers.minLevel 过滤 |
-| 2 | 文档读取 | docs权限系统.read（L0/L1） | 执行 Agent | 中（读越界=信息泄露） | 白名单+按需加载，SessionLog 记 docsLoaded |
+| 2 | 文档读取 | docsPolicy.read（L0/L1） | 执行 Agent | 中（读越界=信息泄露） | 白名单+按需加载，SessionLog 记 docsLoaded |
 | 3 | 计划 | 无副作用 | Agent | 无 | Planning 相位只读 |
 | 4 | 执行 | ConnectorOps 并集 | 执行 Agent | **高（核心风险点）** | 见下"三条越权出路" |
 | 5 | 状态回写/文档回归 | fieldManager（engine/agent） | 引擎与 Agent 分持 | 中 | Status=engine 专写；Spec 类默认 Agent 无权（P6） |
@@ -361,7 +361,7 @@ Workflow 天生跨权限：一轮 core-workflow 要穿过五个权限域。逐�
 - 原 `bug-lifecycle`、`dev-delivery`、`core-workflow` 等历史名称仅在 `core/scheme.yaml` 的 `runtime.workflows.aliases` 中做 Scheme Adapter 兼容映射，默认注册表与列表不再保留冗余内置 workflow。
 - 当业务上针对特定服务（如 `bi-system`）新增监控修 Bug 发版 workflow 时，同样由解释器执行该服务的 Workflow 文档配置（绑定 `bi-system`、配置日志过滤与收集 `ConnectorOps`、配置 Agent 判断与自动审批、绑定 `developer-system` 与 `deploy-system`、按需增删 `BugDoc` 失效/删除动作）。
 
-## 9b. Workflow 模板与依赖系统逐层询问（2026-11-27 更新）
+## 9b. Workflow 模板与依赖系统逐层询问
 
 - Workflow 模板=**Template 概念在 workflow 层的应用**（`appliesTo: workflow`）：基于 `core-system-developer-loop` 标准主干提供可实例化的业务模具（如跨服务 Bug 监控修复发版模具）。
 - 实例化或在新项目（如 `业务实例`）启用 `core-system-developer-loop` 时，首先 `requires/select` 对应的 `developer-system` 与 `deploy-system`，按 Template `resolver -> asks` 一层层问下去（**默认 `default` / 安装 `install` / 导入 `import`**）。
@@ -401,7 +401,7 @@ Workflow 天生跨权限：一轮 core-workflow 要穿过五个权限域。逐�
 
 - 绑定 `ConnectorOps/global/connectops-gh`（`mode: cli`——core_agent 默认 cli；部署侧同名对象声明 `mode: http` 走 GitHub REST），代码与定义同仓 `connectops-gh`（connector.md 规则 12）。
 - 业务 agent 运行报错默认走 github 提 issue：其运行面把错误经 `connectops-gh` 提交 Issue（`issue-comment/issue-create` 语义），自动回流本 workflow 入口 2。
-- **执行面红线（规则 22）**：issue-feedback 节点必须以 `connectops-gh issue-comment` 真发回评（回评作者=系统侧凭据），converged 但 issue 零回评=实现缺陷（2026-11-28 实证：#1/#2 无回评、#3 回评系人账号代发）。
+- **执行面红线（规则 22）**：issue-feedback 节点必须以 `connectops-gh issue-comment` 真发回评（回评作者=系统侧凭据），converged 但 issue 零回评=实现缺陷（<RFC3339> 实证：#1/#2 无回评、#3 回评系人账号代发）。
 
 ### 9c.2 `agent-release`（代码编译后更新 业务侧 agent）
 
@@ -434,9 +434,9 @@ Workflow 天生跨权限：一轮 core-workflow 要穿过五个权限域。逐�
 2. **子 workflow 引用**：~~gh-issue-trigger 子链中「文档更新→开发→验证」段整体引用 core-system-developer-loop~~ —— **已被 §9e 取代**（双流拆分：开发段唯一权威=develop 域 `builtin-developer-core`/`dev-delivery`，developer-loop 自己也是引用方，两者不再互为引用目标）；嵌套 run 共用 parentRun/join 机制，引用循环 Apply 拒绝；
 3. **前端 headless 会话透明**：`headless_chat.js` 复用 `chat.js` 渲染管线（run→session 下钻可见对话与行为过程，agent.md 两类形态段同账）。
 
-**现状勘误（2026-11-28 全链复盘补条）**：①运行时 BugDoc 对象当前借 `kind: Agent`+`docType: BugDoc` 落库（如 `Agent/global/bug-workflow-agent-502-20261127`）——scheme 未注册 `BugDoc` kind，属过渡载体，待 scheme 注册 BugDoc kind 后迁正；②`gh-issue-trigger` 权威 YAML 的 doc-apply/report-archive 节点已随执行单元三型把旧 `unit: session` 词形退役为 `agent`；③**自审批未接线**：`approval.mode: agent` 声明面已有，引擎闸锚只挂不判（2026-11-28 实证：85 run 挂 AwaitingApproval 无人批，含 09:54 一批 8 个）——规则 23 判决通路待接线；④**执行面空转实证**：runs 41-43（九相位 converged）sessionId 全空、30s 定时机械推进、无 commit 产出、release v0.1.0（15:25:48）早于 run 受理（15:30:30）、#3 回评系人账号（friddle）代发——**相位机流转=真通路，节点真实执行通路（session 拉起/LLM 判决/代码修复/回评）=缺口**，本批（规则 22/23+子 workflow 词形）接线收口。
+**现状勘误**：①运行时 BugDoc 对象当前借 `kind: Agent`+`docType: BugDoc` 落库（如 `Agent/global/<bug-对象名>`）——scheme 未注册 `BugDoc` kind，属过渡载体，待 scheme 注册 BugDoc kind 后迁正；②`gh-issue-trigger` 权威 YAML 的 doc-apply/report-archive 节点已随执行单元三型把旧 `unit: session` 词形退役为 `agent`；③**自审批未接线**：`approval.mode: agent` 声明面已有，引擎闸锚只挂不判（<RFC3339> 实证：85 run 挂 AwaitingApproval 无人批，含 09:54 一批 8 个）——规则 23 判决通路待接线；④**执行面空转实证**：runs 41-43（九相位 converged）sessionId 全空、30s 定时机械推进、无 commit 产出、release .0（15:25:48）早于 run 受理（15:30:30）、#3 回评系人账号（friddle）代发——**相位机流转=真通路，节点真实执行通路（session 拉起/LLM 判决/代码修复/回评）=缺口**，本批（规则 22/23+子 workflow 词形）接线收口。
 
-## 9d. 默认 Workflow 层级 + Concern 执行落点（2026-11-29）
+## 9d. 默认 Workflow 层级 + Concern 执行落点
 
 `builtin-default`（core 出厂）→ `business-template`（scope-service `defaultWorkflows`）→ `instance`（fork 副本）；Concern（业务关注项）只声明、执行落 developer-loop 入口形态。**权威=[scope-system.md](scope-system.md) §4**（本文只留指针）。
 
@@ -459,9 +459,9 @@ Workflow 天生跨权限：一轮 core-workflow 要穿过五个权限域。逐�
 
 ```yaml
 circuitBreaker:
-  maxConsecutiveFailures: 3   # 连续失败阈值（缺省 3）
-  action: escalate            # pause（只暂停）| escalate（缺省：暂停 timer + 升级上报）
-  cooldown: 30m               # 可选冷却窗；窗过后半开试探
+  maxConsecutiveFailures: 3 # 连续失败阈值（缺省 3）
+  action: escalate # pause（只暂停）| escalate（缺省：暂停 timer + 升级上报）
+  cooldown: 30m # 可选冷却窗；窗过后半开试探
 ```
 
 **语义**：
@@ -471,9 +471,3 @@ circuitBreaker:
 3. **恢复**：声明了 `cooldown` 的——冷却窗过后**半开试探**（放行一次触发），成功即复位恢复常态、失败则重新熔断并延长等待；未声明 cooldown 的——人工 Resume（=Apply）恢复；
 4. **可见性**：熔断态在 workflow 详情与关注报告亮灯（`circuitOpen` + 连续失败数 + 触发原因），**不静默停摆**——停了必须看得见为什么停；
 5. **与刹车的关系**：brakes（cooldown/maxMutations）是**频度刹车**（限每拍动作量），circuitBreaker 是**健康熔断**（连续失败=流程本体坏了，停止自触发）；两者正交并存。
-
-## 10. 审阅标注区
-
-| 标记 | 位置 | 说明 |
-|---|---|---|
-| | | |

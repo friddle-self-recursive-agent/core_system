@@ -74,13 +74,6 @@ Instance → System → Global → Builtin
 ## 9. 待决问题
 
 见 open-questions.md#scope
-
-## 10. 审阅标注区
-
-| 标记 | 位置 | 说明 |
-|---|---|---|
-| | | |
-
-## 11. Scope 对象（#170 C1 引擎级）
+## 11. Scope 对象（引擎级注册命名空间）
 
 scope namespace 由 `kind: Scope`（storage `core/scopes/<name>.yaml`，**注册权威=Scheme**，该目录仅物化导出）物化为可查询对象：`spec.{name, parent?, system?, bindings?, isolation?}`。builtin 域（global/develop/devops/user/business）声明缺席也自注册；**未注册且非系统自有 scope 的对象默认准入归 `builtin`**（一次性落位，无两段式默认）；`spec.system` 宿主绑定 N:1——一个 scope 至多一个宿主 system，一个 system 可承载多个 scope（develop+devops 同宿主显式允许）；`isolation: soft|hard`（缺省 soft）承载事件订阅与跨 scope 消费的分级隔离（scope-system.md §5.1）。`metadata.scope` 仍是四层归属/寻址键，与 scope 注册面同轨不混判。

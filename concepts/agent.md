@@ -73,7 +73,7 @@ metadata:
  refs: [ref/jenkins-docs]
  roles: [role/ci-approver] # ：对象挂 role（Role.on 反向引用；此处为提示性冗余）
  escalate: root # 默认上溯 root agent；挂了 role 则双通道同达
- docs权限系统:
+ docsPolicy:
  read: [{scope: systems/developer-system/*}]
  onDemand: true # 按需加载：dsh 会话自实现
  eventScopes: # 订阅/处理的事件 scope 范围（event.md 规则 19：soft=路由+视图过滤，hard=双闸门强制）
@@ -133,7 +133,7 @@ Idle → (派发) Analyzing → Planning → [权限系统命中→AwaitingAppro
 ## 6. 设计规则（ 修订）
 
 1. Agent 的每一次 PLAN、以及每完成一次 Session（粒度看实现），必须记录文档，记在 ServiceInstance 里（PlanDoc / SessionLog）。记录写入走 Apply（存储机制）——事后留痕，不是逐写审批。
-2. 文档按需加载由 dsh 会话自己实现（docs权限系统.onDemand）；Workflow 只保证 L0 最低必载（Goal.acceptance + Rule 摘要）。
+2. 文档按需加载由 dsh 会话自己实现（docsPolicy.onDemand）；Workflow 只保证 L0 最低必载（Goal.acceptance + Rule 摘要）。
 3. 使用 ConnectorOps 要权限（ops 并集 + 权限系统裁剪，P7 落点）；`rollback.type: irreversible`（或 `undo:none`，根本无法回滚）的 ops 每次调用人审。
 4. 子 agent 一律机器级进程派发（spawn: machine-instance），禁用任何运行时内部的 subagent 共享进程——隔离与直控优先于内存开销。**子 agent 运行时不限于 dsh**（自写 agent、opencode 等皆可）；其派发与调用经 ConnectorOps 描述/调用，与调用外部工具同一语义。
 5. SubAgent 权限=Parent 一次性全量下发（⊆父，只减不增；不做按步骤细粒度裁剪），运行时缺权限直接 ask 上级整包重发；环状父子拒绝入库。
@@ -159,9 +159,3 @@ Idle → (派发) Analyzing → Planning → [权限系统命中→AwaitingAppro
 ## 8. 待决问题
 
 见 open-questions.md#agent
-
-## 9. 审阅标注区
-
-| 标记 | 位置 | 说明 |
-|---|---|---|
-| | | |

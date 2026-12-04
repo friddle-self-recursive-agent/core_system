@@ -42,8 +42,8 @@ spec:
  回写构建状态用 build-status 而非直接 REST；失败重试前先 gate-status 读现状…
  examples: # 成功调用示例（脱敏）
  - {op: checkout, args: {ref: main}, outcome: ok}
- origin: {sessionRef: session-2026…, cachedAt: 2026-11-20}
- cache权限系统: {ttl: 30d, invalidateOn: {providerVersionChange: true}}
+ origin: {sessionRef: session-2026…, cachedAt: <RFC3339>}
+ cachePolicy: {ttl: 30d, invalidateOn: {providerVersionChange: true}}
 ```
 
 ## 4. 生命周期
@@ -76,9 +76,3 @@ spec:
 ## 8. 待决问题
 
 见 open-questions.md#skill
-
-## 9. 审阅标注区
-
-| 标记 | 位置 | 说明 |
-|---|---|---|
-| | | |

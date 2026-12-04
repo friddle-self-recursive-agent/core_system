@@ -3,7 +3,7 @@
 > 把"系统应该是什么"写进文档，用一个永续的收敛循环把"系统实际是什么"不停拉齐到它。
 > 本仓不是设计稿归档：**它本身就是被这套机制管理的根声明**（ServiceDesc，用户术语 SystemDesc）——改这里=改系统（经 Apply + 权限系统）。
 
-> **English translation (non-authoritative, for international readers) → [core_design/translate/en/](core_design/translate/en/README.md)**
+> **English translation (non-authoritative, for international readers) → [translate/en/](translate/en/README.md)**
 
 ## 解决什么问题
 

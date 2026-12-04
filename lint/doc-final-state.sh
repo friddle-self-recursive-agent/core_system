@@ -9,20 +9,6 @@
 set -euo pipefail
 cd "${1:-$(dirname "$0")/..}"
 
-# 并行任务占用，收敛后移除豁免（这些文件由另一并行任务负责）
-EXCLUDES=(
-  principles.md README.md desc.md
-  concepts/core.md concepts/permission.md concepts/event.md concepts/agent.md
-  concepts/provider.md concepts/skill.md concepts/session.md concepts/context.md
-  concepts/docs.md concepts/workflow.md
-  concepts/scope.md concepts/scope-system.md
-  rule/rule_ctx.md
-  doctypes/README.md
-  systems/devops/docs/devops-workbench-redesign.md
-)
-
-excl_re="$(IFS='|'; echo "${EXCLUDES[*]}")"
-
 fail=0
 count=0
 
@@ -31,9 +17,9 @@ check() {
   local label="$1" re="$2" filter="${3:-}"
   local hits
   if [ -n "$filter" ]; then
-    hits=$(grep -rnE --include='*.md' -e "$re" concepts rule 2>/dev/null | grep -vE "$filter" | grep -vE "^($excl_re):" || true)
+    hits=$(grep -rnE --include='*.md' -e "$re" concepts rule 2>/dev/null | grep -vE "$filter" || true)
   else
-    hits=$(grep -rnE --include='*.md' -e "$re" concepts rule 2>/dev/null | grep -vE "^($excl_re):" || true)
+    hits=$(grep -rnE --include='*.md' -e "$re" concepts rule 2>/dev/null || true)
   fi
   if [ -n "$hits" ]; then
     echo "✗ 终态制命中 [$label]:"
