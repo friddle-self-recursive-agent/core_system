@@ -73,6 +73,17 @@
 - **【没有命令】**：用户在会话里说"改代码/跑构建"→ 会话把它落成对应文档的预更新（如 WorkflowDesign/ImplDoc 修订），真执行走 doc apply → workflow 的 agent 节点（headless）——**命令都到 workflow 的 agent 节点执行的 agent**；
 - 需要时**让用户 apply**（人审闸，唯一写权威入口）；**apply 后进入第三段**。
 
+### 4.1 回答≠直接落库：ref 冲突判定闸（R-SESSION-1）
+
+用户在 ask 询问里的**回答不是可直接写进文档的事实**——它是输入，不是决策。会话拿到回答后，必须先做 ref 冲突判定，再决定要不要落稿：
+
+1. **取 ref**：本次要改文档的 `ref/refs`（frontmatter、metadatainfo.trace）与正文引用；
+2. **比对**：读被引用的规则文档（`rule/**`）与相关现有设计文档（`concepts/**`、`systems/**/docs/**`），逐条比对回答——与明文条款相反、覆盖或删改其约束=**冲突**；只补充未规定处且与条款相容=**不冲突**；
+3. **冲突则拦下**：**不产 draft、不 apply**；把「ref + 条款原文 + 回答中的冲突点」列给用户，请其裁决或改答（不静默合并、不自行解释成不冲突）；
+4. **无冲突才落稿/落库**：落稿与落库同一口径——`POST /v1/design-docs/draft` 与 `/v1/design-docs/apply` 都携 `fromAnswer=true` 与 `refCheck={checked:true, conflicts:[]}`，中文小结写明比对了哪些 ref。写面机械闸：带冲突条款=409（`ref-conflict`，回 `refConflicts`），未声明已比对=409（`ref-check-missing`）。
+
+**为什么不能只靠代码硬编码**：冲突判定是语义活（条款 vs 回答），代码只能校验「声明齐不齐、有没有把冲突交上来」；规则原文必须随 **LLM 提示词**下发（chat 会话 prefix 与 headless/service 执行体 ContextPack 同一段原文，单一真相源），否则模型不知道要先比对，会直接把回答落库。
+
 ## 5. 第三段·属性回整
 
 **触发**：`DocApplied`（第二段的预更新被 apply）即拉起——不再是异步 SessionClosed。
@@ -117,6 +128,7 @@
 3. **属性回整只碰元数据**：第三段永不改文档正文/权威对象 spec——越界即回滚并记账。
 4. **默认自动、例外人审**：属性自动更新如需关闭（`autoMeta: false`），ContextPolicy 域可配；内容类永远人审。
 5. **第一段约束**：尽量使用系统查找上下文（RAG/缓存/索引优先）；类似 session 只导入描述不导入全文。
+6. **回答先过 ref 冲突判定**（R-SESSION-1，回答≠直接落库）：agent 询问得到的回答不是可直接落库的事实；先按 ref 读规则/现有设计文档比对，冲突则拦下并给出冲突条款（ref+原文），无冲突才产 draft/apply。该规则必须随 LLM 提示词下发，代码闸门只做声明/冲突兜底，不得替代语义判断。
 
 ## 9. 可行性分析（含现状账）
 
