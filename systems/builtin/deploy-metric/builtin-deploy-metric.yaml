@@ -23,11 +23,16 @@ spec:
       - host.network.rate.bytes_per_sec
       - host.uptime.seconds
   pages:
-    - {id: host-metric, kind: native, section: metrics, title: 本机资源, selfControlled: true, defaultOn: true}
+    # 2026-12-04 用户裁决：本机资源不做独立路由页——它挂在 devops 工作台 #/devops-sre
+    # 的「资源占用」区（mount/zone 两字段指路），总览不再展示（部署资源不占行动面首屏）。
+    - {id: host-metric, kind: native, section: devops, title: 本机资源, mount: devops-sre, zone: resource, selfControlled: true, defaultOn: true}
   docs:
     - rule: '口径：CPU=两次 /proc/stat 采样差值；内存 used=MemTotal-MemAvailable；网络=全部非 lo 网卡累计字节 + 相对上次采样速率。'
     - rule: '读面：GET /v1/host-metrics；非 Linux=501 显式不可用（不编造 0）。'
     - rule: '采集器进程级单例（保留上次采样才能算速率）；页面 10 秒刷新一次。'
+    - rule: '渲染位置：#/devops-sre「资源占用」区（mount=devops-sre、zone=resource）；总览不展示。'
+    - rule: '可读性：CPU/内存出 %，网络出 KB/s 或 MB/s（低流量保留一位小数），运行时长出天/小时；原始浮点只作 title 可追溯。'
+    - rule: '与「服务样本」（/v1/metrics 聚合）分区呈现——两者不是同一口径，不并列成一组数。'
   ops:
     - op: read
       idempotent: true
