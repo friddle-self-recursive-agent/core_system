@@ -62,6 +62,8 @@ spec:
   impact: core_system_dsh_plugin console 编辑器屏（纯前端改动，无写路径变更）
   priority: low                     # low|normal|high|critical——审批分流判定输入
   proposer: console-operator        # 主体标识：人 / agent / 自动化节点（审计回链 apply_log.subject）
+  afterApproval: 批准后 Apply 落地本文档对象并派单 apply-workflow（受影响文档 X/Y 随行更新）  # 批准后将发生什么（提交审批最小字段集，status=submitted 缺=apply 拒绝）
+  rollback: 若改动不满意：按 approval_log 回指 rv 回滚对象（type: code，责任人=提案人）      # 失败/不满意时怎么回退（提交审批最小字段集，status=submitted 缺=apply 拒绝）
   origin: console                   # 提交入口：console|agent|api|cli（缺省由提交面回填，纯审计不参与判定）
   status: submitted                 # draft|submitted|approved|rejected|landed（闭合集）
   landing: {target: doc, docsUpdate: true}   # 产物指针：doc=docsRoot 对象草稿 | task=部署侧任务文件；docsUpdate=派工须同步更新受影响现有文档（缺省 true）
@@ -79,6 +81,7 @@ spec:
   （involved=Proposal/<scope>/<name>，dedupKey=`proposal:<obj>`，source=core——event.md 规则 14），
   审批屏待审区与通知链（route `notification/*`）随行。
 - **agent 全自动链（autoLevel=all）**：agent 节点作为提案人时，`autoLevel=all` 的 agent 可**完全自动走完整条流程含 approve**——提交→上下文对照→自动批准→派单受理→（真实拉起同受 autoLevel 管辖）→apply；全程同一准入链零旁路，approval_log/apply_log 以 `agent/<name>` 主体全留痕。`autoLevel=ask` 的 agent 提案仍自产 ApprovalNeeded 走人审。
+- **第三条动线=对话修改**：submitted/pending 提案卡除批准/驳回外提供「对话修改」——去对象工作台 `Proposal/<scope>/<name>` 的修改意图会话改稿，人看 diff 确认后重新 apply（submitted → approved/landed）。重新 apply 前，同 anchor 下其他未终态草稿必须先经 `POST /v1/drafts/supersede {anchor, keep}` 显式作废（标 `supersededBy`、读面显式「已作废」，apply 面拒绝 stale 稿）；成功落库的 kept 稿由写路径自动作废同 anchor 其余稿。同源多稿只有一个生效，不双落、不让旧稿覆盖新稿。
 - **批准/驳回动作复用审批链**：批准=草稿（status=approved）→ `fromDraft` Apply
   `fieldManager=console:approve`（approval_log granted 行 + `ApprovalGranted` 事件，source=human——
   判定是人做出的）；驳回=草稿（status=rejected）→ `fromDraft` Apply `fieldManager=console:reject`
@@ -110,6 +113,29 @@ Proposal 的录入**默认是对话**（session 对话），不是表单（表�
 
 **派工含文档更新（同口径）**：批准派单的载荷带 **`docsUpdate` 义务（缺省 true）**——执行体完成实现后**必须随行更新受影响的现有文档**（终态制：文档=唯一权威，改动不回写文档=验收不过）；supplements 清单随载荷下发作为"该更新哪些"的起点；landed 回写前文档更新必须完成（或显式 declared-deferred 并说明理由）。
 
+### 4.7 提交审批的最小字段集（2026-12-04 用户令：审批卡必须写清「审什么」）
+
+`status: submitted` 的 Proposal 必须齐备七项，缺任一项=**apply 阶段硬闸拒绝**（400，错误逐项点名，
+不是让审批人面对空卡片）：
+
+| 字段 | 要求 |
+|---|---|
+| `title` | 一句话说清「要改什么」 |
+| `summary` | 目标 + 为什么（**不得省略**） |
+| `acceptance[]` | 至少 1 条可机械判定的验收条 |
+| `impact` | 影响面（系统/对象/风险） |
+| `proposer` | 提出人（主体标识，审计回链） |
+| `afterApproval` | 批准后将发生什么（apply 落地/触发 run/改哪些对象） |
+| `rollback` | 失败或不满意时怎么回退 |
+
+- **闸位**：apply 引擎③b 声明语义准入（`SetSpecSemantics("Proposal", …)`，与 Workflow/OpsInterface 同闸）；
+  只拦 `status=submitted`——`draft`（未入册）/`approved|rejected|landed`（判定/终态写面）不受影响。
+- **报错**：逐项列缺（人话字段名 + 机读键），作者可直接改稿重提；不静默降级成空摘要。
+- **录入侧**：对话/表单按 scheme 派生控件把七项全部问齐（`afterApproval`/`rollback` 无默认值——
+  必须人/agent 写清，不可用通用占位自动填充）。
+- **展示侧硬约束（同令）**：审批卡必须肉眼可见标题、摘要、验收前 3 条、影响面、提出人；列表/事件投影
+  缺字段时**现读 Proposal 正文回填**，不得以投影缺字段为由显示空；正文真缺时显示「缺 N 项」并标数据来源。
+
 ## 5. 设计规则
 
 1. **写路径唯一**：提案入册/状态迁移只走 apply 管线（三步闸门全量继承：scheme 准入=枚举闭合集、
@@ -132,6 +158,9 @@ Proposal 的录入**默认是对话**（session 对话），不是表单（表�
    对话卡片明确展示；装配失败降级 `degraded:true` 可见（不阻断提交、不静默）。
 9. **派工必须回写文档**：docsUpdate 缺省 true——执行体不更新受影响现有文档=不得 landed（deferred 须显式声明）；
    supplements 清单随派单载荷下发。
+10. **提交审批最小字段集是硬闸、展示回填是兜底**：`status=submitted` 缺 `title`/`summary`/`acceptance`/
+    `impact`/`proposer`/`afterApproval`/`rollback` 任一项=apply 拒绝并逐项点名（§4.7）；审批卡再从正文
+    回填显示，投影缺字段不等于可以显示空。两条同源：**提交阶段保证有，展示阶段保证看得见**。
 
 ## 6. 与其他概念的关系
 
