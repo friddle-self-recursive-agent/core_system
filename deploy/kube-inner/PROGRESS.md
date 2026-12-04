@@ -89,3 +89,7 @@
 - default-task 为 builtin 基座（无 enabled 字段，非激活态）。
 - 备忘：workflow 更新必须带 resourceVersion（乐观锁）。
 - k8s-logs/docker-logs cli 通道实现进行中（子 agent）。
+
+## 追加（第 8 轮·续）
+- **日志 connector cli 通道落地**（stand-deploy-system@a268e43）：k8s-logs（kubectl argv，kubeconfig 仅环境变量注入）+ docker-logs（ssh argv）。真实集成测试 PASS：cored pod 50 行真实日志、onedev 容器 5 行真实 WARN。唯一 workflow 的 collector（connectops-k8s/k8s-logs）从此有真实载体。
+- 新 issue：stand-deploy-system#1（deployment 名解析）#2（docker params 补声明）。
