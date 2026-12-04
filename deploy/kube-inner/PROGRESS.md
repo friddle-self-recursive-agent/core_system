@@ -51,3 +51,8 @@
 - 开启设计文档面：CMD 追加 `--design-repo core=/data/docs`（格式必须 name=path），docs 目录已 git init（job debug-ls）。GET /v1/design-docs 正常（count=0）。
 - 全量重放落库：ServiceDesc + Provider(rv1，389/无TLS) + ConnectorOps×3 + 6 个 secret（含 DeepSeek key）+ setup/apply（phase=Done）。rollout 稳定 1/1 Ready。
 - 经验：job/pod 挂 hostPath 父路径 /data 时子路径仍被镜像 VOLUME 遮蔽——**凡写 /data 子目录的 job 必须显式挂三个子卷**（scheme-copy2 模板）。
+
+## 追加（第 3 轮）
+- **stand-user-system 设计文档面落库完成**：goal.md/desc.md 经 /v1/design-docs draft→apply 落 docs git 仓（commit 189acc5/4c8645c）。stand-user-system 至此三层齐：docrepo 对象面+设计文档面+LDAP connector 代码面。
+- 发现并提 issue：core_system_workservice#266——docrepo 写新多级路径文档不自动建父目录（500）。绕过=预建目录（docs-mkdir job 已建 4 系统目录+devops）。
+- issue 循环状态：stand-user-system#1（http 网关联调）#2（ldap-utils 集成）#266 均未解决——按规则等下一轮。
