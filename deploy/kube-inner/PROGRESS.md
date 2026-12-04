@@ -105,3 +105,8 @@
 
 ## 追加（第 11 轮）
 - issue 消化：workservice#266 已修复关闭（@dd25169，docrepo 写面父目录 MkdirAll+回归测试；生效待 cored 镜像下次构建——构建走 build-image workflow tag/dispatch）。stand-deploy-system#1（deployment 名解析）修复中。
+
+## 追加（第 11 轮·续）
+- stand-deploy-system#1 已实现关闭（@2206316）：k8s-logs 支持 deploy/<name> 前缀与 kind=deployment（app label 解析，Running 优先），真实集成测试 PASS（deploy/cored 50 行）。遗留语义备注已入 issue 评论。
+- **cored 镜像重build已触发**（build-image run 47406071003，workflow_dispatch）——#266 mkdir 修复与 #1 deployment 解析随后随新镜像生效；构建完成后需重新 pull→push registrylanbk→滚动更新 cored（下轮执行换装）。
+- gh 直连 api.github.com 超时——一律走 HTTPS_PROXY=http://10.10.32.14:7890（gh 与 git 同理）。
