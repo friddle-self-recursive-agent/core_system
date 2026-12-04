@@ -23,6 +23,15 @@ spec:
         - key: node-role.kubernetes.io/control-plane
           operator: Exists
           effect: NoSchedule
+      initContainers:
+        - name: chown-data
+          image: registrylanbk.service.code27.cn/app/cored:latest
+          command: ["sh","-c","chown -R 10001:10001 /data"]
+          securityContext: {runAsUser: 0}
+          volumeMounts:
+            - {name: docs, mountPath: /data/docs}
+            - {name: ops, mountPath: /data/ops}
+            - {name: scheme, mountPath: /data/scheme}
       containers:
         - name: cored
           image: registrylanbk.service.code27.cn/app/cored:latest
@@ -30,12 +39,18 @@ spec:
           ports:
             - containerPort: 36711
               name: http
+          command: ["/usr/local/bin/cored"]
+          args: ["--docs", "/data/docs", "--docs-backend", "sqlite", "--docs-db", "/data/ops/docs.db",
+                 "--ops-db", "/data/ops/ops.db", "--allow-apply", "--metrics-source",
+                 "--secrets-db", "/data/ops/secrets.db", "--scheme", "/data/scheme/scheme.yaml",
+                 "--design-repo", "core=/data/docs"]
           env:
             - name: CORE_SYSTEM_ADDR
               value: "0.0.0.0:36711"
           volumeMounts:
-            - name: data
-              mountPath: /data
+            - {name: docs, mountPath: /data/docs}
+            - {name: ops, mountPath: /data/ops}
+            - {name: scheme, mountPath: /data/scheme}
           readinessProbe:
             httpGet:
               path: /v1/version
@@ -56,10 +71,9 @@ spec:
               cpu: "1"
               memory: 1Gi
       volumes:
-        - name: data
-          hostPath:
-            path: /data/cored
-            type: DirectoryOrCreate
+        - {name: docs, hostPath: {path: /data/cored/docs, type: DirectoryOrCreate}}
+        - {name: ops, hostPath: {path: /data/cored/ops, type: DirectoryOrCreate}}
+        - {name: scheme, hostPath: {path: /data/cored/scheme, type: DirectoryOrCreate}}
 ---
 apiVersion: v1
 kind: Service

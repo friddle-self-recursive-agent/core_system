@@ -45,3 +45,9 @@
 ## 追加（第 1 轮·round2 步进）
 - stand-user-system 对象面全量落 cored：Provider/global/stand-user-system（rv2，运行时修正 port 389/tls false）+ ConnectorOps×3（feishu/ldap/mail）。LDAP 运行时真值入 secrets.db：ldap/bind-dn、ldap/bind-password、ldap/host、ldap/base-dn（引用式零明文入库）。
 - 确认 cored 内置用户面已带账号密码+session 登录（POST /v1/users/login，cookie 会话；凭据=User.auth.tokenRefs secret 引用）——「token 默认但支持登录模式」由 builtin 用户面满足；stand-user-system 的 LDAP 登录走 connectops-ldap user-auth。
+
+## 追加（第 2 轮）
+- **修复 cored 数据卷丢失 bug**：镜像 VOLUME /data/{docs,ops,scheme} 在 k8s 下把 hostPath 子路径遮蔽成匿名临时卷——pod 重建即丢库（第 1 轮 apply 的对象/秘密全灭）。改为三个显式 hostPath 子卷（/data/cored/{docs,ops,scheme}）+ chown initContainer（runAsUser 0）。
+- 开启设计文档面：CMD 追加 `--design-repo core=/data/docs`（格式必须 name=path），docs 目录已 git init（job debug-ls）。GET /v1/design-docs 正常（count=0）。
+- 全量重放落库：ServiceDesc + Provider(rv1，389/无TLS) + ConnectorOps×3 + 6 个 secret（含 DeepSeek key）+ setup/apply（phase=Done）。rollout 稳定 1/1 Ready。
+- 经验：job/pod 挂 hostPath 父路径 /data 时子路径仍被镜像 VOLUME 遮蔽——**凡写 /data 子目录的 job 必须显式挂三个子卷**（scheme-copy2 模板）。
