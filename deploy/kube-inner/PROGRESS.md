@@ -56,3 +56,8 @@
 - **stand-user-system 设计文档面落库完成**：goal.md/desc.md 经 /v1/design-docs draft→apply 落 docs git 仓（commit 189acc5/4c8645c）。stand-user-system 至此三层齐：docrepo 对象面+设计文档面+LDAP connector 代码面。
 - 发现并提 issue：core_system_workservice#266——docrepo 写新多级路径文档不自动建父目录（500）。绕过=预建目录（docs-mkdir job 已建 4 系统目录+devops）。
 - issue 循环状态：stand-user-system#1（http 网关联调）#2（ldap-utils 集成）#266 均未解决——按规则等下一轮。
+
+## 追加（第 4 轮）
+- **friddle.l/sybran_88636311 登录打通（真实部署实测）**：User/global/friddle.l（tokenRefs=secret:user/friddle.l/password，凭据零明文）→ POST /v1/users/login 发 cookie 会话（cc-users-session，24h）；/v1/users/me 带 cookie 返回 display=friddle.l；错密码 401。账号密码+session 模式成立。
+- 注意：User kind storage=global/users/<name>.yaml → scope 必须 global（stand-user-system scope 被模板拒）。
+- 新 issue：stand-user-system#3——登录凭据走 connector 实时 LDAP bind（替代 secret 副本比对）。
