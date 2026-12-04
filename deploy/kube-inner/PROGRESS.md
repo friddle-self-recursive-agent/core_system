@@ -133,3 +133,7 @@
 - 链路：ldap-cli 信封（stand-user-system@66e347a）→ 镜像集成 ldap-utils+ldap-cli（workservice@5cf1f3e）→ 认证桥 env 注入+secret: 解析（@6adf8f1）→ 写闸放行 connector: 词形（@ba3b37c）→ 三次 build 全绿换装。
 - ConnectorOps/connectops-ldap rv2：config.binary=/usr/local/bin/ldap-cli + env（LDAP_ADMIN_PASS=secret:ldap/bind-password 引式，凭据明文=闸门显式拒绝）。
 - 运维备忘：User 对象每次登录 bump rv（lastSeen 写穿）——乐观锁需现读现 apply。
+
+## 追加（第 16 轮）
+- issue 消化：stand-user-system#2 已关闭——本机装 ldap-utils 后 cli 通道真实集成全 PASS（user-get/user-auth/group-group 真实数据）。
+- 队列余：stand-user-system#1（http 通道与 ldap-sync-proxy 网关联调——需部署侧网关联调窗口）。
