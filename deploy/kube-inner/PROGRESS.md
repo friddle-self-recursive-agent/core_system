@@ -37,3 +37,7 @@
 ### 环境备忘
 - 本机 sudo 密码 88636311；ghcr pull 走本机代理 OK；节点 200 不可 ssh（只读集群面操作走 kubectl）。
 - 集群有 SMB SC 可用（smb-wir-nas 等），cored 暂用 hostPath。
+
+## 追加（第 1 轮收尾）
+- **connectops-ldap 落地完成**（stand-user-system@0e09b23 已 push）：五 op 双通道（cli=ldap-utils/http=REST 网关），修 4 个 bug（LDIF 折行/base64、注入转义、空条件拦截）；verify.py 真实 LDAP ALL PASS（friddle.l auth/user-search/组 53 个）。groups OU=cn=groups,dc=code27,dc=co。
+- 遗留已提 issue：stand-user-system#1（http 通道与 ldap-sync-proxy 真实 schema 联调）、#2（cli 集成测试依赖 ldap-utils）。
