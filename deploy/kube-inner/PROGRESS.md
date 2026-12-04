@@ -110,3 +110,8 @@
 - stand-deploy-system#1 已实现关闭（@2206316）：k8s-logs 支持 deploy/<name> 前缀与 kind=deployment（app label 解析，Running 优先），真实集成测试 PASS（deploy/cored 50 行）。遗留语义备注已入 issue 评论。
 - **cored 镜像重build已触发**（build-image run 47406071003，workflow_dispatch）——#266 mkdir 修复与 #1 deployment 解析随后随新镜像生效；构建完成后需重新 pull→push registrylanbk→滚动更新 cored（下轮执行换装）。
 - gh 直连 api.github.com 超时——一律走 HTTPS_PROXY=http://10.10.32.14:7890（gh 与 git 同理）。
+
+## 追加（第 12 轮）
+- **cored 换装完成**：build-image run 47406071003 绿 → pull ghcr latest（commit dd25169）→ push registrylanbk → rollout（pod cored-8c46778fc-vsfz4，1/1 Ready）。scheme/setup/对象面全量持久完好（hostPath 卷验证通过）。
+- **#266 修复部署侧实测通过**：新多级路径 stand-user-system/pages/user-scope.md 免预建目录直接 create（commit 7a848a3）——顺带把 user scope 页面设计首稿落库。
+- 换装 SOP 已成型：build-image(dispatch) → 本机 pull → tag/push registrylanbk → rollout。后续 cored 迭代照此链。
