@@ -137,3 +137,8 @@
 ## 追加（第 16 轮）
 - issue 消化：stand-user-system#2 已关闭——本机装 ldap-utils 后 cli 通道真实集成全 PASS（user-get/user-auth/group-group 真实数据）。
 - 队列余：stand-user-system#1（http 通道与 ldap-sync-proxy 网关联调——需部署侧网关联调窗口）。
+
+## 追加（第 17 轮·定时巡检）
+- 引擎健康：93 runs/24 advances/0 braked，产出限速器工作正常；cored 30 分钟 0 核心错误（无 event=无触发，符合「不做假数据」）。
+- issue 消化：仅余 stand-user-system#1（网关联调，等待窗口）。
+- **stand-developer-system OneDev cli 通道落地**（@5138509）：project-list/get（含 path 客户端过滤）、build-list（projectId 客户端过滤）真实集成 5/5 PASS；新 issue：project-get path 截断与 build 过滤效率（OneDev API 能力确认）。
