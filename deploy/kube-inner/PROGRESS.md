@@ -127,3 +127,9 @@
 ## 追加（第 15 轮）
 - issue 消化：stand-deploy-system#2 已关闭——connectops-docker docker-logs 声明补 host/port/user/keyFile 参数 + stderr 回退行为约定（与实现 @a268e43 对齐）。
 - stand-user-system#3（登录实时 LDAP bind）实现中（子 agent，workservice usersys tokenRefs 扩 connector: 词形，fail-closed 红线）。
+
+## 追加（第 15 轮·续）
+- **stand-user-system#3 关闭——登录走实时 LDAP bind（部署侧隔离实测）**：tokenRefs 仅 connector: 词形时 sybran_88636311→200 会话 / 错密码→401（排除 secret 通道干扰）；双词形共存同口径。现网 cored=ba3b37c。
+- 链路：ldap-cli 信封（stand-user-system@66e347a）→ 镜像集成 ldap-utils+ldap-cli（workservice@5cf1f3e）→ 认证桥 env 注入+secret: 解析（@6adf8f1）→ 写闸放行 connector: 词形（@ba3b37c）→ 三次 build 全绿换装。
+- ConnectorOps/connectops-ldap rv2：config.binary=/usr/local/bin/ldap-cli + env（LDAP_ADMIN_PASS=secret:ldap/bind-password 引式，凭据明文=闸门显式拒绝）。
+- 运维备忘：User 对象每次登录 bump rv（lastSeen 写穿）——乐观锁需现读现 apply。
