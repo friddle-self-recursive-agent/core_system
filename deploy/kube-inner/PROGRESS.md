@@ -102,3 +102,6 @@
 ## 追加（第 10 轮）
 - **kube-inner 已作为一个系统导入 cored**：ServiceDesc/kube-inner（scope=kube-inner，serviceGroup=inner-services，provides deploy-target）+ docs 面 kube-inner/{desc.md,README.md}（README 内嵌仓库↔部署 mapping 镜像，IP/域名脱敏）。目标「导入 kube-inner 一个系统」达成。
 - ServiceDesc 准入要点：goalRef/descRef 必填。
+
+## 追加（第 11 轮）
+- issue 消化：workservice#266 已修复关闭（@dd25169，docrepo 写面父目录 MkdirAll+回归测试；生效待 cored 镜像下次构建——构建走 build-image workflow tag/dispatch）。stand-deploy-system#1（deployment 名解析）修复中。
