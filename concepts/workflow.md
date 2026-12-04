@@ -471,3 +471,24 @@ circuitBreaker:
 3. **恢复**：声明了 `cooldown` 的——冷却窗过后**半开试探**（放行一次触发），成功即复位恢复常态、失败则重新熔断并延长等待；未声明 cooldown 的——人工 Resume（=Apply）恢复；
 4. **可见性**：熔断态在 workflow 详情与关注报告亮灯（`circuitOpen` + 连续失败数 + 触发原因），**不静默停摆**——停了必须看得见为什么停；
 5. **与刹车的关系**：brakes（cooldown/maxMutations）是**频度刹车**（限每拍动作量），circuitBreaker 是**健康熔断**（连续失败=流程本体坏了，停止自触发）；两者正交并存。
+
+
+## 9g. 手动触发（ManualRun）
+
+workflow 除 event/timer 触发源外提供**手动触发**一等入口：
+
+- **端点**：`POST /v1/workflows/{name}/runs`（写面，--allow-apply 门控；只读部署 405）。载荷 `{reason?, dedupKey?}`（空体合法；dedupKey 缺省 `manual:<name>:<nano>` 幂等）。存在性校验：只对文档库在册 Workflow 开放（404/503 分立）。
+- **词形**：入口事件 type=`ManualRun`，run 投影触发源标记手动——运行记录「触发源=手动」可见，与 event/timer 触发走**同一条管线**（去重/派发/审批闸/归档零旁路）。
+- **前端两形态**（workflow 清单行与详情页按钮）：①timer 型（无声明事件触发源）点击即直触；②event 型弹出面板——列出该 workflow 声明的触发事件类型，可填 involved / level / dedupKey 后触发。
+- **权限与审计**：写面按 `write × global` 过请求级主体判定（403 显式拒绝词形）；触发动作入审计链。
+- **熔断联动**：ManualRun 与其他入口同受熔断闸约束（§9f）——熔断态手动触发同样被抑制并留痕。
+
+## 9h. 修改路径三段式：文档 → Scheme → 代码
+
+修改 workflow 的唯一合法路径是三段式，**不在页面上发明第二真相**：
+
+1. **文档**：修改 workflow 文档（Workflow 对象 spec 与本篇设计文档，经 Apply；页面对象工作台/对话 draft 皆归此入口）。
+2. **Scheme**：已声明字段（triggers / brakes / circuitBreaker / approvalPolicy / phases 迁移表等）由引擎**现读现投**——改文档值即生效，零代码。
+3. **代码**：仅当值超出 Scheme 已支持词形或契约本身变更（新增字段/新增 unit 词形/迁移边语义变化）才触发代码改动（R-ENG-4 判据）。
+
+控制台 workflow 详情页「设计文档」区展示本篇（canonical `concepts/workflow.md`）与名称匹配的 WorkflowDesign 对象，并固定携带上述三段式说明——**展示面即路径教育，不提供绕过文档的直改入口**。
