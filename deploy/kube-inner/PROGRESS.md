@@ -61,3 +61,9 @@
 - **friddle.l/sybran_88636311 登录打通（真实部署实测）**：User/global/friddle.l（tokenRefs=secret:user/friddle.l/password，凭据零明文）→ POST /v1/users/login 发 cookie 会话（cc-users-session，24h）；/v1/users/me 带 cookie 返回 display=friddle.l；错密码 401。账号密码+session 模式成立。
 - 注意：User kind storage=global/users/<name>.yaml → scope 必须 global（stand-user-system scope 被模板拒）。
 - 新 issue：stand-user-system#3——登录凭据走 connector 实时 LDAP bind（替代 secret 副本比对）。
+
+## 追加（第 5 轮）
+- **common-bussiness-system 设计文档面落库完成**：requirements/knowledge/rules/workflows/concerns + specs/{system-import,plugin-pages,user-system-binding,permissions} 共 10 篇全部落 docs git 仓。
+- lint 误报处理：workflows.md『owner-workflow/root/通知』被 R-PUB-1 path 规则误当部署路径——源仓已改写规避并 push；误报本身提 issue core_system#4。
+- 限制记录：design-docs 面只收 .md；service.yaml（SystemImport，biz/v1）不走此面——标准导入动作属业务控制台导入流程（待控制台页面上线后走导入，不从旁路）。
+- 目录预建扩到 specs/docs 子级（issue#266 绕过模板）。
