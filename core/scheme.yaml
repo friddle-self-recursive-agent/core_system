@@ -380,7 +380,7 @@ spec:
         run: "?int"                                        # 产出 run 序号（幂等锚 verify-report-run<N>）
         target: "?string"                                  # 被验对象（site | workflow/<name> | page-set 说明）
         template: "?ref"                                   # 形状模板引用（缺省 VerifyReport/global/builtin-verify-report）
-        pages: "?[]{route: string, screenshot: ?string, verdict: string(ok|fail|evidence_missing|design_missing), findings: ?[]{dimension: string, severity: string(P0|P1|P2), what: string, evidence: ?string, designRef: ?string, acceptance: ?string}}"   # 逐页结论与问题（verdict/finding 词表闭合，拼错=apply 拒绝）
+        pages: "?[]{route: string, screenshot: ?string, verdict: ok|fail|evidence_missing|design_missing, findings: ?[]{dimension: string, severity: P0|P1|P2, what: string, evidence: ?string, designRef: ?string, acceptance: ?string}}"   # 逐页结论与问题（verdict/finding 词表闭合，拼错=apply 拒绝）
         summary: "?{pages: ?int, ok: ?int, fail: ?int, p0: ?int, p1: ?int, p2: ?int}"   # 汇总计数（与 pages 同源，不另造口径）
       status: {}
     - kind: Skill                    # 工具使用缓存
