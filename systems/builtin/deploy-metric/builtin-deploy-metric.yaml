@@ -1,0 +1,35 @@
+---
+name: builtin-deploy-metric
+docType: ServiceDesc
+scope: builtin
+labels: {domain: deploy, tier: system, origin: builtin}
+---
+# builtin-deploy-metric —— 部署资源指标（内置实现：监控**当前运行机器**）
+
+spec:
+  goalRef: goal.md
+  descRef: desc.md
+  domains: [deploy]
+  concepts:
+    metrics:
+      - host.cpu.percent
+      - host.cpu.count
+      - host.load1
+      - host.memory.used.bytes
+      - host.memory.total.bytes
+      - host.memory.percent
+      - host.network.rx.bytes
+      - host.network.tx.bytes
+      - host.network.rate.bytes_per_sec
+      - host.uptime.seconds
+  pages:
+    - {id: host-metric, kind: native, section: metrics, title: 本机资源, selfControlled: true, defaultOn: true}
+  docs:
+    - rule: '口径：CPU=两次 /proc/stat 采样差值；内存 used=MemTotal-MemAvailable；网络=全部非 lo 网卡累计字节 + 相对上次采样速率。'
+    - rule: '读面：GET /v1/host-metrics；非 Linux=501 显式不可用（不编造 0）。'
+    - rule: '采集器进程级单例（保留上次采样才能算速率）；页面 10 秒刷新一次。'
+  ops:
+    - op: read
+      idempotent: true
+      params: {}
+---
