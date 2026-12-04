@@ -41,3 +41,7 @@
 ## 追加（第 1 轮收尾）
 - **connectops-ldap 落地完成**（stand-user-system@0e09b23 已 push）：五 op 双通道（cli=ldap-utils/http=REST 网关），修 4 个 bug（LDIF 折行/base64、注入转义、空条件拦截）；verify.py 真实 LDAP ALL PASS（friddle.l auth/user-search/组 53 个）。groups OU=cn=groups,dc=code27,dc=co。
 - 遗留已提 issue：stand-user-system#1（http 通道与 ldap-sync-proxy 真实 schema 联调）、#2（cli 集成测试依赖 ldap-utils）。
+
+## 追加（第 1 轮·round2 步进）
+- stand-user-system 对象面全量落 cored：Provider/global/stand-user-system（rv2，运行时修正 port 389/tls false）+ ConnectorOps×3（feishu/ldap/mail）。LDAP 运行时真值入 secrets.db：ldap/bind-dn、ldap/bind-password、ldap/host、ldap/base-dn（引用式零明文入库）。
+- 确认 cored 内置用户面已带账号密码+session 登录（POST /v1/users/login，cookie 会话；凭据=User.auth.tokenRefs secret 引用）——「token 默认但支持登录模式」由 builtin 用户面满足；stand-user-system 的 LDAP 登录走 connectops-ldap user-auth。
