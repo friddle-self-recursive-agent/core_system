@@ -1,0 +1,77 @@
+# cored on kube-inner（namespace: service）
+# 镜像链：ghcr.io/friddle-self-recursive-agent/cored:latest（GitHub Package）
+#   → 本机 pull → push registrylanbk.service.code27.cn/app/cored:latest（内网 registry）
+#   → 集群拉取（ghcr.io 直连在节点上不可达，经内网 registry 中转）
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cored
+  namespace: service
+  labels:
+    app: cored
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cored
+  template:
+    metadata:
+      labels:
+        app: cored
+    spec:
+      tolerations:
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
+          effect: NoSchedule
+      containers:
+        - name: cored
+          image: registrylanbk.service.code27.cn/app/cored:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 36711
+              name: http
+          env:
+            - name: CORE_SYSTEM_ADDR
+              value: "0.0.0.0:36711"
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          readinessProbe:
+            httpGet:
+              path: /v1/version
+              port: 36711
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /v1/version
+              port: 36711
+            initialDelaySeconds: 15
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+      volumes:
+        - name: data
+          hostPath:
+            path: /data/cored
+            type: DirectoryOrCreate
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cored
+  namespace: service
+spec:
+  type: NodePort
+  selector:
+    app: cored
+  ports:
+    - name: http
+      port: 80
+      targetPort: 36711
+      nodePort: 31671
