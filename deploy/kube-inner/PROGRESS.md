@@ -180,3 +180,24 @@
 - 验证：`curl -H 'Host: inner.code27.cn' http://10.10.32.200/v1/version` → 200（ba3b37c）。
 - 注意：`https-inner` listener hostname 为 `*.inner.code27.cn`，裸域 `inner.code27.cn` 不匹配 → HTTPS 暂不可用（证书也是通配符，需要通配证书覆盖裸域才能支持）。
 - 已导入系统（GET /v1/objects/ServiceDesc）：`kube-inner`、`stand-user-system`，共 2 个。
+
+## 本轮（2026-12-05 10:35-10:50）：fio namespace 迁移 + MariaDB + 两个 gh issue
+### 1. cored 迁移 service → fio
+- 新建 deploy/fio/cored.yaml（Deployment + NodePort 31671 Service + HTTPRoute inner.code27.cn，全部 namespace=fio）。
+- hostPath /data/cored/{docs,ops,scheme} 节点本地不变 → 数据零迁移：迁移后 /v1/objects/ServiceDesc 原样返回 kube-inner、stand-user-system。
+- 旧 service ns 的 deploy/svc/httproute 已删除；NodePort 31671 与 inner.code27.cn HTTPRoute 均验证 200。
+### 2. MariaDB 部署（fio）
+- 镜像 public.ecr.aws/docker/library/mariadb:lts-ubi9 → registrylanbk.service.code27.cn/app/mariadb:lts-ubi9（经 10.10.32.12 dockerd push）。
+- deploy fio/mariadb（hostPath /data/mariadb + chown 999 initContainer + control-plane toleration，两个坑都踩过）。
+- 库：sqlite 三个 db 一一对应建了 docs / ops / secrets 三个 database；账号 cored（密码在库内）。
+- cored 尚未切到 mariadb backend —— 现行 binary 只有 git|sqlite，见 issue #268；切换待实现后改 args 再迁移数据。
+### 3. gh issue（core_system_workservice）
+- #268：MariaDB backend（--docs-backend mariadb，每 sqlite 库 → 一个 MariaDB database）。
+- #269：类 k8s 客户端证书授权体系，证书有效期可配、最长 99 年。
+- 下轮巡检起加查 #268/#269 是否修了；没有 release 就本地编译 push 镜像。
+### 4. 巡检
+- 未解决 issue：stand-user-system#1（http 通道契约联调，继续 OPEN）；workservice 队列新增 #268/#269。
+- cored ba3b37c fio ns 1/1 Running；无新 event。
+### 5. 集成模式结论（本轮答复）
+- stand-user-system 目前不是独立 pod/http 服务，而是以 connectors/usersysso 内嵌 cored 进程；stand-* 未来按新规改造为 pod 提供http。
+- ConnectOps 集成模式各 stand-system 自定：ldap=cli 双通道声明、k8s/docker/ssh/pve/onedev=in-process connector；后续 pod 化时可转 http 通道。
