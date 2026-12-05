@@ -227,3 +227,9 @@
 ### 补充：gh issue 记录补齐（用户指出 issue 未更新）
 - 四仓各建完成 issue 并关闭（附 commit + 验证证据）：stand-user-system#5（a372ae7）、stand-developer-system#2（e69e317）、stand-deploy-system#3（8fecd40）、common_bussiness_system#1（bb397ae）。
 - 仍 OPEN：workservice#268/#269/#270 等 cored 侧修复；stand-user-system#1（http 通道联调）、#4（拆独立 pod）。
+
+## 定时巡检（11:45）——cored 侧 bug 未修，零切换
+- 上游新 commit：a646a77（sweep 挂起超时按因由放大）、386ada5（§6.1 用户裁定更正：非 builtin 不内嵌是红线，调用通道 cli/http 双合法，"一律 pod http"为误写——四仓全 cli 决策与此一致）。
+- #268（mariadb/pg backend）/#269（99年证书）仍 OPEN → 不切换、不编译，等下轮。
+- 新增 #271（console 公网域 js 403）/#270（env→scheme 迁移），均 cored 自循环。
+- fio 健康：cored/mariadb/postgres 全 1/1 Running，ba3b37c，近 1h 日志无 panic/fatal/error 关键命中（1 条普通 error 行级命中，无故障）。
