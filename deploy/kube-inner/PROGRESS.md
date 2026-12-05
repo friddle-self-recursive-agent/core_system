@@ -201,3 +201,9 @@
 ### 5. 集成模式结论（本轮答复）
 - stand-user-system 目前不是独立 pod/http 服务，而是以 connectors/usersysso 内嵌 cored 进程；stand-* 未来按新规改造为 pod 提供http。
 - ConnectOps 集成模式各 stand-system 自定：ldap=cli 双通道声明、k8s/docker/ssh/pve/onedev=in-process connector；后续 pod 化时可转 http 通道。
+
+## 补充（2026-12-05 11:00）：架构规则明确（用户指示）
+- builtin connector = 设计上就是 in-process，留在 cored 内，合法。
+- stand-*（stand-user/deploy/developer-system、common-bussiness-system）= "stand"即分开，标准形态：独立 gh 仓 + 独立 Go build + 独立镜像 + 独立 pod http 服务；stand-* 代码不进 cored binary，cored 经 ConnectorOps http 通道消费。
+- 落地：stand-user-system#4（usersysso 拆独立服务），全部 stand-* 适用；workservice#268（mariadb+pg backend）、#269（99年证书授权）等修。
+- issue #268 已补评论：backend 集合最终 git|sqlite|mariadb|pg。
