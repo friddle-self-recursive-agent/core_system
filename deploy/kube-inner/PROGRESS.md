@@ -245,3 +245,10 @@
 ## 定时巡检（14:45）——#268/#269 仍未修，零切换
 - 上游仅 console-ws 降级修复（d387845）；新增 #274（verify 报告迁移 scheme，自循环）。
 - fio Running pod=3。
+
+## 手动变更（2026-12-05 15:00）：service ns 11 系统 OneDev 匹配导入 cored
+- 匹配表（service deploy ↔ inner_service 仓库）：codie-bi-system=149、codie-erp=68、codie-feedback=146、codie-financial=147、codie-bug=155、codie-version=133、sybran-kol=sybran_kol_contract 227、sybran-employee=148、annimation=annimation_manage 135、chrome-driverless=inner-service-chrome-driverless 154、secret-and-api-proxy=151；homeassistant/private-contract-view/trivy-server 无仓库跳过。
+- 每系统：goal.md+desc.md（docType 声明，经 POST /v1/design-docs/apply repo=core，全文+baseSha，脱敏无 IP/域名）+ ServiceDesc（/v1/apply，goalRef/descRef→systems/<名>/docs/）。corgd 在册 ServiceDesc=13（含 kube-inner、stand-user-system）。
+- 全部 GET 验证 200、design-docs bytes>0（B/C 组由代理直验；A 组 codie-bi 曾空文件坑已重 apply 修复）。
+- 工具修复：apply_doc.py yaml_simple 支持嵌套 metadata 键（A 组代理提交）。
+- 流程要点入档：设计文档只走 apply 一步（content+baseSha，空文件传空 blob sha e69de29b…），draft 步可跳过。
