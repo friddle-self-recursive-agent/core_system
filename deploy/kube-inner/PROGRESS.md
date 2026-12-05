@@ -223,3 +223,7 @@
 - workservice：#268（mariadb，已补 pg 评论）/#269（99年证书）OPEN 等修；新增 #270（env/flag→scheme 迁移，cored 自循环）。
 - stand-user-system：#1（http 通道联调，#4 pod 拆分后才有网关）、#4 拆独立服务——OPEN。
 - 下轮巡检：查 #268/#269 是否修；有 release 用 release，没 release 本地编译 push 镜像。
+
+### 补充：gh issue 记录补齐（用户指出 issue 未更新）
+- 四仓各建完成 issue 并关闭（附 commit + 验证证据）：stand-user-system#5（a372ae7）、stand-developer-system#2（e69e317）、stand-deploy-system#3（8fecd40）、common_bussiness_system#1（bb397ae）。
+- 仍 OPEN：workservice#268/#269/#270 等 cored 侧修复；stand-user-system#1（http 通道联调）、#4（拆独立 pod）。
