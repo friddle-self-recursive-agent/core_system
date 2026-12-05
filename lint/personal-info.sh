@@ -29,7 +29,7 @@ EMAIL_RE='[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
 # 公司内容词（公开仓不提公司内容——sybran 实例名/agent_pool 项目名/kube-inner profile 名/「公司」字样一律泛化为 业务实例/部署侧/私域 SCM）
 
 # 豁免目录：acceptance=验收台账（既有豁免）；requirements=原始要求原话存档（口语存档不改写，2026-11-27 裁定豁免机械扫描；是否改写存档待用户裁）；tmp=R-ENG-8 永不提交
-GREP_OPTS="-rnE --include=*.md --include=*.yaml --include=*.yml --include=*.json --include=*.ts --include=*.js --exclude-dir=.git --exclude-dir=.playwright-mcp --exclude-dir=shots --exclude-dir=lint --exclude-dir=node_modules --exclude-dir=acceptance --exclude-dir=tmp --exclude-dir=requirements --exclude-dir=worktrees --exclude=friddle_decision.md --exclude=loop-next.md"
+GREP_OPTS="-rnE --include=*.md --include=*.yaml --include=*.yml --include=*.json --include=*.ts --include=*.js --exclude-dir=.git --exclude-dir=.playwright-mcp --exclude-dir=shots --exclude-dir=lint --exclude-dir=node_modules --exclude-dir=acceptance --exclude-dir=tmp --exclude-dir=requirements --exclude-dir=worktrees --exclude-dir=dist --exclude-dir=.dist --exclude=friddle_decision.md --exclude=loop-next.md"
 
 hits=0
 
