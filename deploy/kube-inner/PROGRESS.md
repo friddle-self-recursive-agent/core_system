@@ -233,3 +233,7 @@
 - #268（mariadb/pg backend）/#269（99年证书）仍 OPEN → 不切换、不编译，等下轮。
 - 新增 #271（console 公网域 js 403）/#270（env→scheme 迁移），均 cored 自循环。
 - fio 健康：cored/mariadb/postgres 全 1/1 Running，ba3b37c，近 1h 日志无 panic/fatal/error 关键命中（1 条普通 error 行级命中，无故障）。
+
+## 定时巡检（12:45）——#268/#269 仍未修，零切换
+- 上游新 commit：5ab3aa6 / 12cb4bf / 57ecbc9（fanout join 永挂三连修，自循环 bug），与 #268/#269 无关。
+- fio 健康：cored/mariadb/postgres 1/1 Running，NodePort 200。
