@@ -387,6 +387,20 @@ spec:
         pages: "?[]{route: string, screenshot: ?string, verdict: ok|fail|evidence_missing|design_missing, findings: ?[]{dimension: string, severity: P0|P1|P2, what: string, evidence: ?string, designRef: ?string, acceptance: ?string}}"   # 逐页结论与问题（verdict/finding 词表闭合，拼错=apply 拒绝）
         summary: "?{pages: ?int, ok: ?int, fail: ?int, p0: ?int, p1: ?int, p2: ?int}"   # 汇总计数（与 pages 同源，不另造口径）
       status: {}
+    - kind: SessionLog               # raw session 原始对话落稿（#276：workflow run 全留痕——service 桥把会话原文无损落库，run 视图展开；此前仅 docTypes 声明未注册 kind，写入全被 scheme 闸拒绝=SessionLog 全库 0 条）
+      builtin: true
+      storage: "global/session-logs/<name>.yaml"
+      spec:
+        run: "?int"                                        # 产出 run 序号（幂等锚 session-raw-run<N>-<node>）
+        workflow: "?string"                                # 产出 workflow 名
+        node: "?string"                                    # 产出节点名
+        phase: "?string"                                   # 产出相位
+        sessionId: "?string"                               # headless 会话 id
+        sourcePath: "?string"                              # 原始 transcript 文件路径
+        capturedAt: "?string"                              # 抓取时间
+        format: "?string"                                  # 原文词形（jsonl|text）
+        raw: "?string"                                     # 原始对话原文（无损，不摘要不加工）
+      status: {}
     - kind: NodeExecuteOps           # 节点执行对象（core_design/concepts/node-execute.md v2）：unit=nodeExecute 节点按名查三型声明——builtin=随 core 编译的动作（如 page-audit），generated=developer-system 自实现产物，script=内联脚本直跑
       builtin: true
       storage: "global/node-execute-ops/<name>.yaml"
