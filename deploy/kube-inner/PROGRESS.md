@@ -172,3 +172,11 @@
 
 ## 定时巡检（01:45）
 - cored ba3b37c 1/1 Running 6h2m，0 核心错误；runs 108/advances 39（无新 event）。issue 队列不变。本轮零动作。
+
+## 手动变更：inner.code27.cn 接入（2026-12-05）
+- 确认 cored 所在 namespace = `service`（Deployment cored + NodePort 31671 Service）。
+- 集群真实 HTTP 入口为 Envoy Gateway（`gateway/code27-gw`，HTTPRoute 模式；ingress-nginx 无 controller pod，Ingress 资源不生效）。
+- 新建 `HTTPRoute service/cored`：hostname `inner.code27.cn`，parentRef code27-gw/http（+https-inner 占位），backend cored:80 → Accepted=True。
+- 验证：`curl -H 'Host: inner.code27.cn' http://10.10.32.200/v1/version` → 200（ba3b37c）。
+- 注意：`https-inner` listener hostname 为 `*.inner.code27.cn`，裸域 `inner.code27.cn` 不匹配 → HTTPS 暂不可用（证书也是通配符，需要通配证书覆盖裸域才能支持）。
+- 已导入系统（GET /v1/objects/ServiceDesc）：`kube-inner`、`stand-user-system`，共 2 个。
