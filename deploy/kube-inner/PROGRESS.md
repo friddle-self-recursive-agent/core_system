@@ -252,3 +252,7 @@
 - 全部 GET 验证 200、design-docs bytes>0（B/C 组由代理直验；A 组 codie-bi 曾空文件坑已重 apply 修复）。
 - 工具修复：apply_doc.py yaml_simple 支持嵌套 metadata 键（A 组代理提交）。
 - 流程要点入档：设计文档只走 apply 一步（content+baseSha，空文件传空 blob sha e69de29b…），draft 步可跳过。
+
+## 定时巡检（15:45）——#268/#269 仍未修，零切换
+- 上游无新 commit（HEAD 仍 d387845）；issue 队列同前（267-274 自循环）。#268/#269 继续等。
+- fio 健康：cored 200，非 Running pod=0。
