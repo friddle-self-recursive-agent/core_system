@@ -1,0 +1,17 @@
+apiVersion: core/v1
+kind: ServiceDesc
+metadata:
+  name: secret-and-api-proxy
+  scope: secret-and-api-proxy
+spec:
+  goalRef: systems/secret-and-api-proxy/docs/goal.md
+  descRef: systems/secret-and-api-proxy/docs/desc.md
+  docs:
+    - systems/secret-and-api-proxy/docs/goal.md
+    - systems/secret-and-api-proxy/docs/desc.md
+  provides: [] # 业务面自定义，见 desc.md；接口契约待与消费方对齐后补充
+  externalRefs: []
+  instances:
+    - name: main
+      agentRefs: []
+status: {}

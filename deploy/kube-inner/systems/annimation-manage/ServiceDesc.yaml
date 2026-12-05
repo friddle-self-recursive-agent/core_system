@@ -1,0 +1,17 @@
+apiVersion: core/v1
+kind: ServiceDesc
+metadata:
+  name: annimation-manage
+  scope: annimation-manage
+spec:
+  goalRef: systems/annimation-manage/docs/goal.md
+  descRef: systems/annimation-manage/docs/desc.md
+  docs:
+    - systems/annimation-manage/docs/goal.md
+    - systems/annimation-manage/docs/desc.md
+  provides: [] # 业务面自定义，见 desc.md；接口契约待与消费方对齐后补充
+  externalRefs: []
+  instances:
+    - name: main
+      agentRefs: []
+status: {}

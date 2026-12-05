@@ -1,0 +1,19 @@
+apiVersion: core/v1
+kind: ServiceDesc
+metadata:
+  name: codie-feedback-system
+  scope: codie-feedback-system
+spec:
+  goalRef: systems/codie-feedback-system/docs/goal.md
+  descRef: systems/codie-feedback-system/docs/desc.md
+  docs:
+    - systems/codie-feedback-system/docs/goal.md
+    - systems/codie-feedback-system/docs/desc.md
+  provides:
+    - {interface: feedback-dashboard, version: v1, impl: ops} # 售后 Dashboard 与工单管理 HTTP 服务
+  externalRefs:
+    - capabilities: [mysql, redis, ldap, zoho-desk, discord-gateway, email]
+  instances:
+    - name: main
+      agentRefs: []
+status: {}

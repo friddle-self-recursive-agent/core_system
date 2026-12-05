@@ -1,0 +1,17 @@
+apiVersion: core/v1
+kind: ServiceDesc
+metadata:
+  name: sybran-kol-contract
+  scope: sybran-kol-contract
+spec:
+  goalRef: systems/sybran-kol-contract/docs/goal.md
+  descRef: systems/sybran-kol-contract/docs/desc.md
+  docs:
+    - systems/sybran-kol-contract/docs/goal.md
+    - systems/sybran-kol-contract/docs/desc.md
+  provides: [] # 业务面自定义，见 desc.md；接口契约待与消费方对齐后补充
+  externalRefs: []
+  instances:
+    - name: main
+      agentRefs: []
+status: {}

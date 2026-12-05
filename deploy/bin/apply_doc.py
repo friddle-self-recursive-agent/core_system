@@ -23,9 +23,17 @@ def parse(path):
 def yaml_simple(body):
     """尝试解析 system.yaml 式简单 frontmatter → 元数据 dict"""
     meta = {}
+    cur = None  # 顶层键（如 metadata）——支持嵌套 metadata: 下的缩进键
     for line in body.splitlines():
         m = re.match(r"^(\w+):\s*(\S+)\s*$", line)
         if m:
+            meta[m.group(1)] = m.group(2); cur = m.group(1) if not m.group(2) else None
+            continue
+        m = re.match(r"^(\w+):\s*$", line)
+        if m:
+            cur = m.group(1); continue
+        m = re.match(r"^\s+(\w+):\s*(\S+)\s*$", line)
+        if m and cur and cur not in meta:
             meta[m.group(1)] = m.group(2)
     return meta
 

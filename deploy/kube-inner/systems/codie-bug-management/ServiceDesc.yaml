@@ -1,0 +1,19 @@
+apiVersion: core/v1
+kind: ServiceDesc
+metadata:
+  name: codie-bug-management
+  scope: codie-bug-management
+spec:
+  goalRef: systems/codie-bug-management/docs/goal.md
+  descRef: systems/codie-bug-management/docs/desc.md
+  docs:
+    - systems/codie-bug-management/docs/goal.md
+    - systems/codie-bug-management/docs/desc.md
+  provides:
+    - {interface: bug-tracking, version: v1, impl: ops}
+  externalRefs:
+    - capabilities: [version-dropdown]
+  instances:
+    - name: main
+      agentRefs: []
+status: {}
