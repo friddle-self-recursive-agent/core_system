@@ -207,3 +207,19 @@
 - stand-*（stand-user/deploy/developer-system、common-bussiness-system）= "stand"即分开，标准形态：独立 gh 仓 + 独立 Go build + 独立镜像 + 独立 pod http 服务；stand-* 代码不进 cored binary，cored 经 ConnectorOps http 通道消费。
 - 落地：stand-user-system#4（usersysso 拆独立服务），全部 stand-* 适用；workservice#268（mariadb+pg backend）、#269（99年证书授权）等修。
 - issue #268 已补评论：backend 集合最终 git|sqlite|mariadb|pg。
+
+## 本轮（2026-12-05 11:00-11:30）：PG 预置 + stand-* 全量 CLI 连接器落地（等待 cored bug 期间的提前实现）
+### 1. PG 预置（fio，对应 issue #268 pg backend）
+- postgres:16-alpine → registrylanbk（app/postgres:16-alpine）；fio/postgres Deployment+Service（hostPath /data/postgres + chown 70 initContainer）。
+- 三库 docs/ops/secrets + 账号 cored 已建（pginit2 Job，幂等）。与 mariadb 并列备着，backend 集合最终 git|sqlite|mariadb|pg。
+### 2. stand-* ConnectorOps 提前实现（参考 builtin 模式，CLI binary 默认）
+- **stand-user-system** @a372ae7：5 op（user-get/auth/search/group-get/group-members）全实现，默认通道 http→cli（#4 拆 pod 前网关不存在），决策表 docs/ops-decision.md；friddle.l 真实验证通过（错误密码 fail-closed）。role/bind 不设 op 的理由入档。
+- **stand-developer-system** @e69e317：onedev 7 op（project-list/get、build-list/get/watch、commit、issue-create）真实落地，cmd/devctl，9 个 IT 全 PASS（200 项目/50 build/真实 issue 创建）。全 cli（OneDev 无推送 REST，服务化无收益）；http declared-deferred。
+- **stand-deploy-system** @8fecd40：12 op（k8s apply/get/rollout/logs、docker ps/logs/restart/exec、ssh run/ping、pve qm list/status）真实落地，cmd/deployctl；kube-inner/dockerd-over-ssh/zh/zhtest/pve 全真实验证。全 cli；升级 http 判据（follow 流式/TTY/常驻复用）写入决策表。
+- **common_bussiness_system** @bb397ae：4 op（lint-manifest、emit-drift、status-writeback、ci-contract-sign）+ cmd/lintctl|driftctl|statusctl|signctl，五方法契约；lintctl 真实检出 17 份 doc 缺 frontmatter 并修复；生产端点未提供→显式报错不冒充。
+### 3. 架构规则
+- builtin=in-process 唯一例外、其余（不限于 stand-*）一律独立 pod http：已提交 cored 仓 architecture.md §6.1 @423970b。
+### 4. issue 队列
+- workservice：#268（mariadb，已补 pg 评论）/#269（99年证书）OPEN 等修；新增 #270（env/flag→scheme 迁移，cored 自循环）。
+- stand-user-system：#1（http 通道联调，#4 pod 拆分后才有网关）、#4 拆独立服务——OPEN。
+- 下轮巡检：查 #268/#269 是否修；有 release 用 release，没 release 本地编译 push 镜像。
