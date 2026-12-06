@@ -154,3 +154,8 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 界面页面**默认不出现任何导出相关 tips**（「不导出」「不参与导出」「导出范围说明」等注记词形）——导出是发布域机制面（R-DOC-7：导出过滤=scheme.yaml docTypes 声明唯一真相源），不是用户在内容页需要关心的事；**除非非常有必要**（如用户显式配置导出范围的面）才允许出现，且措辞给人话（R-UX-3）。验收口径：UI 验收文档走查时，「不导出」类注记出现即记缺陷（无必要、无用户动作指向）；文档/对象页的导出归属一律由 scheme docTypes 声明承载，界面零注记。
 
 终态制：本文档只展示最终结果，变更历史只在 git 历史（[rule.md](rule.md)）。
+
+
+## R-UX-14 agent 工具面默认授权与会话缺权提示
+
+chat-session agent 默认授予完整闭环工具面：读证据（runs/trace/history/objects）、落稿（draft/DesignDoc 草稿）、创建 Proposal、派发任务——不依赖每会话手工恢复。权限分档：读证据与落草稿默认放行；真正写面（Apply、run 触发、审批动作）仍走审批闸。会话遇工具权限缺失时，页面与会话必须明示「缺哪个工具、如何恢复」，禁止 agent 只在文本里口头求助。
