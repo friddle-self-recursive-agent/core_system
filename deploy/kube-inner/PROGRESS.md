@@ -290,3 +290,9 @@
 ## 定时巡检（00:45）——#268/#269 仍未修，零切换
 - 上游 HEAD 仍 65e6662；新增 #284-291 批量（console 审计/通知/飞书审批/context briefing 等，cored 自循环高发段）。
 - fio：cored 200、非 Running=0。
+
+## 事件（2026-12-06 04:32）：kube-inner apiserver 不可达（补跑 01:45-03:45 丢失轮次）
+- 10.10.32.200:6443 connection refused（宿主机存活、22/31671 端口 open-but-refused=无监听）→ kube-apiserver down；经 12:6443 piko 隧道 TLS handshake timeout（piko endpoint inner-service 连接开合往复=后端无响应）。
+- 12 号机 11 分钟前重启过（up 11 min，piko 三容器 Up 11 min）；200 无法直连（22 publickey 拒绝）。cored/NodePort 随之不可达（curl 000）。
+- 本机 workservice clone git 对象损坏（空对象文件）→ 已删除并重克隆 @65e6662（干净，仍无 mariadb/pg backend 代码，#268/#269 未修）。
+- 结论：集群侧故障（疑似 200 节点 apiserver 挂/节点重启中），本会话无 200 凭据不可自愈，只能等待恢复；恢复后补健康巡检。不伪造状态。
