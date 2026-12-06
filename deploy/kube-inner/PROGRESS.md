@@ -296,3 +296,8 @@
 - 12 号机 11 分钟前重启过（up 11 min，piko 三容器 Up 11 min）；200 无法直连（22 publickey 拒绝）。cored/NodePort 随之不可达（curl 000）。
 - 本机 workservice clone git 对象损坏（空对象文件）→ 已删除并重克隆 @65e6662（干净，仍无 mariadb/pg backend 代码，#268/#269 未修）。
 - 结论：集群侧故障（疑似 200 节点 apiserver 挂/节点重启中），本会话无 200 凭据不可自愈，只能等待恢复；恢复后补健康巡检。不伪造状态。
+
+## 定时巡检（04:45）——apiserver 已恢复，全绿
+- 10.10.32.200:6443 重新 open（节点 Ready），cored/NodePort 200。
+- fio：cored/mariadb/postgres 全 Running（各 1 次 23m 前 restart=节点故障期所致，重启后数据完好）。0 panic/fatal。
+- #268/#269 仍未修（上游 HEAD 65e6662）。
