@@ -175,7 +175,7 @@ spec:
         auth: "?{provider: ref}"
         implements: "?[]ref"                         # 实现标注（2026-12-01 OpsInterface 裁决：实现哪个 Interface——ops 面 ⊇ interface.ops，Lint R1 对账可多不可少）
         ops: "[]string"                              # ⊆ WorkService.tools（Lint）
-        flow: "?{nodes: []{name: !string, phase: ?string, title: ?string, unit: connectops|nodeExecute|agent|service|workflow|gate, op: ?string, nodeExecute: ?string, connector: ?string, provider: ?string, model: ?string, modelTier: ?low|standard|high, refDocs: ?[]ref, refRules: ?[]ref, refTags: ?[]string, tagRules: ?[]ref, tools: ?[]string, service: ?string, contextPassing: ?{previousRound: ?bool, fields: ?[]string}, permissionRole: ?ref, entryEvents: ?[]string}}"   # 节点流转骨架（workflow.md §1.3 执行模型·2026-11-27 用户裁决）：执行单元 connectops|nodeExecute|agent|service|workflow（gate=控制节点非执行单元；旧 session 词形退役）——agent=判断执行单元点进即配（默认 LLM provider/model/modelTier、ref 文档 refDocs、ref 规则 refRules、默认 ref tag refTags、tag 规则 tagRules、随身工具 tools），service=调用目标系统且 service 内部用自己 agent 执行（contextPassing 必传上一轮详细上下文；permissionRole 权限随文档授予 P7），多入口 entryEvents。缺失/骨架态的 ConnectorOps 可直接拉出代码开发任务由 developer-system 实现
+        flow: "?{nodes: []{name: !string, phase: ?string, title: ?string, unit: connectops|nodeExecute|agent|service|workflow|gate, op: ?string, nodeExecute: ?string, connector: ?string, provider: ?string (=openai-default|openai-cli), model: ?string, modelTier: ?low|standard|high, refDocs: ?[]ref, refRules: ?[]ref, refTags: ?[]string, tagRules: ?[]ref, tools: ?[]string, service: ?string, contextPassing: ?{previousRound: ?bool, fields: ?[]string}, permissionRole: ?ref, entryEvents: ?[]string}}"   # 节点流转骨架（workflow.md §1.3 执行模型·2026-11-27 用户裁决）：执行单元 connectops|nodeExecute|agent|service|workflow（gate=控制节点非执行单元；旧 session 词形退役）——agent=判断执行单元点进即配（默认 LLM provider/model/modelTier、ref 文档 refDocs、ref 规则 refRules、默认 ref tag refTags、tag 规则 tagRules、随身工具 tools；provider=openai-cli=issue #324 本机 CLI 子进程通路（codex 类）——登录态检测/登录 URL 透出/上下文注入语义与 DSH agent 同、http 通道（Responses API 直连）词形预留），service=调用目标系统且 service 内部用自己 agent 执行（contextPassing 必传上一轮详细上下文；permissionRole 权限随文档授予 P7），多入口 entryEvents。缺失/骨架态的 ConnectorOps 可直接拉出代码开发任务由 developer-system 实现
 
     - kind: Workflow                 # v0.8 吸收 Workflow；2026-11-27 裁决：内置为 core-system-developer-loop（研发迭代主干，出厂默认不启动）+ default-task（通用任务相位机，Session Agent 可 ref globalRule），配置下沉至 Scheme Adapter 层
       builtin: true
@@ -196,7 +196,7 @@ spec:
         executorPerNode: "phases[].executor: ?dsh|inner (=dsh)"   # 执行通路逐节点声明（2026-11-28 用户裁定「doc-apply 的审批以及部分服务运行起来可以使用内置的 agent 来做润滑剂。即低智商要求的可以使用内置 agent」：inner=内置轻量 agent（ops_core_inner_agent 词形——引擎内直调 Provider 不拉 session，低智商环节零拉起开销）；dsh=重型通路缺省
         ingest: "{dedup: {window}, group: {by, max}, filterLevels}"
         connector: "?ref (=<同名 ConnectorOps>)"        # 默认绑定的 ConnectorOps（缺省同名；apply 时开始实现节点流转）
-        phases: "[]Phase"                              # 声明正向主线步序（支持字符串或富节点声明：{name, phase, title, unit, entryEvents, connector, op, provider, model, modelTier, refDocs, refRules, refTags, tagRules, tools, service, contextPassing, permissionRole, config}——unit 三型见 flow 注）；异常终态 Failed 与挂起态 Paused 属侧轨态，禁止放在线性 phases 末尾
+        phases: "[]Phase"                              # 声明正向主线步序（支持字符串或富节点声明：{name, phase, title, unit, entryEvents, connector, op, provider, model, modelTier, refDocs, refRules, refTags, tagRules, tools, service, contextPassing, permissionRole, config}——unit 三型见 flow 注；provider=openai-cli=issue #324 openai CLI（codex 类）子进程通路，词形预留 http）；异常终态 Failed 与挂起态 Paused 属侧轨态，禁止放在线性 phases 末尾
         transitions: "?[]{from: Phase, on: string, to: Phase}"   # 显式迁移表（静态 FSM 规则表——严禁与运行期实际轨迹 run.history 混用）；支持条件分支（worth_fixing/ignore/retry-develop）与多入口切入
         onEscalate: "{action: pause|finish-tick|continue(默认 pause), notify: bind-role}"   # AUTO 处理不了的事件到达时的暂停策略（可配置）
         onFailed: "{backoff, maxAttempts, rollbackPolicy: ?never|auto|ask|by-step, escalate: {to: root, notify: role-holders}}"
@@ -549,6 +549,10 @@ spec:
     - {type: GhReleaseEvent,   source: connector, defaultLevel: info,  tier: domain,    visibility: default-visible, dedup: "gh-release:<repo>:<tag>"}   # GitHub Release 到货（2026-11-28 用户裁定「有Release最新版本[Report的Event]→触发更新」：gh-release 节点 release-publish 真发后 ops 桥自产——tag 未声明跳过不发=无版可报不编造；进**用户自有 workflow**（[runtime-only] 部署侧事件行，公开模板不含——见部署侧 scheme 覆盖，实例派发 runtime-only release-update 至部署侧 test-agent 更新）——第三方工作流（非内置 reconcile 锚；2026-11-27 通用架构裁决「内置+第三方统一走文档描述→scheme→代码」的首条用户自有声明）
     # ServiceSessionCompleted（workflow.md §1.3·2026-11-27 session 裁决「builtin 的 service 的 agent 可以用 session 来解决。突破下限制」）：service 节点执行 session 完成信号——部署侧 session 退出后经事件注入面发布（involved=Workflow/<scope>/<name> 寻径；level=error|fatal=失败退出不续行）；run 域迁移事件不是新对账触发（dispatch 无目标；workservice serviceexec.go：service 挂起 run 沿表续行+会话锚随续行行回填）。
     - {type: ServiceSessionCompleted, source: "core|agent", defaultLevel: info, tier: domain, visibility: default-visible, dedup: "service-session:<workflow>:<run>:<node>", route: dead-letter}
+    # OpenAICLISessionCompleted（issue #324 feat(agent)——agent 执行单元支持 openai CLI（codex 类）作为 LLM provider）：provider=openai-cli 的 unit=agent 节点 CLI 会话完成信号——宿主 CLI 会话退出后经事件注入面发布（involved=Workflow/<scope>/<name> 寻径；level=error|fatal=失败退出不续行；decision=[decision:词] 判断分叉同 ServiceSessionCompleted；note=会话结论摘要）；run 域迁移事件不是新对账触发（dispatch 无目标；workservice agentcli.go：agent-cli 挂起 run 沿表续行+会话锚随续行行回填——G-08 口径）。
+    - {type: OpenAICLISessionCompleted, source: "core|agent", defaultLevel: info, tier: domain, visibility: default-visible, dedup: "agent-cli:<workflow>:<run>:<node>", route: dead-letter}
+    # OpenAILoginRequired（issue #324 需求 1②——登录 URL 透出）：openai CLI 会话拉起前检测到未登录、宿主触发登录流程后发布（involved=Workflow/<scope>/<name>；run 定向；note=登录 URL 全文——console 通知/审批卡与 run 事件流同源渲染可点链接，用户点开完成认证）；run 域迁移事件不是新对账触发（dispatch 无目标）；登录等待超时由 agent-cli 闸显式失败终态（「等待 openai 登录超时」——#299 不空等）。
+    - {type: OpenAILoginRequired, source: "core|agent", defaultLevel: warn, tier: attention, visibility: default-visible, dedup: "openai-login:<workflow>:<run>:<node>", route: notification/*}
 
   # ============================================================
   # 四、事件路由（穷举缺省 + 死信兜底）
@@ -563,6 +567,8 @@ spec:
     - {on: ApprovalGranted,  for: "any",            dispatch: dead-letter}   # 审批信号族：run 域迁移事件（workflow.md 规则 13）——dispatch 派发面无目标，不另起新 run
     - {on: ApprovalRejected, for: "any",            dispatch: dead-letter}   # 同上
     - {on: ServiceSessionCompleted, for: "any",      dispatch: dead-letter}   # service 完成信号族（2026-11-27 session 裁决）：run 域迁移事件（workflow.md §1.3 service 节点挂起-续行）——dispatch 派发面无目标，不另起新 run
+    - {on: OpenAICLISessionCompleted, for: "any",    dispatch: dead-letter}   # openai CLI 完成信号族（issue #324 feat(agent)）：run 域迁移事件（agent-cli 节点挂起-续行）——dispatch 派发面无目标，不另起新 run
+    - {on: OpenAILoginRequired, for: "any",          dispatch: notification/*}   # openai 登录 URL 透出（issue #324 需求 1②）：console 通知/审批卡带可点 URL——用户完成认证后宿主轮询续跑，非审批闸非对账触发
     - {on: Escalate,         for: "any",            dispatch: root-agent, cc: notification/*}
     - {on: Heartbeat,        for: "any",            dispatch: dead-letter}   # 底层正常心跳默认不展示（tier=infra, visibility=default-hidden），归档/活性账面备查
     - {on: HeartbeatLost,    for: "owner:agent",    dispatch: parent-agent, cc: notification/*}
