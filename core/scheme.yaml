@@ -644,6 +644,11 @@ spec:
       permissionMode: danger-full-access   # 权限档全局缺省（与权限双态默认直给态一致；Task.spec.permissionMode 为 per-task 覆写口）
       approvalPolicy: never         # headless 无人值守缺省
       allowedModes: [danger-full-access, accept-edits, workspace-write, plan]   # 权限档白名单（宿主 spawn 桥校验同源；白名单外回落缺省）
+    openaiCli:                      # openai CLI agent 调用行为配置（issue #324 feat(agent)：unit=agent 节点 provider=openai-cli 的本机 CLI 子进程通路——改这里零代码；缺席=全部走缺省词形）
+      command: codex                # CLI 命令词形（codex 类；缺席/不在 PATH=agentcli 拉起显式失败 failureEdge=cli-absent，不静默）
+      args: [exec]                  # 子命令词形（exec=单轮执行模式）
+      loginTimeout: 20m             # 登录等待超时（OAuth device 流人工完成窗口——超阈值显式失败「等待 openai 登录超时」，#299 不空等）
+      tokenSecret: secret:cored-openai-token   # 凭据 secret 引用（引用式取值四前缀——provider.md 规则 2，明文永不入库；宿主侧解析注入环境）
     permission:                     # 权限双态（2026-11-27 用户裁决，concepts/permission.md 规则 6）
       defaultPosture: allow-all     # 默认直给：所有权限直接给（日常动作零审批摩擦）
       escalationGate: popup         # 唯一强制闸：显式越权请求默认弹窗授权（内建默认不依赖配置）
