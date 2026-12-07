@@ -610,6 +610,8 @@ spec:
   runtime:
     baseAgent: dsh                  # 外部运行时（deepseek 插件机制）；core 即 dsh plugin
     executionLayers: [intent, agent, scheme, code]
+    scheduler:                      # 相位推进量化拍（#332 用户裁决 30s→10s 模拟人节奏；scheme 声明>flag 值——#270 B2 SchedulerOver 单点覆盖）
+      advanceInterval: 10s
     ruleVerification:               # R-TYPE-3：规则→验证模式的声明（Rule 条目 mode/checker/agent 与 ruleChecks 双向追溯）
       modes: [code, agent, human]
       code: {registry: ruleChecks, executor: "connectorOps/code-audit#check", unbound: error}   # code-audit=新 ConnectorOps 实现（deploy-system connectops-code-audit）
