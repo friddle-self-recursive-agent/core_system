@@ -40,7 +40,7 @@ ownerRefs: [{kind: ServiceDesc, name: builtin-developer-system}]
 2. 性质=**运行时临时文档**：`{name: AcceptanceDoc, mandatory: optional, category: runtime, exportDefault: false, writers: [agent], appliesTo: ServiceInstance, admission: normal}`（对照 DocumentDiff/WorkflowPlan 同款 runtime 族）。
    - 不进 doc-apply 入口、不进 `PlanDoc`/`ImplDoc` 那套 apply 循环、不占 mandatory docTypes、不触发发布导出链（默认不导出）。
    - 只在 verify/report-archive 相位由 agent 写入，同名幂等（`acceptance-run<N>`）；run 终态归档后按保留策略清理（默认 14 天供回溯，GC 面后续定）。
-3. 落地状态：`AcceptanceDoc` kind 的 scheme 注册随 scheme.yaml 修订统一落库；注册前（未注册前后端 GET 面按 scheme 查不到该 kind——不得假装已生效）。
+3. 落地状态：`AcceptanceDoc` kind 已在 `D/core/scheme.yaml` 注册（kinds 注册表 + docTypes runtime 行——2026-12-07 issue #324 批随 scheme 修订统一落位）；未注册前后端 GET 面按 scheme 查不到该 kind——不得假装已生效（本条为历史注记留痕）。
 
 ## R-VLM-5 run 卡可点：反馈/终态相位显示「验收报告」
 

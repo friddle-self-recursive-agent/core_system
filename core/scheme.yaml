@@ -387,6 +387,15 @@ spec:
         pages: "?[]{route: string, screenshot: ?string, verdict: ok|fail|evidence_missing|design_missing, findings: ?[]{dimension: string, severity: P0|P1|P2, what: string, evidence: ?string, designRef: ?string, acceptance: ?string}}"   # 逐页结论与问题（verdict/finding 词表闭合，拼错=apply 拒绝）
         summary: "?{pages: ?int, ok: ?int, fail: ?int, p0: ?int, p1: ?int, p2: ?int}"   # 汇总计数（与 pages 同源，不另造口径）
       status: {}
+    - kind: AcceptanceDoc            # 验收报告文档（R-VLM-4——verify 前端验证产出：改动清单/每屏截图引用/VLM 逐条判定/verify 汇总；运行时临时文档不入 doc-apply 循环不导出——落地状态注记由「待注册」翻「已注册」，verify-vlm 规则文档与测试锚同源）
+      builtin: true
+      storage: "global/acceptance-docs/<name>.yaml"
+      spec:
+        run: "?int"                                        # 产出 run 序号（幂等锚 acceptance-run<N>）
+        labels: "?map"                                     # {core/origin: workflow-engine, run: <N>} 同源溯源
+        pages: "?[]{route: string, screenshot: ?string, verdict: ok|fail|evidence_missing|design_missing, reasons: ?[]string}"   # 每屏结论（VLM 逐条判定——词形与 VerifyReport.pages 同族）
+        summary: "?{pages: ?int, ok: ?int, fail: ?int}"    # 汇总计数（与 pages 同源）
+      status: {}
     - kind: SessionLog               # raw session 原始对话落稿（#276：workflow run 全留痕——service 桥把会话原文无损落库，run 视图展开；此前仅 docTypes 声明未注册 kind，写入全被 scheme 闸拒绝=SessionLog 全库 0 条）
       builtin: true
       storage: "global/session-logs/<name>.yaml"
@@ -487,6 +496,7 @@ spec:
     - {name: Requirements,   mandatory: required, category: design,  exportDefault: true,  sections: [archive],                     writers: [human],              appliesTo: core_system 存档, admission: strict}
     - {name: PlanDoc,        mandatory: required, category: runtime, exportDefault: false, sections: [intent, steps],               writers: [agent],              appliesTo: ServiceInstance, admission: normal}
     - {name: SessionLog,     mandatory: required, category: runtime, exportDefault: false, sections: [phases, docsLoaded, outcome], writers: [agent],              appliesTo: ServiceInstance, admission: normal}
+    - {name: AcceptanceDoc,  mandatory: optional, category: runtime, exportDefault: false, sections: [pages, summary],              writers: [agent],              appliesTo: ServiceInstance, admission: normal}   # 验收报告文档（R-VLM-4：verify 前端验证产出——运行时临时文档不入 doc-apply 循环不导出；同名幂等 acceptance-run<N>）
     - {name: StateModel,     mandatory: default,  category: design,  exportDefault: true,  sections: [objects, transitions],        writers: [human, "role:owner"], appliesTo: ServiceDesc, admission: normal}   # 业务对象状态词表+迁移表（闭合集+主体纪律；R-BIZ-1）——common-business-system 约束层（concepts/business-system.md §4.1）
     - {name: Finance,        mandatory: default,  category: design,  exportDefault: true,  sections: [budget, gates],               writers: [human, "role:owner"], appliesTo: ServiceDesc, admission: normal}   # 预算科目+闸门规则（现状数字禁手填，只许从流水推导——R-BIZ-2）——common-business-system 约束层
     - {name: BugDoc,         mandatory: optional, category: runtime, exportDefault: false, sections: [repro, impact, fix],          writers: [agent, human],         appliesTo: ServiceInstance, admission: normal}   # 运行期临时 bug 文档（发现 bug 不改设计时也可触发 BugDoc 走流程；总结最后一步 Reporting 对 BugDoc 执行 invalidate 失去效应/失效标记——不物理删除，R-DOC-10；默认不导出）
