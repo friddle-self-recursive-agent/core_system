@@ -1,0 +1,17 @@
+apiVersion: core/v1
+kind: ServiceDesc
+metadata:
+  name: codie-financial-system
+  scope: codie-financial-system
+spec:
+  goalRef: systems/codie-financial-system/docs/goal.md
+  descRef: systems/codie-financial-system/docs/desc.md
+  docs:
+    - systems/codie-financial-system/docs/goal.md
+    - systems/codie-financial-system/docs/desc.md
+  provides:
+    - {interface: financial-accounting, version: v1, impl: ops}
+  instances:
+    - name: main
+      agentRefs: []
+status: {}

@@ -1,0 +1,17 @@
+apiVersion: core/v1
+kind: ServiceDesc
+metadata:
+  name: chrome-driverless
+  scope: chrome-driverless
+spec:
+  goalRef: systems/chrome-driverless/docs/goal.md
+  descRef: systems/chrome-driverless/docs/desc.md
+  docs:
+    - systems/chrome-driverless/docs/goal.md
+    - systems/chrome-driverless/docs/desc.md
+  provides: [] # 业务面自定义，见 desc.md；接口契约待与消费方对齐后补充
+  externalRefs: []
+  instances:
+    - name: main
+      agentRefs: []
+status: {}

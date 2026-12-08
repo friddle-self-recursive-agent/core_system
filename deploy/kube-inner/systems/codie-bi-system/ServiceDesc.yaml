@@ -1,0 +1,19 @@
+apiVersion: core/v1
+kind: ServiceDesc
+metadata:
+  name: codie-bi-system
+  scope: codie-bi-system
+spec:
+  goalRef: systems/codie-bi-system/docs/goal.md
+  descRef: systems/codie-bi-system/docs/desc.md
+  docs:
+    - systems/codie-bi-system/docs/goal.md
+    - systems/codie-bi-system/docs/desc.md
+  provides:
+    - {interface: bi-dashboard, version: v1, impl: ops} # BI 动态看板与专用页面/内部 API（HTTP）
+  externalRefs:
+    - capabilities: [kafka-consumer, postgres, mysql, redis, cron-scheduler]
+  instances:
+    - name: main
+      agentRefs: []
+status: {}

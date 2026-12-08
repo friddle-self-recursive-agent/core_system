@@ -1,0 +1,17 @@
+apiVersion: core/v1
+kind: ServiceDesc
+metadata:
+  name: sybran-employee-system
+  scope: sybran-employee-system
+spec:
+  goalRef: systems/sybran-employee-system/docs/goal.md
+  descRef: systems/sybran-employee-system/docs/desc.md
+  docs:
+    - systems/sybran-employee-system/docs/goal.md
+    - systems/sybran-employee-system/docs/desc.md
+  provides: [] # 业务面自定义，见 desc.md；接口契约待与消费方对齐后补充
+  externalRefs: []
+  instances:
+    - name: main
+      agentRefs: []
+status: {}

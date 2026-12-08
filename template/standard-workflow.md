@@ -25,7 +25,11 @@
 | `self-approve` | mode=agent 自审批真判中 | ApprovalVerdictDone（判决续行/终态/回退人审） |
 | `service` | unit=service 节点执行 session 进行中 | ServiceSessionCompleted（心跳终结） |
 | `connectops` | unit=connectops 节点 op 调用中 | 进程内回执（connectops-resume / connectops-error） |
+<<<<<<< HEAD
 | `deployment-agent` | executor=inner 轻量 agent 判定中 | InnerDone（inner-resume 轨迹行） |
+=======
+| `inner-agent` | executor=inner 轻量 agent 判定中 | InnerDone（inner-resume 轨迹行） |
+>>>>>>> origin/docs/memory-insertion-334-335
 | （fanout） | unit=workflow 扇出节点 | 全部子 run 终态→fanout-complete |
 
 **设计红线**：相位流转 ≠ 执行完成——每个执行节点必须有真实载体（session/commit/回评），`sessionId` 空转推进=实现缺陷（runs 41-43 空转实证）。
