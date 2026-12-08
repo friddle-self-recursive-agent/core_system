@@ -80,3 +80,9 @@ Chat Session 第三段由 `DocApplied` 触发（不是异步 `SessionClosed`）�
 ### 补充条款（rule-gap 自动提案）
 
 - 甄别 lesson:锚测 doesNotMatch(/spawnSync/) 误伤历史注记词形——回退禁词形须锚调用形 spawnSync(
+
+<!-- doc-supplement: rule-gap · core/trigger-run=29733;core/trigger-event=evt-ServiceSessionCompleted-1796746976849959541;core/trigger-issue=Repository/global/core_system_workservice#329 -->
+
+### 补充条款（rule-gap 自动提案）
+
+- （空——全部教训已在册：ghcred 锚词形按包甄别非文件名、go 工具链 PATH、setup 基线同红同形，零新增不重复记）
