@@ -62,3 +62,9 @@ Chat Session 第三段由 `DocApplied` 触发（不是异步 `SessionClosed`）�
 会话开启时**按 tag 装载 rule / provider / service 描述 / document 四族上下文（及近期相关事件与近期相关 session）**是**系统底层规则**：任何会话开工前必须经 CtxCache 按 Tag 触发复用或第一段差量侦察完成装配（多轮对话复用本会话自身上下文并按需触发任务缓存），装配失败必须显式降级（`degraded:true`）并可见，**不静默、不是可选优化**。
 
 终态制：本文档只展示最终结果，变更历史只在 git 历史（[rule.md](rule.md)）。
+
+<!-- doc-supplement: rule-gap · core/trigger-run=29400;core/trigger-event=evt-ServiceSessionCompleted-1796710808090247078;core/trigger-issue=Repository/global/core_system_workservice#346 -->
+
+### 补充条款（rule-gap 自动提案）
+
+- #346 验收证据=build/vet绿+Go锚测9/9（connector-install 1+install 5+setup 2+apiserver 1）+web锚测2/2+全量61包ok且2既知基线失败不在diff
