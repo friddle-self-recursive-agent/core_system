@@ -68,3 +68,9 @@ Chat Session 第三段由 `DocApplied` 触发（不是异步 `SessionClosed`）�
 ### 补充条款（rule-gap 自动提案）
 
 - #346 验收证据=build/vet绿+Go锚测9/9（connector-install 1+install 5+setup 2+apiserver 1）+web锚测2/2+全量61包ok且2既知基线失败不在diff
+
+<!-- doc-supplement: rule-gap · core/trigger-run=29550;core/trigger-event=evt-ServiceSessionCompleted-1796725420121039901;core/trigger-issue=Repository/global/core_system_workservice#365 -->
+
+### 补充条款（rule-gap 自动提案）
+
+- #365 验收证据=build/vet 绿+锚测 4/4（scopeDir 下划线仓名/concretePath 展开/不安全词形仍拒/下划线对象名读写闭环）+apiserver/cmd 全绿+全量失败集甄别（patrol 缺 deploy 软链/repository export sanitize/setup netcheck 三组在 main fdd113bc detached 基线同红，均非 #365 面）
