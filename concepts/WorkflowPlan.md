@@ -5,7 +5,7 @@
 | K8s 对照 | Job 批处理计划（fanout 派单清单） |
 | 声明面 | scheme.yaml `kind: WorkflowPlan`（global/workflow-plans/<name>.yaml） |
 | 作用域 | Global |
-| 状态 | 定稿（2026-11-28 用户令「issue 是一批的。judge 判断哪些要下发」） |
+| 状态 | 定稿（批量 judge 判断下发/defer，fanout launcher 读源） |
 
 ## 1. 职责边界
 
@@ -39,7 +39,7 @@ status: {}
 
 ## 4. 规则引用
 
-- 2026-11-28 用户令（批量判断后下发）；
+- 批量判断后下发（fanout 幂等恢复不重派）；
 - 幂等锚命名 plan-run<N>（声明面注释；与 SessionLog session-raw-run<N>、VerifyReport verify-report-run<N> 同族词形）；
 - involved 溯源词形 Repository/<repo>#<n>。
 

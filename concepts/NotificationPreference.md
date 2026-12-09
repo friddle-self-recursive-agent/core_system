@@ -2,7 +2,7 @@
 
 | 项 | 值 |
 |---|---|
-| K8s 对照 | 用户级配置对象（非 CR 对等物；#169 用户提报） |
+| K8s 对照 | 用户级配置对象（非 CR 对等物） |
 | 声明面 | scheme.yaml `kind: NotificationPreference`（global/user-notify-prefs/<name>.yaml）+ concepts/notification.md §3 |
 | 作用域 | Global |
 | 状态 | 定稿 |

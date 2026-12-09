@@ -5,7 +5,7 @@
 | K8s 对照 | User / ServiceAccount（认证主体） |
 | 声明面 | scheme.yaml `kind: User`（global/users/<name>.yaml）+ concepts/user-system.md |
 | 作用域 | Global |
-| 状态 | 定稿（2026-11-27 裁决：builtin=单用户+token 授权；#169 登录协议） |
+| 状态 | 定稿（builtin=单用户+token 授权；登录协议见 UserBinding） |
 
 ## 1. 职责边界
 

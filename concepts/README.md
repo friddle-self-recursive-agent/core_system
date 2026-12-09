@@ -52,7 +52,7 @@
 | [session.md](session.md) | Session | 会话三段式（背景装配→预更新执行→属性回整；ref 冲突判定闸 R-SESSION-1） |
 | [spawn-bridge-addr.md](spawn-bridge-addr.md) | — | spawn 桥地址解析（R-BRIDGE-1：地址文件即真相 + 交付前逐源 TCP 探活） |
 | [workflow-close-loop.md](workflow-close-loop.md) | — | Workflow 交付闭环不变量（修复账/交付账分离，关闭证据=基线分支提交，八条不变量 I1–I8） |
-| [design-five-laws.md](design-five-laws.md) | — | 设计五律（scheme 驱动设计的统一方法，R-ENG-22；先例索引 #394/#395/#396） |
+| [design-five-laws.md](design-five-laws.md) | — | 设计五律（scheme 驱动设计的统一方法，R-ENG-22） |
 | [Concern.md](Concern.md) | Concern | 业务域关注项（盯什么/触发条件/动作/裁决闸；只声明不执行） |
 | [DocumentDiff.md](DocumentDiff.md) | DocumentDiff | 审批判决文档（ops_core_inner_agent 生成「改了什么/影响面/风险」） |
 | [Group.md](Group.md) | Group | 组（只绑 Role，授权语义零自身） |

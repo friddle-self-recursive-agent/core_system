@@ -2,10 +2,10 @@
 
 | 项 | 值 |
 |---|---|
-| K8s 对照 | Identity/Secret 引用绑定（#169 用户提报对象化） |
+| K8s 对照 | Identity/Secret 引用绑定（对象化账面） |
 | 声明面 | scheme.yaml `kind: UserBinding`（global/user-bindings/<name>.yaml） |
 | 作用域 | Global |
-| 状态 | 定稿（#169 登录协议落地轮） |
+| 状态 | 定稿（登录协议：渠道绑定各占一对象） |
 
 ## 1. 职责边界
 

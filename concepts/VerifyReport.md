@@ -5,7 +5,7 @@
 | K8s 对照 | 评测报告 CR（形状声明式） |
 | 声明面 | scheme.yaml `kind: VerifyReport`（global/verify-reports/<name>.yaml） |
 | 作用域 | Global（默认；模板 builtin-verify-report） |
-| 状态 | 定稿（2026-12-04 用户令「这个优化成为 scheme 模式」） |
+| 状态 | 定稿（验证输出 scheme 模式化） |
 
 ## 1. 职责边界
 
@@ -40,7 +40,7 @@ status: {}
 
 ## 4. 规则引用
 
-- 2026-12-04 用户令（验证输出 scheme 模式化）；
+- 验证输出 scheme 模式化（词表闭合、拼错 apply 拒绝）；
 - 词表闭合纪律（R-TYPE 枚举闭合集）；
 - summary 与 pages 同源（不另造口径——单一真相）。
 

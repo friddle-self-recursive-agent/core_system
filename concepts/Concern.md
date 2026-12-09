@@ -5,7 +5,7 @@
 | K8s 对照 | AlertRule CR（声明式关注） |
 | 声明面 | scheme.yaml `kind: Concern`（business/<system>/concerns/<name>.yaml | systems/<s>/concerns/<name>.yaml；domains=[business]，builtin: false） |
 | 作用域 | Business / System |
-| 状态 | 定稿（2026-11-29 用户裁决；权威=concepts/scope-system.md §4 + CBS docs/concerns.md） |
+| 状态 | 定稿（权威=concepts/scope-system.md §4 + CBS docs/concerns.md） |
 
 ## 1. 职责边界
 
@@ -41,7 +41,7 @@ status: {phase: "declared|validating|approved|watching|fired|retired", lastFired
 ## 4. 规则引用
 
 - concepts/scope-system.md §4（业务域关注项权威）+ CBS docs/concerns.md；
-- 「只声明不执行」裁决（2026-11-29）；
+- 「只声明不执行」——声明与执行分离是本 kind 的核心纪律；
 - 引用不复制纪律（target/watch 均指既有对象）。
 
 ## 5. 反例

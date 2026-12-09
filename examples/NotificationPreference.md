@@ -12,7 +12,7 @@ spec:
   user: user/builtin-user                 # 必填
   channels:                               # 启用渠道（kind 词表同 Notification.channel.kind）
     - {kind: im, route: "feishu:builtin-user"}
-    - {kind: email, route: "ops@example.com"}
+    - {kind: email, route: "<user-email>"}
   minLevel: info                          # debug|info|warn|error|fatal，低于下限不投
   quietHours: {from: "23:00", to: "07:00"}   # 窗口内只留 error|fatal
 status:

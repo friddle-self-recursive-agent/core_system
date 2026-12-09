@@ -5,7 +5,7 @@
 | K8s 对照 | 审计事件对象（审批辅助产物） |
 | 声明面 | scheme.yaml `kind: DocumentDiff`（global/docdiffs/<name>.yaml） |
 | 作用域 | Global |
-| 状态 | 定稿（2026-11-28 用户裁定 ops_core_inner_agent） |
+| 状态 | 定稿（ops_core_inner_agent 生成） |
 
 ## 1. 职责边界
 
@@ -38,7 +38,7 @@ status: {}
 
 ## 4. 规则引用
 
-- 2026-11-28 用户裁定：审批裁定走小内置 agent 整理 DocumentDiff；
+- 审批裁定走小内置 agent 整理 DocumentDiff；
 - R-TYPE：target 必填（checker）；provider 缺省 openai-default；
 - inner agent 词形 ops_core_inner_agent 与 Workflow.executorPerNode 同词汇。
 

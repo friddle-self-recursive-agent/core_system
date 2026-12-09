@@ -13,7 +13,7 @@ spec:
   auth:
     mode: token                           # builtin 唯一授权方式；idp=ldap/sso 落地轮
     tokenRefs: ["secret:dsh-gate-token"]  # secretstore 引用清单——凭据零明文
-  contact: {im: {provider: lark, userId: "u-1"}, email: ops@example.com}   # builtin 阶段休眠
+  contact: {im: {provider: lark, userId: "u-1"}, email: <user-email>}   # builtin 阶段休眠
   feishuAccountId: "ou-abc123"
   feishuAccountType: open_id              # open_id|user_id|email；发送时映射 receive_id_type
   feishuNotify: true                      # false=只登记不发
