@@ -123,6 +123,7 @@ spec:
 5. 判定全程留痕两段各记（谁判的、依据什么——permission.md 规则 3 数据域落点）。
 6. tag 与本机制零耦合。
 7. 两类条目形不同、判定链不同，scheme checker 按字段形区分——同一 Role.spec.permissions 下混存，语义不混。
+8. **workflow scope=上限收敛面**（2026-12-10 裁定）：workflow 不携带/继承权限——节点 agent 有效权限=`agent.role ∩ workflow.scope`，两类条目同受收窄（scope.md 就近遮蔽复用；创建 UI 预填创建人 role=纯语法糖，机制层无创建人概念）。
 
 ## 8. 待决问题
 

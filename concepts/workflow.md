@@ -21,11 +21,13 @@ Workflow 是**循环本体**：收敛不是一次跑完，而是触发→整理�
 3. **审批闸**：`approval {mode: human|auto|agent}` + 审批判决文档（DocumentDiff，小内置 agent 生成）。
 4. **刹车与治理**：冷却门、拍面变更上限、runGovernance 可配（时效闸声明化，不拍死长任务）。
 5. **内置集**：builtinSet=[core-system-developer-loop, default-task]（出厂声明）；其余 workflow=实例/业务声明，落实例仓。
+6. **scope=节点执行权限的上限收敛面**（2026-12-10 用户裁定）：workflow 不携带/继承权限（无 workflow.role、无创建人投影）——节点 agent 在本 workflow 内的有效权限=`agent 自身 role ∩ workflow.scope`。scope（Global/System/Instance，存储路径天然携带）从归档信息升为判定用上限：只许收敛不许放大（[scope.md](scope.md) 就近遮蔽规则复用）。权限授予仍走 agent 绑 Role（规则 5/P7 一次性人审动作）；创建界面按创建人 role 预填候选清单=纯 UI 语法糖，机制层无"创建人"概念。
 
 ## 3. 与其他概念的关系
 
 - **Event**：触发入口；dispatch 表 {on, for, dispatch} 路由到 workflow（表序首行胜出）。
 - **ConnectorOps / NodeExecuteOps**：执行承载（工具调用面/节点执行面）。
+- **Permission**：scope 上限收敛面（契约第 6 项）——节点有效权限=`agent.role ∩ workflow.scope`，两域条目形（data/operator）同受此收窄；见 [Permission.md](Permission.md)。
 - **TaskScheme**：确定性步骤图（四层执行第三层），Workflow 编排其上。
 - **WorkflowPlan**：批量执行计划实体（batch-judge 产出，fanout launcher 读源）。
 - **Proposal**：审批双路入口之一；Workflow 无「跑完」终态，收敛失败走 Escalate。

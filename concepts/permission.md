@@ -73,7 +73,7 @@ spec:
  → A 发请求（提案/询问），**B 侧判定**（B 的 agent/role/上级 agent）
  → B 判定留痕（SessionLog/审计）；A 无自判权
 
-数据/操作域（Permission.md：data 类两段链 / operator 类单段）：core 三元组交集判定（①段，快照零 IO）
+数据/操作域（Permission.md：data 类两段链 / operator 类单段）；**上限收敛面=所在 workflow 的 scope**——节点 agent 有效权限=`agent.role ∩ workflow.scope`（workflow 不携带权限，只画围栏，workflow.md 契约第 6 项；两域条目形同受收窄）：core 三元组交集判定（①段，快照零 IO）
  → SystemAuthInterface 委托（②段，行级归 system 自己维护）→ 两段各留痕
  → 全程经 connectops 网关，主体恒执行链解析（请求声明零采纳）
 ```
