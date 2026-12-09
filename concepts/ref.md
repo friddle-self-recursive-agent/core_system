@@ -24,7 +24,7 @@ Ref 更多是**描述、申明**：声明"我需要什么"——由哪个 system
 
 ## 2. 边界
 
-**是**：逻辑声明（resolver+type+params）+ 生命周期 + 解析结果缓存（内存/redis 一张缓存表：默认跨 Service 询问，询问结果进缓存；**缓存与权限不冲突**——命中缓存不绕过权限判定）。
+**是**：逻辑声明（resolver+type+params）+ 生命周期 + 解析结果缓存——唯一缓存机制=RefCache（[RefExternalCache.md](RefExternalCache.md)：缓存落文档存储 Doc/refcache/，TTL 可配；**缓存与权限不冲突**——命中缓存不绕过权限判定）。
 
 **成员上限**：无上限——第一版稳定后再统计实际规模，不做预设配额。
 
@@ -56,7 +56,7 @@ status:
  at: <时间戳>T10:00:00Z
  by: developer-system/local-ci
  value: "git@host:onedev/onedev.git"
- cacheTtl: 10m
+ cacheTtl: 10m   # 缓存走 RefCache（唯一缓存机制）
 ```
 
 ## 4. 运行时解析
@@ -64,7 +64,7 @@ status:
 ```
 resolve(ref)
  → 按 resolve.system 路由到该系统（其 Agent/ConnectorOps 提供 resolve 能力）
- → 返回真实地址/实例 → 写 status.lastResolution（缓存 cacheTtl）
+ → 返回真实地址/实例 → 写 status.lastResolution（缓存走 RefCache）
  → 缓存命中期内直接用缓存；过期/失效事件后重解析
 失败：resolver 不可用 → 用旧缓存降级 + Event(warn)；无缓存 → Event(error) → 声明 owner
 ```
@@ -83,7 +83,7 @@ resolve(ref)
 
 1. Ref.spec 禁止出现物理地址（http://、git@、oss:// 等只允许出现在解析结果里）——出现即 Lint 警告（解耦从语法上锁死）。
 2. resolve.system 必须指向已存在的 ServiceDesc，且该系统声明了对应 type 的解析能力（Scheme 校验）。
-3. 解析结果必带 cacheTtl；解析失败必发 Event。
+3. 解析结果必带缓存 TTL（RefCache 承载）；解析失败必发 Event。
 4. 解析链深度 ≤2（A 的 ref 由 B 解析，B 不得再用 ref 递归解析），建仓时检环。
 5. owner 必挂；内部文档引用不用 Ref。
 - 终态制：本文档只展示最终结果，变更历史只在 git 历史（[rule.md](../rule/rule.md)）。
@@ -92,9 +92,9 @@ resolve(ref)
 
 | 风险 | 等级 | 说明 | 缓解 |
 |---|---|---|---|
-| 多一跳解析的延迟 | ⚠️ 低 | 每次取地址要问 resolver | cacheTtl 缓存 + 失效事件驱动重解析 |
+| 多一跳解析的延迟 | ⚠️ 低 | 每次取地址要问 resolver | RefCache 缓存 + 失效事件驱动重解析 |
 | 循环解析 | ⚠️ 低 | A→B→A | 规则 4 深度限制+检环 |
-| resolver 单点 | ⚠️ 中 | developer_system 挂了取不到地址 | 缓存降级 + Event + owning system 自身高可用 |
+| resolver 单点 | ⚠️ 中 | developer_system 挂了取不到地址 | RefCache 降级 + Event + owning system 自身高可用 |
 | 声明与实现漂移 | ⚠️ 低 | params 拼写错解析不到 | 解析失败即 Event；常用 params 建 Lint 词表 |
 
 **结论：可行。等价于把 DNS/服务发现做进文档面，纯增量机制，解耦收益直接。**

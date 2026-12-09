@@ -183,7 +183,7 @@ fix 提交必须：①引用 issue 号；②附锚测（词形/回归各≥1）�
 
 任何设计（新功能/新产物/新连接）一律按以下五步落，缺一步=设计不完整（评审按此对照；五步展开与先例索引见 [design-five-laws.md](design-five-laws.md)）：
 
-1. **先有内置设计文档**：设计先落 builtin 设计文档（core_design 内 Doc/Concept），写清问题、判据、词形——没有文档的代码不带进主干。
+1. **先有内置设计文档**：设计先落 builtin 设计文档（core_system 内 Doc/Concept），写清问题、判据、词形——没有文档的代码不带进主干。
 2. **文档配 scheme**：设计文档必须有对应 scheme 描述（kind 注册 + 字段词形 + 校验词形），文档与 scheme 一一对应，改一必改二。
 3. **代码=scheme 的翻译器**：实现层不发明第二词形——代码只是把 scheme 声明翻译成行为；词形冲突时 scheme 是唯一权威（对照 R-ENG-4 判定边界）。
 4. **连接也走 scheme+固定机制**：模块间连接（事件/触发/产物引用/渲染分发）不用点对点硬编码——统一经 scheme 声明 + 固定机制（adapter registry、capability 矩阵、事件总线词形）完成，杜绝点对点私约（#394 RenderAdapter、#395 关闭判据面先例）。

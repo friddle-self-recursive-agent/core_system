@@ -17,7 +17,7 @@ supersedes: []
 1. 认证对象 = 本次改动命中的**每一屏**（route / 组件 / 弹层），不是全站截图。
    改动屏判别沿用 R-VLM-1 的前端改动清单。
 2. 每一屏必须配对一张**设计图**（design image）：设计文档内嵌图、`DesignImage` 附件、
-   或设计稿目录（`docs/**/design/`、`core_design/**/img/`）里同名屏的图。
+   或设计稿目录（`docs/**/design/`、`systems/**/img/`）里同名屏的图。
 3. 配对不上设计图时，按 `onMissingDesignImage: exempt-with-trace` 显式豁免：
    **必须**在认证报告里写下「哪一屏、为什么没有设计图、以什么代替判据（文字描述/既有截图）」。
    静默跳过 = 认证失败（规则 18「不得默认通过」）。

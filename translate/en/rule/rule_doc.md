@@ -51,13 +51,13 @@ Every design is **carried in two repos, neither dispensable**:
 
 | Repo | Carries |
 |---|---|
-| **core_design** (GitHub `core_system`) | concepts and rules: `concepts/`, `rule/`, `core/scheme.yaml` (declaration-surface authority) |
+| **core_system** (GitHub `core_system`) | concepts and rules: `concepts/`, `rule/`, `core/scheme.yaml` (declaration-surface authority) |
 | **core_system_instance** | machine-readable landing wording: `runtime/*.md` (flows/interfaces/criteria), `acceptance/<topic>/` design/acceptance baselines (e.g. console-ui) |
 
 - changing a design = **synchronized commits and pushes to both repos** (triggering the loop's next pull reconciliation); changing only one side = incomplete.
 - concept documents and runtime/acceptance documents cross-link in their headers (concept → landing wording; landing → concept basis).
 - **directories layered by purpose** (multiple folders allowed): `runtime/` = mechanisms and interfaces; `acceptance/<topic>/` = design/acceptance baselines (admitted); `acceptance/` root = runtime acceptance reports (loop-*.md, not admitted, see R-PUB-3).
-- **implementation-surface documents always go in core_system_instance, not core_design**: implementation design/UI and acceptance baselines/implementation state ledgers (e.g. console-ui.md, chat/style/audit batches → `acceptance/console/`, runtime flow criteria → `runtime/`); core_design keeps only concepts, rules, the scheme declaration surface and R-DOC-10 temporary reconciliation documents (bug.md-like, deleted at terminal state). The deciding question: **does this document describe "what the system is/should be" (core_design) or "how it is concretely done / whether it is done" (core_system_instance)**.
+- **implementation-surface documents always go in core_system_instance, not core_system**: implementation design/UI and acceptance baselines/implementation state ledgers (e.g. console-ui.md, chat/style/audit batches → `acceptance/console/`, runtime flow criteria → `runtime/`); core_system keeps only concepts, rules, the scheme declaration surface and R-DOC-10 temporary reconciliation documents (bug.md-like, deleted at terminal state). The deciding question: **does this document describe "what the system is/should be" (core_system) or "how it is concretely done / whether it is done" (core_system_instance)**.
 
 ## R-DOC-6 Metadata sidecars and the unified 0–100 global scale
 

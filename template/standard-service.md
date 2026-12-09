@@ -1,7 +1,7 @@
 # 标准 Service 设计使用规范（template —— 建新系统时复制本模板起步）
 
 > 依据：concepts/servicedesc.md（ServiceDesc=意图全集，What/Why/约束，绝不回答 How）、doctypes/README.md（DocType 强制级别）、systems/builtin/*（自举样板）、ServiceDesc spec 口径（permissionRole/ops 作业面）。
-> 落位：新系统=独立目录 `systems/<name>/`（一个目录=一个 ServiceDesc）+ 本仓 or 独立仓（业务系统按 common_bussiness_system 的 system-import 标准格式接入）。
+> 落位：新系统=独立目录 `systems/<name>/`（一个目录=一个 ServiceDesc）+ 本仓 or 独立仓（业务系统按 common-business-system 的 system-import 标准格式接入）。
 
 ## 0. 什么时候建 Service（vs 只写 Workflow）
 

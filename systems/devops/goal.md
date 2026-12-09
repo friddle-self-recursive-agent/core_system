@@ -10,7 +10,7 @@ ownerRefs: [{kind: ServiceDesc, name: devops}]
 
 给 core-system 增加第四个域 `devops`，把 SRE 运维的"发现—判定—处置—自愈—监控"闭环做成可声明、可审批、可对账的 scope-service：一 scope 一 service 一 agent，机制零新增（全部落在既有 Workflow 相位机 + gate + service + MetricsInfo + Apply 上），唯一扩展是 agent-judge 的 scheme 配置面与 LLM 输出 schema（配置声明，非执行机制）。权威设计=[docs/devops-service-design.md](docs/devops-service-design.md)。
 
-前置依赖同设计 §6：宿主 core_design / common_bussiness_system 基线同步、judge prompt 去硬编码与输出 schema 扩展、dedup 契约统一、10min 判据与重启丢会话修复同钟。
+前置依赖同设计 §6：宿主 core_system / common-business-system 基线同步、judge prompt 去硬编码与输出 schema 扩展、dedup 契约统一、10min 判据与重启丢会话修复同钟。
 
 ## acceptance（可验收条款）
 

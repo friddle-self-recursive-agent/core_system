@@ -8,7 +8,7 @@ tags: [domain:devops, workflow:sre, audit:20261129]
 # devops 服务 + builtin-devops-core 完整设计
 
 > 状态：定稿（第四域 / A+B 双路 / agent-judge scheme 详细化 / builtin 页面默认开启 / 站模板可切 / 安装后询问 fork）。
-> 权威：本文；机制对齐 `core_design/concepts/scope.md`（四层 scope）、`common_bussiness_system/specs/scope-domains.md`（域切面）、`core/scheme.yaml`（Workflow/agentJudge/approvalGate/MetricsInfo）。
+> 权威：本文；机制对齐 `concepts/scope.md`（四层 scope）、`common-business-system/specs/scope-domains.md`（域切面）、`core/scheme.yaml`（Workflow/agentJudge/approvalGate/MetricsInfo）。
 
 ## 1. 定位与域
 
@@ -96,7 +96,7 @@ agentJudge:
 ## 6. 前置依赖
 
 1. **#93**：judge prompt 硬编码 + 输出 schema 只有 fix/defer —— 本设计 §2.2 一并解；
-2. **#97**：宿主 core_design / common_bussiness_system 落后 GitHub main 一个提交、docs DB 无 scope-system —— 落库前先 fetch/pull + Apply 最新基线；
+2. **#97**：宿主 core_system / common-business-system 落后 GitHub main 一个提交、docs DB 无 scope-system —— 落库前先 fetch/pull + Apply 最新基线；
 3. **#88**：Escalate dedup 契约不一致 —— §3 已按 `<workflow>:<reason>` 设计；
 4. **#90/#82**：batch 252 挂死根因（重启丢 service 会话 + 缺 lazy 恢复）—— 与 §3 的 10min 判据同一时钟，需一致。
 
@@ -104,7 +104,7 @@ agentJudge:
 
 | 阶段 | 内容 | 验收 |
 |---|---|---|
-| P0 | #97 宿主同步 + #93 judge schema 扩展 | core_design 与 GitHub main 一致；outputs 含 proposal/up/close/blacklist |
+| P0 | #97 宿主同步 + #93 judge schema 扩展 | core_system 与 GitHub main 一致；outputs 含 proposal/up/close/blacklist |
 | P1 | devops 域/scope/scope-service 注册（system.yaml 本文） | `corectl get ServiceDesc devops` 可见；控制台 devops profile |
 | P2 | builtin-devops-core A/B 双路 + judge 交叉 | inspection-hang 触发 judge；proposal 进 approval-gate；up→watch 三连判 |
 | P3 | SRE 页面 + MetricsInfo | 安装 builtin-deploy-service 后页面默认可见，四区有数 |

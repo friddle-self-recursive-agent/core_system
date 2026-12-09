@@ -50,7 +50,7 @@
 ## business-system
 
 1. 财务流水外部源接入方式（银行/支付流水导入声明与对账口径）——约束层只管"流水必须可溯源"（R-BIZ-2/R-BIZ-4），导入实现属实例层，首实例（业务实例）冷启动时定。
-2. R-BIZ-1/4 的 lint checker 落点（core_design `lint/` 还是实例侧投产检查）——投产前定。
+2. R-BIZ-1/4 的 lint checker 落点（core_system `lint/` 还是实例侧投产检查）——投产前定。
 3. Template（appliesTo: servicedesc）出业务系统模具（五域骨架模板）的时机——v1 不做，首个实例跑通后评估。
 
 ## console（会话/循环可见性）
@@ -100,4 +100,4 @@
 ## 横切
 
 1. LLM 网关单点依赖的兜底（多 provider 路由已有，故障演练未做）。
-2. **公开仓 git 历史泄露处置**（2026-11-22 发现，规范见 rule/rule_pub.md R-PUB）：core_system_instance 历史含内网 IP/内网域名（提交 18d738f、f8c3758 等），core_design 历史含个人模型选型名；工作树均已脱敏（R-PUB-1，core_system_instance:tools/docs-lint/personal-info.sh 守护）。待裁决：① git filter-repo 重写两仓历史 + force push；② 不动历史（IP 为 RFC1918 内网段，换地址即失效；选型名非凭据）。若选①，此后建议给各仓加 CI lint（R-TYPE：R-PUB-1 已是 lint 型）。
+2. **公开仓 git 历史泄露处置**（2026-11-22 发现，规范见 rule/rule_pub.md R-PUB）：core_system_instance 历史含内网 IP/内网域名（提交 18d738f、f8c3758 等），core_system 历史含个人模型选型名；工作树均已脱敏（R-PUB-1，core_system_instance:tools/docs-lint/personal-info.sh 守护）。待裁决：① git filter-repo 重写两仓历史 + force push；② 不动历史（IP 为 RFC1918 内网段，换地址即失效；选型名非凭据）。若选①，此后建议给各仓加 CI lint（R-TYPE：R-PUB-1 已是 lint 型）。

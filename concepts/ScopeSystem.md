@@ -66,7 +66,7 @@ spec:
 
 **层级**：`builtin-default`（core 出厂，immutableNodes 不动）→ `business-template`（scope-service 的 `defaultWorkflows`，导入即带）→ `instance`（fork 副本，只改绑定值/审批档）。core 只认默认实现+契约。
 
-**Concern（关注项）**：业务词形的 Monitor+AgentRun 声明，**只声明不执行**。概念权威已移入 CBS 仓（common_bussiness_system）`docs/concerns.md`——定义/schema/编译映射/规则/场景全在该文件；core 侧只留 `core/scheme.yaml` kind=Concern 机读契约与 `concern-contract` Interface。机制承载方式（底层概念如何托起 scope 的 docType）见 [doctype-scope.md](doctype-scope.md)。
+**Concern（关注项）**：业务词形的 Monitor+AgentRun 声明，**只声明不执行**。概念权威已移入 CBS 仓（common-business-system）`docs/concerns.md`——定义/schema/编译映射/规则/场景全在该文件；core 侧只留 `core/scheme.yaml` kind=Concern 机读契约与 `concern-contract` Interface。机制承载方式（底层概念如何托起 scope 的 docType）见 [doctype-scope.md](doctype-scope.md)。
 
 **BusinessMetrics 不建**：Metrics 已 appliesTo ServiceDesc（业务系统也是 ServiceDesc），业务指标 = Metrics@business scope；再建即双源。
 

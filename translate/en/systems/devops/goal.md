@@ -25,7 +25,7 @@ source_frontmatter:
 
 Add a fourth domain `devops` to core-system, making the SRE closed loop of "discover—judge—handle—self-heal—monitor" into a declarable, approvable and reconcilable scope-service: one scope one service one agent, with zero new mechanisms (everything lands on the existing Workflow phase machine + gate + service + MetricsInfo + Apply), and the only extension being the agent-judge scheme configuration surface and the LLM output schema (a configuration declaration, not an execution mechanism). The authoritative design is [docs/devops-service-design.md](../../../systems/devops/docs/devops-service-design.md).
 
-Prerequisites are the same as design §6: synchronization of the host core_design/common_bussiness_system baselines (#97), judge-prompt de-hardcoding and output-schema extension (#93), dedup-contract unification (#88), and a shared clock for the 10min criterion and the restart-lost-session fix (#90/#82).
+Prerequisites are the same as design §6: synchronization of the host core_system/common-business-system baselines (#97), judge-prompt de-hardcoding and output-schema extension (#93), dedup-contract unification (#88), and a shared clock for the 10min criterion and the restart-lost-session fix (#90/#82).
 
 ## acceptance (verifiable clauses)
 
