@@ -91,8 +91,15 @@ spec:
    - **越权弹窗态**：显式越权/升级请求**默认触发弹窗授权**（内建默认，不依赖配置开启）——工具调用声明升级权限级别（如 `sandbox_permissions: danger-full-access`）并附 `justification` 理由时，走 ApprovalNeeded→控制台**授权弹窗**（人批=放行，拒=记录），复用既有审批闸锚（headless 询问同款通路），全程留痕；
    - **同一 workflow 首次授权记忆**：弹窗授权可按 **`(workflow, permissionScope/action)` 键记忆**——批准一次后，同 workflow 对同 permissionScope/action 的后续升级请求免弹窗直接放行。记忆的失效只有两条：**人工吊销**（控制台授权账面撤销）或 **Workflow 对象的 `resourceVersion` 变更**（rv 变更=声明面已变，自动失效全部已记忆授权，重新弹窗）。是否启用记忆、记忆粒度在 **Workflow spec 可配置**（缺省启用）；
    - 两态并存不矛盾：直给是日常默认，弹窗是**升险动作的强制闸**——请求方自己声明要越界，就必须当面拿到授权；`justification` 随审计账留存。
+   - **默认直给态的判定方缺省=对应 system 的 agent 自治判断（auto）**（2026-12-10 用户裁定）：日常动作由该系统自己的 agent 自判放行，零逐条审批；上级 agent/root 是升级终点，不是默认逐条拦的关卡。agent 之间执行不设 sandbox 词形闸——dsh 系 agent 缺省即 danger-full-access（yolo 同款），宿主侧的越权弹窗闸只锚**真实越权/危险动作声明**，不锚 agent 间普通调用。
    - **spawn 侧同口径**：调用 dsh agent 的权限档=**显式配置**（`default-dsh-agent/v1` 契约 spawn-agent 参数 `permissionMode`，builtin-connector interfaces/），不是宿主脚本隐式全权——缺省 danger-full-access 与默认直给态一致，覆写降档/升级声明都走契约参数显式传递。**配置源=scheme**（`runtime.dshAgent.permissionMode/allowedModes`，scheme 作为配置修改 dsh-agent 行为，改 scheme 零代码）；优先级=Task.spec.permissionMode 覆写 > scheme 缺省 > 契约声明；白名单外回落缺省。
 7. **授权与审批语义分立（Authorization/Grant ≠ Approval）**：**授权（Authorization/Grant）=权限面**——回答"这个主体能不能做这个动作"（越权弹窗=授权放行：人批的是权限升级，数据模型=权限授予记录，键=主体×permissionScope/action，可记忆、可吊销）；**审批（Approval）=内容审计面**——回答"这份变更内容该不该通过"（`ApprovalNeeded` 是内容审计：审的是 diff/提案/变更本身，数据模型=待审内容对象+判决留痕，一批一效不记忆）。两者是**不同的流程、不同的数据模型**：控制台必须分面渲染——**审批页**（内容审计队列：diff 预览、批准/驳回）与**授权弹窗**（权限放行：升级声明+justification，批的是能力不是内容）不得混用同一个视图与交互；同一动作可能先授权（拿到能力）再审批（内容过审），两闸串联但账面分立。
+8. **认证（Authentication）与授权（Authorization）分立——证书是 system 间沟通的鉴权通道，不是授权系统**（2026-12-10 用户裁定）：
+   - **证书授权（mTLS）= system 内部/之间沟通与鉴权**：clientid↔证书签名与验证（CA 签发，CN→user、O→groups、OU→roles 映射）只回答一个问题——**"这条通信来自谁"**；它是通信层的身份认证，不是权限授予面。
+   - **授权（能做什么）只由文档面 Role/Group 授予**，与证书无关：证书认证过≠拥有任何权限，主体能否做某动作仍走 role 并集判定（§4）。
+   - **主体头注入权归认证层**：`X-Core-Subject` 只能由认证层注入（证书映射 / SSO 会话 / env-token / 登录会话）；**请求方自带的显式头不得覆盖已认证主体**——显式头仅在无认证装配的本地信任模式（单机调试）生效。请求声明主体=伪造主体，认证层在场时一律以认证结论为准。
+   - **`global/admin` 字面量短路=root 全权限的既定裁定**（2026-12-10：root 就是要拥有所有权限）：本地信任模式下 root 字面量直接放行**是有意设计**，不视为旁路；前提=主体头只出自认证层（上条）。认证层与授权面的分立一旦被破坏（声明可覆盖认证），此字面量即成为提权洞——所以上条是本条的安全前提，两条绑定生效。
+9. **审批面信息完整性（规则 7 分面渲染的落地面约束）**：审批页/授权弹窗必须标注**申请方**（subject/agent、source 来源）、**授权键**（permissionScope/action 或审批对象 target）、**justification 理由**与**裁决方**（谁在批）——只有待批对象没有申请方与内容说明的审批面=不合规实现（2026-12-10 用户裁定：批什么、谁申请、授权啥都没写=没法批）。
 - 终态制：本文档只展示最终结果，变更历史只在 git 历史（[rule.md](../rule/rule.md)）。
 
 ## 7. 可行性分析
