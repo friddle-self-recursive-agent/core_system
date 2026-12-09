@@ -43,7 +43,6 @@
 
 | 文档 | Kind | 一句话 |
 |---|---|---|
-| [Engineering.md](Engineering.md) | — | 高性能与工程化建议基线（lint 族基线含 R-ENG-7/读侧性能/库选型/RuntimeStore） |
 | [DoctypeScope.md](DoctypeScope.md) | — | DocType@Scope：scope 自定义文档类型的承载原理（以 Concern 为例；scheme+原始概念+core 代码翻译） |
 | [Interface.md](Interface.md) | Interface | builtin 系统能力契约（Ops 声明支持/scheme 有即实现/代码协议 cli·web·api） |
 | [NodeExecuteOps.md](NodeExecuteOps.md) | NodeExecuteOps | workflow 节点执行面（独立概念，不复用 ConnectorOps） |
