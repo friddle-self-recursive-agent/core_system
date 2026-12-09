@@ -29,7 +29,7 @@
 
 ## 3. 缓存记录形状（运行时 sqlite，非文档对象）
 
-**不做 doctype、不注册 kind、不可编辑**（2026-12-09 用户裁决）：Skill 是引擎写区缓存（`internal/skill/provider_cache.go` sqlite），没有 YAML 对象/apply 面/存储落点——想改内容只有一条路：**重新触发**（重新成功调用来源 op 沉淀，或 Provider.promptTemplates 改配置后失效重沉淀）。记录字段（内存形状）：
+**不做 doctype、不注册 kind、不可编辑**：Skill 是引擎写区缓存（`internal/skill/provider_cache.go` sqlite），没有 YAML 对象/apply 面/存储落点——想改内容只有一条路：**重新触发**（重新成功调用来源 op 沉淀，或 Provider.promptTemplates 改配置后失效重沉淀）。记录字段（内存形状）：
 
 ```yaml
 spec:

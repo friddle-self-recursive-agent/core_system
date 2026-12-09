@@ -122,7 +122,7 @@ spec:
     Issue: {number: int, title: string, labels: "[]string"}
 ```
 
-> spec.mode 缺省 both（cli|http 双通道同实现，配置切换零耦合——2026-11-27 裁决；消费侧缺省通道由部署配置决定）。
+> spec.mode 缺省 both（cli|http 双通道同实现，配置切换零耦合；消费侧缺省通道由部署配置决定）。
 
 ## 8. 可行性分析
 
