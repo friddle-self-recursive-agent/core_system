@@ -1,1 +1,0 @@
-{"audience":"core_system 系统作者与架构决策者","reader_task":"全面审视 core_system 在概念设计、文档与 Scope、描述真实性、Web 控制台界面、线上运行态 Bug 与 Rule 体系六大维度的矛盾与失误，据此拍板下一轮架构收口与整改优先级","genre_contract":null,"adapter":null,"presentation_mode":"normal","word_count":{"min":3000,"max":null},"visual_plan":{"reason":"本文为高密度架构与体验审查报告，以结构化表格、分组清单和关键提醒块承载证据对比与改写建议，无需额外画板或装饰图片","blocks":[]}}
