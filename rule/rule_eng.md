@@ -188,3 +188,15 @@ fix 提交必须：①引用 issue 号；②附锚测（词形/回归各≥1）�
 3. **代码=scheme 的翻译器**：实现层不发明第二词形——代码只是把 scheme 声明翻译成行为；词形冲突时 scheme 是唯一权威（对照 R-ENG-4 判定边界）。
 4. **连接也走 scheme+固定机制**：模块间连接（事件/触发/产物引用/渲染分发）不用点对点硬编码——统一经 scheme 声明 + 固定机制（adapter registry、capability 矩阵、事件总线词形）完成，杜绝点对点私约（#394 RenderAdapter、#395 关闭判据面先例）。
 5. **脚本也 ref**：凡是可执行件——哪怕是 builtin 自带脚本/内联命令——一律以 ref（对象引用/仓库路径+digest）声明与引用，禁止内联裸串；builtin 无豁免（对齐 R-ENG-3「每次变更必定提交」）。
+
+## R-ENG-23 仓库分工与 publish 纪律（2026-12-09 用户裁决）
+
+文档更新与 publish 必须**先判仓、再动手**——放错仓=返工重提，不是小事：
+
+1. **三仓职能**（权威口径=core_system README「仓库分工」节）：
+   - `core_system`：Goal/需要干啥 + 核心系统概念 + scheme 类型定义。不放实现规则、运行时数据、脚本。
+   - `core_system_instance`：goal 怎么实现——具体规则文档、Workflow 全文（可展示可 publish）、scheme 模板与具体支持、ux/code 规则、工程规范、skill 与经验。
+   - `core_system_workservice`：代码，instance 文档 scheme 的实现承载。
+2. **改动落点判定**：讲「是什么/该是什么」→ core_system；讲「怎么做/做到没有」→ core_system_instance；「可执行」→ workservice。一句话跨两面时拆两份、各自进对应仓、互相留指针（词形同源）。
+3. **publish 纪律**：声明面（core_system）与实现面（instance）分开提交；同词形跨仓改动同 commit 窗口内跟改；运行时数据（事件锚/实例绑定/巡检判例/缓存）不进公开仓——运行时由 cored 数据库管理，publish 只导出声明与文档。
+4. **脚本不入概念仓**：checker/工具一律 core_system_instance `tools/docs-lint/`（概念仓零脚本，checker 路径词形=`core_system_instance:tools/docs-lint/<script>`）。

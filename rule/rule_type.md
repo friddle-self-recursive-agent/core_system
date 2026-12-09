@@ -55,6 +55,7 @@ Rule 文档内的每条规则条目可携带 `type` 字段（缺省 `policy`）�
 | R-ENG-9 | policy | —（数据零编造：查不到/未就绪/失败必须显式，不编造数字与结论） |
 | R-ENG-10 | policy | —（实现对账六判据：实现 vs 设计逐条对账，偏差显式列出） |
 | R-ENG-11 | policy | —（仓库外补丁目录禁止：仓外零 `_fix*`/`patch*` 词形目录，修改直接落各自主仓） |
+| R-ENG-23 | policy | —（仓库分工与 publish 纪律：先判仓再动手——声明面 core_system/实现面 core_system_instance/代码 workservice；分开提交、词形同源、运行时数据不进公开仓；脚本恒在 instance tools/docs-lint；checker=人工评审+publish 前对照 README 仓库分工节） |
 | R-ENG-12 | policy | —（功能拆解按模块归属：实现落所属模块实现面，不落调用方模块） |
 | R-BIZ-1..7 | pointer | 业务域规则寄居于 [systems/common-business-system/rule/biz-rules.md](../systems/common-business-system/rule/biz-rules.md)（R-BIZ-1 状态闭合集=lint、R-BIZ-2/3/5/6/7=policy、R-BIZ-4 流必须声明=lint；索引不复制正文） |
 | R-SESSION-1 | pointer | [concepts/session.md](../concepts/session.md) §4.1（回答≠直接落库：ref 冲突判定闸，规则正文随 session 概念承载） |
