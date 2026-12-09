@@ -73,6 +73,23 @@ core_system 的答案是把 K8s 的逻辑搬过来：**不把单个 agent 做得
 
 六个 builtin service（[systems/builtin/](systems/builtin/)）构成自举最小集：**self-recursive-core**（控制面本体）、developer-system（开发流水线）、deploy-system（安装执行）、storage-system（文档与产物存储）、connector（默认 Ops 宿主）、user-system（用户目录）。冷启动 = Igniter 点火 → Core 按文档把全部 builtin service 拉到 InSync，全程无需人工编辑运行时状态。
 
+## 核心概念（一屏）
+
+完整索引见 [concepts/README.md](concepts/README.md)；这里只放最核心的十个：
+
+| 概念 | Kind | 一句话 | 文档 |
+|---|---|---|---|
+| ServiceDesc | ServiceDesc | 系统声明=一组文档（应该是什么） | [servicedesc.md](concepts/servicedesc.md) |
+| ServiceInstance | ServiceInstance | 声明的现实化（实际是什么+证据） | [serviceinstance.md](concepts/serviceinstance.md) |
+| Workflow | Workflow | 循环本体（触发→整理→处理→回归） | [workflow.md](concepts/workflow.md) |
+| Apply | — | 文档面唯一写路径=系统间调用 | [apply.md](concepts/apply.md) |
+| Agent | Agent | 执行与收敛单元（dsh 会话） | [agent.md](concepts/agent.md) |
+| Scheme | Scheme | 类型注册表+事件路由表 | [scheme.md](concepts/scheme.md) |
+| WorkService | WorkService | 外部系统完整管理描述（六面体） | [workservice.md](concepts/workservice.md) |
+| ConnectorOps | ConnectorOps | 工具调用面（挂载使用） | [connector.md](concepts/connector.md) |
+| Event | Event | 短生命周期信号（触发"看一眼"） | [event.md](concepts/event.md) |
+| Session | Session | 会话三段式（背景装配→预更新→回整） | [session.md](concepts/session.md) |
+
 ## 目录
 
 ```

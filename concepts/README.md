@@ -52,6 +52,19 @@
 | [session.md](session.md) | Session | 会话三段式（背景装配→预更新执行→属性回整；ref 冲突判定闸 R-SESSION-1） |
 | [spawn-bridge-addr.md](spawn-bridge-addr.md) | — | spawn 桥地址解析（R-BRIDGE-1：地址文件即真相 + 交付前逐源 TCP 探活） |
 | [workflow-close-loop.md](workflow-close-loop.md) | — | Workflow 交付闭环不变量（修复账/交付账分离，关闭证据=基线分支提交，八条不变量 I1–I8） |
+| [design-five-laws.md](design-five-laws.md) | — | 设计五律（scheme 驱动设计的统一方法，R-ENG-22；先例索引 #394/#395/#396） |
+| [Concern.md](Concern.md) | Concern | 业务域关注项（盯什么/触发条件/动作/裁决闸；只声明不执行） |
+| [DocumentDiff.md](DocumentDiff.md) | DocumentDiff | 审批判决文档（ops_core_inner_agent 生成「改了什么/影响面/风险」） |
+| [Group.md](Group.md) | Group | 组（只绑 Role，授权语义零自身） |
+| [NotificationPreference.md](NotificationPreference.md) | NotificationPreference | 用户级通知偏好（渠道/等级下限/静默时段第二道裁剪） |
+| [Role.md](Role.md) | Role | 权限唯一定义点（permissions + on 对象挂载） |
+| [SessionLog.md](SessionLog.md) | SessionLog | raw session 原始对话落稿（run 全留痕） |
+| [User.md](User.md) | User | 认证与授权链锚对象（builtin 单用户+token） |
+| [UserBinding.md](UserBinding.md) | UserBinding | 人↔身份↔渠道绑定协议（dsh-token/ldap/sso/web-session） |
+| [VerifyReport.md](VerifyReport.md) | VerifyReport | 验收/审计报告实体（scheme 声明形状，词表闭合） |
+| [WorkflowPlan.md](WorkflowPlan.md) | WorkflowPlan | 批量执行计划实体（batch-judge 产出，fanout launcher 读源） |
+
+> Kind 分册纪律：每 Kind 恰一份概念文档。ConnectorOps/TaskScheme/NodeExecuteOps 的 Kind 分册已并入 [connector.md](connector.md) / [task-scheme.md](task-scheme.md) / [node-execute.md](node-execute.md)（终态制不留墓碑）。
 
 ## 边界矩阵（一屏总览）
 
