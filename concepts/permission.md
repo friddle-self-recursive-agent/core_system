@@ -17,7 +17,7 @@
 2b. **builtinRoot 挂内置 `global/admin`**（默认内置绑定，不可更改：不可删/不可换绑/不可降权）——root **有权限标志、走统一权限管理**，无任何旁路；其"最高权限"来自该 role 的授权面，不是身份特权。
 3. **一切只绑 role**：权限只授予 role；**用户绑 role**（user→role）、**用户绑 group**、**group 绑 role**（user→group→role）。**用户和 group 都不直接绑权限**——没有例外通道。
 3b. **对象挂 role**（原 Bind 并入）：`Role.spec.on: [对象]`——哪个 Agent/系统挂了这个 role；持有者可处理该对象（与 root 双通道， 语义不变）。
-4. **数据域（DataPermission，见 [DataPermission.md](DataPermission.md)）**：业务数据的授权=Role 持有 `{system, entity, operators}` 三元组（业务词入 Role，装载时按 system 数据目录校验）；判定=两段链——core 三元组交集（①段）+ `SystemAuthInterface` 委托（②段，行级归 system）。与对象写域（write×scope）分立，两域条目形不同、判定路径不同。
+4. **数据/操作域（Permission 两类，见 [Permission.md](Permission.md)）**：业务数据的授权=Role 持有 `{system, entity, operators}` 三元组（业务词入 Role，装载时按 system 数据目录校验）；判定=两段链——core 三元组交集（①段）+ `SystemAuthInterface` 委托（②段，行级归 system）。与对象写域（write×scope）分立，两域条目形不同、判定路径不同。
 5. **Agent 权限判断不限死**：Agent 的动作权限=其绑定 role 的并集（ConnectorOps/Ref/Provider/文档域）；**由谁判定是灵活的**——可以是 agent 自治判定（auto 级）、role 权限表、或**上级 agent**（父级审批/裁剪）。**跨系统**：系统 A 的 agent 需要系统 B 的 agent 协助或询问时，**由 B 侧判定**（B 的 agent/role/上级 agent 任一合法判定方）——被请求方持有裁判权，A 侧不能自判通过。
 
 ## 2. 边界
@@ -53,7 +53,7 @@ spec:
 # groups: [group/devtools-team] # 用户绑 group→role
 # builtin: role/global-admin（全权限，不可删）
 ---
-# 域二条目形（数据域，DataPermission.md）：三元组直接存业务词
+# data 类条目形（Permission 数据类）：三元组直接存业务词
 #  - {system: business-system, entity: order, operators: [read, export]}
 ```
 
@@ -73,7 +73,7 @@ spec:
  → A 发请求（提案/询问），**B 侧判定**（B 的 agent/role/上级 agent）
  → B 判定留痕（SessionLog/审计）；A 无自判权
 
-数据域（DataPermission.md 两段链）：core 三元组交集判定（①段，快照零 IO）
+数据/操作域（Permission.md：data 类两段链 / operator 类单段）：core 三元组交集判定（①段，快照零 IO）
  → SystemAuthInterface 委托（②段，行级归 system 自己维护）→ 两段各留痕
  → 全程经 connectops 网关，主体恒执行链解析（请求声明零采纳）
 ```
@@ -114,7 +114,7 @@ spec:
    - **授权只由文档面 Role/Group 授予**：主体 id 能做什么走 role 并集判定（§4）；证书验签通过≠拥有任何权限，两者零耦合。
    - **`global/admin`=默认创建的内置 Role 对象**（2026-12-10 裁定：admin 的 role 默认创建和内置一个）：每代快照装载时自动 seed 该对象（permissions=`*/*`，`core/origin: builtin`），与普通 Role 同面——同装载、同查询、同硬规则保护（deny delete/disable）、同审计投影；判定走快照命中，**无字面量短路**。root 的全权限来自该内置对象的授权面（规则 2b 绑定），不是判定函数里的魔法字符串。
 9. **审批面信息完整性（规则 7 分面渲染的落地面约束）**：审批页/授权弹窗必须标注**申请方**（subject/agent、source 来源）、**授权键**（permissionScope/action 或审批对象 target）、**justification 理由**与**裁决方**（谁在批）——只有待批对象没有申请方与内容说明的审批面=不合规实现（2026-12-10 用户裁定：批什么、谁申请、授权啥都没写=没法批）。
-10. **数据域强制四闸（代码级，提示词不在信任链上）**（2026-12-10 用户裁定）：
+10. **数据/操作域强制四闸（代码级，提示词不在信任链上）**（2026-12-10 用户裁定）：
    - **工具面投影**：session tools=system 声明 ops ∩ 主体三元组集合——越权 op 不在工具清单，词法上不存在；
    - **网关双段判定**：数据 op 必经 connectops 网关（唯一通道），主体恒执行链解析，过①段交集+②段委托；
    - **rowScope 服务侧注入**：网关注入行级过滤，契约字段 gateway-only（请求侧出现=400），客户端只能收窄不能放宽；

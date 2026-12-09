@@ -17,7 +17,7 @@ Interface 是 **builtin-system 的内容**：内置系统创建并拥有能力�
 
 ## 3. 标准契约登记：system-auth/v1（数据权限委托，2026-12-10 裁定）
 
-非 builtin 系统的**数据权限委托标准契约**（权威概念=[DataPermission.md](DataPermission.md)）。实现了本契约的 system，其数据访问判定走两段链——core 三元组交集（①段）+ 本契约 authorize 委托（②段，行级/字段级归 system 自己维护）；未声明=①段交集即终判（向后兼容）。
+非 builtin 系统的**Permission data 类委托标准契约**（权威概念=[Permission.md](Permission.md)）。实现了本契约的 system，其数据访问判定走两段链——core 三元组交集（①段）+ 本契约 authorize 委托（②段，行级/字段级归 system 自己维护）；未声明=①段交集即终判（向后兼容）。
 
 ```yaml
 kind: Interface
