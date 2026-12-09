@@ -7,7 +7,7 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 
 # 设计五律（scheme 驱动设计的统一方法）
 
-> 规则面锚：[R-ENG-22](/rule/rule_eng.md)。任何设计（新功能/新产物/新连接）必经五步；本文是该律的展开与先例索引。
+> 规则面锚：[R-ENG-22](rule_eng.md)。任何设计（新功能/新产物/新连接）必经五步；本文是该律的展开与先例索引。
 
 ## 律一：先有内置设计文档
 

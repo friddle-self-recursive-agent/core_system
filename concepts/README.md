@@ -44,16 +44,11 @@
 | 文档 | Kind | 一句话 |
 |---|---|---|
 | [Engineering.md](Engineering.md) | — | 高性能与工程化建议基线（lint 族基线含 R-ENG-7/读侧性能/库选型/RuntimeStore） |
-| [DesignFiveLaws.md](DesignFiveLaws.md) | — | 设计五律（scheme 驱动设计的统一方法，R-ENG-22） |
 | [DoctypeScope.md](DoctypeScope.md) | — | DocType@Scope：scope 自定义文档类型的承载原理（以 Concern 为例；scheme+原始概念+core 代码翻译） |
 | [Interface.md](Interface.md) | Interface | builtin 系统能力契约（Ops 声明支持/scheme 有即实现/代码协议 cli·web·api） |
 | [NodeExecuteOps.md](NodeExecuteOps.md) | NodeExecuteOps | workflow 节点执行面（独立概念，不复用 ConnectorOps） |
-| [OpsInterface.md](OpsInterface.md) | OpsInterface | Ops 接口协议与类型完整性（session-stats 等 interface 的三态标注与实现者映射） |
 | [RefExternalCache.md](RefExternalCache.md) | — | RefCache：对外 ref 自动缓存（缓存入文档存储、时长/scheme 可配、默认展示描述） |
 | [ScopeSystem.md](ScopeSystem.md) | ScopeSystem | Scope 单轨模型（可注册 scheme 对象/scope-service 接缝/软硬两级隔离） |
-| [SpawnBridgeAddr.md](SpawnBridgeAddr.md) | — | spawn 桥地址解析（R-BRIDGE-1：地址文件即真相 + 交付前逐源 TCP 探活） |
-| [WorkflowCloseLoop.md](WorkflowCloseLoop.md) | — | Workflow 交付闭环不变量（修复账/交付账分离，关闭证据=基线分支提交，八条不变量 I1–I8） |
-| [DesignFiveLaws.md](DesignFiveLaws.md) | — | 设计五律（scheme 驱动设计的统一方法，R-ENG-22） |
 | [Concern.md](Concern.md) | Concern | 业务域关注项（盯什么/触发条件/动作/裁决闸；只声明不执行） |
 | [DocumentDiff.md](DocumentDiff.md) | DocumentDiff | 审批判决文档（ops_core_inner_agent 生成「改了什么/影响面/风险」） |
 | [Group.md](Group.md) | Group | 组（只绑 Role，授权语义零自身） |
@@ -66,6 +61,8 @@
 | [WorkflowPlan.md](WorkflowPlan.md) | WorkflowPlan | 批量执行计划实体（batch-judge 产出，fanout launcher 读源） |
 
 > Kind 分册纪律：每 Kind 恰一份概念文档。ConnectorOps/TaskScheme/NodeExecuteOps 的 Kind 分册已并入 [connector.md](connector.md) / [task-scheme.md](task-scheme.md) / [NodeExecuteOps.md](NodeExecuteOps.md)（终态制不留墓碑）。
+>
+> **概念/规则分界**：概念文档只讲「是什么」（定义/边界/对象/生命周期/关系），具体规则、纪律、不变量、方法律一律落 [rule/](../rule/rule.md)——设计五律（[rule/design-five-laws.md](../rule/design-five-laws.md)，R-ENG-22）、Workflow 交付闭环不变量（[rule/workflow-close-loop.md](../rule/workflow-close-loop.md)）、spawn 桥地址解析（[rule/spawn-bridge-addr.md](../rule/spawn-bridge-addr.md)，R-BRIDGE-1）、Ops 接口协议与类型完整性（[rule/ops-interface.md](../rule/ops-interface.md)）。
 
 ## 边界矩阵（一屏总览）
 

@@ -58,7 +58,7 @@ Rule 文档内的每条规则条目可携带 `type` 字段（缺省 `policy`）�
 | R-ENG-12 | policy | —（功能拆解按模块归属：实现落所属模块实现面，不落调用方模块） |
 | R-BIZ-1..7 | pointer | 业务域规则寄居于 [systems/common-business-system/rule/biz-rules.md](../systems/common-business-system/rule/biz-rules.md)（R-BIZ-1 状态闭合集=lint、R-BIZ-2/3/5/6/7=policy、R-BIZ-4 流必须声明=lint；索引不复制正文） |
 | R-SESSION-1 | pointer | [concepts/session.md](../concepts/session.md) §4.1（回答≠直接落库：ref 冲突判定闸，规则正文随 session 概念承载） |
-| R-BRIDGE-1 | policy | —（spawn 桥地址解析：地址文件即真相 + 交付前逐源 TCP 探活，见 [concepts/SpawnBridgeAddr.md](../concepts/SpawnBridgeAddr.md)） |
+| R-BRIDGE-1 | policy | —（spawn 桥地址解析：地址文件即真相 + 交付前逐源 TCP 探活，见 [spawn-bridge-addr.md](spawn-bridge-addr.md)） |
 | R-VLM-* | policy | —（设计图像图片认证 verify 规则，见 systems/builtin/developer-system/verify-vlm-frontend.md；判定进 verify gate，checker 随 acceptance 探针） |
 | R-TYPE-2（checker 契约落地） | **lint** | lint/docsroot-admission.sh（docsRoot 存量对象净入 lint wrapper，回指 scheme.md 设计规则 6 应用点②） |
 | R-PUB-1 | **lint** | lint/personal-info.sh |

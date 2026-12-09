@@ -156,7 +156,7 @@ spec:
       spec:
         version: "string"                          # scheme 版本化：name 不变 version 递增（同 major 兼容演进，破坏性变更升 major）
         semantics: "?string"
-        invocation: "?cli|web|api (=api)"          # 调用方式（2026-12-01 OpsInterface 裁决：cli/web/api——多通道同 op 语义同实现；concepts/OpsInterface.md）
+        invocation: "?cli|web|api (=api)"          # 调用方式（2026-12-01 OpsInterface 裁决：cli/web/api——多通道同 op 语义同实现；rule/ops-interface.md）
         protocolDoc: "?ref"                        # 代码协议文档（docType=OpsProtocol——接口字面契约，implements 前置条件 R4）
         ops: "[]{op, params: map, idempotent: bool}"   # 契约 op 集（外部接入=用 ops 实现同一 op 集，可多不可少，Lint 对账）
       status: {}                                   # 无 Status（P2）；消费对账走 Lint
