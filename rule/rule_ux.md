@@ -74,7 +74,7 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 4. **不值得关注显式**：报告必须含「已检查、正常」区（clear）；连它一起空时也要说明检查范围——沉默不得代替结论。
 5. **每条可追**：值得关注条目至少 1 条可点证据（ref/事件/运行）；无可点证据不得上屏；LLM 不得编造条目。
 6. **一键开聊**：报告条目的证据/action 一键进入既有处理入口；侧栏「会话」入口常驻可达，开/续对话须带该条目的对象 tag 与 ctx（R-CTX-8），不丢上下文。
-7. **报告是派生物**：不新增 DocType、不入 git、无 revision；机制见 [concepts/attention.md](../concepts/attention.md)；生成失败/数据缺失/陈旧必须显式降级，不静默。
+7. **报告是派生物**：不新增 DocType、不入 git、无 revision；机制见 core_system_instance `runtime/attention.md`（读侧派生对象，不入概念仓）；生成失败/数据缺失/陈旧必须显式降级，不静默。
 8. **不越权**：报告按查看者权限**生成前**裁剪；LLM 无 Apply/批准/执行权，一切动作回既有入口。
 
 判据：`#/` 首屏=对话入口（hero composer + 真实最近会话）且无四宫格数字墙；`#/report` 为独立页且从首页侧栏一键可达，`#/welcome` 仍为总览；抽查 3 条 attention 证据可点且 ref/hash 一致；clear 区存在（非空或显式「无异常」+范围）；LLM 断开时页面降级不空白且 `generatedBy=rules` 可见。

@@ -33,7 +33,6 @@
 | [scope.md](scope.md) | — | 四层作用域（目录即 scope） | Namespace |
 | [revision.md](revision.md) | — | 版本管理（乐观锁/审计/语义 diff） | resourceVersion + audit |
 | [context.md](context.md) | — | 上下文装配（索引/检索/压缩/缓存/背景会话） | —（informer 缓存 + 调度 predicate） |
-| [attention.md](attention.md) | — | 关注报告（读侧派生：值得关注/不值得关注+证据链，默认主界面） | —（告警摘要的人话归并） |
 | [cli.md](cli.md) | — | 命令行（桌面同源控制面；`corectl loop` 事件点火） | kubectl |
 | [rule-verification.md](rule-verification.md) | — | 规则验证（code→scheme→ConnectorOps；agent→丢规则给 agent） | admission/policy audit |
 | [task-scheduler.md](task-scheduler.md) | Task | 多任务并发调度（无关并行 agent，相关串行；并发度可调） | Job/queue controller |
@@ -76,7 +75,6 @@
 | Event | 现实边沿 | — | 触发"看一眼" |
 | MetricsInfo | 现实序列 | — | 支撑判断与验证 |
 | Core/Scheme | 机制 | 内 | 让以上一切成立 |
-| AttentionReport | 现实（只读派生） | 内 | 回答"现在该看什么"（不是事实源、不是文档对象） |
 | CLI（corectl） | 控制面投影 | 内 | 让同一控制面在终端可用（不是第二套 API） |
 | RuleVerification | 意图验证 | 内 | 规则怎么验（code→scheme→ConnectorOps / agent→agent） |
 | Docs | 机制（文档面生命周期） | 内 | 管住类别/温度/分页/冷化/清理，不替任何概念定义意图 |
