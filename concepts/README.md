@@ -47,7 +47,7 @@
 | [Interface.md](Interface.md) | Interface | builtin 系统能力契约（Ops 声明支持/scheme 有即实现/代码协议 cli·web·api） |
 | [NodeExecuteOps.md](NodeExecuteOps.md) | NodeExecuteOps | workflow 节点执行面（独立概念，不复用 ConnectorOps） |
 | [RefExternalCache.md](RefExternalCache.md) | — | RefCache：对外 ref 自动缓存（缓存入文档存储、时长/scheme 可配、默认展示描述） |
-| [ScopeSystem.md](ScopeSystem.md) | ScopeSystem | Scope 单轨模型（可注册 scheme 对象/scope-service 接缝/软硬两级隔离） |
+| [ScopeSystem.md](ScopeSystem.md) | Scope | Scope 单轨模型（可注册 scheme 对象/scope-service 接缝/软硬两级隔离） |
 | [Concern.md](Concern.md) | Concern | 业务域关注项（盯什么/触发条件/动作/裁决闸；只声明不执行） |
 | [DocumentDiff.md](DocumentDiff.md) | DocumentDiff | 审批判决文档（ops_core_inner_agent 生成「改了什么/影响面/风险」） |
 | [Group.md](Group.md) | Group | 组（只绑 Role，授权语义零自身） |

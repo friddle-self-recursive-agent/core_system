@@ -143,7 +143,6 @@ List(kind, scope, selector?, cursor?, limit, rv?, temperature?)
 | Event / 关注报告 | A 类账本与活体待办分离（event.md 规则 20）：历史条数不得当待办计数 |
 | Revision | `resourceVersion` 既是乐观锁也是分页游标的水位来源；删除后账本仍在 |
 | storage-system | 大正文/产物落文件层，docs 只留 ref+hash；冷层 sqlite 亦属文件层 |
-| Engineering | `rt_*` 运行态投影的可插拔持久化建议在本内核中定形；账本不动 |
 
 ## 6. 设计规则
 

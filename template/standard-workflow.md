@@ -1,6 +1,6 @@
 # 标准 Workflow 设计规范（template —— 设计新 workflow 时复制本模板起步）
 
-> 依据：concepts/workflow.md（执行单元三型+判断分叉+自审批+扇出 join）、workflow 引擎运行状态闭合集（workservice internal/workflow）、当前口径（plan session / 子 workflow 引用 / 内置对齐）。
+> 依据：core_system_instance:runtime/workflow.md（执行单元三型+判断分叉+自审批+扇出 join）、workflow 引擎运行状态闭合集（workservice internal/workflow）、当前口径（plan session / 子 workflow 引用 / 内置对齐）。
 > 权威形态存放：`core_system_instance/examples/workflows/<name>.yaml`；实例化=apply 到 docsRoot。**全部为文档配置，不含 builtin 代码**。
 
 ## 0. 什么时候写 Workflow（vs WorkflowDesign）

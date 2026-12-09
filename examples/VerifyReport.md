@@ -24,7 +24,7 @@ spec:
           severity: P1                    # P0|P1|P2 闭合
           what: "暂停按钮无确认二次提示"
           evidence: "evidence/workflows-pause.png"
-          designRef: concepts/workflow.md#审批
+          designRef: core_system_instance:runtime/workflow.md#审批
           acceptance: "高危操作需二次确认"
   summary: {pages: 5, ok: 4, fail: 1, p0: 0, p1: 1, p2: 0}   # 与 pages 同源计数
 status: {}

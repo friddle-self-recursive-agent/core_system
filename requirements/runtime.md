@@ -89,11 +89,11 @@ root agent 调用时，在某项任务里把**系统本身作为默认 skill** �
 - 可以配置**涉及哪些 service、怎么涉及**（spec.services）。
 - 配置**相应 LLM 是什么**——在 workflow 配置中配置（spec.llm）。
 - 开始设计的 workflow 用 LLM 描述，并可用相应**图展示** workflow 流程（规则 7：spec→LLM 白话描述+mermaid 图，按需生成不入库）。
-→ concepts/workflow.md、core/scheme.yaml Workflow kind。
+→ core_system_instance:runtime/workflow.md、core/scheme.yaml Workflow kind。
 
 ## R3.3 核心定时驱动与上游汇聚
 
-理论上应有一个**核心定时驱动**：system 的 agent 定期处理 event、处理报告，转给上游 global（event/报告在 builtin 走本地）；上游拿到后做 loop 做分析。→ concepts/workflow.md 设计规则 6；实现见 instance 仓 loop/loop.md。
+理论上应有一个**核心定时驱动**：system 的 agent 定期处理 event、处理报告，转给上游 global（event/报告在 builtin 走本地）；上游拿到后做 loop 做分析。→ core_system_instance:runtime/workflow.md 设计规则 6；实现见 instance 仓 loop/loop.md。
 
 ## R3.4 git 预装假设
 

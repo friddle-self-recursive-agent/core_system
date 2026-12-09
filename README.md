@@ -123,8 +123,18 @@ core_system/
 
 ## Workflow
 
-管线状态机、自举顺序、developer_system 如何满足循环：全部在 instance 仓（workflow/、impl/）。本仓只声明"必须有 Workflow、Workflow 的契约是什么"（concepts/workflow.md）。
+本仓只声明「必须有 Workflow、Workflow 的概念与类型契约是什么」（[concepts/workflow.md](concepts/workflow.md)）。具体规则、内置 workflow 权威 YAML、模板与反模式复盘 = core_system_instance `runtime/workflow.md`（可展示可 publish）；引擎运行时 = 同仓 `runtime/workflow-runtime.md`。
+
+## 仓库分工（2026-12-09 口径）
+
+| 仓库 | 放什么 | 不放什么 |
+|---|---|---|
+| core_system（本仓） | Goal/需要干啥、核心系统概念、scheme 类型定义（kinds 词形与契约） | 具体实现规则、运行时数据、任何脚本 |
+| core_system_instance | goal 怎么实现：具体规则文档、Workflow 全文（可展示可 publish）、scheme 模板与具体支持、ux/code 规则、工程规范、skill 与经验 | 声明面概念定义 |
+| core_system_workservice | 代码：instance 文档 scheme 的具体实现承载 | 文档 |
+
+**scheme 与运行时**：scheme 在 cored-agent 运行时管理（数据库为权威）；仓库内 `core/scheme.yaml` 只承载类型定义与出厂声明，运行时实例数据（事件锚、dispatch 实例绑定、巡检判例）不暴露到公开仓。publish 时声明面（本仓）与实现面（instance）分开提交，词形同源。
 
 ## 自更新（声明面）
 
-部署侧换装序列的契约在 [concepts/cli.md](concepts/cli.md) §11 / [concepts/workflow.md](concepts/workflow.md) 声明：`pull --ff-only → build → md5 → 换装 → restart → 探针 → 留痕`，版本对齐 / md5 相同 / 去抖窗口命中即幂等跳过；参考实现在 workservice `deploy/selfupdate_core.sh`（默认 dry-run，仅部署侧显式开关才 restart）。本仓只声明面，不在设计/单测机执行重启。
+部署侧换装序列的契约在 [concepts/cli.md](concepts/cli.md) §11 / [core_system_instance:runtime/workflow.md](core_system_instance:runtime/workflow.md) 声明：`pull --ff-only → build → md5 → 换装 → restart → 探针 → 留痕`，版本对齐 / md5 相同 / 去抖窗口命中即幂等跳过；参考实现在 workservice `deploy/selfupdate_core.sh`（默认 dry-run，仅部署侧显式开关才 restart）。本仓只声明面，不在设计/单测机执行重启。

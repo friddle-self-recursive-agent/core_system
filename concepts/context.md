@@ -135,7 +135,7 @@ spec:
   shardsHit: ["domain:console", "mech:cache"]     # 直接按 Tag 触发命中的缓存分片
   deltaSearched: ["mech:retrieval"]               # 仅对未命中/stale 的 Tag 做第一段差量侦察
   chunks:
-    - {ref: "core_design/concepts/workflow.md#1.3", hash: "<blob sha>@<commit>", why: "TagShard domain:workflow 命中", score: 88, tokens: 900}
+    - {ref: "core_design/core_system_instance:runtime/workflow.md#1.3", hash: "<blob sha>@<commit>", why: "TagShard domain:workflow 命中", score: 88, tokens: 900}
     - {ref: "core_system_instance/acceptance/console/console-ui.md §11", hash: "<blob sha>@<commit>", why: "TagShard domain:console 命中", score: 84, tokens: 2400}
     - {ref: "loop-next.md#全文", hash: "<blob sha>@<commit>", why: "跨轮交接压缩摘要", score: 100, tokens: 800}
   citations: ["<repo>@<commit>:<path>#<anchor>"]

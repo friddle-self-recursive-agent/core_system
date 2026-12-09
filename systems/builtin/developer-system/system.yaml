@@ -19,7 +19,7 @@ spec:
   docs:
     - rule: 默认本地 build（executor=dsh 本机插件），不改 Desc 不许上远端池
     - rule: 'develop 作业三闸（#70/#72；词形载体=I 仓 examples/developer-system/system.yaml spec.ops[develop].job）：①build 闸=会话内 build/vet（有测试再 test）全绿才算完成，不是只靠 Verifying 相位事后审计；②push 闸=commit 后立即 push origin agent/issue-<N>，push 失败不得 converged、如实 blocked；③交付闸=[decision:done]/[decision:blocked] 词形且 push 回执缺失禁 done。声明漂移由 workservice cmd/cored/dev_gate_lint.go 的 LintDeveloperServiceDesc 机读（纯声明 lint，不执行命令）。'
-    - rule: '开发隔离与提交约定（concepts/workflow.md systemBinding.developerSystem.default + rule_eng.md R-ENG-6）：agent/<name> 分支、worktrees/<repo>/<slug> worktree、tmp/ 临时文件、单文件≤800 行；issue 修复分支 agent/issue-<N>（N=briefing.planItem.key），commit message 首行=fix: <issue 标题> #<N>；父链 repo-push 只做交叉汇总合入 main，与本分支 push（交付可见）职责分离。'
+    - rule: '开发隔离与提交约定（core_system_instance:runtime/workflow.md systemBinding.developerSystem.default + rule_eng.md R-ENG-6）：agent/<name> 分支、worktrees/<repo>/<slug> worktree、tmp/ 临时文件、单文件≤800 行；issue 修复分支 agent/issue-<N>（N=briefing.planItem.key），commit message 首行=fix: <issue 标题> #<N>；父链 repo-push 只做交叉汇总合入 main，与本分支 push（交付可见）职责分离。'
     - rule: '验收=developer-system Agent 验收 session（op=acceptance：逐条解释 verification.conditions 并给命令+输出摘要证据；全通过 [decision:done]，任一不过 [decision:blocked] 并说明差在哪）。本 builtin ServiceDesc 零 ops=无作业可验；远程 SCM/CI 变体的作业文本写在部署侧 ServiceDesc 声明面，不进 builtin spec。'
   # workserviceRefs：无——builtin 零外部依赖；scm/ci 能力=部署实例的变体绑定，不进 builtin spec
   connectors: [dsh]                  # dsh=builtin 本机执行器（workservice 仓）；onedev 等用法型驱动=workflow 节点变体绑定（部署侧用法仓，rule.md R-ENG-3），不进 builtin connectors

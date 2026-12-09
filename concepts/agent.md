@@ -111,7 +111,7 @@ status: # 由 Workflow 引擎回写
 
 ## 4. 生命周期（= Workflow `default-task`）
 
-任务态机即 builtin Workflow（concepts/workflow.md §1），Agent 不自定义态机，只引用：
+任务态机即 builtin Workflow（core_system_instance:runtime/workflow.md §1），Agent 不自定义态机，只引用：
 
 **执行载体=后台执行（headless）agent**：default-task 与一切 Workflow run 只落 `mode: headless` 的 agent；对话 agent（chat）不承载 Workflow——它是人的交互面。run 内的「问人」由 headless 默认工具承接：通知=Notification 送达面；审批=`AwaitingApproval` 闸锚挂起→role 持有者批（workflow.md 规则 13）。引擎派发时校验 `spec.mode`，默认 workflow 拒绑 chat agent。
 
