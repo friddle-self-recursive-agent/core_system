@@ -1,0 +1,118 @@
+# DataPermission — 数据权限（system × entity × operator 三元组 + 两段判定）
+
+| 项 | 值 |
+|---|---|
+| K8s 对照 | 数据面授权（无直接对照；近似 ResourceQuota 之外的数据访问控制层） |
+| 形态 | Role.spec.permissions 的**数据域条目形**（不立新 kind）；委托契约=`Interface` kind 的 `system-auth/v1` 标准契约 |
+| 作用域 | System（数据归各 system 管）+ Global（Role 授权面） |
+| 状态 | 定稿（终态制，rule/rule.md；2026-12-10 用户裁定） |
+
+## 1. 定义
+
+DataPermission 是**业务数据的授权与判定机制**，回答"这个主体能对这个系统的哪些数据做什么操作"。它不是一个新运行时组件，而是三层既有机制的组装：
+
+1. **声明**：system 在 `WorkService.spec.data.entities` 自述数据目录（实体 × 操作词汇）——**业务语义只住在声明它的 system 里**，core 不理解"客户/订单"，只理解"该系统声明了什么"。
+2. **授权**：Role 持有数据域条目 `{system, entity, operators}` 三元组（业务词直接入 Role，不翻译存储）。
+3. **判定**：两段链——core 交叉交集判定（①段）+ `SystemAuthInterface` 委托判定（②段），行级/字段级细粒度归 system 自己维护。
+
+**翻译是动态的、判定时的**：Role 授权面存业务词；装载时按 system 声明目录校验（entity/operator 不命中=准入拒绝），判定时按三元组交集+委托出结论——**不翻译运行时，只翻译装载与判定**。
+
+## 2. 边界
+
+**是**：数据访问的两段判定 + 交叉交集 + 委托契约——AUTH 词表（system/entity/operator）与 system 自有细粒度之间的正式翻译层。
+
+**不是**：
+- 不是行级权限引擎（实例内的行归属过滤=业务系统数据面自己的事，core 只经网关注入 rowScope、不做行过滤）；
+- 不是新运行时组件（无独立判定器——①段用 permission snapshot，②段是 system 自己的 op）；
+- 不含 tag（tag 池只服务 ctx 相关度计算，与权限零耦合——2026-12-10 用户裁定）；
+- 不改对象写域（core 自管对象的 write×scope 准入仍是 permission.md 域一，两域分立）。
+
+## 3. 对象结构
+
+```yaml
+# Role.spec.permissions 分两域条目形（scheme checker 按字段形区分，语义不混）
+kind: Role
+spec:
+  permissions:
+    # 域一：对象写域（现状不变——core 自管对象，apply 准入）
+    - {scope: "systems/developer-system/*", actions: [read, write]}
+    # 域二：数据域（新增——业务数据三元组）
+    - {system: business-system, entity: order, operators: [read, export]}
+    - {system: business-system, entity: customer, operators: [read]}
+---
+# system 侧数据目录（WorkService.spec.data.entities 扩列，见 workservice.md）
+data:
+  entities:
+    - name: order
+      store: ref/business-db
+      access: via-connector
+      operators: [read, create, update, export]   # 本实体操作词汇（数据域 operator 值域）
+      rowOwnership: owner                          # 可选：行级归属字段（声明性，core 不执行）
+---
+# 委托契约（Interface kind，system-auth/v1 标准契约）
+kind: Interface
+metadata: {name: system-auth, scope: systems/business-system}
+spec:
+  contract: system-auth/v1
+  ops:
+    - op: authorize                     # 唯一必须 op
+      params: {subject: string, entity: string, operator: string}
+      result: {decision: allow|deny, rowScope?: string}
+```
+
+## 4. 判定流程（两段链）
+
+```
+主体（agent 会话执行链主体 / 登录用户）请求数据 op
+ ① core 交叉判定（permission snapshot，零 IO）：
+    主体 role 并集的三元组集合 ∋ (system, entity, operator)？ → 否=拒（fail-closed，留痕）
+ ② SystemAuthInterface 委托（system 自己的细粒度）：
+    authorize(subject, entity, operator) → {decision, rowScope?}
+    → system 拒即拒；allow + rowScope → 网关注入行级过滤放行
+ ③ 留痕两段各记：core 记三元组命中（快照 Gen 代次）；system 记业务判定（它自己的账）
+```
+
+**交叉语义**：主体最终有效的数据权限 = **Role 并集三元组 ∩ system 声明目录**——system 没声明的，Role 写了无效（装载即拒）；Role 没授的，system 内部允许也不行。**两边都是必要条件，谁也不能单方面放大权限**（scope.md"就近遮蔽只许收敛"在数据域的投影）。
+
+**委托判定语义分档**：
+
+| system 声明情况 | 判定链 |
+|---|---|
+| 声明了 system-auth 且实例可达 | 两段判定；system 拒即拒（被请求方持终审权——permission.md 规则 4 同构） |
+| 声明了但不可达/超时 | **fail-closed**（宁拒不降级），缺口注记可见不静默 |
+| 未声明 system-auth | ①段交集即终判（向后兼容：小系统/内部系统不必实现委托） |
+
+## 5. 强制手段（代码级四闸——提示词不在信任链上）
+
+授权面再准，agent 越不过去才是硬约束。四道闸各堵一条逃逸路径，全部机械强制：
+
+| # | 闸 | 机制 | 堵死的逃逸路径 |
+|---|---|---|---|
+| 1 | **工具面投影** | session 拉起时 tools=system 声明 ops ∩ 三元组集合——越权 op **不在工具清单里**，词法上不存在 | 提示词诱导调用未授权功能 |
+| 2 | **网关双段判定** | 数据 op 必经 connectops 网关（唯一通道）：主体由网关按执行链解析（请求声明的 subject 一律忽略），过 ①段交集 + ②段委托 | 伪造身份 / 声明越权主体 |
+| 3 | **rowScope 服务侧注入** | 网关把 ②段返回的 rowScope 注入请求，Interface 契约声明 auth/rowScope 字段 gateway-only（请求侧出现=400）；业务数据面合并强制 `clientFilter AND rowScope`——客户端只能收窄不能放宽 | 合法工具 + 越权宽参数 |
+| 4 | **语义 op 卫生** | operators 必须语义化；scheme checker lint：query/exec/sql 等通配数据通道词 = 准入拒绝；原始语句不接受客户端拼接 | 万能 op 后门 |
+
+**通道铁律（物理强制底座）**：system 沟通**默认全部走 connectops**——业务系统凭据只住 cored secrets DB（引用式取值，provider.md 规则 2），**agent 运行时零凭据**，绕过网关直连=物理无路径。connectops 通道保留后续由 agent 提供部分动态性的扩展位（动态 op 经同网关同判定链，零旁路）。
+
+## 6. 与其他概念的关系
+
+- **permission.md**：数据域=Role.spec.permissions 第二条目形；两段链的①段即其 §4 判定流程的数据域分支；规则 4（裁判权在被请求方）的自然延伸。
+- **workservice.md**：data.entities=数据目录（operators/rowOwnership 列）；Ref 解析与 DataMetrics 消费忽略权限列。
+- **Interface.md**：system-auth/v1=委托契约的登记处。
+- **mode 四态（permission.md 规则 6）**：数据域判定是执行层判定输入——auto 模式 agent 判"拒"后按 mode 决定升级 ask 还是直接拒。
+- **两账分立**：Role 撤销=①段立即失效（快照热装载）；system 内部行级授权是它自己的账，core 不越权清理——各撤各的（与规则 7 授权/审批分立同精神）。
+
+## 7. 设计规则
+
+1. 业务语义只住 system：entity/operator 词表=system 声明目录，core 零业务词内置；Role 条目不命中目录=准入拒绝。
+2. 两段判定缺一不可（声明了 system-auth 的系统）：①段拒=拒，②段拒=拒，双 allow=放行。
+3. 行级归 system，core 只透传 rowScope 且只许收窄（gateway-only 注入）。
+4. 数据 op 通道唯一=connectops 网关，主体解析恒执行链侧（请求声明零采纳）。
+5. 判定全程留痕两段各记（谁判的、依据什么——permission.md 规则 3 数据域落点）。
+6. tag 与本机制零耦合。
+
+## 8. 待决问题
+
+- ②段委托的缓存 TTL 与快照代次联动口径（初版：快照 Gen 变更即失效，无独立 TTL）。
+- system-auth 不可达缺口的观测面（告警档位）随 event.md 内部源扩展顺延。

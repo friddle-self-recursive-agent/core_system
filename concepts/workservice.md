@@ -25,7 +25,7 @@ WorkService 是对一个外部系统的**完整管理描述**，一个对象六�
 |---|---|---|
 | **connector 连接** | 类型标注 types、实现绑定 impl（tool/image/source+Ref）、download、使用 schema、usage | **原 ConnectorProvider 整体并入** |
 | **observation 观测** | 这个服务怎么被观测：指标点、日志位、告警面（意图描述，数据本体在 MetricsInfo） | 新增 |
-| **data 数据** | 它管理什么数据、数据在哪、怎么取（供 Ref 解析与 DataMetrics 用） | 新增 |
+| **data 数据** | 它管理什么数据、数据在哪、怎么取（供 Ref 解析与 DataMetrics 用）；**数据目录=DataPermission 词表权威**（operators/rowOwnership 列，见 [DataPermission.md](DataPermission.md)） | 新增 |
 | **flows 流程** | 它的业务流程描述（jenkins 的 pipeline 阶段、bug 系统的状态机…） | 新增 |
 | **runtime 运行状态观测** | 健康/版本/可达的探针定义（→ status conditions） | 原 status 职责正式化 |
 | **tools 工具与调用描述** | 提供哪些工具、怎么调用：ops 集、参数、llmPrompt 注入说明 | 原 ConnectorOps 的描述层 |
@@ -60,8 +60,12 @@ spec:
  observation: # 观测面
  metrics: [{name: pickup_p95, query: "...", thresholds: [{op: gte, limit: 5}]}, {name: runners, query: "..."}] # thresholds=告警面声明（gt|gte|lt|lte；装配层阈值桥绑定锚，声明面外谓词不绑定；apply 落库即生效——DocApplied 驱动绑定表热重绑免重启，event.md 规则 13 注记；自参考阈值 events.<type> 的样本源持续性=部署侧职责——注入/真实流量，绑定摘除即断流、重绑首窗零样本=合法等待态，event.md 规则 13 注记）
  logs: {ref: ref/onedev-logs}
- data: # 数据面
+ data: # 数据面（Ref/DataMetrics 消费 + DataPermission 词表权威——见 DataPermission.md）
  entities: [{name: project, store: ref/onedev-db, access: via-connector}]
+ # entity 扩列（数据域授权词表，2026-12-10 裁定）：
+ #   operators: [read, create, ...]   # 本实体操作词汇（数据域 operator 值域；通配通道词 query/exec/sql=准入拒绝）
+ #   rowOwnership: owner?             # 行级归属字段（声明性——core 不执行，实例内过滤归本系统数据面）
+ # 消费方注记：operators/rowOwnership 仅被 DataPermission 判定链消费；Ref 解析与 DataMetrics 忽略之（实现面禁止误读）
  flows: # 流程面
  - {name: build-flow, stages: [checkout, build, gate, report]}
  runtime: # 运行状态观测面
