@@ -1,12 +1,12 @@
 ---
 lang: en
-translation_of: "../../../concepts/scope-system.md"
+translation_of: "../../../concepts/ScopeSystem.md"
 translation_date: 2026-11-29
 authoritative: false
 authoritative_language: zh
 non_authoritative_notice: >-
   Non-authoritative English translation. The Chinese source at
-  ../../../concepts/scope-system.md is authoritative; consult it before
+  ../../../concepts/ScopeSystem.md is authoritative; consult it before
   relying on any wording here.
 glossary: ../GLOSSARY.md
 ---
@@ -14,7 +14,7 @@ glossary: ../GLOSSARY.md
 # ScopeSystem — the business-domain layer (scope-service / Concern / default Workflow hierarchy / registrable scheme objects / soft-hard two-tier isolation)
 
 > **Non-authoritative translation** of
-> [scope-system.md](../../../concepts/scope-system.md). Terms follow
+> [ScopeSystem.md](../../../concepts/ScopeSystem.md). Terms follow
 > [GLOSSARY.md](../GLOSSARY.md).
 
 | Item | Value |

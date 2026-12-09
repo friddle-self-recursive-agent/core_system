@@ -128,7 +128,7 @@ See open-questions.md#servicedesc
 
 ## 9. scope-service (the sole seam of the domain, 2026-11-29)
 
-A ServiceDesc has an optional role `scopeRole: scope-agent` + a bidirectional unique `agentBinding` + `concepts`/`defaultWorkflows`/`provides(scope-contract,concern-contract)`; one scope, one service, one agent. **Authority: [scope-system.md](scope-system.md) §3** (this document keeps only a pointer).
+A ServiceDesc has an optional role `scopeRole: scope-agent` + a bidirectional unique `agentBinding` + `concepts`/`defaultWorkflows`/`provides(scope-contract,concern-contract)`; one scope, one service, one agent. **Authority: [ScopeSystem.md](ScopeSystem.md) §3** (this document keeps only a pointer).
 
 ## 10. Review annotation area
 

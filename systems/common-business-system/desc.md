@@ -10,4 +10,4 @@ ownerRefs: [{kind: ServiceDesc, name: common-business-system}]
 
 **不是**：不做业务逻辑（履约/记账引擎/报表属于实例层）；不新增 kind 或执行机制（约束全部落在已注册机制上）；不是组织人事系统（"人是谁"在 user-system）；不是 ERP。
 
-概念全文见 [concepts/business-system.md](../../concepts/business-system.md)；机读落地口径见 instance 仓 runtime/business-system.md。
+约束规则见 [rule/biz-rules.md](rule/biz-rules.md)（R-BIZ-1..7）；机读落地口径见 instance 仓 runtime/business-system.md。

@@ -1,12 +1,12 @@
 ---
 lang: en
-translation_of: "../../../concepts/engineering.md"
+translation_of: "../../../concepts/Engineering.md"
 translation_date: 2026-11-29
 authoritative: false
 authoritative_language: zh
 non_authoritative_notice: >-
   Non-authoritative English translation. The Chinese source at
-  ../../../concepts/engineering.md is authoritative; consult it before relying
+  ../../../concepts/Engineering.md is authoritative; consult it before relying
   on any wording here.
 glossary: ../GLOSSARY.md
 ---
@@ -14,7 +14,7 @@ glossary: ../GLOSSARY.md
 # Engineering — high-performance and engineering baseline recommendations
 
 > **Non-authoritative translation** of
-> [engineering.md](../../../concepts/engineering.md). Terms follow
+> [Engineering.md](../../../concepts/Engineering.md). Terms follow
 > [GLOSSARY.md](../GLOSSARY.md).
 
 | Item | Value |

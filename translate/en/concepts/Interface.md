@@ -1,12 +1,12 @@
 ---
 lang: en
-translation_of: "../../../concepts/interface.md"
+translation_of: "../../../concepts/Interface.md"
 translation_date: 2026-11-29
 authoritative: false
 authoritative_language: zh
 non_authoritative_notice: >-
   Non-authoritative English translation. The Chinese source at
-  ../../../concepts/interface.md is authoritative; consult it before relying
+  ../../../concepts/Interface.md is authoritative; consult it before relying
   on any wording here.
 glossary: ../GLOSSARY.md
 ---
@@ -14,7 +14,7 @@ glossary: ../GLOSSARY.md
 # Interface — builtin-system capability contracts (builtin-system content)
 
 > **Non-authoritative translation** of
-> [interface.md](../../../concepts/interface.md). Terms follow
+> [interface.md](../../../concepts/Interface.md). Terms follow
 > [GLOSSARY.md](../GLOSSARY.md).
 
 | Item | Value |
@@ -105,7 +105,7 @@ See open-questions.md#interface
 
 ## 9. Business-domain-layer contracts (2026-11-29)
 
-core pre-defines two builtin Interfaces, `scope-contract` / `concern-contract` (owned by the core system), and a business-layer scope-service implements the same op set with `impl: ops` — core does not know Concern's internal structure. Same as rules 3/4. **Authority: [scope-system.md](scope-system.md) §3** (this document keeps only a pointer).
+core pre-defines two builtin Interfaces, `scope-contract` / `concern-contract` (owned by the core system), and a business-layer scope-service implements the same op set with `impl: ops` — core does not know Concern's internal structure. Same as rules 3/4. **Authority: [ScopeSystem.md](ScopeSystem.md) §3** (this document keeps only a pointer).
 
 ## 10. Review annotation area
 

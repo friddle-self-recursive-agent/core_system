@@ -88,4 +88,4 @@ spec:
 
 ## 9. 业务域层契约
 
-core 预有 `scope-contract` / `concern-contract` 两个 builtin Interface（归 core 系统所有），业务层 scope-service 用 `impl: ops` 实现同一 op 集——core 不知道 Concern 内部结构。规则 3/4 同款。**权威=[scope-system.md](scope-system.md) §3**（本文只留指针）。
+core 预有 `scope-contract` / `concern-contract` 两个 builtin Interface（归 core 系统所有），业务层 scope-service 用 `impl: ops` 实现同一 op 集——core 不知道 Concern 内部结构。规则 3/4 同款。**权威=[ScopeSystem.md](ScopeSystem.md) §3**（本文只留指针）。

@@ -43,7 +43,6 @@ glossary: ../GLOSSARY.md
 | [proposal.md](proposal.md) | Proposal | requirement proposal (console request → approval → dispatch, as a first-class object) | Issue/Enhancement proposal |
 | [task-scheme.md](task-scheme.md) | TaskScheme | deterministic step graph (third layer of four-layer execution) | Job spec |
 | [template.md](template.md) | Template | unified mold × four-layer `appliesTo` (requirement semantics / Resolver / per-layer inquiry) | Helm Chart |
-| [business-system.md](business-system.md) | — | enterprise business-system layer (common-business-system constraint library: five-domain discipline of state/finance/business/monitoring/transaction, zero new mechanisms) | application-semantics layer above Kubernetes |
 | [provider.md](provider.md) | Provider | external-capability account bundle (`auth.secret` internalized) | Secret+ConfigMap+Endpoint aggregate |
 | [notification.md](notification.md) | Notification | notification channel (one Scheme, one Instance) | Alertmanager route |
 | [user-system.md](user-system.md) | User | user directory (builtin local table) | — |
@@ -58,7 +57,7 @@ glossary: ../GLOSSARY.md
 | [cli.md](cli.md) | — | command line (terminal projection of the same control plane; `corectl loop` event ignition) | kubectl |
 | [rule-verification.md](rule-verification.md) | — | rule verification (code→scheme→ConnectorOps; agent→hand the rule to the agent) | admission/policy audit |
 | [task-scheduler.md](task-scheduler.md) | Task | multi-task concurrency scheduling (unrelated agents parallel, related serial; configurable concurrency) | Job/queue controller |
-| [engineering.md](engineering.md) | — | high-performance and engineering baseline (lint family incl. R-ENG-7 / read-side performance / library choices / RuntimeStore) | — (engineering baseline) |
+| [Engineering.md](Engineering.md) | — | high-performance and engineering baseline (lint family incl. R-ENG-7 / read-side performance / library choices / RuntimeStore) | — (engineering baseline) |
 
 ## Boundary matrix (one-screen overview)
 
@@ -73,7 +72,6 @@ glossary: ../GLOSSARY.md
 | Event | reality edge | — | trigger a "take a look" |
 | MetricsInfo | reality series | — | support judgment and verification |
 | Core/Scheme | mechanism | internal | make all of the above hold |
-| common-business-system | intent (constraints) | internal | how enterprise semantics land on existing mechanisms (state/finance/business/monitoring/transaction five-domain discipline, zero new mechanisms) |
 | AttentionReport | reality (read-only derivative) | internal | answer "what deserves attention now" (not a fact source, not a document object) |
 | CLI (corectl) | control-plane projection | internal | make the same control plane usable in a terminal (not a second API) |
 | RuleVerification | intent verification | internal | how rules are verified (code→scheme→ConnectorOps / agent→agent) |

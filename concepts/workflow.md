@@ -442,7 +442,7 @@ Workflow 天生跨权限：一轮 core-workflow 要穿过五个权限域。逐�
 
 ## 9d. 默认 Workflow 层级 + Concern 执行落点
 
-`builtin-default`（core 出厂）→ `business-template`（scope-service `defaultWorkflows`）→ `instance`（fork 副本）；Concern（业务关注项）只声明、执行落 developer-loop 入口形态。**权威=[scope-system.md](scope-system.md) §4**（本文只留指针）。
+`builtin-default`（core 出厂）→ `business-template`（scope-service `defaultWorkflows`）→ `instance`（fork 副本）；Concern（业务关注项）只声明、执行落 developer-loop 入口形态。**权威=[ScopeSystem.md](ScopeSystem.md) §4**（本文只留指针）。
 
 <<<<<<< HEAD
 ## 9e. 双流拆分：研发流归 develop 域、运维流归 devops 域
@@ -514,7 +514,7 @@ workflow 除 event/timer 触发源外提供**手动触发**一等入口：
 | `builtin-devops-core` | `#9e-双流拆分研发流归-develop-域运维流归-devops-域` | §9e `双流拆分：研发流归 develop 域、运维流归 devops 域` | 冒号、空格、域词间距不同——锚断（该锚语义自身成立：§9e 确为 devops-core 退役与双流权威段，仅词形不一致） |
 | `gh-issue-trigger` | `#9c.1-gh-issue-trigger（github-issue-批量合判-多-run-扇出修复-合并回评闭环）` | §9c.1 标题（同文） | 一致 |
 | `agent-release` | `#9c.2-agent-release（代码编译后更新业务侧-agent）` | §9c.2 标题（同文） | 一致 |
-| `daily-page-audit` 等 7 条 | 文件级锚（`concepts/node-execute.md`、`concepts/VerifyReport.md`、`concepts/SessionLog.md`） | — | 文件在册即成立，不依赖标题锚 |
+| `daily-page-audit` 等 7 条 | 文件级锚（`concepts/NodeExecuteOps.md`、`concepts/VerifyReport.md`、`concepts/SessionLog.md`） | — | 文件在册即成立，不依赖标题锚 |
 
 **修复面（本仓单侧）**：§1 基座小节标题加 ` {#core-builtin-workflow-base}` 显式锚 ID；§9e 标题加 ` {#devops-core-retire-dual-stream}`；上表前三条对象的 `designRef` 改指显式锚（显式锚跨渲染器稳定，优于继续赌锚词生成算法）。运行时对象侧的 apply 由 workflow 自迭代链承担，本仓不代写运行时值。
 

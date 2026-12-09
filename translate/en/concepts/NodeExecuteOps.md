@@ -1,12 +1,12 @@
 ---
 lang: en
-translation_of: "../../../concepts/node-execute.md"
+translation_of: "../../../concepts/NodeExecuteOps.md"
 translation_date: 2026-11-29
 authoritative: false
 authoritative_language: zh
 non_authoritative_notice: >-
   Non-authoritative English translation. The Chinese source at
-  ../../../concepts/node-execute.md is authoritative; consult it before relying
+  ../../../concepts/NodeExecuteOps.md is authoritative; consult it before relying
   on any wording here.
 glossary: ../GLOSSARY.md
 ---
@@ -14,7 +14,7 @@ glossary: ../GLOSSARY.md
 # NodeExecuteOps — the node-execution surface (an independent concept, not reused from ConnectorOps)
 
 > **Non-authoritative translation** of
-> [node-execute.md](../../../concepts/node-execute.md). Terms follow
+> [NodeExecuteOps.md](../../../concepts/NodeExecuteOps.md). Terms follow
 > [GLOSSARY.md](../GLOSSARY.md).
 
 | Item | Value |

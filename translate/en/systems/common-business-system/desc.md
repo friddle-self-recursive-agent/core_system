@@ -25,4 +25,4 @@ source_frontmatter:
 
 **Is not**: does not do business logic (fulfillment/accounting engines/reports belong to the instance layer); does not add new Kinds or execution mechanisms (all constraints land on already-registered mechanisms); is not an organizational/HR system ("who the person is" lives in user-system); is not an ERP.
 
-The full concept is in [concepts/business-system.md](../../../concepts/business-system.md); the machine-readable landing wording is in the instance repo's runtime/business-system.md.
+The constraint rules are in [rule/biz-rules.md](../../../../systems/common-business-system/rule/biz-rules.md) (R-BIZ-1..7); the machine-readable landing wording is in the instance repo's runtime/business-system.md.

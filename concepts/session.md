@@ -197,7 +197,7 @@ Session 有且只有两条轨，机制层（背景装配/CtxCache）共用，产
 
 ## 11. 业务域层的 session 形态 + 对话回合规范
 
-scope-service 的 agent 跑两种 session 形态（咨询态=三段式只产 draft / 执行态=workflow service 节点产出 op 结果），差异在 `sessionScheme`/`llmPrompt`/`docsPolicy.read`；软隔离=默认看多少≠能看到多少（onDemand 下钻）；对话回合规范（读→答→盘→问→PLAN→确认→draft+中文小结→可改→apply→属性回整→对账）——**权威=[scope-system.md](scope-system.md) §5**（本文只留指针）。
+scope-service 的 agent 跑两种 session 形态（咨询态=三段式只产 draft / 执行态=workflow service 节点产出 op 结果），差异在 `sessionScheme`/`llmPrompt`/`docsPolicy.read`；软隔离=默认看多少≠能看到多少（onDemand 下钻）；对话回合规范（读→答→盘→问→PLAN→确认→draft+中文小结→可改→apply→属性回整→对账）——**权威=[ScopeSystem.md](ScopeSystem.md) §5**（本文只留指针）。
 
 ## 12. 待决问题
 

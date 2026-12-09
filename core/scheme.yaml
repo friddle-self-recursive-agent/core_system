@@ -45,7 +45,7 @@ spec:
         parent: "?string"                             # 父域（嵌套 namespace；空=顶层）
         system: "?string"                             # 宿主 system 引用（scope-management-system——一个 scope 至多一个宿主；一 system 可承载多 scope，N:1 显式允许：develop+devops 同宿主）
         bindings: "?[]{kind: string, required: ?[]string, defaults: ?map}"   # #170 C2 KindView：按 scope 绑定的 kind 字段视图（required 闭集/defaults 注入）
-        isolation: "?soft|hard (=soft)"               # 两级隔离（scope-system.md §5.1）：soft=eventScopes 只作订阅路由+默认视图过滤，跨 scope 内部消费允许、缺声明不打断告警/审批链；hard=AgentScopeGate 派发+消费双闸门（internal/flowbind/scope.go），越界可见告警不静默
+        isolation: "?soft|hard (=soft)"               # 两级隔离（ScopeSystem.md §5.1）：soft=eventScopes 只作订阅路由+默认视图过滤，跨 scope 内部消费允许、缺声明不打断告警/审批链；hard=AgentScopeGate 派发+消费双闸门（internal/flowbind/scope.go），越界可见告警不静默
       status: {}
       rules: [Scope 注册表权威=Scheme（core/scopes/ 仅物化导出）, 未注册且非系统自有 scope 默认归 builtin（无两段式默认）, 一个 scope 至多一个宿主 system（N:1：一 system 可多 scope）]
 
@@ -78,11 +78,11 @@ spec:
         ops: "?[]{op: string, params: ?map, idempotent: ?bool, job: ?string}"   # 执行单元作业面（2026-11-28 用户裁决「都做到 developer/deploy-system 的 agent」：workflow unit=service 节点只声明 service+op，作业内容=本声明——develop=拉代码/分支/编辑/build/提交、deploy=部署/重启；job=宿主会话 prompt 组装源，引用式无凭据）
         instances: "[]{name: string, agentRefs: []ref}"
         builtinServices: "?[]ref"                        # 仅根 core_system
-        scopeRole: "?scope-agent"                        # 业务域层唯一接缝角色（2026-11-29 用户裁决，权威=concepts/scope-system.md §3）：scope-agent=该 scope 的唯一 service，绑唯一 agent（agentBinding）；缺省=普通 service
+        scopeRole: "?scope-agent"                        # 业务域层唯一接缝角色（2026-11-29 用户裁决，权威=concepts/ScopeSystem.md §3）：scope-agent=该 scope 的唯一 service，绑唯一 agent（agentBinding）；缺省=普通 service
         scopeRef: "?ref"                                   # #170 C1：显式绑定 Scope 对象（域 namespace 引用——未注册=admission 拒绝；C3 安装翻译器把 system domains 注册进运行时表）
         agentBinding: "?ref"                             # 双向唯一（一 scope 一 service 一 agent）；仅 scopeRole=scope-agent 时必填，Lint 强制
         concepts: "?{kinds: []string, docTypes: []string, metrics: []string}"   # 概念宿主（业务层定义；metrics=Metrics@该scope，不建 BusinessMetrics）
-        defaultWorkflows: "?[]{name: string, tier: builtin-default|business-template|instance}"  # 默认 workflow 层级（权威=scope-system.md §4）
+        defaultWorkflows: "?[]{name: string, tier: builtin-default|business-template|instance}"  # 默认 workflow 层级（权威=ScopeSystem.md §4）
       status: {}                                          # Desc 无 Status（P2）
       relations: {owns: ServiceInstance, workflows: Workflow}
 
@@ -150,13 +150,13 @@ spec:
           "[]{op, params, idempotent, undo: full|partial|none, rollback: {policy: never|auto|ask|optional, type: irreversible|code|agent|human, description: string, docRef?: ref, inverseOp?: op}, cleanup: ?op}"  # rollback 区分要不要回滚+四类回滚方式+回滚文档描述；cleanup 成对
       status: {conditions: "[]Condition"}           # runtime 面探针回写
 
-    - kind: Interface                # 能力契约面（2026-11-27 用户裁决：builtin-system 内容——builtin 系统创建契约，接入 ldap/其他只需用 ops 实现；concepts/interface.md）
+    - kind: Interface                # 能力契约面（2026-11-27 用户裁决：builtin-system 内容——builtin 系统创建契约，接入 ldap/其他只需用 ops 实现；concepts/Interface.md）
       builtin: true
       storage: "systems/builtin/<s>/interfaces/<name>.yaml"   # 契约归所属 builtin 系统所有（非全局独立注册面）
       spec:
         version: "string"                          # scheme 版本化：name 不变 version 递增（同 major 兼容演进，破坏性变更升 major）
         semantics: "?string"
-        invocation: "?cli|web|api (=api)"          # 调用方式（2026-12-01 OpsInterface 裁决：cli/web/api——多通道同 op 语义同实现；concepts/ops-interface.md）
+        invocation: "?cli|web|api (=api)"          # 调用方式（2026-12-01 OpsInterface 裁决：cli/web/api——多通道同 op 语义同实现；concepts/OpsInterface.md）
         protocolDoc: "?ref"                        # 代码协议文档（docType=OpsProtocol——接口字面契约，implements 前置条件 R4）
         ops: "[]{op, params: map, idempotent: bool}"   # 契约 op 集（外部接入=用 ops 实现同一 op 集，可多不可少，Lint 对账）
       status: {}                                   # 无 Status（P2）；消费对账走 Lint
@@ -410,7 +410,7 @@ spec:
         format: "?string"                                  # 原文词形（jsonl|text）
         raw: "?string"                                     # 原始对话原文（无损，不摘要不加工）
       status: {}
-    - kind: NodeExecuteOps           # 节点执行对象（core_design/concepts/node-execute.md v2）：unit=nodeExecute 节点按名查三型声明——builtin=随 core 编译的动作（如 page-audit），generated=developer-system 自实现产物，script=内联脚本直跑
+    - kind: NodeExecuteOps           # 节点执行对象（core_design/concepts/NodeExecuteOps.md v2）：unit=nodeExecute 节点按名查三型声明——builtin=随 core 编译的动作（如 page-audit），generated=developer-system 自实现产物，script=内联脚本直跑
       builtin: true
       storage: "global/node-execute-ops/<name>.yaml"
       spec:
@@ -430,7 +430,7 @@ spec:
         origin: "{sessionRef, cachedAt}"
         cachePolicy: "{ttl: 30d, invalidateOn: {providerVersionChange: true}}"
 
-    - kind: Concern                  # 业务域关注项（2026-11-29 用户裁决，权威=concepts/scope-system.md §4 + CBS docs/concerns.md）：只声明不执行，执行落 workflow；domains=[business]
+    - kind: Concern                  # 业务域关注项（2026-11-29 用户裁决，权威=concepts/ScopeSystem.md §4 + CBS docs/concerns.md）：只声明不执行，执行落 workflow；domains=[business]
       builtin: false
       domains: [business]
       storage: "business/<system>/concerns/<name>.yaml | systems/<s>/concerns/<name>.yaml"
@@ -497,7 +497,7 @@ spec:
     - {name: PlanDoc,        mandatory: required, category: runtime, exportDefault: false, sections: [intent, steps],               writers: [agent],              appliesTo: ServiceInstance, admission: normal}
     - {name: SessionLog,     mandatory: required, category: runtime, exportDefault: false, sections: [phases, docsLoaded, outcome], writers: [agent],              appliesTo: ServiceInstance, admission: normal}
     - {name: AcceptanceDoc,  mandatory: optional, category: runtime, exportDefault: false, sections: [pages, summary],              writers: [agent],              appliesTo: ServiceInstance, admission: normal}   # 验收报告文档（R-VLM-4：verify 前端验证产出——运行时临时文档不入 doc-apply 循环不导出；同名幂等 acceptance-run<N>）
-    - {name: StateModel,     mandatory: default,  category: design,  exportDefault: true,  sections: [objects, transitions],        writers: [human, "role:owner"], appliesTo: ServiceDesc, admission: normal}   # 业务对象状态词表+迁移表（闭合集+主体纪律；R-BIZ-1）——common-business-system 约束层（concepts/business-system.md §4.1）
+    - {name: StateModel,     mandatory: default,  category: design,  exportDefault: true,  sections: [objects, transitions],        writers: [human, "role:owner"], appliesTo: ServiceDesc, admission: normal}   # 业务对象状态词表+迁移表（闭合集+主体纪律；R-BIZ-1）——common-business-system 约束层（systems/common-business-system/rule/biz-rules.md R-BIZ-1）
     - {name: Finance,        mandatory: default,  category: design,  exportDefault: true,  sections: [budget, gates],               writers: [human, "role:owner"], appliesTo: ServiceDesc, admission: normal}   # 预算科目+闸门规则（现状数字禁手填，只许从流水推导——R-BIZ-2）——common-business-system 约束层
     - {name: BugDoc,         mandatory: optional, category: runtime, exportDefault: false, sections: [repro, impact, fix],          writers: [agent, human],         appliesTo: ServiceInstance, admission: normal}   # 运行期临时 bug 文档（发现 bug 不改设计时也可触发 BugDoc 走流程；总结最后一步 Reporting 对 BugDoc 执行 invalidate 失去效应/失效标记——不物理删除，R-DOC-10；默认不导出）
     # mandatory=注册级；Service 可加严；Builtin 无特殊档
@@ -635,7 +635,7 @@ spec:
       maxAttempts: 2
       spawn: "host:/task/spawn"     # 宿主 agent spawn 桥（每任务一个 dsh session）
       observability: "Task.status + TaskStateChanged + console #/tasks"
-    refCache:                       # 对外 ref 自动缓存（2026-12-01 用户裁决「ref 对外自动有缓存，缓存到文档存储；时间可配置默认永久；默认简单展示描述，详细直接看缓存」；词形见 concepts/ref-external-cache.md）
+    refCache:                       # 对外 ref 自动缓存（2026-12-01 用户裁决「ref 对外自动有缓存，缓存到文档存储；时间可配置默认永久；默认简单展示描述，详细直接看缓存」；词形见 concepts/RefExternalCache.md）
       defaultTTL: 0s                # 缓存 TTL（duration；0=永久）——每读热取；对象 frontmatter refCacheTTL 可逐 ref 覆盖
       connectors:                   # ref 词形→连接器映射（connectorLark 供给 Ref 使用的 scheme）
         lark_doc: connectops-feishu # lark_doc:url → connectorLark（op=lark-doc）
@@ -742,7 +742,7 @@ spec:
   # 六、字段约定（conventions；A51/A52 后 Concepts 降级至此）
   # ============================================================
   conventions:
-    # 业务域层（2026-11-29 用户裁决，权威=concepts/scope-system.md）：scope 顶层域切面。
+    # 业务域层（2026-11-29 用户裁决，权威=concepts/ScopeSystem.md）：scope 顶层域切面。
     # 目录即域+scope：core 改目录、business 加 business/<system>/ 物理目录、shared 共用。
     # 各注册面均带 domains/defaultScope；控制台默认按域过滤、过渡期 view=all。
     scopeDomains:
