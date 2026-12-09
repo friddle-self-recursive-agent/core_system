@@ -11,12 +11,12 @@
 
 | lint | 口径 | checker |
 |---|---|---|
-| **R-ENG-7 单文件行数** | 一切代码与标记语言文件 ≤800 行（含注释与空行；`dist/` 构建输出与 lockfile 豁免）；超限必须拆分——Go 按职责拆文件/子包、TS/JS 按模块/屏拆、CSS 按组件域拆，重构零语义变化 | [lint/max-file-lines.sh](../lint/max-file-lines.sh)（type=lint：git ls-files 遍历 tracked 代码文件，awk 数行，>800 即红并输出文件名与行数） |
+| **R-ENG-7 单文件行数** | 一切代码与标记语言文件 ≤800 行（含注释与空行；`dist/` 构建输出与 lockfile 豁免）；超限必须拆分——Go 按职责拆文件/子包、TS/JS 按模块/屏拆、CSS 按组件域拆，重构零语义变化 | [core_system_instance:tools/docs-lint/max-file-lines.sh](core_system_instance:tools/docs-lint/max-file-lines.sh)（type=lint：git ls-files 遍历 tracked 代码文件，awk 数行，>800 即红并输出文件名与行数） |
 | gofmt / go vet 强制 | Go 仓 gofmt 无 diff、go vet 零告警 | 建议挂 go test 前置（回潮即红） |
 | esbuild 零警告 | 前端构建零 warning，新增弃用 API 即红 | 建议挂 npm test 前置 |
 | npm test 红线 | 测试全绿是合并前置；跳过用例（skip）即红 | npm test |
-| R-PUB-1 | 公开仓不暴露 IP/内网域名/部署路径/凭据名/个人选型 | [lint/personal-info.sh](../lint/personal-info.sh) |
-| R-DOC-6 | 每篇 tracked md 同目录 metadatainfo 侧车 | [lint/metadatainfo.sh](../lint/metadatainfo.sh) |
+| R-PUB-1 | 公开仓不暴露 IP/内网域名/部署路径/凭据名/个人选型 | [core_system_instance:tools/docs-lint/personal-info.sh](core_system_instance:tools/docs-lint/personal-info.sh) |
+| R-DOC-6 | 每篇 tracked md 同目录 metadatainfo 侧车 | [core_system_instance:tools/docs-lint/metadatainfo.sh](core_system_instance:tools/docs-lint/metadatainfo.sh) |
 
 **回潮即红**：lint 不是一次性清扫——每类约束的锚词形（超限文件名、skip 用例名、gofmt diff 等）常态接入 `npm test` / `go test` 前置：任何一轮把违例带回，测试即红，零人记成本。
 

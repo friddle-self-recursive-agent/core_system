@@ -56,7 +56,7 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 
 - **系统内部权威 + 侧车导出**：正文以 `.md`（或 SQLite `doc.content`）为准（单一真相）；tag / relevance / importance 在系统内部维护并随第三段总结 Session 的 Rerank（经独立审核 Agent 与人类评论因子裁决）动态更新；侧车是导出至 Git 工作树/GitHub 镜像时的元数据载体（R-DOC-7 定时导出时同步刷新侧车，不会反向触发写放大）。
 - **导出保留**：GitHub 导出/镜像必须带侧车；侧车随文档同目录、同提交；搬文档=搬侧车。
-- **生成与校验**：由 DocIndex/打标/导出流程生成或校正；缺侧车、字段非法、孤儿侧车=红，checker=`lint/metadatainfo.sh`。
+- **生成与校验**：由 DocIndex/打标/导出流程生成或校正；缺侧车、字段非法、孤儿侧车=红，checker=`core_system_instance:tools/docs-lint/metadatainfo.sh`。
 - **全系统统一 0–100 标度**：文档 `importance`、`tagRelevance`、`affinity`、事件分诊 `importance`（event.md 规则 16）、以及全局相关性函数 `Relevance(A, B)` **一律统一为 `0–100` 标度**（消灭旧 1–5 与 0–1 混用）。
 - **初始 tag_type 词表**：`domain` / `mech` / `surface` / `lifecycle` / `doc`（开放；只增不改名，沿 R-CTX-3）。
 - 判据：全仓 tracked `.md` 均有合法侧车；`tags` 非空且每项有 `tag`+`tag_type`（`relevance` 若出现必为 0–100 整数）；`importance`（及可选 `human_score`）为 0–100 整数。
@@ -76,7 +76,7 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 1. **禁止多 Scheme 在一个文件（自己保存的权威文件）**：系统自身保存的任何 Scheme / TaskScheme 文件（含 git 导出布局与 docsRoot 下的 `.yaml`），**严格一文件一 Scheme 对象**（禁止在单文件内用 `---` 拼接多个 Scheme，也禁止把多个独立 Scheme 塞入同一文件）。
 2. **导入例外（仅限导入输入源）**：外部导入（`import`）允许接收多 Scheme 聚合文件作为输入包，但**导入落库/保存时必须自动拆分为单文件单 Scheme**（每对象独立 `(kind, scope, name)` 与独立存储路径）。
 3. **按 `aspect: <xxx>` 细粒度拆分**：Scheme 与 TaskScheme 支持声明 `aspect: <xxx>`（如 `aspect: kinds` / `docTypes` / `eventTypes` / `dispatch` / `runtime` / `context` / `build` / `verify` / `reconcile` 等），按方面细粒度拆分管理與触发（见 concepts/scheme.md §5 规则 7–8）。
-4. **type: lint**：checker=`lint/single-scheme.sh`（扫描全仓 `.yaml` 中 `kind: Scheme` / `kind: TaskScheme` 文档数，单文件出现 >1 个 Scheme 对象即红）。
+4. **type: lint**：checker=`core_system_instance:tools/docs-lint/single-scheme.sh`（扫描全仓 `.yaml` 中 `kind: Scheme` / `kind: TaskScheme` 文档数，单文件出现 >1 个 Scheme 对象即红）。
 
 ## R-DOC-9 ServiceDesc 与 ServiceInstance 设计↔实现文档 1:N `[metadata 关联]` 追踪
 

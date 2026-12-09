@@ -146,7 +146,7 @@ core_system/
 **Metadata sidecars**: each document `<name>.md` has a
 `<name>.md.metadatainfo` in the same directory (`tags[{tag,tag_type}]` +
 `importance 0–100`), preserved by export/GitHub mirroring; rules in
-[rule/rule_doc.md](rule/rule_doc.md) R-DOC-6, validated by `lint/metadatainfo.sh`.
+[rule/rule_doc.md](rule/rule_doc.md) R-DOC-6, validated by `core_system_instance:tools/docs-lint/metadatainfo.sh`.
 
 ## Reading / review order
 

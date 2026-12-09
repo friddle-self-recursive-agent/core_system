@@ -73,7 +73,7 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 
 1. **超限必须拆分**：Go 按职责拆文件/子包；TS/JS 按模块/屏拆；CSS 按组件域拆。拆分原则=**单一职责、命名可寻址、不改行为**（重构零语义变化）。
 2. **构建产物不入库**：`dist/` 等构建产物**不再豁免而是禁止入库**——tracked dist 文件=违规；产物本地构建（`npm run build`）或 env 指路（如 `CORE_CONSOLE_WEB_DIST`）供运行面解析；`.gitignore` 必须含 `dist/` 词形。
-3. **checker**：[lint/max-file-lines.sh](../lint/max-file-lines.sh)（type=lint，机械可判）：`git ls-files` 遍历 tracked 代码文件，awk 数行，>800 即红并输出文件名与行数；tracked `dist/` 构建产物=违规红行；豁免仅剩 lockfile 词形（`*.lock`、`pnpm-lock.yaml`、`package-lock.json`、`go.sum`）。
+3. **checker**：[core_system_instance:tools/docs-lint/max-file-lines.sh](core_system_instance:tools/docs-lint/max-file-lines.sh)（type=lint，机械可判）：`git ls-files` 遍历 tracked 代码文件，awk 数行，>800 即红并输出文件名与行数；tracked `dist/` 构建产物=违规红行；豁免仅剩 lockfile 词形（`*.lock`、`pnpm-lock.yaml`、`package-lock.json`、`go.sum`）。
 4. **判据（机读）**：① lint 脚本 exit 0；② 超限文件清单与 tracked dist 清单均为空；③ 新增文件默认受检（受检集合=git ls-files，无需登记）；④ 豁免仅限 lockfile（dist 已从豁免转为禁入）。
 
 ## R-ENG-8 临时/验证文件规约

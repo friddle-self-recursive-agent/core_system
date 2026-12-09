@@ -108,7 +108,7 @@ core_system/
 └── open-questions.md                    # 活问题清单（现存概念的真问题）
 ```
 
-**元数据侧车**：每篇文档 `<name>.md` 同目录有 `<name>.md.metadatainfo`（`tags[{tag,tag_type}]` + `importance 0–100`），导出/GitHub 镜像保留；规则见 [rule/rule_doc.md](rule/rule_doc.md) R-DOC-6，校验 `lint/metadatainfo.sh`。
+**元数据侧车**：每篇文档 `<name>.md` 同目录有 `<name>.md.metadatainfo`（`tags[{tag,tag_type}]` + `importance 0–100`），导出/GitHub 镜像保留；规则见 [rule/rule_doc.md](rule/rule_doc.md) R-DOC-6，校验 `core_system_instance:tools/docs-lint/metadatainfo.sh`。
 
 ## 阅读/审阅顺序
 

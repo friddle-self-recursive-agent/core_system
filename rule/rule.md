@@ -34,7 +34,7 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 3. **ID 全局稳定**：`R-<组>-<n>` 跨文件唯一、只增不改号；拆文件不改 ID；跨方面引用写 ruleId（如 R-CTX-3）。
 4. **总文档不重复条款**：本文件只放布局 / 编号 / 元规则 / 索引；条款正文只在方面文件中（单一真相）。
 5. **规则类型与 checker**：`type: policy|lint` 与 checker 契约见 [rule_type.md](rule_type.md)；lint 型必须有代码实现。
-6. **元数据侧车**：每篇 `.md` 旁 `<name>.md.metadatainfo` 保留 `tags`（`{tag, tag_type}`）与 `importance`（0–100，满分 100）；缺失/非法=lint 红（R-DOC-6，checker=`../lint/metadatainfo.sh`）。
+6. **元数据侧车**：每篇 `.md` 旁 `<name>.md.metadatainfo` 保留 `tags`（`{tag, tag_type}`）与 `importance`（0–100，满分 100）；缺失/非法=lint 红（R-DOC-6，checker=`core_system_instance:tools/docs-lint/metadatainfo.sh`）。
 7. **导出保留**：GitHub 导出/镜像带 `rule/` 目录与侧车；索引只链接，不复制条款。
 
 ## 3. 索引

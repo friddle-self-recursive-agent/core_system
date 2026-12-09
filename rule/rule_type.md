@@ -23,7 +23,7 @@ Rule 文档内的每条规则条目可携带 `type` 字段（缺省 `policy`）�
 
 - 双向可追溯：规则条目写 `checker: lint/<name>.sh`，checker 头部注释回指 ruleId。
 - lint 只做机械判定，判不准的留在 policy（可行性：正则/结构校验成本低；风险=规则改了 checker 没改，靠 ruleId 回指 + 巡检比对压住）。
-- 已落地：**R-PUB-1 → [lint/personal-info.sh](../lint/personal-info.sh)**（IP/内网域名/部署路径/凭据名/个人选型扫描）；**R-DOC-6 → [lint/metadatainfo.sh](../lint/metadatainfo.sh)**（每篇文档侧车存在性与字段合法性）；**R-ENG-7 → [lint/max-file-lines.sh](../lint/max-file-lines.sh)**（单文件 ≤800 行硬上限，rule/rule_eng.md）。
+- 已落地：**R-PUB-1 → [core_system_instance:tools/docs-lint/personal-info.sh](core_system_instance:tools/docs-lint/personal-info.sh)**（IP/内网域名/部署路径/凭据名/个人选型扫描）；**R-DOC-6 → [core_system_instance:tools/docs-lint/metadatainfo.sh](core_system_instance:tools/docs-lint/metadatainfo.sh)**（每篇文档侧车存在性与字段合法性）；**R-ENG-7 → [core_system_instance:tools/docs-lint/max-file-lines.sh](core_system_instance:tools/docs-lint/max-file-lines.sh)**（单文件 ≤800 行硬上限，rule/rule_eng.md）。
 
 ## R-TYPE-3 规则验证模式：code→scheme→ConnectorOps；agent→丢规则给 agent
 
@@ -41,16 +41,16 @@ Rule 文档内的每条规则条目可携带 `type` 字段（缺省 `policy`）�
 | ruleId | type | checker |
 |---|---|---|
 | R-DOC-1..5 | policy | —（终态制靠人审+R-DOC 尾注存在性可 lint，暂缓） |
-| R-DOC-6 | **lint** | lint/metadatainfo.sh（全仓 tracked `.md` 侧车与 0–100 分值） |
+| R-DOC-6 | **lint** | core_system_instance:tools/docs-lint/metadatainfo.sh（全仓 tracked `.md` 侧车与 0–100 分值） |
 | R-DOC-7 | policy | —（sqlite 默认/git 导出；启动参数与导出任务由部署验收探针判定） |
-| R-DOC-8 | **lint** | lint/single-scheme.sh（禁止单文件多 Scheme；导入落库必拆单文件单 Scheme；细粒度 `aspect`） |
+| R-DOC-8 | **lint** | core_system_instance:tools/docs-lint/single-scheme.sh（禁止单文件多 Scheme；导入落库必拆单文件单 Scheme；细粒度 `aspect`） |
 | R-DOC-9 | policy | —（`ServiceDesc` ↔ `ServiceInstance` 设计/实现文档 1:N `[metadata 关联]` `trace` 双向追踪与过期检测） |
 | R-DOC-10 | policy | —（Bug 文档为中间临时产物；任务完成且 Verify 验证 OK 后直接删除对应条目或整个 `bug.md` 临时文档） |
 | R-DOC-11 | policy | —（category/exportDefault/retention 注册 + cleanup workflow 节点水位幂等由部署验收判据判定；checker 暂缓） |
 | R-ENG-1..4 | policy | —（R-ENG-4 Scheme 值修改免改代码 vs 契约改动必触发代码构建） |
 | R-ENG-5 | policy | —（多任务并发调度：无关才并发/默认保守/隔离工作区/每任务一 session/失败隔离/可观测；判据进部署验收与任务中心巡检） |
 | R-ENG-6 | policy | —（并发分支 `agent/<name>` 前缀 + worktree 放 `worktrees/<repo>/<slug>`；`git worktree list`/`git branch` 可机查，checker 暂缓） |
-| R-ENG-7 | **lint** | lint/max-file-lines.sh（单文件≤800 行——代码/标记语言全适用；**tracked `dist/` 构建产物=违规拒绝**（不豁免），豁免仅剩 lockfile 词形） |
+| R-ENG-7 | **lint** | core_system_instance:tools/docs-lint/max-file-lines.sh（单文件≤800 行——代码/标记语言全适用；**tracked `dist/` 构建产物=违规拒绝**（不豁免），豁免仅剩 lockfile 词形） |
 | R-ENG-8 | **agent** | 临时/验证文件一律仓内 `tmp/` + `.gitignore` 永不提交（agent 侧自查；验收证据长期留存走 acceptance/<主题>/ 分层例外） |
 | R-ENG-9 | policy | —（数据零编造：查不到/未就绪/失败必须显式，不编造数字与结论） |
 | R-ENG-10 | policy | —（实现对账六判据：实现 vs 设计逐条对账，偏差显式列出） |
@@ -60,8 +60,8 @@ Rule 文档内的每条规则条目可携带 `type` 字段（缺省 `policy`）�
 | R-SESSION-1 | pointer | [concepts/session.md](../concepts/session.md) §4.1（回答≠直接落库：ref 冲突判定闸，规则正文随 session 概念承载） |
 | R-BRIDGE-1 | policy | —（spawn 桥地址解析：地址文件即真相 + 交付前逐源 TCP 探活，见 [spawn-bridge-addr.md](spawn-bridge-addr.md)） |
 | R-VLM-* | policy | —（设计图像图片认证 verify 规则，见 systems/builtin/developer-system/verify-vlm-frontend.md；判定进 verify gate，checker 随 acceptance 探针） |
-| R-TYPE-2（checker 契约落地） | **lint** | lint/docsroot-admission.sh（docsRoot 存量对象净入 lint wrapper，回指 scheme.md 设计规则 6 应用点②） |
-| R-PUB-1 | **lint** | lint/personal-info.sh |
+| R-TYPE-2（checker 契约落地） | **lint** | core_system_instance:tools/docs-lint/docsroot-admission.sh（docsRoot 存量对象净入 lint wrapper，回指 scheme.md 设计规则 6 应用点②） |
+| R-PUB-1 | **lint** | core_system_instance:tools/docs-lint/personal-info.sh |
 | R-PUB-2 | lint（部分） | personal-info.sh 扫 IP/绝对路径/个人标识（内网域名词表、企业词、provider 选型残留、个人邮箱词形）；**friddle_decision.md 台账在排除清单内（不扫其残留）** |
 | R-PUB-3 | policy | acceptance/ 根在 .gitignore、acceptance/<主题>/ 入库；checker 待补 |
 | R-BRAND-*（rule/brand.md） | policy | —（品牌恒名：Fio 词条不进翻译键值；判据为人工审阅+巡检） |

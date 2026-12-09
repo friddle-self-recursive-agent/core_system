@@ -72,7 +72,7 @@ Every document `<name>.md` carries `<name>.md.metadatainfo` in the same director
 
 - **internal authority + sidecar export**: the body text (`.md` or SQLite `doc.content`) is authoritative (single source of truth); tag/relevance/importance are maintained internally and updated dynamically with the part-3 summarization Session's Rerank (arbitrated by an independent review Agent and the human-comment factor); the sidecar is the metadata carrier when exporting to the Git worktree/GitHub mirror (refreshed with R-DOC-7's timed export, never triggering reverse write amplification).
 - **export preserved**: GitHub export/mirroring must carry sidecars; a sidecar travels in the same directory and same commit as its document; moving a document = moving its sidecar.
-- **generation and validation**: generated/corrected by the DocIndex/tagging/export flow; a missing sidecar, illegal fields or an orphan sidecar = red, checker=`lint/metadatainfo.sh`.
+- **generation and validation**: generated/corrected by the DocIndex/tagging/export flow; a missing sidecar, illegal fields or an orphan sidecar = red, checker=`core_system_instance:tools/docs-lint/metadatainfo.sh`.
 - **unified 0–100 scale system-wide**: document `importance`, `tagRelevance`, `affinity`, event-triage `importance` (event.md rule 16), and the global relevance function `Relevance(A, B)` are **all unified on the `0–100` scale** (eliminating the old mixed 1–5 and 0–1 usage).
 - **initial tag_type vocabulary**: `domain` / `mech` / `surface` / `lifecycle` / `doc` (open; add-only, never renamed, per R-CTX-3).
 - criteria: all tracked `.md` in the repo have legal sidecars; `tags` non-empty with each item having `tag`+`tag_type` (`relevance`, if present, must be a 0–100 integer); `importance` (and optional `human_score`) are 0–100 integers.
@@ -92,7 +92,7 @@ Every document `<name>.md` carries `<name>.md.metadatainfo` in the same director
 1. **no multiple Schemes in one file (self-saved authoritative files)**: any Scheme/TaskScheme file the system saves itself (incl. the git export layout and `.yaml` under docsRoot) strictly has **one Scheme object per file** (concatenating multiple Schemes with `---` in one file is forbidden, as is stuffing multiple independent Schemes into the same file).
 2. **import exception (input source only)**: external import (`import`) may accept an aggregate file containing multiple Schemes as an input package, but **on import/persistence it must automatically split into one file per Scheme** (each object with independent `(kind, scope, name)` and storage path).
 3. **fine-grained split by `aspect: <xxx>`**: Scheme and TaskScheme support declaring `aspect: <xxx>` (e.g. `kinds` / `docTypes` / `eventTypes` / `dispatch` / `runtime` / `context` / `build` / `verify` / `reconcile`), with fine-grained aspect-based split management and triggering (see concepts/scheme.md §5 rules 7–8).
-4. **type: lint**: checker=`lint/single-scheme.sh` (scans the count of `kind: Scheme` / `kind: TaskScheme` documents in all repo `.yaml` files; >1 Scheme object in a single file = red).
+4. **type: lint**: checker=`core_system_instance:tools/docs-lint/single-scheme.sh` (scans the count of `kind: Scheme` / `kind: TaskScheme` documents in all repo `.yaml` files; >1 Scheme object in a single file = red).
 
 ## R-DOC-9 1:N `[metadata association]` tracing of design↔implementation documents between ServiceDesc and ServiceInstance
 

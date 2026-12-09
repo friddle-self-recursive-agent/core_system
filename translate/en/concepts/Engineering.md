@@ -28,12 +28,12 @@ glossary: ../GLOSSARY.md
 
 | lint | Wording | checker |
 |---|---|---|
-| **R-ENG-7 single-file line count** | every code/markup file ≤800 lines (incl. comments and blanks; `dist/` build output and lockfiles exempt); over the limit must be split — Go by responsibility into files/subpackages, TS/JS by module/screen, CSS by component domain, with zero semantic change in the refactor | [lint/max-file-lines.sh](../../../lint/max-file-lines.sh) (type=lint: `git ls-files` iterates tracked code files, awk counts lines, >800 is red with filename and line count) |
+| **R-ENG-7 single-file line count** | every code/markup file ≤800 lines (incl. comments and blanks; `dist/` build output and lockfiles exempt); over the limit must be split — Go by responsibility into files/subpackages, TS/JS by module/screen, CSS by component domain, with zero semantic change in the refactor | [core_system_instance:tools/docs-lint/max-file-lines.sh](core_system_instance:tools/docs-lint/max-file-lines.sh) (type=lint: `git ls-files` iterates tracked code files, awk counts lines, >800 is red with filename and line count) |
 | gofmt / go vet mandatory | Go repos have no gofmt diff and zero go vet warnings | recommended as a go test pre-step (a regression = red) |
 | esbuild zero warnings | front-end builds have zero warnings; introducing a deprecated API = red | recommended as an npm test pre-step |
 | npm test red line | all tests green is a merge prerequisite; a skipped case = red | npm test |
-| R-PUB-1 | public repos expose no IP/intranet domain/deploy path/credential name/personal choice | [lint/personal-info.sh](../../../lint/personal-info.sh) |
-| R-DOC-6 | every tracked md has a sidecar metadatainfo in the same directory | [lint/metadatainfo.sh](../../../lint/metadatainfo.sh) |
+| R-PUB-1 | public repos expose no IP/intranet domain/deploy path/credential name/personal choice | [core_system_instance:tools/docs-lint/personal-info.sh](core_system_instance:tools/docs-lint/personal-info.sh) |
+| R-DOC-6 | every tracked md has a sidecar metadatainfo in the same directory | [core_system_instance:tools/docs-lint/metadatainfo.sh](core_system_instance:tools/docs-lint/metadatainfo.sh) |
 
 **A regression = red**: lint is not a one-time cleanup — each constraint's anchor word form (over-limit filename, skipped case name, gofmt diff etc.) is permanently wired into `npm test` / `go test` pre-steps: if any round brings a violation back, the test is red, at zero human memory cost.
 

@@ -48,7 +48,7 @@ source_frontmatter:
 3. **Globally stable IDs**: `R-<group>-<n>` is unique across files and add-only with never-changing numbers; splitting a file does not change IDs; cross-aspect references write the ruleId (e.g. R-CTX-3).
 4. **The master document does not repeat clauses**: this file holds only layout / numbering / meta-rules / index; clause bodies live only in the aspect files (single source of truth).
 5. **Rule types and checkers**: `type: policy|lint` and the checker contract are in [rule_type.md](rule_type.md); a lint-type rule must have a code implementation.
-6. **Metadata sidecars**: each `.md` has a `<name>.md.metadatainfo` alongside it holding `tags` (`{tag, tag_type}`) and `importance` (0–100, max 100); missing/invalid = lint red (R-DOC-6, checker=`../lint/metadatainfo.sh`).
+6. **Metadata sidecars**: each `.md` has a `<name>.md.metadatainfo` alongside it holding `tags` (`{tag, tag_type}`) and `importance` (0–100, max 100); missing/invalid = lint red (R-DOC-6, checker=`core_system_instance:tools/docs-lint/metadatainfo.sh`).
 7. **Export preserved**: GitHub export/mirroring carries the `rule/` directory and sidecars; the index only links, never copies clauses.
 
 ## 3. Index

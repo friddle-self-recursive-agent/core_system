@@ -8,7 +8,7 @@
 - `runtime.hostPrograms`：真实 IP / 端口 / `/home/<user>/` 路径 → `<CONSOLE_URL>` / `<HOST_BIN>` / `<HOST_LOGS>` 占位符。
 - `runtime.providerResolution.defaultOrg` → `<DEFAULT_ORG>` 占位符。
 - 运行期业务事件/派发行（部署侧实例工作流行）已注释并带 `# [runtime-only] 部署侧事件行，公开模板不含（见部署侧 scheme 覆盖）` 标记。
-- 机械校验：`lint/personal-info.sh`（R-PUB-1）对 `core/scheme.yaml` 必须零命中。
+- 机械校验：`core_system_instance:tools/docs-lint/personal-info.sh`（R-PUB-1）对 `core/scheme.yaml` 必须零命中。
 
 ## 部署侧如何覆盖（overlay 顺序）
 

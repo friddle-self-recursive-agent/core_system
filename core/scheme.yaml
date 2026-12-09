@@ -617,10 +617,10 @@ spec:
       code: {registry: ruleChecks, executor: "connectorOps/code-audit#check", unbound: error}   # code-audit=新 ConnectorOps 实现（deploy-system connectops-code-audit）
       agent: {handTo: service-agent, verdict: "pass|fail|unverified", record: VerifyDoc}          # 语义规则丢给 agent 验证；unverified 不算通过
     ruleChecks:                     # Rule→checker 机读注册表（ruleId 双向追溯；code 规则缺行=unbound error）
-      - {ruleId: R-PUB-1, mode: code, checker: "lint/personal-info.sh", targets: [all], severity: error}
-      - {ruleId: R-DOC-6, mode: code, checker: "lint/metadatainfo.sh", targets: [docs], severity: error}
-      - {ruleId: R-DOC-8, mode: code, checker: "lint/single-scheme.sh", targets: [scheme], severity: error}
-      - {ruleId: R-ENG-7, mode: code, checker: "lint/max-file-lines.sh", targets: [all], severity: error}
+      - {ruleId: R-PUB-1, mode: code, checker: "core_system_instance:tools/docs-lint/personal-info.sh", targets: [all], severity: error}
+      - {ruleId: R-DOC-6, mode: code, checker: "core_system_instance:tools/docs-lint/metadatainfo.sh", targets: [docs], severity: error}
+      - {ruleId: R-DOC-8, mode: code, checker: "core_system_instance:tools/docs-lint/single-scheme.sh", targets: [scheme], severity: error}
+      - {ruleId: R-ENG-7, mode: code, checker: "core_system_instance:tools/docs-lint/max-file-lines.sh", targets: [all], severity: error}
       - {ruleId: R-ENG-8, mode: agent, agent: service-agent, severity: error}   # 临时/验证文件一律仓内 tmp/ + gitignore 永不提交（rule/rule_eng.md；agent 侧自查）
       - {ruleId: R-UX-3, mode: agent, agent: service-agent, severity: error}   # 示例：界面黑话/用户视角由 agent 语义验证
     taskScheduler:                  # 多任务并发调度（concepts/task-scheduler.md；无关任务并发、相关任务串行；可调）
