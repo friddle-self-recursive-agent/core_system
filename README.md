@@ -98,7 +98,6 @@ core_system/
 ├── architecture.md                      # 四层一面 / 边界决策树 / K8s 对照
 ├── rule/                                # 规则目录：rule.md 总文档 + rule_xxx.md 各方面（R-DOC-6 侧车随行）
 ├── concepts/                            # 概念定义（终态制，rule/rule.md）
-│   └── docs.md                          # 文档管理内核（D/R/A 类别 + 温度 + 分页 + 冷化 + 清理，R-DOC-11）
 ├── doctypes/README.md                   # 文档类型注册表
 ├── core/scheme.yaml                     # 首版 Scheme：类型注册 + 事件路由 + 运行时基座
 ├── systems/builtin/                     # 自举最小集六个 builtin service 声明
@@ -135,4 +134,4 @@ core_system/
 
 ## 自更新（声明面）
 
-部署侧换装序列的契约在 [concepts/cli.md](concepts/cli.md) §11 / [core_system_instance:runtime/workflow.md](core_system_instance:runtime/workflow.md) 声明：`pull --ff-only → build → md5 → 换装 → restart → 探针 → 留痕`，版本对齐 / md5 相同 / 去抖窗口命中即幂等跳过；参考实现在 workservice `deploy/selfupdate_core.sh`（默认 dry-run，仅部署侧显式开关才 restart）。本仓只声明面，不在设计/单测机执行重启。
+部署侧换装序列的契约在 core_system_instance `runtime/cli.md` §11 / [core_system_instance:runtime/workflow.md](core_system_instance:runtime/workflow.md) 声明：`pull --ff-only → build → md5 → 换装 → restart → 探针 → 留痕`，版本对齐 / md5 相同 / 去抖窗口命中即幂等跳过；参考实现在 workservice `deploy/selfupdate_core.sh`（默认 dry-run，仅部署侧显式开关才 restart）。本仓只声明面，不在设计/单测机执行重启。

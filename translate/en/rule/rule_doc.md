@@ -122,7 +122,7 @@ Every document `<name>.md` carries `<name>.md.metadatainfo` in the same director
 
 ## R-DOC-11 Document-lifecycle kernel: category / pagination / coldization / cleanup
 
-> Concept authority: [concepts/docs.md](../concepts/docs.md). Four rules: fixed category/dynamic temperature; an independent cold-layer sqlite with unified refs; two cleanup paths for R class; A-class ledgers cold-stored, never deleted.
+> Mechanism doc: core_system_instance `runtime/docs.md` (implementation side; this entry is the declaration-side rule). Four rules: fixed category/dynamic temperature; an independent cold-layer sqlite with unified refs; two cleanup paths for R class; A-class ledgers cold-stored, never deleted.
 
 1. **fixed category, dynamic temperature**: DocType registers `category: declared | runtime | audit` and `exportDefault`, and R/A additionally register `retention {after, idle, policy, keepRef}`; a category may not change at runtime (a change = a new version through Builtin-level admission), and temperature is mechanically judged by the `retention` declaration. D class is never coldized and never auto-cleaned.
 2. **treat two kinds of explosion separately**: item count is handled by pagination + coldization + cleanup; single-document size is handled by the storage-system file layer, with docs keeping only `ref + hash + summary`. Pagination does not solve large bodies; coldization does not solve large files.

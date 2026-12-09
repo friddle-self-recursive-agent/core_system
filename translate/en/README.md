@@ -170,7 +170,7 @@ declares "there must be a Workflow, and what its contract is"
 ## Self-update (declaration side)
 
 The contract of the deployment-side swap sequence is declared in
-[concepts/cli.md](concepts/cli.md) §11 / [concepts/workflow.md](concepts/workflow.md):
+core_system_instance `runtime/cli.md` §11 / [concepts/workflow.md](concepts/workflow.md):
 `pull --ff-only → build → md5 → swap → restart → probe → audit trail`; version
 alignment / identical md5 / debounce-window hit means an idempotent skip. The
 reference implementation is workservice `deploy/selfupdate_core.sh` (dry-run by

@@ -29,11 +29,9 @@
 | [permission.md](permission.md) | Role/Group | 权限系统（scope 域；只绑 role；灵活判定） | RBAC |
 | [skill.md](skill.md) | Skill | 工具使用缓存（会话层经验） | — |
 | [doctype.md](doctype.md) | DocType | 文档类型注册（本系统的 CRD） | CRD 机制 |
-| [docs.md](docs.md) | — | 文档管理内核（D/R/A 类别 + 温度 + 分页 + 冷化 + 清理） | —（存储分层 + informer 缓存） |
 | [scope.md](scope.md) | — | 四层作用域（目录即 scope） | Namespace |
 | [revision.md](revision.md) | — | 版本管理（乐观锁/审计/语义 diff） | resourceVersion + audit |
 | [context.md](context.md) | — | 上下文装配（索引/检索/压缩/缓存/背景会话） | —（informer 缓存 + 调度 predicate） |
-| [cli.md](cli.md) | — | 命令行（桌面同源控制面；`corectl loop` 事件点火） | kubectl |
 | [rule-verification.md](rule-verification.md) | — | 规则验证（code→scheme→ConnectorOps；agent→丢规则给 agent） | admission/policy audit |
 | [task-scheduler.md](task-scheduler.md) | Task | 多任务并发调度（无关并行 agent，相关串行；并发度可调） | Job/queue controller |
 | [session.md](session.md) | Session | 会话三段式（背景装配→预更新执行→属性回整；ref 冲突判定闸 R-SESSION-1） | Job/Pod 会话 |
@@ -75,7 +73,5 @@
 | Event | 现实边沿 | — | 触发"看一眼" |
 | MetricsInfo | 现实序列 | — | 支撑判断与验证 |
 | Core/Scheme | 机制 | 内 | 让以上一切成立 |
-| CLI（corectl） | 控制面投影 | 内 | 让同一控制面在终端可用（不是第二套 API） |
 | RuleVerification | 意图验证 | 内 | 规则怎么验（code→scheme→ConnectorOps / agent→agent） |
-| Docs | 机制（文档面生命周期） | 内 | 管住类别/温度/分页/冷化/清理，不替任何概念定义意图 |
 | TaskScheduler | 执行调度 | 内 | 多任务怎么并行/排队（无关并发、相关串行、可调） |

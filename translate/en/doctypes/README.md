@@ -63,7 +63,7 @@ Builtin is only an origin marker (developed in and shipped with core_system, con
 
 ## 4. Category and retention policy (R-DOC-11)
 
-A category is fixed by type and registered in DocType; temperature is dynamic by state ([concepts/docs.md](../concepts/docs.md)). This table is the categorization of the first batch of types; the machine-readable landing point is the `aspect: docs` volume (for the path form see [concepts/scheme.md](../concepts/scheme.md), created with landing step ①), and types must **never be hard-coded in Go code**.
+A category is fixed by type and registered in DocType; temperature is dynamic by state (mechanism doc: core_system_instance `runtime/docs.md`). This table is the categorization of the first batch of types; the machine-readable landing point is the `aspect: docs` volume (for the path form see [concepts/scheme.md](../concepts/scheme.md), created with landing step ①), and types must **never be hard-coded in Go code**.
 
 | Category | Export | Retention policy | Types |
 |---|---|---|---|

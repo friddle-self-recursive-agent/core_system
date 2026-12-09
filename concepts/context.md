@@ -200,7 +200,7 @@ spec:
 - **Agent / Session**：统一 `agent.md`、`agent-service-protocol.md` 与 `agent-session.md` 的三段式会话生命周期。
 - **Proposal**：第三段总结 Session 的制度化出口（先查重 `Relevance ≥ 85` 再提单）+ 提交节点上下文对照（proposal.md §4.6）。
 - **ConnectorOps**：索引构建/亲和重算/按阈值失效/预热归 `connectops-context`（R-ENG-3）。
-- **Docs（文档管理内核）**：DocIndex 是派生物；冷项只在索引留摘要 + `ref + hash`，正文走 `Expand(ref)` 按需展开（[docs.md](docs.md) / R-DOC-11）。冷数据不进热 `CtxCache`。
+- **Docs（文档管理内核）**：DocIndex 是派生物；冷项只在索引留摘要 + `ref + hash`，正文走 `Expand(ref)` 按需展开（R-DOC-11；机制文档=core_system_instance `runtime/docs.md`）。冷数据不进热 `CtxCache`。
 - **Console**：session 界面展示 ctx 面板（命中的 `TagCtxShard`、chunks、tokens、来源、命中率），支持**动态调整缓存容量与提取大小**、手动失效/改 TTL、以及**人类审核评论打分（`humanScore`）**。
 
 ## 6. 设计规则

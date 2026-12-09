@@ -107,7 +107,7 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 
 ## R-DOC-11 文档生命周期内核：类别 / 分页 / 冷化 / 清理
 
-> 概念权威：[concepts/docs.md](../concepts/docs.md)。四条口径：类别固定/温度动态；冷层独立 sqlite 且 ref 统一；R 类两路清理；A 类账本冷存不删。
+> 机制文档：core_system_instance `runtime/docs.md`（实现面；本条为声明面红线）。四条口径：类别固定/温度动态；冷层独立 sqlite 且 ref 统一；R 类两路清理；A 类账本冷存不删。
 
 1. **类别固定、温度动态**：DocType 注册 `category: declared | runtime | audit` 与 `exportDefault`，R/A 另注册 `retention {after, idle, policy, keepRef}`；类别不可在运行期改（改=新版本，走 Builtin 级准入），温度由 `retention` 声明机械判定。D 类永不冷化、永不自动清理。
 2. **两种爆炸分开治**：条目数靠分页 + 冷化 + 清理；单篇体积靠 storage-system 文件层，docs 只留 `ref + hash + 摘要`。分页不解决大正文，冷化不解决大文件。

@@ -219,7 +219,7 @@ spec:
 - **Agent / Session**: unified three-part session lifecycle across `agent.md`, `agent-service-protocol.md` and `agent-session.md`.
 - **Proposal**: the institutionalized exit for part-3 session summaries (dedup `Relevance ≥ 85` before submitting) + submission-node context comparison (proposal.md §4.6).
 - **ConnectorOps**: index building / affinity recompute / threshold invalidation / prewarming belong to `connectops-context` (R-ENG-3).
-- **Docs (document-management kernel)**: DocIndex is a derived artifact; cold items keep only a summary + `ref + hash` in the index, with the body expanded on demand via `Expand(ref)` ([docs.md](docs.md) / R-DOC-11). Cold data does not enter the hot `CtxCache`.
+- **Docs (document-management kernel)**: DocIndex is a derived artifact; cold items keep only a summary + `ref + hash` in the index, with the body expanded on demand via `Expand(ref)` (R-DOC-11; mechanism doc: core_system_instance `runtime/docs.md`). Cold data does not enter the hot `CtxCache`.
 - **Console**: the session UI shows the ctx panel (hit `TagCtxShard`, chunks, tokens, sources, hit rate), supports **dynamically adjusting cache capacity and extraction size**, manual invalidation / TTL changes, and **human review comment scoring (`humanScore`)**.
 
 ## 6. Design rules

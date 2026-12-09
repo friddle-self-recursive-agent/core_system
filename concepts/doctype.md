@@ -50,14 +50,14 @@ spec:
 
 注册（Builtin 级准入）→ 生效（权限系统 据此校验入库文档）→ 演进（只加不改；**兼容期/迁移方式可配置——默认自动生成、自动修改、自动演进**，全程留记录：迁移动作进 ops DB）→ 废弃（tombstone，存量文档只读）。
 
-**类别固定、温度动态**：`category`（declared / runtime / audit）在注册时定死，改类别=新版本走 Builtin 级准入；温度（hot/warm/cold）由引擎按 `retention` 声明机械判定，Agent 不参与分类（[docs.md](docs.md) / R-DOC-11）。
+**类别固定、温度动态**：`category`（declared / runtime / audit）在注册时定死，改类别=新版本走 Builtin 级准入；温度（hot/warm/cold）由引擎按 `retention` 声明机械判定，Agent 不参与分类（R-DOC-11；机制文档=core_system_instance `runtime/docs.md`）。
 
 ## 5. 与其他概念的关系
 
 - ServiceDesc 的文档集、Instance 的实现侧 Docs，类型全部来自这里。
 - 权限系统 是它的执法者；Scheme 是它的登记处。
 - 内置首批类型清单见 doctypes/README.md（Goal、Desc、Rule、WorkflowDesign、Metrics、DataDesign、DataMetrics、Auth、DeployDesign、CodeDesign、ImplDoc、VerifyDoc、DriftReport、Runbook）。
-- [docs.md](docs.md) 消费本注册的 `category` / `exportDefault` / `retention`：类别决定存哪、导出与否、何时冷化/清理；Scheme 的 `aspect: docs` 分册是其机读落点。
+- core_system_instance `runtime/docs.md` 消费本注册的 `category` / `exportDefault` / `retention`：类别决定存哪、导出与否、何时冷化/清理；Scheme 的 `aspect: docs` 分册是其机读落点。
 
 ## 6. 设计规则
 

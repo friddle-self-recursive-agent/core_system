@@ -58,7 +58,7 @@ Builtin 只是起源标记（core_system 自带开发，concepts/builtin.md v0.5
 
 ## 4. 类别与保留策略（R-DOC-11）
 
-类别按类型固定、注册在 DocType；温度按状态动态（[concepts/docs.md](../concepts/docs.md)）。本表是首批类型的归类；机读落点按 `aspect: docs` 分册（路径形态见 [concepts/scheme.md](../concepts/scheme.md)，随落地步骤①创建），**不得在 Go 代码中写死**。
+类别按类型固定、注册在 DocType；温度按状态动态（机制文档=core_system_instance `runtime/docs.md`）。本表是首批类型的归类；机读落点按 `aspect: docs` 分册（路径形态见 [concepts/scheme.md](../concepts/scheme.md)，随落地步骤①创建），**不得在 Go 代码中写死**。
 
 | 类别 | 导出 | 保留策略 | 类型 |
 |---|---|---|---|
