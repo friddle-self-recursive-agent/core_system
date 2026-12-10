@@ -13,3 +13,6 @@
 
 ## 修改主通路（R-UX-4）
 改文档=对话 → Draft → 审批 → fromDraft Apply；doc-edits 能力闸在 server 侧（capabilities.doc-edit，#443）。
+
+## bug 会话处置（R-DOC-12 同源）
+chat 各模式处理 bug 报告同样执行 R-DOC-12 文档先行顺序（[rule_doc.md](rule_doc.md) R-DOC-12——核对注记先于代码 commit）；规则原文随会话 prefix 注入（promptrule 单一真相源，R-SESSION-1 同款注入位）。

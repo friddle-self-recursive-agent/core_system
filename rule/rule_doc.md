@@ -120,4 +120,18 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 
 判据：DocType 注册项含类别/导出/保留字段；List 响应含 `nextCursor` / `highWaterRv` 且投影无 `content`；冷层独立 sqlite 且 ref 可展开；cleanup 由 workflow 节点执行且动作入 `cleanup_log`；A 类无任何删除路径。
 
+## R-DOC-12 bug 处置文档先行（2026-12-09 用户令）
+
+> 权威源=本条。一切 bug 处置面（gh-issue-trigger 判定 agent、chat 会话修 bug 请求、developer-system 修复链、cored-bug-report 提单模板）同源引用本条；规则原文随 LLM 提示词下发（`internal/promptrule.BugFirstDocRule()`，chat 前缀/ContextPack/任务文件同一真相源——R-SESSION-1 同款注入口径）。
+
+**顺序铁律：有 bug → 先查设计文档/规则 → 文档过关后再改代码。**
+
+1. **第一步核对文档**：领到 bug 报告，先核对对应域的设计文档/规则文档是否在册、是否与现象矛盾。矛盾=**修文档**；缺席=**先补文档框架**（哪怕只是占位骨架+已知判据）；文档判定过关（或显式注记「文档无需改：<doc>」）后才允许开始改代码。代码与文档同错的，文档修正先行落定，代码随文档走。
+2. **留痕三段式**：领单 → 文档核对注记（在 run/提交说明写「文档已核/已修 <doc>」或「文档无需改 <doc>」） → 文档修正 commit（如有） → 代码 commit——顺序可审计可回放；PR/提交说明必须带文档核对注记。
+3. **提单同口径**：bug 单描述须含「设计文档核对结果」（在册文档名 + 结论：修正/补充/无需改）；缺席不阻断领单，但 agent 领单后第一步自补该注记（提单模板与 trigger 判定提示同句式）。
+4. **文档定位先判仓**（R-ENG-23/R-DOC-5）：概念/规则层（是什么/该是什么）→ core_system `rule/**`；实现/流程判据（怎么做/做到没有）→ core_system_instance `runtime/**`、`impl/**`；ConnectOps 驱动面 → 各 connectops 仓声明文档。修文档=改对仓，两仓承载的按 R-DOC-5 双仓同步。
+5. **与本仓其他规则的关系**：修文档本身走 Apply/两仓 publish 纪律（R-DOC-5/R-ENG-23），不是 bug 例外通道；BugDoc 临时文档生命周期仍按 R-DOC-10（invalidate 失去效应）；issue 判定 agent 的安全闸（issue-judge §2）在本顺序之前照常生效——文档先行是修法顺序，不改变闸判定。
+
+判据：bug 修复链的 run/commit 面可查到「文档已核/已修/无需改 <doc>」注记且注记先于代码 commit；判定 agent 的 system prompt 含本条规则原文（promptrule 单测锚）；提单模板含「设计文档核对结果」句式。
+
 终态制：本文档只展示最终结果，变更历史只在 git 历史（[rule.md](rule.md)）。

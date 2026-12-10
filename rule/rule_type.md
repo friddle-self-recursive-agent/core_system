@@ -47,6 +47,7 @@ Rule 文档内的每条规则条目可携带 `type` 字段（缺省 `policy`）�
 | R-DOC-9 | policy | —（`ServiceDesc` ↔ `ServiceInstance` 设计/实现文档 1:N `[metadata 关联]` `trace` 双向追踪与过期检测） |
 | R-DOC-10 | policy | —（Bug 文档为中间临时产物；任务完成且 Verify 验证 OK 后直接删除对应条目或整个 `bug.md` 临时文档） |
 | R-DOC-11 | policy | —（category/exportDefault/retention 注册 + cleanup workflow 节点水位幂等由部署验收判据判定；checker 暂缓） |
+| R-DOC-12 | policy | —（bug 处置文档先行：核对注记先于代码 commit，规则原文随提示词下发 promptrule；判定 agent/修复链/run 留痕由巡检与单测锚判定，机械 checker 暂缓） |
 | R-ENG-1..4 | policy | —（R-ENG-4 Scheme 值修改免改代码 vs 契约改动必触发代码构建） |
 | R-ENG-5 | policy | —（多任务并发调度：无关才并发/默认保守/隔离工作区/每任务一 session/失败隔离/可观测；判据进部署验收与任务中心巡检） |
 | R-ENG-6 | policy | —（并发分支 `agent/<name>` 前缀 + worktree 放 `worktrees/<repo>/<slug>`；`git worktree list`/`git branch` 可机查，checker 暂缓） |

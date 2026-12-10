@@ -11,4 +11,4 @@ issue open → trigger tick 领单 → agent 判定（fix/defer/bind）→ 修�
 
 ## bug 处置纪律（2026-12-09 用户令，与 skill:bug-gh-policy 同源）
 - 一切 bug 默认提 issue 交本循环；唯一例外=影响 workflow 自主迭代收敛的 bug（直接授权修复）。
-- **文档先行**：发现 bug 先查设计文档/规则是否有问题——或修正或补充，文档过关后再改代码。
+- **文档先行**：发现 bug 先查设计文档/规则是否有问题——或修正或补充，文档过关后再改代码。完整顺序与留痕口径=**[R-DOC-12](rule_doc.md#r-doc-12-bug-处置文档先行2026-12-09-用户令)**（本节只留指针，单一权威在 rule_doc）——batch-judge 判定与修复链按 R-DOC-12 执行：核对注记先于代码 commit，提单描述带「设计文档核对结果」。
