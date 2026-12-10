@@ -86,3 +86,9 @@ Chat Session 第三段由 `DocApplied` 触发（不是异步 `SessionClosed`）�
 ### 补充条款（rule-gap 自动提案）
 
 - （空——全部教训已在册：ghcred 锚词形按包甄别非文件名、go 工具链 PATH、setup 基线同红同形，零新增不重复记）
+
+<!-- doc-supplement: rule-gap · core/trigger-run=32045;core/trigger-event=evt-ServiceSessionCompleted-1796862865523358322;core/trigger-issue=Repository/global/core_system_workservice#449 -->
+
+### 补充条款（rule-gap 自动提案）
+
+- 规则口径：provider.md 规则 8 文档实体不在本仓（仅代码注释引用），R-SESSION-1 比对以在册 rule-eng/ux/ctx + 代码内嵌规则 8 + issue 裁决为面，显式 disable 裁决与规则相容、无需 draft/apply
