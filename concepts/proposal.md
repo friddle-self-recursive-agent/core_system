@@ -81,6 +81,7 @@ spec:
   （involved=Proposal/<scope>/<name>，dedupKey=`proposal:<obj>`，source=core——event.md 规则 14），
   审批屏待审区与通知链（route `notification/*`）随行。
 - **agent 全自动链（autoLevel=all）**：agent 节点作为提案人时，`autoLevel=all` 的 agent 可**完全自动走完整条流程含 approve**——提交→上下文对照→自动批准→派单受理→（真实拉起同受 autoLevel 管辖）→apply；全程同一准入链零旁路，approval_log/apply_log 以 `agent/<name>` 主体全留痕。`autoLevel=ask` 的 agent 提案仍自产 ApprovalNeeded 走人审。
+- **第三条动线=对话修改**：submitted/pending 提案卡除批准/驳回外提供「对话修改」——去对象工作台 `Proposal/<scope>/<name>` 的修改意图会话改稿，人看 diff 确认后重新 apply（submitted → approved/landed）。重新 apply 前，同 anchor 下其他未终态草稿必须先经 `POST /v1/drafts/supersede {anchor, keep}` 显式作废（标 `supersededBy`、读面显式「已作废」，apply 面拒绝 stale 稿）；成功落库的 kept 稿由写路径自动作废同 anchor 其余稿。同源多稿只有一个生效，不双落、不让旧稿覆盖新稿。
 - **批准/驳回动作复用审批链**：批准=草稿（status=approved）→ `fromDraft` Apply
   `fieldManager=console:approve`（approval_log granted 行 + `ApprovalGranted` 事件，source=human——
   判定是人做出的）；驳回=草稿（status=rejected）→ `fromDraft` Apply `fieldManager=console:reject`

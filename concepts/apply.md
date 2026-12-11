@@ -62,7 +62,7 @@ apply(obj, opts)
 3. dryRun 必须零副作用且返回与真执行一致的 plan。
 4. 跨系统提案默认进对方**待审区**；超时/催办不是本系统机制——Notification 告知即可。
 5. Status 与 Spec 的写权限分离不变（P2/P6）。
-6. **草稿缓存是编辑的家**：Agent 代改代审的 Spec/意图类改动一律先进草稿，不就地改生效文档（P6 的运行形态）；草稿可查/可弃，apply 后清空；草稿不是文档面（无 Revision/事件，落库那一刻才算数）。
+6. **草稿缓存是编辑的家**：Agent 代改代审的 Spec/意图类改动一律先进草稿，不就地改生效文档（P6 的运行形态）；草稿可查/可弃，apply 后清空；草稿不是文档面（无 Revision/事件，落库那一刻才算数）。**同源锚（anchor）多稿互斥**：同一条来源意图（如 `Proposal/<scope>/<name>`）下允许并存多份待审改稿（不同会话/不同对象的改稿），但重新 apply 前必须收敛为一份——`POST /v1/drafts/supersede {anchor, keep}` 显式作废其余未终态稿（标 `supersededBy`，物理保留可审计），apply 面拒绝 stale 稿；成功落库的 kept 稿由写路径自动作废同 anchor 其余稿。同一 anchor 只可能一份生效，防旧稿覆盖新稿与同源重复落地。
 7. **并发冲突任务在 Apply 关口拦截并直接询问「暂停第一个还是放弃当前任务」**：两个同时冲突的任务在 `Apply` 这一关就会因乐观锁 `resourceVersion` / 写集归属被拦下（保障最终一致）。当第一个任务 Apply 后，第二个任务在 Apply 关口判断是否存在实质冲突：若有冲突，**禁止盲目覆盖或循环互踩**，必须直接发起询问（`pause-first` 暂停第一个任务 vs `abort-current` 放弃当前第二个任务），由上级 Agent 或人类裁决。
 8. **回答≠直接落库（ref 冲突判定闸，R-SESSION-1，权威=[session.md](session.md) §4.1）**：agent 询问得到的回答在产 draft / apply 前必须先与文档 ref 指向的规则及现有设计文档比对；冲突则拦下并给出冲突条款（ref+条款原文），无冲突才落稿。规则原文随 **LLM 提示词**下发（chat prefix 与执行体 ContextPack 同源），代码写面只校验「已比对/冲突已上抛」的声明，不得替代语义判断。
 - 终态制：本文档只展示最终结果，变更历史只在 git 历史（[rule.md](../rule/rule.md)）。
