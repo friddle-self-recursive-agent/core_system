@@ -36,6 +36,13 @@ Rule 文档内的每条规则条目可携带 `type` 字段（缺省 `policy`）�
 
 判据：Rule 条目有 mode；code 规则在 `ruleChecks` 有行且 checker 在册；Verify 输出含 code findings + agent verdict（或显式 unbound）；`error` finding/`fail` verdict 阻断 Deploy；同一 ruleId 在 Rule/Scheme/实现三处可追。
 
+## R-TYPE-4 bundle 上游链 checker 契约（docChain，scheme v2.1 P1）
+
+- **声明面**：Scheme kind spec 五可选指针 `conceptRef / defineRef / docRef / validateRef / templateRef`，词形 `core://<path>`（core_system 仓）| `self://<path>`（同 docsRoot）；语法沿用 `!/?/enum`（`?ref`），未知字段放行→加声明即解析（concepts/scheme.md §5 规则 9）。
+- **checker**：workservice `scheme.DocChain`（判定原语）+ `repository.LintDocChain`（存量面应用点）+ `contextidx` definedBy trace（索引面应用点）。判据机械可验：指针声明了但目标文件/对象查无=**链断裂**；缺席=不判（可选字段不臆造缺口——判不准的不判）。
+- **P1 严重度=warning**：chain 闸输出警告不阻断 apply（存量五指针迁移期警告不红灯，PLAN §1.2）；断裂在 cored-lint 输出 WARNING 行、console 详情页红字亮出，不静默。P2/P3 切读取源后再升红灯。
+- **索引面**：五指针以 `definedBy` 词形入 R-DOC-9 trace 词族（与 implements/verifies 同构），stale 复用 designRev 派生机制，零写路径。
+
 ## 规则索引（type 标注）
 
 | ruleId | type | checker |
@@ -47,6 +54,7 @@ Rule 文档内的每条规则条目可携带 `type` 字段（缺省 `policy`）�
 | R-DOC-9 | policy | —（`ServiceDesc` ↔ `ServiceInstance` 设计/实现文档 1:N `[metadata 关联]` `trace` 双向追踪与过期检测） |
 | R-DOC-10 | policy | —（Bug 文档为中间临时产物；任务完成且 Verify 验证 OK 后直接删除对应条目或整个 `bug.md` 临时文档） |
 | R-DOC-11 | policy | —（category/exportDefault/retention 注册 + cleanup workflow 节点水位幂等由部署验收判据判定；checker 暂缓） |
+| R-TYPE-4 | **lint**（warning 级） | workservice `repository.LintDocChain`（cored-lint chain 闸——五指针断裂检出，P1 警告不阻断；判定原语=scheme.DocChain，索引面=contextidx definedBy trace） |
 | R-DOC-12 | policy | —（bug 处置文档先行：核对注记先于代码 commit，规则原文随提示词下发 promptrule；判定 agent/修复链/run 留痕由巡检与单测锚判定，机械 checker 暂缓） |
 | R-ENG-1..4 | policy | —（R-ENG-4 Scheme 值修改免改代码 vs 契约改动必触发代码构建） |
 | R-ENG-5 | policy | —（多任务并发调度：无关才并发/默认保守/隔离工作区/每任务一 session/失败隔离/可观测；判据进部署验收与任务中心巡检） |

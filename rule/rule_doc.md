@@ -92,6 +92,7 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
    - 当 1 端设计文档更新（`resourceVersion` / `blobSha` 推进），系统沿 `trace.implemented_by` 将关联的全部 N 篇下游 `ImplDoc` / `VerifyDoc` 标为 `status: stale`（并在 `Relevance(A,B)` 中赋予结构耦合先验满分 `100`），驱动 Workflow 对账生成 `DriftReport`；
    - 声明了 `trace.requires` 但 `implemented_by` 为空的设计文档/章节，对账自动报警为「孤儿设计（Orphaned Design）」。
 4. **工作台可视**：通用对象工作台（R-UX-7）打开任一设计或实现文档时，直接展示 `1:N` / `N:1` 的 `trace` 关联树与 `synced | stale` 状态徽章，点击即可跨 `ServiceDesc ↔ ServiceInstance` 跳转。
+5. **`definedBy` 词形扩展（R-TYPE-4，scheme v2.1 P1）**：Scheme bundle 入口 spec 的五上游指针（`conceptRef/defineRef/docRef/validateRef/templateRef`，词形 `core://`|`self://`）以 `definedBy` 关系入同一 trace 词族（与 implements/verifies 同构）——DocIndex 解析、stale 复用 designRev 机制派生（指针目标 rv 推进→stale）、零写路径；断裂判定与展示见 concepts/scheme.md §5 规则 9。
 
 ## R-DOC-10 Bug 文档为中间临时产物（验证 OK 后 invalidate 失去效应）
 
