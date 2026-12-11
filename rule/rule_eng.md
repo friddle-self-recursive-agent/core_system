@@ -33,7 +33,7 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 | 命名 | 按小概念建仓 `connectops-<concept>`：如 `connectops-chrome`、`connectops-dsh`、`connectops-opencode`、`connectops-gh`（builtin 系统默认使用 github → 该仓） |
 | 生命周期 | 声明（docs/scheme）→ 仓库代码 → **build 生效** → 运行时；**每次变更必定提交**（override 亦同，github 等远端一样走提交，不存在"运行时改代码"） |
 | 构建产物 | digest 入账（幂等，P4）；未 build 生效的实现不得被运行态引用（缺口可见=`execution=unbound`） |
-| 豁免 | core_system 引擎本体（workservice/plugin）不在此列；随引擎打包的最小驱动（gitfs/dsh 等）保留在 `core_system_workservice/connectors/` 并注明理由 |
+| 豁免 | core_system 引擎本体（workservice/plugin）不在此列；随引擎打包的最小驱动保留在 `core_system_workservice/connectors/` 并注明理由——在册清单（#438 收窄，2026-12-09 用户令四件拆仓后）：`gitfs` / `dsh` / `codeaudit` / `deployhealth` / `docsdocs`（进程内无独立通信栈）；feishu/jev/magpie/usersysso 已拆独立 `connectops-<name>` 仓 |
 
 - 依赖方向恒为：deploy-system 仓 → workservice 契约层（connectors 五方法接口），反向禁止。
 - 旧口径的"用法型/通用型"分类由本模型吸收：分仓判据=是否属于**部署能力代码**，不以跨部署复用性区分。
