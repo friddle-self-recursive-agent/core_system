@@ -125,6 +125,8 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 4. **修改主通路=对话**：一切修改默认=LLM 对话改文档→Apply（改文档/改 scheme 同判）——**不是人填表**；「详情页面配置」（workflow studio 类配置表单）**默认不展示，点击弹窗才见**；只有确实需要手改才手改（YAML/原文 textarea=手改最后手段），正常没人自己填。修改文档的 session=默认三段式对话模式，只是上下文确定、LLM 优先带上该文档具体信息与 ref；记忆系统缓存同基于此。
 5. **YAML 对象默认渲染字段卡**：R-UX-4 适用——纯文本 raw 只在显式「查看原文」编辑态出现。
 
+修改或新增控制台弹窗的任务应在上下文中引用 [弹窗规范](https://github.com/friddle-self-recursive-agent/core_system_instance/blob/main/acceptance/console/console-ui.md#审批弹窗规范)，并复用其中列出的组件。
+
 判据（机械）：对象工作台首屏=内容卡+相关任务与会话卡，scheme 无固定面板（grep `data-panel-scheme` 首屏零直出）；scheme 经按钮弹窗可达；会话页任务背景卡含 title/summary/来源；markdown 页正文先于一切 frontmatter 词形；npm test 含 relatedWorkOf/背景卡纯函数断言。
 
 ## R-UX-11 收纳让位：布局给高优信息流让路
