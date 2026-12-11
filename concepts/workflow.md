@@ -22,6 +22,11 @@ Workflow 是**循环本体**：收敛不是一次跑完，而是触发→整理�
 4. **刹车与治理**：冷却门、拍面变更上限、runGovernance 可配（时效闸声明化，不拍死长任务）。
 5. **内置集**：builtinSet=[core-system-developer-loop, default-task]（出厂声明）；其余 workflow=实例/业务声明，落实例仓。
 6. **scope=节点执行权限的上限收敛面**（2026-12-10 用户裁定）：workflow 不携带/继承权限（无 workflow.role、无创建人投影）——节点 agent 在本 workflow 内的有效权限=`agent 自身 role ∩ workflow.scope`。scope（Global/System/Instance，存储路径天然携带）从归档信息升为判定用上限：只许收敛不许放大（[scope.md](scope.md) 就近遮蔽规则复用）。权限授予仍走 agent 绑 Role（规则 5/P7 一次性人审动作）；创建界面按创建人 role 预填候选清单=纯 UI 语法糖，机制层无"创建人"概念。
+7. **loop 分类学（2026-12-11 用户裁定）**：循环按供给源分环，各环独立 workflow、互不依赖——
+   - **issue 环**（gh-issue-trigger）：GitHub Issue 触发 → batch-judge → 扇出修复 → 回评；
+   - **doc 环（doc-insync-loop）**：**doc-apply → dev-flow → report-archive** 三段——文档落稿（Apply）即入环：dev-flow 消化实现、report-archive 归档报告回 InSync。提案批准走 doc 落稿的（如 landing: doc）天然从本环消化，**不依赖 issue 环开关**；
+   - **chat 环**：对话中对齐后 → **直接进 doc-insync-loop**（chat 产出=文档草稿，落稿即入 doc 环；chat 自身不派工）。
+   - 判据：文档面变更的消化只看 doc 环；issue 环只管 Issue 供给源；chat 只生产文档不入工单。
 
 ## 3. 与其他概念的关系
 
