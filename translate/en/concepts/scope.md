@@ -26,7 +26,7 @@ glossary: ../GLOSSARY.md
 
 ## 1. Definition
 
-Scope answers "who owns this thing and where to find it". The four levels carry **only ownership and name-resolution semantics** (admission strictness is not an intrinsic attribute of scope; governance tiers are configured by permission-system rules, matchable by scope/origin). **Scope-scoped custom docTypes/workflows/systems are registrable objects** (scope-system.md; a scope's system is exactly one, translation via scheme + raw concepts + core code); isolation is two-tier: soft (session/entry) and hard (directory + scope validation):
+Scope answers "who owns this thing and where to find it". The four levels carry **only ownership and name-resolution semantics** (admission strictness is not an intrinsic attribute of scope; governance tiers are configured by permission-system rules, matchable by scope/origin). **Scope-scoped custom docTypes/workflows/systems are registrable objects** (ScopeSystem.md; a scope's system is exactly one, translation via scheme + raw concepts + core code); isolation is two-tier: soft (session/entry) and hard (directory + scope validation):
 
 | Level | Value | Lives in | Semantics | Example |
 |---|---|---|---|---|
@@ -86,7 +86,7 @@ Scope is fixed at object creation and cannot change afterwards (changing ownersh
 
 ## 8. Top-level domain cut (2026-11-29)
 
-The four-level ownership is unchanged; on top of it add `core`/`business`/`shared` top-level domains, with directory = domain+scope, registration surfaces `domains`/`defaultScope`, and domain-default views in the console — **authority: [scope-system.md](scope-system.md) §2** (this document keeps only a pointer).
+The four-level ownership is unchanged; on top of it add `core`/`business`/`shared` top-level domains, with directory = domain+scope, registration surfaces `domains`/`defaultScope`, and domain-default views in the console — **authority: [ScopeSystem.md](ScopeSystem.md) §2** (this document keeps only a pointer).
 
 ## 9. Open questions
 

@@ -23,8 +23,8 @@ Role 是权限唯一定义点：permissions 条目（scope 域 × actions 动作
 spec:
   on: "?[]ref"                                 # 对象挂载
   permissions: "[]{scope: 'global|systems/<n>/*|core/*'!, actions: [read|write|approve|call|publish|*]!}"
-    # 条目子字段必填=decl 后缀 !（先例 ref!）；publish=事件发布域动作（event.md 规则 8 v0.20
-    # ——发布权限域与 apply 写权限域分立）；core/*=cored 资源域家族（v0.52 能力 A——
+    # 条目子字段必填=decl 后缀 !（先例 ref!）；publish=事件发布域动作（event.md 规则 8
+    # ——发布权限域与 apply 写权限域分立）；core/*=cored 资源域家族（
     # core/design-docs 写设计文档域，permission.domainPath core/ 前缀原样透传）
 status: {holders: "[]User"}                    # user-system 投影
 builtinSet: [global/admin]                     # 全权限不可删

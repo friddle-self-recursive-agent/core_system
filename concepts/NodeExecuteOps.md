@@ -1,51 +1,49 @@
-# NodeExecuteOps — 节点执行对象
+# NodeExecuteOps — 节点执行面（独立概念，不复用 ConnectorOps）
 
 | 项 | 值 |
 |---|---|
-| K8s 对照 | Job/Exec 动作声明（按名寻址） |
-| 声明面 | scheme.yaml `kind: NodeExecuteOps`（global/node-execute-ops/<name>.yaml）+ concepts/node-execute.md v2 |
+| K8s 对照 | 由节点现场构建/执行的动作（对比 connector.md：ConnectorOps=挂载使用面） |
+| 形态 | `global/node-execute-ops/<name>.yaml`（与 scheme storage 一致） |
 | 作用域 | Global |
-| 状态 | 定稿（三型实现：builtin|generated|script） |
+| 状态 | 定稿（终态制，rule/rule.md） |
 
-## 1. 职责边界
+## 0. 分野裁定（概念上与执行层面均不与 ConnectorOps 复用，分开）
 
-workflow 节点 unit=nodeExecute 的执行声明：节点按名查本对象，得三型实现之一——builtin（随 core 编译的动作，如 page-audit）、generated（developer-system 自实现产物）、script（内联脚本直跑）。
+| | **ConnectorOps（=OpsConnector 族）** | **NodeExecuteOps** |
+|---|---|---|
+| 强调 | **连接**：把已实现工具挂到某处供调用（挂载使用面） | **执行**：节点现场跑一段动作（可执行面） |
+| 绑定契约 | **ConnectorScheme 必填且写清**：需要哪些接口（方法/路径）、哪些返回（形状/错误词）——interface 或 http 协议二选一声明 | scheme 可选：`schemeMode: required\|optional\|skip`（系统决定，缺省 optional；纯脚本可 skip） |
+| 实现形态 | ConnectorOps 接入形态见 [connector.md](connector.md) | 三型：`builtin` / `generated`（developer-system 自实现自编译自拉回）/ `script`（bash/python/node 脚本） |
+| 产物 | 无独立产物（实现=WorkService/连接器代码） | 产物归档 `storages/node-executes/<name>/<sha>`（幂等复用，sha 入 run 留痕） |
+| 接入通道 | 三通道与授权协议正本见 [connector.md](connector.md)（调用面） | 引擎内派发（不对外暴露接入通道，无授权协议） |
 
-**是**：动作名（name 必填）、scheme 联动档（schemeMode + schemeRef）、implementation 三型声明、动作集 ops。
+两者**唯一共性**：都遵循 `文档 → Scheme → 代码`；需求不支持时都可由 developer-system 自实现（这是 developer-system 的通用职责，不是两者互相复用的理由）。
 
-**不是**：
-- 不是 ConnectorOps（不面向外部 WorkService 工具；是节点级可执行动作）；
-- 不是执行运行时（runtime 配置在 scheme adapter / runGovernance）。
-
-## 2. 声明面词形（spec，摘自 scheme.yaml）
+## 1. 对象结构（执行面，简洁）
 
 ```yaml
+apiVersion: core/v1
+kind: NodeExecuteOps
+metadata: {name: lint-quick, scope: systems/developer-system}
 spec:
-  name: "!string"
-  schemeMode: "?required|optional|skip (=optional)"   # required 必带 schemeRef
-  schemeRef: "?ref"
-  implementation: "!{type: builtin|generated|script,
-      script: ?{runtime: ?string, entry: ?string, sandbox: ?worktree|tmpdir|host, body: ?string},
-      generated: ?{specRef: ?string, runtime: ?string, command: ?string, args: ?[]string, body: ?string}}"
-  ops: "?[]string"    # 该对象声明的动作集（空=不限）
+  schemeMode: optional        # required|optional|skip（系统决定是否跳过 scheme）
+  schemeRef: ref/lint-quick-scheme   # required 时必填
+  implementation:
+    type: script              # builtin | generated | script
+    script: {runtime: bash, entry: scripts/lint-quick.sh, sandbox: worktree}
+    # generated: developer-system 自实现→编译→产物拉回归档 storages/node-executes/<name>/<sha>
+  ops: [run]
 ```
 
-## 3. 与运行时关系
+- 三型语义：builtin=引擎内置动作；generated=缺动作时拉 developer-system 实现并归档复用；script=脚本直跑（不限语言）。
+- 引擎内派发（NodeExecuteRunner），无对外接入通道/授权协议（不对外，就不需要）。
 
-- 执行挂接受 scheme adapter 门控：nodeExecute.run="on" 才挂接（fail-closed，`internal/scheme/notifyfaces.go`）；单节点预算 runtime.runGovernance.nodeExecute.timeout（`internal/scheme/rungovernance.go`，#270 B1 迁移）；
-- sandbox 三档 worktree|tmpdir|host 声明隔离面；
-- generated 型与 developer-system 产物挂钩（specRef 指其 spec）。
+## 2. 与其他概念的关系
 
-## 4. 规则引用
+- ConnectorOps：上游 WorkService（builtin 面）/Provider（auth）/ConnectorScheme（契约，新增 kind）；下游 Agent.connectorOps、TaskScheme.steps.connector、workflow `unit: connectops`。
+- NodeExecuteOps：上游 Workflow（`unit: nodeExecute` 声明）/developer-system（generated）；下游 run 留痕（sha）、agent session（产物注入）。
+- 两面不互相引用；「提升」路径=NodeExecuteOps 产物稳定后，按 ConnectorScheme 写契约、走 CLI/HTTP 通道接入为 ConnectorOps（人工/审批决策，非自动）。
 
-- concepts/node-execute.md v2（三型词形权威）；
-- R-TYPE：implementation 必填且 type 闭合集；schemeMode=required 时 schemeRef 必带；
-- fail-closed 门控词形（run: "on" 才挂接——缺省关）。
+## 3. 迁移口径
 
-## 5. 反例
-
-```yaml
-# ✗ implementation 缺失或 type 写 shell——必填 + 闭合集外，apply 拒绝
-# ✗ schemeMode: required 而 schemeRef 缺省——checker 拒绝
-# ✗ sandbox: host 直跑不可信外部脚本——TrustGate/隔离纪律违反
-```
+现有 `unit: connectops` 节点按性质二分：连接外部系统的（gh/deploy/log）留 ConnectorOps；节点现场执行动作的（audit 探针、自定义检查）迁 nodeExecute。迁移走 draft→apply 审批链。

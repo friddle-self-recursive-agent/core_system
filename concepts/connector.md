@@ -86,9 +86,45 @@ spec:
 
 12. **builtin 与外部仓分界（R-ENG-3 落地口径）**：在 core 核心中**随引擎编译**的驱动=core 核心代码的一部分（`core_system_workservice/connectors/`：gitfs/dsh/codeaudit——这就是 builtin 的特殊性）；**其余一律 gh 建仓** `connectops-<concept>`（如 `connectops-gh`），**定义（WorkService/ConnectorOps YAML 对象）与实现代码同仓**放置（`objects/` 目录=声明、`<pkg>/`=代码），生命周期=声明 → 仓库代码 → build 生效 → 运行时；使用 github 能力的就 gh 创建 `connectops-gh`（issue 整理、release 发版、workflow dispatch 全走 gh）。
 
-13. **builtin 契约的外部接入=用 ops 实现（concepts/interface.md）**：builtin 系统创建 Interface 契约（`systems/builtin/<s>/interfaces/`，scheme 版本化）；core_system 调用 builtin 直接调接口（进程内）；以后接入 ldap/其他，**只需用 ops 实现该契约**（ConnectorOps/WorkService.tools 的 ops 集 ⊇ 契约 op 集）+ 一条 `provides` 标注（`impl: ops`）。**系统间相互直接 ServiceWork 调用是系统间自己的事情，跟本项目无关**——相应接口授权文档在各自系统仓内写清楚，本项目不做约定不纳管。
+13. **builtin 契约的外部接入=用 ops 实现（concepts/Interface.md）**：builtin 系统创建 Interface 契约（`systems/builtin/<s>/interfaces/`，scheme 版本化）；core_system 调用 builtin 直接调接口（进程内）；以后接入 ldap/其他，**只需用 ops 实现该契约**（ConnectorOps/WorkService.tools 的 ops 集 ⊇ 契约 op 集）+ 一条 `provides` 标注（`impl: ops`）。**系统间相互直接 ServiceWork 调用是系统间自己的事情，跟本项目无关**——相应接口授权文档在各自系统仓内写清楚，本项目不做约定不纳管。
 
-## 7. 可行性分析
+
+## 7. 接入三通道与默认授权协议（正本）
+
+### ① builtin（core 内置）
+- 实现=Go struct 实现 **OpsConnector interface**（connectors 包五/六方法），随 core 代码编译——`connectops-gh`、`connectops-deploy`、`codeaudit`、`docsdocs` 等。
+- scheme 面由 **ConnectorScheme** 声明（必填）。
+
+### ② 第三方 CLI（core 与一般第三方缺省）
+- 实现=独立可执行（任意语言），以 **CLI 命令**被调用：`<binary> <op> --payload-file -`（stdin/stdout JSON 信封，exit 0=成功）。
+- 授权：直接使用（本机进程信任；binary 路径在 Ops spec 声明）。
+
+### ③ 第三方 HTTP（docker/k8s pod 形态）
+- 实现=HTTP 服务暴露 ops 端点；协议：`POST /ops/<op>`，请求/响应 JSON 信封。
+- **默认授权协议**：请求头 `Authorization: sig v1=<HMAC-SHA256(key, token+"."+unix_ts+"."+ops_scheme_name)>`——key=初始化时默认生成（`connector-init --http --key <生成>` 写入双方配置）；时间窗 ±5min 防重放；ops_scheme_name=该 ConnectorScheme 名绑定（防跨 scheme 重放）。
+
+### ConnectorScheme（scheme 面，必填）
+```yaml
+apiVersion: core/v1
+kind: ConnectorScheme
+metadata: {name: gh-ops, scope: global}
+spec:
+  channel: interface        # interface | http（二选一声明）
+  interface:
+    ops:
+      - {op: issue-list, in: {repo: string, state: string}, out: {items: "[]Issue"}, errors: [rate-limit, not-found]}
+      - {op: issue-comment, in: {repo: string, num: int, body: string}, out: {id: string}}
+  http:
+    base: /ops
+    ops:
+      - {op: issue-list, method: POST, path: /issue-list, in: {…}, out: {…}, statusOK: 200, errorsAs: {429: rate-limit}}
+  returns:                  # 返回形状权威（校验器按此对账响应）
+    Issue: {number: int, title: string, labels: "[]string"}
+```
+
+> spec.mode 缺省 both（cli|http 双通道同实现，配置切换零耦合；消费侧缺省通道由部署配置决定）。
+
+## 8. 可行性分析
 
 | 风险 | 等级 | 说明 | 缓解 |
 |---|---|---|---|
@@ -96,6 +132,6 @@ spec:
 
 **结论：可行。职责更薄（描述全在 WorkService），风险更小。**
 
-## 8. 待决问题
+## 9. 待决问题
 
 见 [open-questions.md](../open-questions.md#scheme)（capabilities 词表等）。

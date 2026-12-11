@@ -136,7 +136,7 @@ spec:
   shardMaxTokens: 6000        # shard size dynamically adjustable (ContextPolicy.cache.shardMaxTokens)
   tokens: 3200
   chunks:                     # summary blocks pre-sorted by Relevance(tag, chunk) and importance
-    - {ref: "core_design/concepts/context.md#3", hash: "<sha>", relevance: 95, importance: 90, tokens: 800, summary: "..."}
+    - {ref: "concepts/context.md#3", hash: "<sha>", relevance: 95, importance: 90, tokens: 800, summary: "..."}
     - {ref: "core_system_instance/runtime/context-rag.md#6", hash: "<sha>", relevance: 92, importance: 85, tokens: 950, summary: "..."}
   builtAt: "2026-11-26T03:00:00Z"
   expiresAt: "2026-12-03T03:00:00Z"
@@ -154,7 +154,7 @@ spec:
   shardsHit: ["domain:console", "mech:cache"]     # cache shards hit directly by Tag trigger
   deltaSearched: ["mech:retrieval"]               # delta reconnaissance in part 1 only for missed/stale Tags
   chunks:
-    - {ref: "core_design/concepts/workflow.md#1.3", hash: "<blob sha>@<commit>", why: "TagShard domain:workflow hit", score: 88, tokens: 900}
+    - {ref: "concepts/workflow.md#1.3", hash: "<blob sha>@<commit>", why: "TagShard domain:workflow hit", score: 88, tokens: 900}
     - {ref: "core_system_instance/acceptance/console/console-ui.md#11", hash: "<blob sha>@<commit>", why: "TagShard domain:console hit", score: 84, tokens: 2400}
     - {ref: "loop-next.md#full", hash: "<blob sha>@<commit>", why: "cross-turn handoff compressed summary", score: 100, tokens: 800}
   citations: ["<repo>@<commit>:<path>#<anchor>"]
@@ -219,7 +219,7 @@ spec:
 - **Agent / Session**: unified three-part session lifecycle across `agent.md`, `agent-service-protocol.md` and `agent-session.md`.
 - **Proposal**: the institutionalized exit for part-3 session summaries (dedup `Relevance ≥ 85` before submitting) + submission-node context comparison (proposal.md §4.6).
 - **ConnectorOps**: index building / affinity recompute / threshold invalidation / prewarming belong to `connectops-context` (R-ENG-3).
-- **Docs (document-management kernel)**: DocIndex is a derived artifact; cold items keep only a summary + `ref + hash` in the index, with the body expanded on demand via `Expand(ref)` ([docs.md](docs.md) / R-DOC-11). Cold data does not enter the hot `CtxCache`.
+- **Docs (document-management kernel)**: DocIndex is a derived artifact; cold items keep only a summary + `ref + hash` in the index, with the body expanded on demand via `Expand(ref)` (R-DOC-11; mechanism doc: core_system_instance `runtime/docs.md`). Cold data does not enter the hot `CtxCache`.
 - **Console**: the session UI shows the ctx panel (hit `TagCtxShard`, chunks, tokens, sources, hit rate), supports **dynamically adjusting cache capacity and extraction size**, manual invalidation / TTL changes, and **human review comment scoring (`humanScore`)**.
 
 ## 6. Design rules

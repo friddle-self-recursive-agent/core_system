@@ -69,7 +69,7 @@ origin:
 ## 4. builtin-deploy-service 页面导入默认值
 
 - 默认：安装 `builtin-deploy-service` 成功即**自动导入页面声明**（SRE 监控面：运行状态/runtime/异常/
-  资源占用，scope=devops metrics），无需用户再单独申请挂载——同构于 common_bussiness_system 的
+  资源占用，scope=devops metrics），无需用户再单独申请挂载——同构于 common-business-system 的
   system-import（导入即带页面）+ page-mount（挂载人审）两段，builtin 侧把两段合为安装内默认一步。
 - 开关：`spec.pageImport: {default: on, overridable: true}` 词形——安装请求/ServiceDesc 可显式
   `pageImport: off` 关闭；未声明=on。关闭时不导入页面，其余安装动作照常。
@@ -111,7 +111,7 @@ origin:
 - 与 deploy-design.md §rollout `askGate.sameFamilyAs: "fork-bind ask"`：本文件是该钩子的展开。
 - 与 I `impl/deploy-system.md` §8：那边记同族判定与接线边界，本文件记契约词形；两侧以四元组/台账字段互引。
 - 与 （三仓 submodule 拆分）：#96 解决仓的物理形态，本契约解决安装后的派生与绑定，互不替代。
-- 与 system-import / page-mount（common_bussiness_system）：词形同构，builtin 侧默认合流（§4）。
+- 与 system-import / page-mount（common-business-system）：词形同构，builtin 侧默认合流（§4）。
 
 ## 8. 落地状态（诚实边界，2026-11-29）
 

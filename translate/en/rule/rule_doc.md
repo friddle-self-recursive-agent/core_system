@@ -51,13 +51,13 @@ Every design is **carried in two repos, neither dispensable**:
 
 | Repo | Carries |
 |---|---|
-| **core_design** (GitHub `core_system`) | concepts and rules: `concepts/`, `rule/`, `core/scheme.yaml` (declaration-surface authority) |
+| **core_system** (GitHub `core_system`) | concepts and rules: `concepts/`, `rule/`, `core/scheme.yaml` (declaration-surface authority) |
 | **core_system_instance** | machine-readable landing wording: `runtime/*.md` (flows/interfaces/criteria), `acceptance/<topic>/` design/acceptance baselines (e.g. console-ui) |
 
 - changing a design = **synchronized commits and pushes to both repos** (triggering the loop's next pull reconciliation); changing only one side = incomplete.
 - concept documents and runtime/acceptance documents cross-link in their headers (concept → landing wording; landing → concept basis).
 - **directories layered by purpose** (multiple folders allowed): `runtime/` = mechanisms and interfaces; `acceptance/<topic>/` = design/acceptance baselines (admitted); `acceptance/` root = runtime acceptance reports (loop-*.md, not admitted, see R-PUB-3).
-- **implementation-surface documents always go in core_system_instance, not core_design**: implementation design/UI and acceptance baselines/implementation state ledgers (e.g. console-ui.md, chat/style/audit batches → `acceptance/console/`, runtime flow criteria → `runtime/`); core_design keeps only concepts, rules, the scheme declaration surface and R-DOC-10 temporary reconciliation documents (bug.md-like, deleted at terminal state). The deciding question: **does this document describe "what the system is/should be" (core_design) or "how it is concretely done / whether it is done" (core_system_instance)**.
+- **implementation-surface documents always go in core_system_instance, not core_system**: implementation design/UI and acceptance baselines/implementation state ledgers (e.g. console-ui.md, chat/style/audit batches → `acceptance/console/`, runtime flow criteria → `runtime/`); core_system keeps only concepts, rules, the scheme declaration surface and R-DOC-10 temporary reconciliation documents (bug.md-like, deleted at terminal state). The deciding question: **does this document describe "what the system is/should be" (core_system) or "how it is concretely done / whether it is done" (core_system_instance)**.
 
 ## R-DOC-6 Metadata sidecars and the unified 0–100 global scale
 
@@ -72,7 +72,7 @@ Every document `<name>.md` carries `<name>.md.metadatainfo` in the same director
 
 - **internal authority + sidecar export**: the body text (`.md` or SQLite `doc.content`) is authoritative (single source of truth); tag/relevance/importance are maintained internally and updated dynamically with the part-3 summarization Session's Rerank (arbitrated by an independent review Agent and the human-comment factor); the sidecar is the metadata carrier when exporting to the Git worktree/GitHub mirror (refreshed with R-DOC-7's timed export, never triggering reverse write amplification).
 - **export preserved**: GitHub export/mirroring must carry sidecars; a sidecar travels in the same directory and same commit as its document; moving a document = moving its sidecar.
-- **generation and validation**: generated/corrected by the DocIndex/tagging/export flow; a missing sidecar, illegal fields or an orphan sidecar = red, checker=`lint/metadatainfo.sh`.
+- **generation and validation**: generated/corrected by the DocIndex/tagging/export flow; a missing sidecar, illegal fields or an orphan sidecar = red, checker=`core_system_instance:tools/docs-lint/metadatainfo.sh`.
 - **unified 0–100 scale system-wide**: document `importance`, `tagRelevance`, `affinity`, event-triage `importance` (event.md rule 16), and the global relevance function `Relevance(A, B)` are **all unified on the `0–100` scale** (eliminating the old mixed 1–5 and 0–1 usage).
 - **initial tag_type vocabulary**: `domain` / `mech` / `surface` / `lifecycle` / `doc` (open; add-only, never renamed, per R-CTX-3).
 - criteria: all tracked `.md` in the repo have legal sidecars; `tags` non-empty with each item having `tag`+`tag_type` (`relevance`, if present, must be a 0–100 integer); `importance` (and optional `human_score`) are 0–100 integers.
@@ -92,7 +92,7 @@ Every document `<name>.md` carries `<name>.md.metadatainfo` in the same director
 1. **no multiple Schemes in one file (self-saved authoritative files)**: any Scheme/TaskScheme file the system saves itself (incl. the git export layout and `.yaml` under docsRoot) strictly has **one Scheme object per file** (concatenating multiple Schemes with `---` in one file is forbidden, as is stuffing multiple independent Schemes into the same file).
 2. **import exception (input source only)**: external import (`import`) may accept an aggregate file containing multiple Schemes as an input package, but **on import/persistence it must automatically split into one file per Scheme** (each object with independent `(kind, scope, name)` and storage path).
 3. **fine-grained split by `aspect: <xxx>`**: Scheme and TaskScheme support declaring `aspect: <xxx>` (e.g. `kinds` / `docTypes` / `eventTypes` / `dispatch` / `runtime` / `context` / `build` / `verify` / `reconcile`), with fine-grained aspect-based split management and triggering (see concepts/scheme.md §5 rules 7–8).
-4. **type: lint**: checker=`lint/single-scheme.sh` (scans the count of `kind: Scheme` / `kind: TaskScheme` documents in all repo `.yaml` files; >1 Scheme object in a single file = red).
+4. **type: lint**: checker=`core_system_instance:tools/docs-lint/single-scheme.sh` (scans the count of `kind: Scheme` / `kind: TaskScheme` documents in all repo `.yaml` files; >1 Scheme object in a single file = red).
 
 ## R-DOC-9 1:N `[metadata association]` tracing of design↔implementation documents between ServiceDesc and ServiceInstance
 
@@ -122,7 +122,7 @@ Every document `<name>.md` carries `<name>.md.metadatainfo` in the same director
 
 ## R-DOC-11 Document-lifecycle kernel: category / pagination / coldization / cleanup
 
-> Concept authority: [concepts/docs.md](../concepts/docs.md). Four rules: fixed category/dynamic temperature; an independent cold-layer sqlite with unified refs; two cleanup paths for R class; A-class ledgers cold-stored, never deleted.
+> Mechanism doc: core_system_instance `runtime/docs.md` (implementation side; this entry is the declaration-side rule). Four rules: fixed category/dynamic temperature; an independent cold-layer sqlite with unified refs; two cleanup paths for R class; A-class ledgers cold-stored, never deleted.
 
 1. **fixed category, dynamic temperature**: DocType registers `category: declared | runtime | audit` and `exportDefault`, and R/A additionally register `retention {after, idle, policy, keepRef}`; a category may not change at runtime (a change = a new version through Builtin-level admission), and temperature is mechanically judged by the `retention` declaration. D class is never coldized and never auto-cleaned.
 2. **treat two kinds of explosion separately**: item count is handled by pagination + coldization + cleanup; single-document size is handled by the storage-system file layer, with docs keeping only `ref + hash + summary`. Pagination does not solve large bodies; coldization does not solve large files.

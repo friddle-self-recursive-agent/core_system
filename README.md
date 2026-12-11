@@ -63,15 +63,30 @@ core_system 的答案是把 K8s 的逻辑搬过来：**不把单个 agent 做得
 
 | 仓库 | 概念角色 | 放什么 |
 |---|---|---|
-| **core_system**（本仓） | ServiceDesc | 声明：requirements 存档、Goal/Desc/Rule、概念定义（Scheme 层）、builtin 服务声明 |
+| **core_system**（本仓） | ServiceDesc | 声明：requirements 存档、Goal/Desc/Rule、概念定义（Scheme 层）、builtin 服务声明（systems/builtin/）+ 公共业务系统声明（systems/common-business-system/、systems/devops/） |
 | [core_system_instance](https://github.com/friddle-self-recursive-agent/core_system_instance) | ServiceInstance | 实现形式：ImplDoc/VerifyDoc、运行时设计（四层执行、dsh 插件、总控界面、ops 日志）、Workflow 管线与 bootstrap |
 | [core_system_workservice](https://github.com/friddle-self-recursive-agent/core_system_workservice) | 代码 | Igniter、Core 进程、dsh 插件宿主、内置 Connector |
 | [core_system_dsh_plugin](https://github.com/friddle-self-recursive-agent/core_system_dsh_plugin) | 代码（plugin 面） | dsh plugin 宿主 + connector 实现；core 本体 Go build 于 workservice 仓，经 submodule `core_system/` 指向最新 |
-| 用法仓（**private**，托管于私域 SCM，地址不入公开仓） | 代码（用法型 connector） | 按部署用法决定的驱动（onedev/nas/oss）；workservice 仓 connectors/ 只收 builtin 驱动 |
-| 业务实例仓（**private**，托管于私域 SCM） | 部署实例设计 | developer/deploy 的业务实例：节点绑定值与实测契约（私域 SCM adopt、部署渠道实例）；builtin 本体在其余四仓，零部署锚点（2026-11-26 裁决：业务侧内容=private 仓、托管私域 SCM） |
 | [connectops-mail](https://github.com/friddle-self-recursive-agent/connectops-mail) | 代码（邮件 connectOps） | 通知/邮件 OpsConnector、SMTP（common_connector 按模块拆分首仓；default user-system Event 默认通知） |
 
 六个 builtin service（[systems/builtin/](systems/builtin/)）构成自举最小集：**self-recursive-core**（控制面本体）、developer-system（开发流水线）、deploy-system（安装执行）、storage-system（文档与产物存储）、connector（默认 Ops 宿主）、user-system（用户目录）。冷启动 = Igniter 点火 → Core 按文档把全部 builtin service 拉到 InSync，全程无需人工编辑运行时状态。
+
+## 核心概念（一屏）
+
+完整索引见 [concepts/README.md](concepts/README.md)；这里只放最核心的十个：
+
+| 概念 | Kind | 一句话 | 文档 |
+|---|---|---|---|
+| ServiceDesc | ServiceDesc | 系统声明=一组文档（应该是什么） | [servicedesc.md](concepts/servicedesc.md) |
+| ServiceInstance | ServiceInstance | 声明的现实化（实际是什么+证据） | [serviceinstance.md](concepts/serviceinstance.md) |
+| Workflow | Workflow | 循环本体（触发→整理→处理→回归） | [workflow.md](concepts/workflow.md) |
+| Apply | — | 文档面唯一写路径=系统间调用 | [apply.md](concepts/apply.md) |
+| Agent | Agent | 执行与收敛单元（dsh 会话） | [agent.md](concepts/agent.md) |
+| Scheme | Scheme | 类型注册表+事件路由表 | [scheme.md](concepts/scheme.md) |
+| WorkService | WorkService | 外部系统完整管理描述（六面体） | [workservice.md](concepts/workservice.md) |
+| ConnectorOps | ConnectorOps | 工具调用面（挂载使用） | [connector.md](concepts/connector.md) |
+| Event | Event | 短生命周期信号（触发"看一眼"） | [event.md](concepts/event.md) |
+| Session | Session | 会话三段式（背景装配→预更新→回整） | [session.md](concepts/session.md) |
 
 ## 目录
 
@@ -83,7 +98,6 @@ core_system/
 ├── architecture.md                      # 四层一面 / 边界决策树 / K8s 对照
 ├── rule/                                # 规则目录：rule.md 总文档 + rule_xxx.md 各方面（R-DOC-6 侧车随行）
 ├── concepts/                            # 概念定义（终态制，rule/rule.md）
-│   └── docs.md                          # 文档管理内核（D/R/A 类别 + 温度 + 分页 + 冷化 + 清理，R-DOC-11）
 ├── doctypes/README.md                   # 文档类型注册表
 ├── core/scheme.yaml                     # 首版 Scheme：类型注册 + 事件路由 + 运行时基座
 ├── systems/builtin/                     # 自举最小集六个 builtin service 声明
@@ -91,7 +105,7 @@ core_system/
 └── open-questions.md                    # 活问题清单（现存概念的真问题）
 ```
 
-**元数据侧车**：每篇文档 `<name>.md` 同目录有 `<name>.md.metadatainfo`（`tags[{tag,tag_type}]` + `importance 0–100`），导出/GitHub 镜像保留；规则见 [rule/rule_doc.md](rule/rule_doc.md) R-DOC-6，校验 `lint/metadatainfo.sh`。
+**元数据侧车**：每篇文档 `<name>.md` 同目录有 `<name>.md.metadatainfo`（`tags[{tag,tag_type}]` + `importance 0–100`），导出/GitHub 镜像保留；规则见 [rule/rule_doc.md](rule/rule_doc.md) R-DOC-6，校验 `core_system_instance:tools/docs-lint/metadatainfo.sh`。
 
 ## 阅读/审阅顺序
 
@@ -106,8 +120,18 @@ core_system/
 
 ## Workflow
 
-管线状态机、自举顺序、developer_system 如何满足循环：全部在 instance 仓（workflow/、impl/）。本仓只声明"必须有 Workflow、Workflow 的契约是什么"（concepts/workflow.md）。
+本仓只声明「必须有 Workflow、Workflow 的概念与类型契约是什么」（[concepts/workflow.md](concepts/workflow.md)）。具体规则、内置 workflow 权威 YAML、模板与反模式复盘 = core_system_instance `runtime/workflow.md`（可展示可 publish）；引擎运行时 = 同仓 `runtime/workflow-runtime.md`。
+
+## 仓库分工（2026-12-09 口径）
+
+| 仓库 | 放什么 | 不放什么 |
+|---|---|---|
+| core_system（本仓） | Goal/需要干啥、核心系统概念、scheme 类型定义（kinds 词形与契约） | 具体实现规则、运行时数据、任何脚本 |
+| core_system_instance | goal 怎么实现：具体规则文档、Workflow 全文（可展示可 publish）、scheme 模板与具体支持、ux/code 规则、工程规范、skill 与经验 | 声明面概念定义 |
+| core_system_workservice | 代码：instance 文档 scheme 的具体实现承载 | 文档 |
+
+**scheme 与运行时**：scheme 在 cored-agent 运行时管理（数据库为权威）；仓库内 `core/scheme.yaml` 只承载类型定义与出厂声明，运行时实例数据（事件锚、dispatch 实例绑定、巡检判例）不暴露到公开仓。publish 时声明面（本仓）与实现面（instance）分开提交，词形同源。
 
 ## 自更新（声明面）
 
-部署侧换装序列的契约在 [concepts/cli.md](concepts/cli.md) §11 / [concepts/workflow.md](concepts/workflow.md) 声明：`pull --ff-only → build → md5 → 换装 → restart → 探针 → 留痕`，版本对齐 / md5 相同 / 去抖窗口命中即幂等跳过；参考实现在 workservice `deploy/selfupdate_core.sh`（默认 dry-run，仅部署侧显式开关才 restart）。本仓只声明面，不在设计/单测机执行重启。
+部署侧换装序列的契约在 core_system_instance `runtime/cli.md` §11 / [core_system_instance:runtime/workflow.md](core_system_instance:runtime/workflow.md) 声明：`pull --ff-only → build → md5 → 换装 → restart → 探针 → 留痕`，版本对齐 / md5 相同 / 去抖窗口命中即幂等跳过；参考实现在 workservice `deploy/selfupdate_core.sh`（默认 dry-run，仅部署侧显式开关才 restart）。本仓只声明面，不在设计/单测机执行重启。

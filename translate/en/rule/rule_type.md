@@ -39,7 +39,7 @@ Every rule entry inside a Rule document may carry a `type` field (default `polic
 
 - bidirectional traceability: the rule entry writes `checker: lint/<name>.sh`, and the checker's header comment points back to the ruleId.
 - lint does only mechanical judgments; what it cannot judge stays policy (feasibility: regex/structure checks are cheap; risk = the rule changed but the checker did not, contained by ruleId back-reference + inspection comparison).
-- landed: **R-PUB-1 → [lint/personal-info.sh](../../../lint/personal-info.sh)** (scanning IP/intranet domains/deploy paths/credential names/personal choices); **R-DOC-6 → [lint/metadatainfo.sh](../../../lint/metadatainfo.sh)** (existence and field validity of each document's sidecar); **R-ENG-7 → [lint/max-file-lines.sh](../../../lint/max-file-lines.sh)** (hard ≤800-line-per-file cap, rule/rule_eng.md).
+- landed: **R-PUB-1 → [core_system_instance:tools/docs-lint/personal-info.sh](core_system_instance:tools/docs-lint/personal-info.sh)** (scanning IP/intranet domains/deploy paths/credential names/personal choices); **R-DOC-6 → [core_system_instance:tools/docs-lint/metadatainfo.sh](core_system_instance:tools/docs-lint/metadatainfo.sh)** (existence and field validity of each document's sidecar); **R-ENG-7 → [core_system_instance:tools/docs-lint/max-file-lines.sh](core_system_instance:tools/docs-lint/max-file-lines.sh)** (hard ≤800-line-per-file cap, rule/rule_eng.md).
 
 ## R-TYPE-3 Rule-verification modes: code→scheme→ConnectorOps; agent→hand the rule to the agent
 
@@ -57,16 +57,16 @@ Criteria: a Rule entry has a mode; a code rule has a row in `ruleChecks` with a 
 | ruleId | type | checker |
 |---|---|---|
 | R-DOC-1..5 | policy | — (terminal-state convention relies on human review; R-DOC tail-note existence lintable, deferred) |
-| R-DOC-6 | **lint** | lint/metadatainfo.sh (all tracked `.md` sidecars and 0–100 scores) |
+| R-DOC-6 | **lint** | core_system_instance:tools/docs-lint/metadatainfo.sh (all tracked `.md` sidecars and 0–100 scores) |
 | R-DOC-7 | policy | — (sqlite default / git export; startup params and export tasks judged by deploy acceptance probes) |
-| R-DOC-8 | **lint** | lint/single-scheme.sh (no multiple Schemes in one file; import persistence must split to one Scheme per file; fine-grained `aspect`) |
+| R-DOC-8 | **lint** | core_system_instance:tools/docs-lint/single-scheme.sh (no multiple Schemes in one file; import persistence must split to one Scheme per file; fine-grained `aspect`) |
 | R-DOC-9 | policy | — (bidirectional `trace` and staleness detection for 1:N `[metadata association]` between `ServiceDesc` ↔ `ServiceInstance` design/implementation documents) |
 | R-DOC-10 | policy | — (bug documents are intermediate temporary artifacts; after task completion and Verify OK, delete the entry or the whole temporary `bug.md`) |
 | R-DOC-11 | policy | — (category/exportDefault/retention registration + cleanup workflow-node watermark idempotency judged by deploy acceptance criteria; checker deferred) |
 | R-ENG-1..4 | policy | — (R-ENG-4 Scheme value changes need no code change vs contract changes must trigger a code build) |
-| R-ENG-7 | **lint** | lint/max-file-lines.sh (≤800 lines per file — all code/markup languages; dist and lockfile exemptions) |
+| R-ENG-7 | **lint** | core_system_instance:tools/docs-lint/max-file-lines.sh (≤800 lines per file — all code/markup languages; dist and lockfile exemptions) |
 | R-ENG-8 | **agent** | temp/verification files always in in-repo `tmp/` + `.gitignore` never committed (agent self-check; long-term acceptance evidence goes through the `acceptance/<topic>/` layering exception) |
-| R-PUB-1 | **lint** | lint/personal-info.sh |
+| R-PUB-1 | **lint** | core_system_instance:tools/docs-lint/personal-info.sh |
 | R-PUB-2 | lint (partial) | personal-info.sh scans for residual references to friddle_decision.md |
 | R-PUB-3 | lint (directory-level) | `acceptance/` root is in .gitignore, `acceptance/<topic>/` admitted; checker deferred |
 | R-TYPE-* | policy | — (R-TYPE-3's `ruleChecks`/`connectops-code-audit` judged by Verify/CI criteria; may become lint after implementation lands) |

@@ -111,7 +111,7 @@ status: # 由 Workflow 引擎回写
 
 ## 4. 生命周期（= Workflow `default-task`）
 
-任务态机即 builtin Workflow（concepts/workflow.md §1），Agent 不自定义态机，只引用：
+任务态机即 builtin Workflow（core_system_instance:runtime/workflow.md §1），Agent 不自定义态机，只引用：
 
 **执行载体=后台执行（headless）agent**：default-task 与一切 Workflow run 只落 `mode: headless` 的 agent；对话 agent（chat）不承载 Workflow——它是人的交互面。run 内的「问人」由 headless 默认工具承接：通知=Notification 送达面；审批=`AwaitingApproval` 闸锚挂起→role 持有者批（workflow.md 规则 13）。引擎派发时校验 `spec.mode`，默认 workflow 拒绑 chat agent。
 
@@ -139,7 +139,7 @@ Idle → (派发) Analyzing → Planning → [权限系统命中→AwaitingAppro
 5. SubAgent 权限=Parent 一次性全量下发（⊆父，只减不增；不做按步骤细粒度裁剪），运行时缺权限直接 ask 上级整包重发；环状父子拒绝入库。
 6. AUTOLEVEL 变更走 Apply+权限系统（提权动作）；`all` 需显式授权。
 7. builtinRoot 不可删（硬规则不变）。
-8. **Agent 处理 Event 的 `scope` 范围与两级隔离（event.md 规则 19；权威=[scope-system.md](scope-system.md) §5.1）**：每个 Agent 通过 `spec.eventScopes` 明确其事件 scope 范围（ServiceAgent 缺省锁定为其所属 `systems/<s>` 及 `systems/<s>/instances/*`，子 Agent `eventScopes` 必须 $\subseteq$ ParentAgent 的 `eventScopes`；仅 `builtinRoot` 可持 `["*"]`）。隔离强度由 Agent 所在 scope 注册项的 `isolation` 决定（缺省 soft）：**soft（builtin/global/develop/devops 内部控制面域）**=`eventScopes` 只作订阅路由与默认视图过滤，跨 scope 内部消费允许、缺声明不打断告警/审批链；**hard（business/租户/敏感域）**=AgentScopeGate 派发+消费双闸门强制 `event.metadata.scope ∈ agent.spec.eventScopes`，越界记审计转 `escalate: root` 或死信且**可见不静默**。第一段侦察拉取「近期关联事件」时默认只检索本 Agent `eventScopes` 内的非隐藏事件（自动过滤 `Heartbeat` 等 `visibility: default-hidden` 的底层事件）。
+8. **Agent 处理 Event 的 `scope` 范围与两级隔离（event.md 规则 19；权威=[ScopeSystem.md](ScopeSystem.md) §5.1）**：每个 Agent 通过 `spec.eventScopes` 明确其事件 scope 范围（ServiceAgent 缺省锁定为其所属 `systems/<s>` 及 `systems/<s>/instances/*`，子 Agent `eventScopes` 必须 $\subseteq$ ParentAgent 的 `eventScopes`；仅 `builtinRoot` 可持 `["*"]`）。隔离强度由 Agent 所在 scope 注册项的 `isolation` 决定（缺省 soft）：**soft（builtin/global/develop/devops 内部控制面域）**=`eventScopes` 只作订阅路由与默认视图过滤，跨 scope 内部消费允许、缺声明不打断告警/审批链；**hard（business/租户/敏感域）**=AgentScopeGate 派发+消费双闸门强制 `event.metadata.scope ∈ agent.spec.eventScopes`，越界记审计转 `escalate: root` 或死信且**可见不静默**。第一段侦察拉取「近期关联事件」时默认只检索本 Agent `eventScopes` 内的非隐藏事件（自动过滤 `Heartbeat` 等 `visibility: default-hidden` 的底层事件）。
 9. **进程与会话活性靠 `Heartbeat`（`pingheart`）盯着恢复，本层级不考虑高可用**：本层级明确不设计多副本高可用（Non-HA）或复杂级联进程租约；Agent 与机器级子 Agent 活性统一由 `Heartbeat`（`pingheart`）看门狗盯着恢复——失活触发 `SessionStalled` / `HeartbeatLost` 自愈链（先注入「继续」唤醒 → 诊断重启/重派 → 上报）。
 - 终态制：本文档只展示最终结果，变更历史只在 git 历史（[rule.md](../rule/rule.md)）。
 

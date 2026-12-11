@@ -23,7 +23,7 @@ Template 是**模具**：描述"这一层需要什么（要求）、骨架长什
 | `workservice` | WorkServiceTemplate | 安装一个**外部系统**要什么（镜像/存储/端口要求）、怎么装、装完如何纳管 |
 | `servicedesc` | ServiceTemplate / ServiceDescTemplate | 这个**系统**由哪些系统构成（`systems` 要求清单）、有哪些要求、**哪些 goal** |
 | `serviceinstance` | ServiceInstanceTemplate | 这个系统的**一个实例**怎么落地（agentRefs/docs/实例级要求） |
-| `workspace` | ServiceWorkSpaceTemplate | 这个系统的**工作空间**怎么组织（project/会话归组/入口） |
+| `workspace` | workspace 层模板（Template×appliesTo=workspace） | 这个系统的**工作空间**怎么组织（project/会话归组/入口） |
 | `workflow` | WorkflowTemplate | 一个**循环工作流**怎么编排（正向相位序列/触发事件/闸门审批策略/回滚策略，workflow.md §9b） |
 
 五层同一个 kind、同一套要求语义、同一套 resolver→asks 机制；`chain` 字段声明实例化时的下探层序。

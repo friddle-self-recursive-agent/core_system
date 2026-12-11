@@ -31,7 +31,7 @@ tags: [domain:devops, surface:sre-page, scope:devops]
 | `title` | `SRE 服务监控` | 同上 |
 | `selfControlled` | `true` | 同上（页面内容/版本/下线由 devops 系统自控） |
 | `defaultOn` | `true` | 同上（安装 `builtin-deploy-service` 默认开启、可关） |
-| 挂载闸 | `page-mount` / `BIZ-WF-3` | `common_bussiness_system/specs/plugin-pages.md` §1、`permissions.md` §1 |
+| 挂载闸 | `page-mount` / `BIZ-WF-3` | `common-business-system/specs/plugin-pages.md` §1、`permissions.md` §1 |
 
 前端 `PAGE_DECL` 复述上述词形供测试锚定；`SRE_ROUTE = 'devops-sre'` 仅作路由注册 notes 的常量，不自行改 `main.js`。
 

@@ -35,13 +35,13 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 
 | 仓 | 承载 |
 |---|---|
-| **core_design**（GitHub `core_system`） | 概念与规则：concepts/、rule/、core/scheme.yaml（声明面权威） |
+| **core_system**（GitHub `core_system`） | 概念与规则：concepts/、rule/、core/scheme.yaml（声明面权威） |
 | **core_system_instance** | 机读落地口径：runtime/*.md（流程/接口/判据）、acceptance/<主题>/ 设计/验收基线（如 console-ui） |
 
 - 改设计=**两仓同步提交并 push**（触发 loop 下轮 pull 对账收录）；只改一侧=未完成。
 - 概念文档与 runtime/acceptance 文档头部互相回链（概念→落地口径；落地→概念依据）。
 - **目录按用途分层**（可多文件夹区分）：`runtime/`=机制与接口；`acceptance/<主题>/`=设计/验收基线（入库）；`acceptance/` 根=运行时验收报告（loop-*.md，不入库，见 R-PUB-3）。
-- **实现面文档一律放 core_system_instance，不入 core_design**：实现设计/界面与验收基线/实现状态台账（如 console-ui.md、chat/style/审计批→`acceptance/console/`，runtime 流程判据→`runtime/`）；core_design 只保留概念、规则、scheme 声明面与 R-DOC-10 临时对账文档（bug.md 类，终态即删）。判定问一句：**这篇讲"系统是什么/该是什么"（core_design）还是"具体怎么做/做到没有"（core_system_instance）**。
+- **实现面文档一律放 core_system_instance，不入 core_system**：实现设计/界面与验收基线/实现状态台账（如 console-ui.md、chat/style/审计批→`acceptance/console/`，runtime 流程判据→`runtime/`）；core_system 只保留概念、规则、scheme 声明面与 R-DOC-10 临时对账文档（bug.md 类，终态即删）。判定问一句：**这篇讲"系统是什么/该是什么"（core_system）还是"具体怎么做/做到没有"（core_system_instance）**。
 
 ## R-DOC-6 元数据侧车与 0–100 全局统一标度
 
@@ -56,7 +56,7 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 
 - **系统内部权威 + 侧车导出**：正文以 `.md`（或 SQLite `doc.content`）为准（单一真相）；tag / relevance / importance 在系统内部维护并随第三段总结 Session 的 Rerank（经独立审核 Agent 与人类评论因子裁决）动态更新；侧车是导出至 Git 工作树/GitHub 镜像时的元数据载体（R-DOC-7 定时导出时同步刷新侧车，不会反向触发写放大）。
 - **导出保留**：GitHub 导出/镜像必须带侧车；侧车随文档同目录、同提交；搬文档=搬侧车。
-- **生成与校验**：由 DocIndex/打标/导出流程生成或校正；缺侧车、字段非法、孤儿侧车=红，checker=`lint/metadatainfo.sh`。
+- **生成与校验**：由 DocIndex/打标/导出流程生成或校正；缺侧车、字段非法、孤儿侧车=红，checker=`core_system_instance:tools/docs-lint/metadatainfo.sh`。
 - **全系统统一 0–100 标度**：文档 `importance`、`tagRelevance`、`affinity`、事件分诊 `importance`（event.md 规则 16）、以及全局相关性函数 `Relevance(A, B)` **一律统一为 `0–100` 标度**（消灭旧 1–5 与 0–1 混用）。
 - **初始 tag_type 词表**：`domain` / `mech` / `surface` / `lifecycle` / `doc`（开放；只增不改名，沿 R-CTX-3）。
 - 判据：全仓 tracked `.md` 均有合法侧车；`tags` 非空且每项有 `tag`+`tag_type`（`relevance` 若出现必为 0–100 整数）；`importance`（及可选 `human_score`）为 0–100 整数。
@@ -76,7 +76,7 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 1. **禁止多 Scheme 在一个文件（自己保存的权威文件）**：系统自身保存的任何 Scheme / TaskScheme 文件（含 git 导出布局与 docsRoot 下的 `.yaml`），**严格一文件一 Scheme 对象**（禁止在单文件内用 `---` 拼接多个 Scheme，也禁止把多个独立 Scheme 塞入同一文件）。
 2. **导入例外（仅限导入输入源）**：外部导入（`import`）允许接收多 Scheme 聚合文件作为输入包，但**导入落库/保存时必须自动拆分为单文件单 Scheme**（每对象独立 `(kind, scope, name)` 与独立存储路径）。
 3. **按 `aspect: <xxx>` 细粒度拆分**：Scheme 与 TaskScheme 支持声明 `aspect: <xxx>`（如 `aspect: kinds` / `docTypes` / `eventTypes` / `dispatch` / `runtime` / `context` / `build` / `verify` / `reconcile` 等），按方面细粒度拆分管理與触发（见 concepts/scheme.md §5 规则 7–8）。
-4. **type: lint**：checker=`lint/single-scheme.sh`（扫描全仓 `.yaml` 中 `kind: Scheme` / `kind: TaskScheme` 文档数，单文件出现 >1 个 Scheme 对象即红）。
+4. **type: lint**：checker=`core_system_instance:tools/docs-lint/single-scheme.sh`（扫描全仓 `.yaml` 中 `kind: Scheme` / `kind: TaskScheme` 文档数，单文件出现 >1 个 Scheme 对象即红）。
 
 ## R-DOC-9 ServiceDesc 与 ServiceInstance 设计↔实现文档 1:N `[metadata 关联]` 追踪
 
@@ -107,7 +107,7 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 
 ## R-DOC-11 文档生命周期内核：类别 / 分页 / 冷化 / 清理
 
-> 概念权威：[concepts/docs.md](../concepts/docs.md)。四条口径：类别固定/温度动态；冷层独立 sqlite 且 ref 统一；R 类两路清理；A 类账本冷存不删。
+> 机制文档：core_system_instance `runtime/docs.md`（实现面；本条为声明面红线）。四条口径：类别固定/温度动态；冷层独立 sqlite 且 ref 统一；R 类两路清理；A 类账本冷存不删。
 
 1. **类别固定、温度动态**：DocType 注册 `category: declared | runtime | audit` 与 `exportDefault`，R/A 另注册 `retention {after, idle, policy, keepRef}`；类别不可在运行期改（改=新版本，走 Builtin 级准入），温度由 `retention` 声明机械判定。D 类永不冷化、永不自动清理。
 2. **两种爆炸分开治**：条目数靠分页 + 冷化 + 清理；单篇体积靠 storage-system 文件层，docs 只留 `ref + hash + 摘要`。分页不解决大正文，冷化不解决大文件。
@@ -119,5 +119,19 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 8. **落地顺序与并发前提**：① 注册字段 + lint → ② 分库 + 游标 → ③ 冷化 + Expand → ④ cleanup 节点 + 清理账 → ⑤ 索引按水位增量、冷数据不进热索引；每步独立可验。多 cored 共库须单写者归属 + DB 轮询代际通知（防分页快照与冷化水位打架）。
 
 判据：DocType 注册项含类别/导出/保留字段；List 响应含 `nextCursor` / `highWaterRv` 且投影无 `content`；冷层独立 sqlite 且 ref 可展开；cleanup 由 workflow 节点执行且动作入 `cleanup_log`；A 类无任何删除路径。
+
+## R-DOC-12 bug 处置文档先行（2026-12-09 用户令）
+
+> 权威源=本条。一切 bug 处置面（gh-issue-trigger 判定 agent、chat 会话修 bug 请求、developer-system 修复链、cored-bug-report 提单模板）同源引用本条；规则原文随 LLM 提示词下发（`internal/promptrule.BugFirstDocRule()`，chat 前缀/ContextPack/任务文件同一真相源——R-SESSION-1 同款注入口径）。
+
+**顺序铁律：有 bug → 先查设计文档/规则 → 文档过关后再改代码。**
+
+1. **第一步核对文档**：领到 bug 报告，先核对对应域的设计文档/规则文档是否在册、是否与现象矛盾。矛盾=**修文档**；缺席=**先补文档框架**（哪怕只是占位骨架+已知判据）；文档判定过关（或显式注记「文档无需改：<doc>」）后才允许开始改代码。代码与文档同错的，文档修正先行落定，代码随文档走。
+2. **留痕三段式**：领单 → 文档核对注记（在 run/提交说明写「文档已核/已修 <doc>」或「文档无需改 <doc>」） → 文档修正 commit（如有） → 代码 commit——顺序可审计可回放；PR/提交说明必须带文档核对注记。
+3. **提单同口径**：bug 单描述须含「设计文档核对结果」（在册文档名 + 结论：修正/补充/无需改）；缺席不阻断领单，但 agent 领单后第一步自补该注记（提单模板与 trigger 判定提示同句式）。
+4. **文档定位先判仓**（R-ENG-23/R-DOC-5）：概念/规则层（是什么/该是什么）→ core_system `rule/**`；实现/流程判据（怎么做/做到没有）→ core_system_instance `runtime/**`、`impl/**`；ConnectOps 驱动面 → 各 connectops 仓声明文档。修文档=改对仓，两仓承载的按 R-DOC-5 双仓同步。
+5. **与本仓其他规则的关系**：修文档本身走 Apply/两仓 publish 纪律（R-DOC-5/R-ENG-23），不是 bug 例外通道；BugDoc 临时文档生命周期仍按 R-DOC-10（invalidate 失去效应）；issue 判定 agent 的安全闸（issue-judge §2）在本顺序之前照常生效——文档先行是修法顺序，不改变闸判定。
+
+判据：bug 修复链的 run/commit 面可查到「文档已核/已修/无需改 <doc>」注记且注记先于代码 commit；判定 agent 的 system prompt 含本条规则原文（promptrule 单测锚）；提单模板含「设计文档核对结果」句式。
 
 终态制：本文档只展示最终结果，变更历史只在 git 历史（[rule.md](rule.md)）。

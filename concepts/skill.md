@@ -27,14 +27,11 @@
 - 不是文档面的意图（Skill 是缓存，可随时重建/丢弃；丢弃损失的是效率不是正确性）；
 - 不是 Plugin（不扩展 dsh；只是给会话注入的文本）。
 
-## 3. 对象结构
+## 3. 缓存记录形状（运行时 sqlite，非文档对象）
+
+**不做 doctype、不注册 kind、不可编辑**：Skill 是引擎写区缓存（`internal/skill/provider_cache.go` sqlite），没有 YAML 对象/apply 面/存储落点——想改内容只有一条路：**重新触发**（重新成功调用来源 op 沉淀，或 Provider.promptTemplates 改配置后失效重沉淀）。记录字段（内存形状）：
 
 ```yaml
-apiVersion: core/v1
-kind: Skill
-metadata:
- name: onedev-build-report
- scope: builtin # 缓存挂 Provider 名下（scope 词形按 R-SCOPE-1；只读缓存不寻址）
 spec:
  sourceOps: ops/onedev-ci # 来源工具
  when: {task: build-and-verify} # 适用条件（任务/场景）

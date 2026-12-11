@@ -108,7 +108,7 @@ sources:
 | R-DOC-* | Document management / metadata sidecars | `rule/rule_doc.md` |
 | R-UX-* | User experience and user-language rules | `rule/rule_ux.md` |
 | R-PUB-* | Public-surface discipline | `rule/rule_pub.md` |
-| R-ENG-* | Engineering baseline and lint family | `concepts/engineering.md` |
+| R-ENG-* | Engineering baseline and lint family | `concepts/Engineering.md` |
 | R-CTX-* | Context assembly | `concepts/context.md` |
 | R-WF-* / R-AGENT-* | Workflow / Agent rules | `concepts/workflow.md`, `concepts/agent.md` |
 

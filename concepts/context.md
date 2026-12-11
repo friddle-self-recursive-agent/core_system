@@ -117,7 +117,7 @@ spec:
   shardMaxTokens: 6000        # 分片大小可动态调整（ContextPolicy.cache.shardMaxTokens）
   tokens: 3200
   chunks:                     # 按 Relevance(tag, chunk) 与 importance 预排好序的摘要块
-    - {ref: "core_design/concepts/context.md#3", hash: "<sha>", relevance: 95, importance: 90, tokens: 800, summary: "..."}
+    - {ref: "concepts/context.md#3", hash: "<sha>", relevance: 95, importance: 90, tokens: 800, summary: "..."}
     - {ref: "core_system_instance/runtime/context-rag.md#6", hash: "<sha>", relevance: 92, importance: 85, tokens: 950, summary: "..."}
   builtAt: "<RFC3339>"
   expiresAt: "<RFC3339+ttl>"
@@ -135,7 +135,7 @@ spec:
   shardsHit: ["domain:console", "mech:cache"]     # 直接按 Tag 触发命中的缓存分片
   deltaSearched: ["mech:retrieval"]               # 仅对未命中/stale 的 Tag 做第一段差量侦察
   chunks:
-    - {ref: "core_design/concepts/workflow.md#1.3", hash: "<blob sha>@<commit>", why: "TagShard domain:workflow 命中", score: 88, tokens: 900}
+    - {ref: "core_system_instance:runtime/workflow.md#1.3", hash: "<blob sha>@<commit>", why: "TagShard domain:workflow 命中", score: 88, tokens: 900}
     - {ref: "core_system_instance/acceptance/console/console-ui.md §11", hash: "<blob sha>@<commit>", why: "TagShard domain:console 命中", score: 84, tokens: 2400}
     - {ref: "loop-next.md#全文", hash: "<blob sha>@<commit>", why: "跨轮交接压缩摘要", score: 100, tokens: 800}
   citations: ["<repo>@<commit>:<path>#<anchor>"]
@@ -200,7 +200,7 @@ spec:
 - **Agent / Session**：统一 `agent.md`、`agent-service-protocol.md` 与 `agent-session.md` 的三段式会话生命周期。
 - **Proposal**：第三段总结 Session 的制度化出口（先查重 `Relevance ≥ 85` 再提单）+ 提交节点上下文对照（proposal.md §4.6）。
 - **ConnectorOps**：索引构建/亲和重算/按阈值失效/预热归 `connectops-context`（R-ENG-3）。
-- **Docs（文档管理内核）**：DocIndex 是派生物；冷项只在索引留摘要 + `ref + hash`，正文走 `Expand(ref)` 按需展开（[docs.md](docs.md) / R-DOC-11）。冷数据不进热 `CtxCache`。
+- **Docs（文档管理内核）**：DocIndex 是派生物；冷项只在索引留摘要 + `ref + hash`，正文走 `Expand(ref)` 按需展开（R-DOC-11；机制文档=core_system_instance `runtime/docs.md`）。冷数据不进热 `CtxCache`。
 - **Console**：session 界面展示 ctx 面板（命中的 `TagCtxShard`、chunks、tokens、来源、命中率），支持**动态调整缓存容量与提取大小**、手动失效/改 TTL、以及**人类审核评论打分（`humanScore`）**。
 
 ## 6. 设计规则

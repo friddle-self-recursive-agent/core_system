@@ -73,7 +73,7 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 
 1. **超限必须拆分**：Go 按职责拆文件/子包；TS/JS 按模块/屏拆；CSS 按组件域拆。拆分原则=**单一职责、命名可寻址、不改行为**（重构零语义变化）。
 2. **构建产物不入库**：`dist/` 等构建产物**不再豁免而是禁止入库**——tracked dist 文件=违规；产物本地构建（`npm run build`）或 env 指路（如 `CORE_CONSOLE_WEB_DIST`）供运行面解析；`.gitignore` 必须含 `dist/` 词形。
-3. **checker**：[lint/max-file-lines.sh](../lint/max-file-lines.sh)（type=lint，机械可判）：`git ls-files` 遍历 tracked 代码文件，awk 数行，>800 即红并输出文件名与行数；tracked `dist/` 构建产物=违规红行；豁免仅剩 lockfile 词形（`*.lock`、`pnpm-lock.yaml`、`package-lock.json`、`go.sum`）。
+3. **checker**：[core_system_instance:tools/docs-lint/max-file-lines.sh](core_system_instance:tools/docs-lint/max-file-lines.sh)（type=lint，机械可判）：`git ls-files` 遍历 tracked 代码文件，awk 数行，>800 即红并输出文件名与行数；tracked `dist/` 构建产物=违规红行；豁免仅剩 lockfile 词形（`*.lock`、`pnpm-lock.yaml`、`package-lock.json`、`go.sum`）。
 4. **判据（机读）**：① lint 脚本 exit 0；② 超限文件清单与 tracked dist 清单均为空；③ 新增文件默认受检（受检集合=git ls-files，无需登记）；④ 豁免仅限 lockfile（dist 已从豁免转为禁入）。
 
 ## R-ENG-8 临时/验证文件规约
@@ -181,10 +181,32 @@ fix 提交必须：①引用 issue 号；②附锚测（词形/回归各≥1）�
 
 ## R-ENG-22 设计五律（scheme 驱动，任何设计必经）
 
-任何设计（新功能/新产物/新连接）一律按以下五步落，缺一步=设计不完整（评审按此对照，#394/#395/#396 先例）：
+任何设计（新功能/新产物/新连接）一律按以下五步落，缺一步=设计不完整（评审按此对照；五步展开与先例索引见 [design-five-laws.md](design-five-laws.md)）：
 
-1. **先有内置设计文档**：设计先落 builtin 设计文档（core_design 内 Doc/Concept），写清问题、判据、词形——没有文档的代码不带进主干。
+1. **先有内置设计文档**：设计先落 builtin 设计文档（core_system 内 Doc/Concept），写清问题、判据、词形——没有文档的代码不带进主干。
 2. **文档配 scheme**：设计文档必须有对应 scheme 描述（kind 注册 + 字段词形 + 校验词形），文档与 scheme 一一对应，改一必改二。
 3. **代码=scheme 的翻译器**：实现层不发明第二词形——代码只是把 scheme 声明翻译成行为；词形冲突时 scheme 是唯一权威（对照 R-ENG-4 判定边界）。
 4. **连接也走 scheme+固定机制**：模块间连接（事件/触发/产物引用/渲染分发）不用点对点硬编码——统一经 scheme 声明 + 固定机制（adapter registry、capability 矩阵、事件总线词形）完成，杜绝点对点私约（#394 RenderAdapter、#395 关闭判据面先例）。
 5. **脚本也 ref**：凡是可执行件——哪怕是 builtin 自带脚本/内联命令——一律以 ref（对象引用/仓库路径+digest）声明与引用，禁止内联裸串；builtin 无豁免（对齐 R-ENG-3「每次变更必定提交」）。
+
+## R-ENG-23 仓库分工与 publish 纪律（2026-12-09 用户裁决）
+
+文档更新与 publish 必须**先判仓、再动手**——放错仓=返工重提，不是小事：
+
+1. **三仓职能**（权威口径=core_system README「仓库分工」节）：
+   - `core_system`：Goal/需要干啥 + 核心系统概念 + scheme 类型定义。不放实现规则、运行时数据、脚本。
+   - `core_system_instance`：goal 怎么实现——具体规则文档、Workflow 全文（可展示可 publish）、scheme 模板与具体支持、ux/code 规则、工程规范、skill 与经验。
+   - `core_system_workservice`：代码，instance 文档 scheme 的实现承载。
+2. **改动落点判定**：讲「是什么/该是什么」→ core_system；讲「怎么做/做到没有」→ core_system_instance；「可执行」→ workservice。一句话跨两面时拆两份、各自进对应仓、互相留指针（词形同源）。
+3. **publish 纪律**：声明面（core_system）与实现面（instance）分开提交；同词形跨仓改动同 commit 窗口内跟改；运行时数据（事件锚/实例绑定/巡检判例/缓存）不进公开仓——运行时由 cored 数据库管理，publish 只导出声明与文档。
+4. **脚本不入概念仓**：checker/工具一律 core_system_instance `tools/docs-lint/`（概念仓零脚本，checker 路径词形=`core_system_instance:tools/docs-lint/<script>`）。
+
+
+## R-ENG-24 零冗余零兜底（2026-12-10 用户裁定）
+
+配置与代码**不允许兜底通路**——同一件事只允许一条取值路径：
+
+1. **配置单通路**：一项配置只从一个声明面读取（root scheme 的声明叶子/约定文件）。旧通路（env/flag/散点 fallback）在声明面生效后**即删**，不保留「兼容窗口」「末位兜底」——两套通路并存=真错误被旧通路掩盖，缺口永远不可见。
+2. **失败显式**：读不到就是读不到，走 off/failed 词形显式暴露（stderr/投影留痕），不静默降级到「次优但能用」的旧值。静默兜底=故障延迟放大。
+3. **缺省值进代码**：合理的默认值是代码常量（约定优于配置），不是「env 缺了再猜一个」的第二取值链。默认推导只允许一条，推导过程 stderr 可见。
+4. **判定口径**：review 时问「这个值有几种来源？」——答案必须恰好是 1。多于 1=冗余罪，删到 1 为止；0=配置缺口，显式报错而不是编一个。

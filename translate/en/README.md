@@ -110,13 +110,11 @@ the first landing of three concepts.
 
 | Repository | Conceptual role | What it holds |
 |---|---|---|
-| **core_system** (this repo) | ServiceDesc | Declarations: requirements archive, Goal/Desc/Rule, concept definitions (Scheme layer), builtin service declarations |
+| **core_system** (this repo) | ServiceDesc | Declarations: requirements archive, Goal/Desc/Rule, concept definitions (Scheme layer), builtin service declarations ([systems/builtin/](../../systems/builtin/)) + common business-system declarations ([systems/common-business-system/](../../systems/common-business-system/), [systems/devops/](../../systems/devops/)) |
 | [core_system_instance](https://github.com/friddle-self-recursive-agent/core_system_instance) | ServiceInstance | Implementation form: ImplDoc/VerifyDoc, runtime design (four-layer execution, dsh plugin, console UI, ops logs), Workflow pipelines and bootstrap |
 | [core_system_workservice](https://github.com/friddle-self-recursive-agent/core_system_workservice) | Code | Igniter, Core process, dsh plugin host, builtin Connectors |
 | [core_system_dsh_plugin](https://github.com/friddle-self-recursive-agent/core_system_dsh_plugin) | Code (plugin plane) | dsh plugin host + connector implementations; the core binary is built in the workservice repo and points to the latest via submodule `core_system/` |
-| Usage repo (**private**, hosted on private SCM; address not in public repos) | Code (usage-type connectors) | Drivers chosen by deployment usage (onedev/nas/oss); workservice `connectors/` only accepts builtin drivers |
-| Business-instance repos (**private**, hosted on private SCM) | Deployment-instance design | Business instances for developer/deploy: node-binding values and measured contracts (private SCM adopt, deployment-channel instances); the builtin bodies live in the other four repos, with zero deployment anchors (business-side content = private repos on private SCM) |
-| [common_connector](https://github.com/friddle-self-recursive-agent/common_connector) | Code (generic connectors) | Generic connectors reused across deployments (notification/email OpsConnector, SMTP; default user-system Event notification) |
+| [connectops-mail](https://github.com/friddle-self-recursive-agent/connectops-mail) | Code (mail connectOps) | Notification/email OpsConnector, SMTP (first repo of the common_connector per-module split; default user-system Event notification) |
 
 Six builtin services ([systems/builtin/](../../systems/builtin/)) form the
 minimal bootstrap set: **self-recursive-core** (the control plane itself),
@@ -146,7 +144,7 @@ core_system/
 **Metadata sidecars**: each document `<name>.md` has a
 `<name>.md.metadatainfo` in the same directory (`tags[{tag,tag_type}]` +
 `importance 0–100`), preserved by export/GitHub mirroring; rules in
-[rule/rule_doc.md](rule/rule_doc.md) R-DOC-6, validated by `lint/metadatainfo.sh`.
+[rule/rule_doc.md](rule/rule_doc.md) R-DOC-6, validated by `core_system_instance:tools/docs-lint/metadatainfo.sh`.
 
 ## Reading / review order
 
@@ -172,7 +170,7 @@ declares "there must be a Workflow, and what its contract is"
 ## Self-update (declaration side)
 
 The contract of the deployment-side swap sequence is declared in
-[concepts/cli.md](concepts/cli.md) §11 / [concepts/workflow.md](concepts/workflow.md):
+core_system_instance `runtime/cli.md` §11 / [concepts/workflow.md](concepts/workflow.md):
 `pull --ff-only → build → md5 → swap → restart → probe → audit trail`; version
 alignment / identical md5 / debounce-window hit means an idempotent skip. The
 reference implementation is workservice `deploy/selfupdate_core.sh` (dry-run by

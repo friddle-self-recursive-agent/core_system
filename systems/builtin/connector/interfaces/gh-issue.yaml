@@ -1,4 +1,4 @@
-# Interface gh-issue/v1 —— gh 仓议题服务契约（OpsInterface 示范：concepts/ops-interface.md §4）
+# Interface gh-issue/v1 —— gh 仓议题服务契约（OpsInterface 示范：rule/ops-interface.md §4）
 # 2026-12-01 用户裁决「connectGhOps 支持 github issue 的展示」——展示面消费接口（issue-display），
 # 不直连 gh 私有词形；实现=connectops-gh（implements 本契约），cli/api 双通道同 op 语义。
 apiVersion: core/v1
