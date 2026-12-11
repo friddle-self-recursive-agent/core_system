@@ -82,6 +82,11 @@ bootstrap 时由 builtinRoot 写入首版 → 之后只能**追加与扩容**（
 8. **改 Scheme 值免改代码 vs 改 Scheme 契约必触发代码改动（R-ENG-4）**：
    - **免改代码（声明即生效）**：若既有代码驱动与 Scheme 契约已支持，仅修改 **Scheme 的值或行为描述**（如调整路由表值、阈值、参数、在 TaskScheme 中组合已注册的 ConnectorOps 步骤），Apply 落库即刻生效，**不触发**任何代码编译或建仓；
    - **必触发代码改动**：若所需的**Scheme 值不被现有代码支持**（如新增未实现的驱动 op / 新枚举行为），或**修改/扩充了 Scheme 的结构契约本身（`scheme 改动`）**，控制面必须将该缺口标为 `execution=unbound / scheme-contract-changed`，并**自动触发对应的代码改动流程**（在 `workservice` 或对应 `connectops-<concept>` 仓生成代码变更、build 生效并提交）。
+9. **bundle 入口五上游指针与 docChain（R-TYPE-4，scheme v2.1 P1「链路先行」）**：Scheme kind 的 spec 增加五个可选指针字段（R-TYPE 未知字段放行→加声明+解析，存量对象零迁移）：`conceptRef / defineRef / docRef / validateRef / templateRef`——每 bundle 逐级声明自己的上游文档（概念/类型格式定义/配套设计文档/机读校验/新建骨架）。
+   - **词形两式**：`core://<path>`=core_system 仓路径（概念面）；`self://<path>`=同 docsRoot 相对路径（bundle 自带文件）。声明语法严格沿用 `!/?/enum`（`?ref`），不另造语法。
+   - **判据**：checker=`DocChain(kind)` 逐指针解析（core://→core_system 仓路径映射；self://→docsRoot），**任一指针声明了但查无对象=链断裂**；指针缺席≠断裂（可选字段不臆造缺口）。stale 派生复用 R-DOC-9 既有 designRev 机制（指针目标 rv 推进→stale），零写路径。
+   - **应用点（P1 警告态）**：cored-lint 加 chain 闸但输出 warning 级**不阻断 apply**；API 随对象详情返回 chain 状态；console 对象详情页「上游链」区块按 role 标签列出每份上游文档、断裂项显式红字标「链断裂：<指针名> 查无对象」不静默（D7 硬通路的 P1 前置——可点开逐级走到头）。P2/P3 才迁 format、切校验读取源。
+
 - 终态制：本文档只展示最终结果，变更历史只在 git 历史（[rule.md](../rule/rule.md)）。
 
 ## 6. 可行性分析
