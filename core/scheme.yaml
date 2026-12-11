@@ -425,6 +425,20 @@ spec:
         schemeRef: "?ref"
         implementation: "!{type: builtin|generated|script, script: ?{runtime: ?string, entry: ?string, sandbox: ?worktree|tmpdir|host, body: ?string}, generated: ?{specRef: ?string, runtime: ?string, command: ?string, args: ?[]string, body: ?string}}"
         ops: "?[]string"                                          # 该对象声明的动作集（空=不限）
+
+    - kind: RenderAdapter             # 产物消费面 adapter 层（issue #394：renderer registry 声明面——console /v1/render/* 按 capability 分发，新增产物类型=注册一个 adapter，前端零散点改动）
+      builtin: true
+      storage: "global/render-adapters/<name>.yaml"
+      spec:
+        match: "!{kinds: []string, labels: ?{}}"
+        input: "?enum(object-yaml|doc-raw|file-dir|event-stream)"
+        output: "!{formats: []enum(structured-tree|markdown|html|png-gallery|metrics-diff)}"
+        diff: "?enum(none|field|verdict)"
+        against: "?string"
+        assets: "?[]{uri: enum(file://|obj://|doc://), root: ?string, mime: ?string}"
+        entry: "!string"
+      status: {phase: "declared|active|retired"}
+
     # Skill（工具使用缓存）不在 kind 注册：运行时缓存（internal/skill/provider_cache.go sqlite），
     # 非文档对象——不做 doctype、不可编辑、只能重新触发（skill.md）。
     - kind: Concern                  # 业务域关注项（2026-11-29 用户裁决，权威=concepts/ScopeSystem.md §4 + CBS docs/concerns.md）：只声明不执行，执行落 workflow；domains=[business]
