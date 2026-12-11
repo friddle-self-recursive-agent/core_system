@@ -47,3 +47,20 @@ spec:
 ## 3. 迁移口径
 
 现有 `unit: connectops` 节点按性质二分：连接外部系统的（gh/deploy/log）留 ConnectorOps；节点现场执行动作的（audit 探针、自定义检查）迁 nodeExecute。迁移走 draft→apply 审批链。
+
+## 4. 运维域工具集词形（issue core_system_workservice#446）
+
+系统运维域（selfupgrade/patrol/hostmetrics/timersched 等）节点现场**只读探活/读数**词形收拢
+为一套 nodeExecute 工具集：cored 侧一张声明化 builtin 表（每工具一条声明 name/op/requires/
+副作用等级），workflow 节点 `unit: nodeExecute` + `nodeExecute: <name>` 按名消费。
+
+| name | op | 语义 | requires | 副作用 |
+|---|---|---|---|---|
+| selfupgrade | probe | #372 自升级探活（bin 版本落后/在途/冷却窗/最近结果） | cli(git,bin) | none |
+| hostmetrics | sample | 主机指标现场一次采样（cpu/mem/net） | builtin | none |
+| timersched | probe | timer 调度源在册声明数与装配状态 | accessor | none |
+| patrol | probe | 巡检 Ticker enabled/interval | accessor | none |
+
+- 收拢=只收只读探活/读数词形；既有派发/触发面（升级派发、巡检闭环、timer 到点拉起）不迁移
+  ——运维动作有副作用面另行按本概念三型声明接入。
+- accessor 缺席=执行时显式缺口（不编造读数）；声明表即运维域工具集正本，增删工具只改表。
