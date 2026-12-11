@@ -92,3 +92,9 @@ Chat Session 第三段由 `DocApplied` 触发（不是异步 `SessionClosed`）�
 ### 补充条款（rule-gap 自动提案）
 
 - 规则口径：provider.md 规则 8 文档实体不在本仓（仅代码注释引用），R-SESSION-1 比对以在册 rule-eng/ux/ctx + 代码内嵌规则 8 + issue 裁决为面，显式 disable 裁决与规则相容、无需 draft/apply
+
+<!-- doc-supplement: rule-gap · core/trigger-run=33471;core/trigger-event=evt-ServiceSessionCompleted-1796949143049959594;core/trigger-issue=Repository/global/core_system_workservice#455 -->
+
+### 补充条款（rule-gap 自动提案）
+
+- #455 修复 c070b2a9 验收复核（agent/issue-455 父=main d1d61111）二次全绿：merge-tree 干净、build/permission -race/触及包 test 绿、回归锚两测 PASS、vet/gofmt 基线 diff 仅 server.go=main 侧 #453 文件非本支回归，零改动不抢占，merge+push 由父链/deploy 相位统一出账
