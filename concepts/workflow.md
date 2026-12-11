@@ -27,6 +27,7 @@ Workflow 是**循环本体**：收敛不是一次跑完，而是触发→整理�
    - **doc 环（doc-insync-loop）**：**doc-apply → dev-flow → report-archive** 三段——文档落稿（Apply）即入环：dev-flow 消化实现、report-archive 归档报告回 InSync。提案批准走 doc 落稿的（如 landing: doc）天然从本环消化，**不依赖 issue 环开关**；
    - **chat 环**：对话中对齐后 → **直接进 doc-insync-loop**（chat 产出=文档草稿，落稿即入 doc 环；chat 自身不派工）。
    - 判据：文档面变更的消化只看 doc 环；issue 环只管 Issue 供给源；chat 只生产文档不入工单。
+   - 引擎落地（core_system_workservice#476）：doc-insync-loop 为 builtinSet 在册内置对象（undeletable；发行面 builtin-optional——出厂 enabled=false，manual 显式意图放行带词形；与 issue 环 gh-issue-trigger 的 spec.enabled 互不牵连）。接线=dispatch 表 DocApplied 双行：`{for: owner:* → owner-workflow}`（issue 环对账锚）+ `{for: any → workflows/doc-insync-loop}`（doc 环入口）多目标路由各拉各的；chat 环=chat 落草稿 → Apply 必发 DocApplied → 即入本环（零旁路，apply.md rule 1 同一总线主干）。
 
 ## 3. 与其他概念的关系
 
