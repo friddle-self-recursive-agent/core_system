@@ -133,6 +133,7 @@ spec:
 ## 5. 与其他概念的关系
 
 - Agent.spec.providers 引用（Agent 的能力账号面；权限并集的一部分，P7）。
+- Pool 的 `type=Provider` 成员直指本对象（[pool.md](pool.md)）：池不写模型名，模型分档仍归本 Provider 的 `modelTiers`/`defaultModel`（用户词形「subProvider 为模型」由此兑现）；运行时状态（健康/在途）归 Pool.status——本对象保持纯声明面。
 - Notification 的 channel 走 Provider（im/email/webhook 各配其 Provider）。
 - 网络出口类（kind: network）被 git/ssh/工具链的外网访问消费：部署侧读其 config 组装代理/路由；声明面只是接口契约，真实地址在运行时实例（规则 6）。
 

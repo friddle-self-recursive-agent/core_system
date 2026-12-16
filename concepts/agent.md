@@ -70,6 +70,9 @@ metadata:
  - {ops: onedev-ci, as: onedev} # 子 agent 用什么在这里描述（ops 声明工具与环境）
  providers: # Provider 绑定：API 账号/接口（concepts/provider.md）
  - provider/llm-main
+ selections: # 池选通路（R17）：固定资源用 providers 直选；要分流/换源/降级用池选（pool.md/selector.md）
+ - {pool: pool/llm-pool, selector: selector/default, tier: standard, purpose: model} # 选模型：成员 Provider 内按 modelTiers 定档
+ - {pool: pool/machine-pool, purpose: spawn-machine} # 选机器：配合 subAgents.spawn(machine-instance)
  refs: [ref/jenkins-docs]
  roles: [role/ci-approver] # ：对象挂 role（Role.on 反向引用；此处为提示性冗余）
  escalate: root # 默认上溯 root agent；挂了 role 则双通道同达
@@ -127,6 +130,7 @@ Idle → (派发) Analyzing → Planning → [权限系统命中→AwaitingAppro
 
 - 被 ServiceInstance **引用**（agentRefs），被 Workflow 引擎派发任务。
 - 经 ConnectorOps 打外部（工具与环境在 ops 声明）；经 Provider 拿账号；挂载 role 的人经用户系统解析；Escalate 默认上溯 root，有 role 挂载则 role 持有者同达（Notification 送达）。
+- 经 Pool+Selector 选资源（[pool.md](pool.md)/[selector.md](selector.md)）：`spec.selections` 是可选的池选通路（选模型/选机器），与直选 `providers` 两轨并存；Workflow 节点亦同轨从 Agent 池挑执行体。
 - 子 agent：机器 instance 级独立进程，**运行时不限于 dsh**（自写 agent、opencode 等均可），派发/调用经 ConnectorOps 描述或调用；由父经直控通道派发/中断/查询；权限=父**一次性全量下发**（⊆父，只减不增；运行时缺权限直接 ask 上级，上级重新全量申请整包重发，见 workflow.md §7 委派模型）。
 - builtinRoot 的删除/禁用请求一律 权限系统 拒绝（硬编码）；其权限绑定（内置 role `global/admin`，A63）同样不可更改/换绑/降权。
 
@@ -141,6 +145,7 @@ Idle → (派发) Analyzing → Planning → [权限系统命中→AwaitingAppro
 7. builtinRoot 不可删（硬规则不变）。
 8. **Agent 处理 Event 的 `scope` 范围与两级隔离（event.md 规则 19；权威=[ScopeSystem.md](ScopeSystem.md) §5.1）**：每个 Agent 通过 `spec.eventScopes` 明确其事件 scope 范围（ServiceAgent 缺省锁定为其所属 `systems/<s>` 及 `systems/<s>/instances/*`，子 Agent `eventScopes` 必须 $\subseteq$ ParentAgent 的 `eventScopes`；仅 `builtinRoot` 可持 `["*"]`）。隔离强度由 Agent 所在 scope 注册项的 `isolation` 决定（缺省 soft）：**soft（builtin/global/develop/devops 内部控制面域）**=`eventScopes` 只作订阅路由与默认视图过滤，跨 scope 内部消费允许、缺声明不打断告警/审批链；**hard（business/租户/敏感域）**=AgentScopeGate 派发+消费双闸门强制 `event.metadata.scope ∈ agent.spec.eventScopes`，越界记审计转 `escalate: root` 或死信且**可见不静默**。第一段侦察拉取「近期关联事件」时默认只检索本 Agent `eventScopes` 内的非隐藏事件（自动过滤 `Heartbeat` 等 `visibility: default-hidden` 的底层事件）。
 9. **进程与会话活性靠 `Heartbeat`（`pingheart`）盯着恢复，本层级不考虑高可用**：本层级明确不设计多副本高可用（Non-HA）或复杂级联进程租约；Agent 与机器级子 Agent 活性统一由 `Heartbeat`（`pingheart`）看门狗盯着恢复——失活触发 `SessionStalled` / `HeartbeatLost` 自愈链（先注入「继续」唤醒 → 诊断重启/重派 → 上报）。
+10. **池选与直选两轨**：固定资源用 `providers` 直选；需要分流/换源/降级用 `selections` 池选（Pool+Selector——[pool.md](pool.md)/[selector.md](selector.md)），解析结果与选择理由记入 SessionLog；选中成员并入权限并集（P7 不变），Selector 不得放大权限。
 - 终态制：本文档只展示最终结果，变更历史只在 git 历史（[rule.md](../rule/rule.md)）。
 
 ## 7. 可行性分析
