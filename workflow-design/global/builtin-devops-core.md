@@ -33,3 +33,13 @@
 
 - 运行从入口事件受理，沿 transitions 到终态；终态后同状态回执不延长耗时。
 - 设计文档与对象声明不一致时以对象为准，并更新本文。
+
+
+---
+
+## 变更（2026-12-17 用户裁决，chat 提交）
+
+1. **删除相位 7「设计图像认证」**（设计图 vs 实拍逐屏 VLM 比对）——chrome-driverless 通道转入验收取证用；
+2. **验收改为改动真实性核对**：对照 issue、需求、diff 逐项判断是否真的改了；必要时 chrome-driverless 浏览器截图取证；
+3. **发版/收尾/自我观察拆出**：deploy-system、report-archive、service-up、watch 相位整体迁至新 workflow
+   `Workflow/global/self-upgrade`（默认开启；timer 每天 08:00 + chat 手动触发）——本流程到验收通过（InSync）即收束。
