@@ -276,6 +276,33 @@ spec:
         connector: "?ref"                            # 可为空
       builtinSet: [openai-default]                   # Session / ConnectorOps / Workflow 的默认 OpenAIProvider（点击 Provider 即可配置账号、baseUrl 与模型映射）
 
+    - kind: Pool                      # 候选资源池（R17 2026-12-16：Pool 是一个 Ref——同类候选的声明式集合；不挑不干活，观测态回写 status；concepts/pool.md）
+      builtin: true
+      storage: "global/pools/<name>.yaml | systems/<s>/pools/<name>.yaml"
+      spec:
+        type: "!string"                             # 成员 kind（provider|serviceinstance|agent|connectorops——必须已注册；一池一类型）
+        members: "![]{ref: !ref, weight: ?int (=1), labels: ?map}"   # 候选 ref 清单（禁物理地址/模型名/凭据；模型归 Provider.modelTiers）
+        healthPolicy: "?{probe: call-result|connector-probe (=call-result), unhealthyAfter: ?duration (=3m), minHealthy: ?int (=1)}"
+        fallback: "?last-known|empty (=last-known)"
+      status:
+        observedAt: "?string"
+        members: "?[]{ref: ref, healthy: bool, inflight: ?int, lastError: ?string}"
+        lastPicked: "?ref"
+      rules: [一池一类型(members.kind=type), Pool不挑(选择语义只住Selector), spec禁物理地址/模型名/凭据, status只引擎回写]
+
+    - kind: Selector                  # 选择规则（R17：Selector 是筛选方式——filter→strategy→fallback 纯规则；无状态；concepts/selector.md）
+      builtin: true
+      storage: "global/selectors/<name>.yaml | systems/<s>/selectors/<name>.yaml"
+      spec:
+        target: "?any|provider|serviceinstance|agent|connectorops (=any)"
+        filter: "?{healthyOnly: ?bool (=true), matchLabels: ?map, trustLevel: ?trusted|external, tier: ?low|standard|high}"
+        strategy: "?roundRobin|leastBusy|random|weighted|latencyFirst|pin (=roundRobin)"
+        weights: "?from-pool|equal (=from-pool)"
+        fallback: "?[]any"
+      builtinSet: [default]
+      status: {}
+      rules: [纯规则无状态, 权限不放大(filter只裁剪池内候选), 词表闭合(未知策略注册闸拒绝), 失败留痕run轨迹]
+
     - kind: Notification             # 一 Scheme 一 Instance
       builtin: true
       storage: global/notifications/<name>.yaml
@@ -559,7 +586,7 @@ spec:
     - {type: ApprovalGranted,  source: human,     defaultLevel: info,  tier: domain,    visibility: default-visible, dedup: "approval:<obj>",      route: dead-letter}   # 审批通过信号（workflow.md 规则 13 / proposal.md）：involved 支持 Workflow/<scope>/<name>（run 闸锚续行）、Proposal/<scope>/<name>（提案批准落账与派单）及草稿审批锚；dispatch 派发面无目标
     - {type: ApprovalRejected, source: human,     defaultLevel: warn,  tier: attention, visibility: default-visible, dedup: "approval:<obj>",      route: dead-letter}   # 同上：驳回=Workflow run 侧轨终态 Failed 或 Proposal status=rejected 落账
     - {type: NeedsHuman,       source: engine,    defaultLevel: warn,  tier: attention, visibility: default-visible, dedup: "needs-human:<run>:<action>", route: notification/*}   # 僵尸回收/人工终止机械上报（issue #33 stale-need-human / POST runs/terminate 留痕——run History 同步留痕，事件为通知面）
-    - {type: Escalate,         source: engine,    defaultLevel: error, tier: attention, visibility: default-visible, dedup: "<workflow>:<reason>",     route: owner-workflow+root+notification/*, wake: true}   # owner-workflow 收到后按其 onEscalate 策略决定暂停；#170 C4 wake=声明驱动拉起（去硬编码白名单）
+    - {type: Escalate,         source: engine,    defaultLevel: error, tier: attention, visibility: default-visible, dedup: "<workflow>:<involved>",   route: owner-workflow+root+notification/*, wake: true}   # 2026-12-17 收敛修复：reason 含 run 号/瞬时细节，同对象反复升级永不去重→产线风暴实证（involved 单对象秒级拉起数百 run）；改按 involved 对象去重——同对象升级在去重窗内只报一次，owner-workflow 按 onEscalate 策略处置既有 run 即可 收到后按其 onEscalate 策略决定暂停；#170 C4 wake=声明驱动拉起（去硬编码白名单）
     - {type: Heartbeat,        source: "agent|core", defaultLevel: debug, tier: infra,  visibility: default-hidden,  dedup: "heartbeat:<subject>:<window>", route: dead-letter}   # 周期正常心跳底层事件（event.md 规则 18）：默认不展示（default-hidden），仅调试显式开启 showInfra 时可见
     - {type: HeartbeatLost,    source: core,      defaultLevel: error, tier: attention, visibility: default-visible, dedup: "<agent>",             route: parent-agent+notification/*}
     - {type: InstallRequested, source: human,     defaultLevel: info,  tier: domain,    visibility: default-visible, dedup: "<template>:<target>", route: workflows/deploy-system-workflow}
@@ -586,6 +613,8 @@ spec:
     - {type: OpenAICLISessionCompleted, source: "core|agent", defaultLevel: info, tier: domain, visibility: default-visible, dedup: "agent-cli:<workflow>:<run>:<node>", route: dead-letter}
     # OpenAILoginRequired（issue #324 需求 1②——登录 URL 透出）：openai CLI 会话拉起前检测到未登录、宿主触发登录流程后发布（involved=Workflow/<scope>/<name>；run 定向；note=登录 URL 全文——console 通知/审批卡与 run 事件流同源渲染可点链接，用户点开完成认证）；run 域迁移事件不是新对账触发（dispatch 无目标）；登录等待超时由 agent-cli 闸显式失败终态（「等待 openai 登录超时」——#299 不空等）。
     - {type: OpenAILoginRequired, source: "core|agent", defaultLevel: warn, tier: attention, visibility: default-visible, dedup: "openai-login:<workflow>:<run>:<node>", route: notification/*}
+    # RunHistoryPurged（issue #376 清理 job——「清理动作留痕进台账」用户裁决）：某 workflow 名的运行时历史投影被真删后的归档留痕（involved=被清 Workflow/<scope>/<name> 锚；note=数字明细 run/service/派单 条数+发起主体；source=system 服务侧判定——引擎自产事实非人工注入）；run 域迁移事件不是新对账触发（dispatch 无目标 dead-letter 兜底；纯台账行）。
+    - {type: RunHistoryPurged,  source: system,     defaultLevel: info, tier: domain,    visibility: default-visible, dedup: "run-history-purged:<workflow>", route: dead-letter}
 
   # ============================================================
   # 四、事件路由（穷举缺省 + 死信兜底）
@@ -602,6 +631,7 @@ spec:
     - {on: ServiceSessionCompleted, for: "any",      dispatch: dead-letter}   # service 完成信号族（2026-11-27 session 裁决）：run 域迁移事件（core_system_instance:runtime/workflow.md §1.3 service 节点挂起-续行）——dispatch 派发面无目标，不另起新 run
     - {on: OpenAICLISessionCompleted, for: "any",    dispatch: dead-letter}   # openai CLI 完成信号族（issue #324 feat(agent)）：run 域迁移事件（agent-cli 节点挂起-续行）——dispatch 派发面无目标，不另起新 run
     - {on: OpenAILoginRequired, for: "any",          dispatch: notification/*}   # openai 登录 URL 透出（issue #324 需求 1②）：console 通知/审批卡带可点 URL——用户完成认证后宿主轮询续跑，非审批闸非对账触发
+    - {on: RunHistoryPurged, for: "any",          dispatch: dead-letter}   # 清理 job 台账行（issue #376「清理动作留痕进台账」）：归档留痕非处置触发——dead-letter 兜底可见
     - {on: Escalate,         for: "any",            dispatch: root-agent, cc: notification/*}
     - {on: Heartbeat,        for: "any",            dispatch: dead-letter}   # 底层正常心跳默认不展示（tier=infra, visibility=default-hidden），归档/活性账面备查
     - {on: HeartbeatLost,    for: "owner:agent",    dispatch: parent-agent, cc: notification/*}
