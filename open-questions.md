@@ -58,6 +58,13 @@
 1. **loop session 与 workflow/run/node 关联缺失**：loop 是 core-headless dsh session，不是 Workflow run；Workflows 页的 core-workflow run 是另一条事件 run，不代表 loop。当前只能从会话侧栏 / `#/chat/core-headless` 的「宿主全部会话」看全文，`#/session/<id>` 只出 Trajectory。下一段方案：Session 元数据带 `workflowRef/runRef/phase/loopSeq/taskRef`，或 `LoopRequested` 路由到 `loop-workflow` run；console 增「当前循环」卡（状态/最后一步/关联 run/会话深链）。
 2. **会话深链不自动更新**：点击会话时 URL 不变成 `#/session/<id>`（当前只能手填 ID）；`#/session` 的「切回 Chat 视图」按钮当前禁用。下一段：选择即更新 hash、Chat/Trajectory 双视图可用、行菜单提供「复制会话链接」。
 
+## pool / selector（R17）
+
+1. Pool 观测周期与摘除窗口默认值（healthPolicy.unhealthyAfter 缺省 3m）——按真实调用失败率定；connector-probe 的探活间隔与节流。
+2. filter 的聚合视角：成员级标签够用，还是需要 Pool 级聚合标签（如按 zone 汇总后先选区再选成员）——需要真实多区部署样例驱动。
+3. sticky/亲和词形（同会话粘住同成员，cache 命中友好）——第一版不做，确有需求再加独立词形。
+4. Workflow 节点 `{pool, selector}` 的引擎校验时机（apply 时静态校验 vs pick 时动态校验）——随 runtime/workflow-runtime 实现批次定。
+
 ## task-scheduler（多任务并发）
 
 1. 并发上限默认值（maxConcurrent=4/perService=2/perRepo=1）与调参口径——上线后按资源/冲突率实测。

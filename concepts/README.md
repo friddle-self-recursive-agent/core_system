@@ -24,6 +24,8 @@
 | [task-scheme.md](task-scheme.md) | TaskScheme | 确定性步骤图（四层执行第三层） | Job spec |
 | [template.md](template.md) | Template | 统一模具×五层 appliesTo（要求语义/Resolver/逐层询问；含 workflow 层与下探层序） | Helm Chart |
 | [provider.md](provider.md) | Provider | 外部能力账号包（auth.secret 内化） | Secret+ConfigMap+Endpoint 聚合 |
+| [pool.md](pool.md) | Pool | 候选资源池（Pool 是一个 Ref：同类候选的声明式集合+运行时观测） | Service + EndpointSlice |
+| [selector.md](selector.md) | Selector | 选择规则（filter→strategy→fallback 纯规则；Agent/Workflow 共用） | Service selector + LB 策略 |
 | [notification.md](notification.md) | Notification | 通知渠道（一 Scheme 一 Instance） | Alertmanager route |
 | [user-system.md](user-system.md) | User | 用户目录（builtin 本地表） | — |
 | [permission.md](permission.md) | Role/Group | 权限系统（scope 域；只绑 role；灵活判定） | RBAC |
@@ -70,6 +72,7 @@
 | Agent | — | 内 | 干活与收敛 |
 | ConnectorOps | — | 边界 | 工具调用面 |
 | Ref | 声明 | 外 | 说要什么；地址由 owning system 给 |
+| Pool / Selector | 声明 + 观测态 | 内 | Pool 说"从哪选"，Selector 说"怎么选"；消费方（Agent/Workflow）共用 |
 | Event | 现实边沿 | — | 触发"看一眼" |
 | MetricsInfo | 现实序列 | — | 支撑判断与验证 |
 | Core/Scheme | 机制 | 内 | 让以上一切成立 |
