@@ -18,7 +18,7 @@ devops 是 `core`/`business`/`shared` 之外的**第四域**，以 `systems/devo
 
 **是**：
 - 第四域的**约束/接缝层**：声明 scope-service 身份、两对接口、概念词表、六项指标与页面，供 core 按契约无硬编码接入；
-- 内置 `builtin-devops-core`（`builtin-default`）的**声明宿主**：A 路（声明/配置/代码变更→proposal→复用 `core-system-developer-loop.yaml:94` 的 `approval-gate`）与 B 路（服务拉起/自愈→up→watch×3）并存，judge 交叉分支与回灌闭环（最多 N 轮，缺省 3）；
+- 内置 `builtin-devops-core`（`builtin-default`）的**声明宿主**：A 路（声明/配置/代码变更→proposal→审批闸→开发→验收）与 B 路（服务拉起/自愈→up→watch×3，已拆至 `Workflow/global/self-upgrade` 独立升级链——2026-12-17 用户裁决）并存，judge 交叉分支与回灌闭环（最多 N 轮，缺省 3）；
 - SRE 监控页面的**数据契约**：四区（运行状态 / runtime / 异常告警 / 资源占用）取 `scope=devops` 的 MetricsInfo；
 - 规则 `R-DEVOPS-1`（lint，checker=`devops-scope-gate`）的宿主。
 

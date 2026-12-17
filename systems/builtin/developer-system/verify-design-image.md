@@ -7,8 +7,12 @@ supersedes: []
 # Rule — 设计图像认证（R-DIM）
 
 >
-> 本规则是 `builtin-devops-core` 开发流程 `Certifying` 相位（节点 `image-certify`）的判定口径，
-> 也是 `core-system-developer-loop` / `gh-issue-trigger` 引用该流程后继承的验收条件。
+> 再定位（2026-12-17 用户裁决）：本规则原是 `builtin-devops-core` 开发流程 `Certifying` 相位
+> （节点 `image-certify`）的判定口径；该相位已删除（见 `workflow-design/global/builtin-devops-core.md`
+> 变更段），chrome-driverless 截图通道转入**验收取证用**。本文件不再是独立相位的判定口径，
+> 而是 `verify` 验收（改动真实性核对 / reality-check 条件）需要截图+VLM 比对取证时的
+> **取证与比对口径**（R-DIM 判据本体不变）。`core-system-developer-loop` / `gh-issue-trigger`
+> 引用开发流程后按 verify 验收条件继承本口径。
 > 与 `verify-vlm-frontend.md`（R-VLM：改动**是否真实生效**）互补：
 > **R-VLM 判「有没有变」，R-DIM 判「变得像不像设计图」**。两者都过，前端改动才算验收通过。
 
@@ -54,7 +58,7 @@ supersedes: []
 
 ## R-DIM-5 失败处理：不得默认通过、不得静默降级
 
-1. 任一项 `fail` → `retry-develop` 回开发节点重修（与 `verification.onFail` 同路）。
+1. 任一项 `fail` → 按 `verification.onFail: retry-develop` 回开发节点重修（验收 hard-gate 同路）。
 2. VLM 不可用 / 模型缺 image 输入档 / 截图通道不可达 → **显式失败**（记明缺哪一环），
    不得降级成「人工看一眼」或直接放过；重试与降级都必须如实写进报告。
 3. 连续 3 轮 `fail` 同一屏 = Escalate（`<workflow>:<reason>` 语义 dedup），不无限重试。
