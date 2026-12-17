@@ -10,12 +10,20 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 
 ## R-ENV-1 没有 env 不读 env
 
+<<<<<<< HEAD
 **后端代码一律不读环境变量承载配置**；env 形态一律作废，不设「兼容窗口」「兜底降级」：
+=======
+**后端代码一律不读环境变量承载配置**；env 形态一律作废，不设「兼容窗口」「兜底降级」：
+>>>>>>> origin/main
 
 | 项 | 口径 |
 |---|---|
 | 读点 | 业务/行为代码零 `os.Getenv`/`LookupEnv` 配置读点（凭据与部署事实见 R-ENV-3 例外） |
+<<<<<<< HEAD
 | 迁移 | 既有 env 形态（如 `CORE_SYSTEM_RUN_SWEEP_APPLY`、`CORE_SYSTEM_INNER_JUDGE_TIMEOUT`）已全部迁入 scheme 声明面，代码侧读点删除（2026-12-17 批次：runGovernance/notifyfaces/approvaldiff/pageaudit/workflow debug 全量收口） |
+=======
+| 迁移 | 既有 env 形态（如 `CORE_SYSTEM_RUN_SWEEP_APPLY`、`CORE_SYSTEM_INNER_JUDGE_TIMEOUT`）已全部迁入 scheme 声明面，代码侧读点删除（2026-12-17 批次：runGovernance/notifyfaces/approvaldiff/pageaudit/workflow debug 全量收口） |
+>>>>>>> origin/main
 | 残缺 | 声明残缺=落缺省或 fail-open（见 R-ENV-2），**不**留 env 二次兜底；双源=缺口 |
 
 ## R-ENV-2 只有最基础的启动命令才是 flag
@@ -40,5 +48,9 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 
 ## 违例判定（checker 契约口径，type: lint）
 
+<<<<<<< HEAD
 - `os.Getenv`/`LookupEnv` 出现在 `internal/`、`cmd/`（核心域）且变量名属 `CORE_SYSTEM_*` 行为形态 → 红（R-ENV-1/2）。
+=======
+- `os.Getenv`/`LookupEnv` 出现在 `internal/`、`cmd/`（核心域）且变量名属 `CORE_SYSTEM_*` 行为形态 → 红（R-ENV-1/2）。
+>>>>>>> origin/main
 - 白名单=上表 R-ENV-3 登记词 + flag 缺省值表达式（flags.go/main.go 启动装配）。

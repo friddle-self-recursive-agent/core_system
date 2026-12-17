@@ -130,6 +130,10 @@ spec:
    3) 任何 asks 未答完不执行（缺省不算"答完"争议项）。
 ```
 
+### 系统会话模式
+
+`appliesTo: servicedesc` 的模板可以通过 `spec.chatModes` 声明模式要求。已安装的系统在 `ServiceDesc.spec.chatModeTemplateRef` 引用模板后，其会话实时遵循这些要求。三态语义见 [ChatMode](chat-modes.md#系统模板要求)。
+
 ## 5. 与其他概念的关系
 
 - **Ref**：requires 是 Ref 哲学的模板化——声明"要什么"（类型/空间/速度偏好），地址由 resolver/owning system 给。

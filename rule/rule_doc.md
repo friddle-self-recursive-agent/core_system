@@ -92,6 +92,7 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
    - 当 1 端设计文档更新（`resourceVersion` / `blobSha` 推进），系统沿 `trace.implemented_by` 将关联的全部 N 篇下游 `ImplDoc` / `VerifyDoc` 标为 `status: stale`（并在 `Relevance(A,B)` 中赋予结构耦合先验满分 `100`），驱动 Workflow 对账生成 `DriftReport`；
    - 声明了 `trace.requires` 但 `implemented_by` 为空的设计文档/章节，对账自动报警为「孤儿设计（Orphaned Design）」。
 4. **工作台可视**：通用对象工作台（R-UX-7）打开任一设计或实现文档时，直接展示 `1:N` / `N:1` 的 `trace` 关联树与 `synced | stale` 状态徽章，点击即可跨 `ServiceDesc ↔ ServiceInstance` 跳转。
+5. **`definedBy` 形态扩展（R-TYPE-4，scheme v2.1 P1）**：Scheme bundle 入口 spec 的五上游指针（`conceptRef/defineRef/docRef/validateRef/templateRef`，形态 `core://`|`self://`）以 `definedBy` 关系入同一 trace 词族（与 implements/verifies 同构）——DocIndex 解析、stale 复用 designRev 机制派生（指针目标 rv 推进→stale）、零写路径；断裂判定与展示见 concepts/scheme.md §5 规则 9。
 
 ## R-DOC-10 Bug 文档为中间临时产物（验证 OK 后 invalidate 失去效应）
 
@@ -119,5 +120,19 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 8. **落地顺序与并发前提**：① 注册字段 + lint → ② 分库 + 游标 → ③ 冷化 + Expand → ④ cleanup 节点 + 清理账 → ⑤ 索引按水位增量、冷数据不进热索引；每步独立可验。多 cored 共库须单写者归属 + DB 轮询代际通知（防分页快照与冷化水位打架）。
 
 判据：DocType 注册项含类别/导出/保留字段；List 响应含 `nextCursor` / `highWaterRv` 且投影无 `content`；冷层独立 sqlite 且 ref 可展开；cleanup 由 workflow 节点执行且动作入 `cleanup_log`；A 类无任何删除路径。
+
+## R-DOC-12 bug 处置文档先行（2026-12-09 用户令）
+
+> 权威源=本条。一切 bug 处置面（gh-issue-trigger 判定 agent、chat 会话修 bug 请求、developer-system 修复链、cored-bug-report 提单模板）同源引用本条；规则原文随 LLM 提示词下发（`internal/promptrule.BugFirstDocRule()`，chat 前缀/ContextPack/任务文件同一真相源——R-SESSION-1 同款注入口径）。
+
+**顺序铁律：有 bug → 先查设计文档/规则 → 文档过关后再改代码。**
+
+1. **第一步核对文档**：领到 bug 报告，先核对对应域的设计文档/规则文档是否在册、是否与现象矛盾。矛盾=**修文档**；缺席=**先补文档框架**（哪怕只是占位骨架+已知判据）；文档判定过关（或显式注记「文档无需改：<doc>」）后才允许开始改代码。代码与文档同错的，文档修正先行落定，代码随文档走。
+2. **留痕三段式**：领单 → 文档核对注记（在 run/提交说明写「文档已核/已修 <doc>」或「文档无需改 <doc>」） → 文档修正 commit（如有） → 代码 commit——顺序可审计可回放；PR/提交说明必须带文档核对注记。
+3. **提单同口径**：bug 单描述须含「设计文档核对结果」（在册文档名 + 结论：修正/补充/无需改）；缺席不阻断领单，但 agent 领单后第一步自补该注记（提单模板与 trigger 判定提示同句式）。
+4. **文档定位先判仓**（R-ENG-23/R-DOC-5）：概念/规则层（是什么/该是什么）→ core_system `rule/**`；实现/流程判据（怎么做/做到没有）→ core_system_instance `runtime/**`、`impl/**`；ConnectOps 驱动面 → 各 connectops 仓声明文档。修文档=改对仓，两仓承载的按 R-DOC-5 双仓同步。
+5. **与本仓其他规则的关系**：修文档本身走 Apply/两仓 publish 纪律（R-DOC-5/R-ENG-23），不是 bug 例外通道；BugDoc 临时文档生命周期仍按 R-DOC-10（invalidate 失去效应）；issue 判定 agent 的安全闸（issue-judge §2）在本顺序之前照常生效——文档先行是修法顺序，不改变闸判定。
+
+判据：bug 修复链的 run/commit 面可查到「文档已核/已修/无需改 <doc>」注记且注记先于代码 commit；判定 agent 的 system prompt 含本条规则原文（promptrule 单测锚）；提单模板含「设计文档核对结果」句式。
 
 终态制：本文档只展示最终结果，变更历史只在 git 历史（[rule.md](rule.md)）。

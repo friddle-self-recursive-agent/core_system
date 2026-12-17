@@ -25,6 +25,10 @@ spec:
       spec: {version: "!string", aspect: "?string", imports: "?[]ref", kinds: "[]KindReg", docTypes: "[]DocTypeReg",
              eventTypes: "[]EventTypeReg", dispatch: "[]DispatchRule", runtime: "?RuntimeReg",
              conventions: "?{status, cascade}",
+             # bundle 入口五上游指针（scheme v2.1 P1「链路先行」，R-TYPE-4 / concepts/scheme.md §5 规则 9）：
+             # 形态 core://<path>（core_system 仓）| self://<path>（同 docsRoot）；全可选（缺席≠断裂）——
+             # docChain checker（scheme.DocChain）逐指针解析，断裂=警告不红灯（P1）
+             conceptRef: "?ref", defineRef: "?ref", docRef: "?ref", validateRef: "?ref", templateRef: "?ref",
              # tag 词表注册（V-16：/v1/scheme/kinds 直出 spec.metadata.tagTypes——前端
              # tagVocabFromKinds 现读，#/tags 分组唯一真源；零假词表=词表只住 scheme）。
              # 两式并存：前缀域键（type:value 形态前缀→显示名）+ 存量裸 tag 精确映射
@@ -82,6 +86,7 @@ spec:
         scopeRef: "?ref"                                   # #170 C1：显式绑定 Scope 对象（域 namespace 引用——未注册=admission 拒绝；C3 安装翻译器把 system domains 注册进运行时表）
         agentBinding: "?ref"                             # 双向唯一（一 scope 一 service 一 agent）；仅 scopeRole=scope-agent 时必填，Lint 强制
         concepts: "?{kinds: []string, docTypes: []string, metrics: []string}"   # 概念宿主（业务层定义；metrics=Metrics@该scope，不建 BusinessMetrics）
+        chatModeTemplateRef: "?ref"                    # Template/global/<name>（appliesTo=servicedesc）的对话模式要求
         defaultWorkflows: "?[]{name: string, tier: builtin-default|business-template|instance}"  # 默认 workflow 层级（权威=ScopeSystem.md §4）
       status: {}                                          # Desc 无 Status（P2）
       relations: {owns: ServiceInstance, workflows: Workflow}
@@ -233,6 +238,16 @@ spec:
         lastAction: "?string"                             # 一句话（人看）
         lastError: "?string"
 
+    - kind: ChatMode
+      builtin: true
+      storage: "global/chat-modes/<name>.yaml | systems/<s>/chat-modes/<name>.yaml"
+      spec:
+        mode: "!talk|direct|task|doc-edit"
+        enable: "!bool"
+        capabilities: "{doc-edit: ?bool, task-create: ?bool, credential-input: ?bool}"
+        route: "?prompt|fixed (=prompt)"
+        title: "?string"
+
     - kind: Proposal                 # 内部变更提案对象（concepts/proposal.md——系统/Agent 跨系统提案与审计归档载体；人类日常入口统一为 rootAgent 对话，不在控制台前置独立「需求提案」一级菜单）
       builtin: true
       storage: "global/proposals/<name>.yaml | systems/<s>/proposals/<name>.yaml | global/proposals/<name>.md | systems/<s>/proposals/<name>.md"
@@ -244,6 +259,8 @@ spec:
         impact: "?string"                    # 影响面（涉及系统/对象/风险说明）
         priority: "low|normal|high|critical" # 优先级（低危/高危审批分流判定输入——分流配置=部署侧 --proposal-auto-approve）
         proposer: "!string"                  # 提出人（主体标识：人/agent/自动化节点——审计回链 apply_log.subject）
+        afterApproval: "?string"             # 批准后将发生什么（apply 落地/触发 run/改哪些对象——提交审批最小字段集；status=submitted 缺=apply 拒绝）
+        rollback: "?string"                  # 失败或不满意时怎么回退（回退方式/责任人和文档——提交审批最小字段集；status=submitted 缺=apply 拒绝）
         origin: "?console|agent|api|cli"     # 提交入口（console 只是入口之一；缺省由提交面回填，纯审计不参与判定）
         status: "!draft|submitted|approved|rejected|landed"  # 状态闭合集（迁移纪律=写面主体：draft=本地草稿未入册→submitted=提交待审→approved|rejected=判定→landed=产物落盘回写；checker=枚举闭合集，迁移序=主体纪律）
         landing: "?{target: doc|task, ref: ?string, docsUpdate: ?bool}"  # 产物指针（批准后执行体落点声明：doc=docsRoot 对象草稿 / task=部署侧任务文件；产物真实落盘=apply-workflow agent 真实启动段，declared-deferred；docsUpdate=派工须随行更新受影响现有文档，缺省 true——不回写文档不得 landed）
@@ -376,6 +393,7 @@ spec:
         appliesTo: "!workservice|servicedesc|serviceinstance|workspace|workflow"   # 五层模具（含 workflow 层——支撑真实 Workflow 模板入库，取代界面硬编码静态卡）
         provides: "?{capabilities: []string, category}"
         requires: "?{images: [{name, source, digest!}], storage: {kind: oss|nas|system|any, size: ?string, speed: ?hot|warm|cold}, ports: []int, compute: ?map, endpoints: ?map, systems: ?[]ref}"   # 要求集（类型偏好+大概空间+速度要求——禁止实际地址；镜像 source=取货地址要求可换源，digest 不变）
+        chatModes: "?[]{mode: !talk|direct|task|doc-edit, level: ?must|optional|disable (=must)}"  # servicedesc 模板的会话模式要求
         goals: "?[]string"                          # servicedesc 层：哪些 goal
         mold: "?map"                                # 层特有骨架（workservice=六面体 / servicedesc=goalRef+docs / instance=agentRefs+docs / workspace=project 组织 / workflow=phases+transitions+gates+rollback）
         install: "?[]{action}"                      # workservice 层：digest 必填；幂等；三段 undo
@@ -447,6 +465,20 @@ spec:
         schemeRef: "?ref"
         implementation: "!{type: builtin|generated|script, script: ?{runtime: ?string, entry: ?string, sandbox: ?worktree|tmpdir|host, body: ?string}, generated: ?{specRef: ?string, runtime: ?string, command: ?string, args: ?[]string, body: ?string}}"
         ops: "?[]string"                                          # 该对象声明的动作集（空=不限）
+
+    - kind: RenderAdapter             # 产物消费面 adapter 层（issue #394：renderer registry 声明面——console /v1/render/* 按 capability 分发，新增产物类型=注册一个 adapter，前端零散点改动）
+      builtin: true
+      storage: "global/render-adapters/<name>.yaml"
+      spec:
+        match: "!{kinds: []string, labels: ?{}}"
+        input: "?enum(object-yaml|doc-raw|file-dir|event-stream)"
+        output: "!{formats: []enum(structured-tree|markdown|html|png-gallery|metrics-diff)}"
+        diff: "?enum(none|field|verdict)"
+        against: "?string"
+        assets: "?[]{uri: enum(file://|obj://|doc://), root: ?string, mime: ?string}"
+        entry: "!string"
+      status: {phase: "declared|active|retired"}
+
     # Skill（工具使用缓存）不在 kind 注册：运行时缓存（internal/skill/provider_cache.go sqlite），
     # 非文档对象——不做 doctype、不可编辑、只能重新触发（skill.md）。
     - kind: Concern                  # 业务域关注项（2026-11-29 用户裁决，权威=concepts/ScopeSystem.md §4 + CBS docs/concerns.md）：只声明不执行，执行落 workflow；domains=[business]
