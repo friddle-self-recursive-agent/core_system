@@ -661,7 +661,9 @@ spec:
   # 五、运行时
   # ============================================================
   runtime:
-    connectops: {run: "on"}   # 2026-12-17 巡检修复：FacesOver 显式配置（env 兼容窗口未兜底——新二进制按 scheme 读）；交付类 op（issue-comment/repo-push 等）恢复执行
+    connectops: {run: "on"}
+    nodeExecute: {run: "on"}
+    pageAudit: {evidenceDir: ~/core-ops/page-audit, maxChrome: 2}   # 2026-12-17 巡检修复：FacesOver 显式配置（env 兼容窗口未兜底——新二进制按 scheme 读）；交付类 op（issue-comment/repo-push 等）恢复执行
     baseAgent: dsh                  # 外部运行时（deepseek 插件机制）；core 即 dsh plugin
     executionLayers: [intent, agent, scheme, code]
     scheduler:                      # 相位推进量化拍（#332 用户裁决 30s→10s 模拟人节奏；scheme 声明>flag 值——#270 B2 SchedulerOver 单点覆盖）
