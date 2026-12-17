@@ -111,6 +111,7 @@ spec:
       storage: global/agents/<name>/agent.yaml
       spec:
         runtime: "?string (=dsh 外部运行时)"
+        subagent: "?{enabled: ?bool (=false), maxConcurrent: ?int, note: ?string}"   # subagent 能力开关（2026-12-17 用户令：dsh/codex 均可开 subagent——默认关闭，显式 enabled=true 才放开；声明随派发 payload 透传给会话，执行强制=dsh/codex 部署侧按此配置）
         autoLevel: "?ask|auto|all"                
         defaultProvider: "?ref (=openai-default)" # Session Agent 默认大模型 Provider（点击 Provider 可配置 OpenAIProvider 账号/baseUrl/模型映射）
         globalRuleRefs: "?[]ref"                  # Session Agent 引用的全局规则（如 [rule/rule_eng, rule/rule_doc, rule/rule_ux, rule/rule_ctx, rule/rule_pub]）
