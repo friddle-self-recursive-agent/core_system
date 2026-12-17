@@ -18,7 +18,7 @@ notification route.to 解析到人后的第二道裁剪：按用户启用的渠�
 - 不做投递执行（渠道执行在 provider/channel 桥）；
 - 不替代系统级 minLevel（两级下限取更严者，低于任一即 filtered 计数可见）。
 
-## 2. 声明面词形（spec，摘自 scheme.yaml）
+## 2. 声明面形态（spec，摘自 scheme.yaml）
 
 ```yaml
 spec:
@@ -37,7 +37,7 @@ status: {updatedAt: timestamp}
 
 ## 4. 规则引用
 
-- 渠道词形与 Notification.channel.kind 同词汇表（单点词表，不另造）；
+- 渠道形态与 Notification.channel.kind 同词汇表（单点词表，不另造）；
 - 通知只由相位终态事实触发（notification.md 规则 5）——偏好不改变触发时机，只裁剪投递；
 - minLevel 缺省 info（scheme 声明缺省制）。
 

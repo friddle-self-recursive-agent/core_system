@@ -8,7 +8,7 @@ ownerRefs: [{kind: ServiceDesc, name: devops}]
 # devops 域 MetricsInfo 契约（SRE 数据面声明）
 
 > 权威：[devops-service-design.md](devops-service-design.md) §4 / `core/scheme.yaml` 的 `ServiceInstance.fields.metricsInfo` adapter / `eventTypes.Escalate.dedup`。
-> 本文件是**声明侧契约**：只定义 scope=devops 的 MetricsInfo 对象与判定词形；数据面装配在 W/internal，落点见 §装配落点 notes，本文件不改任何 Go/web 代码。
+> 本文件是**声明侧契约**：只定义 scope=devops 的 MetricsInfo 对象与判定形态；数据面装配在 W/internal，落点见 §装配落点 notes，本文件不改任何 Go/web 代码。
 
 ## indicators
 
@@ -62,9 +62,9 @@ metricsInfo:
 - 数值投影（0/1/2/3）只服务于 PromQL 数值比较与阈值桥；**权威字段是 `phase` label**，页面与 judge 读 label 不读 code。
 - phase 变化不改 `system.yaml` 的 Status 词表（InSync/Drifting/… 属 ServiceInstance 收敛态，与 k8s phase 是两层，不混用）。
 
-### 2. 异常告警 reason 词形（闭集）
+### 2. 异常告警 reason 形态（闭集）
 
-`service-abnormal` 的 `reason` label 与 Escalate 的 `<reason>` **共用同一闭集**，词形为 kebab-case 小写、无空格、跨 run 稳定（与 I 仓既有 `bootstrap-not-run` / `workservice-skeleton-only` 同词形）：
+`service-abnormal` 的 `reason` label 与 Escalate 的 `<reason>` **共用同一闭集**，形态为 kebab-case 小写、无空格、跨 run 稳定（与 I 仓既有 `bootstrap-not-run` / `workservice-skeleton-only` 同形态）：
 
 | reason | 触发条件 | 关联指标 | Escalate dedup key |
 |---|---|---|---|
@@ -73,7 +73,7 @@ metricsInfo:
 | `service-down` | up=0 且已过 10min 宽限 | service-up | `builtin-devops-core:service-down` |
 | `cpu-saturation` | cpu 5m rate 越限（阈值见下表） | service-cpu | `builtin-devops-core:cpu-saturation` |
 | `memory-saturation` | memory working set 越限 | service-memory | `builtin-devops-core:memory-saturation` |
-| `session-not-started-after-grace` | cored ready 后 10min 未拉起 session | service-runtime / service-status | `builtin-devops-core:session-not-started-after-grace` |
+| `session-not-started-after-grace` | cored ready 后 10min 未启动 session | service-runtime / service-status | `builtin-devops-core:session-not-started-after-grace` |
 | `runtime-stale` | runtime 时间戳陈旧（心跳断） | service-runtime | `builtin-devops-core:runtime-stale` |
 
 阈值桥判定谓词（声明面，不写进数据载荷）：
@@ -84,24 +84,24 @@ metricsInfo:
 | service-status | `phase ∈ {Failed, Unknown}` | 即时 | `phase-failed` / `phase-unknown` |
 | service-cpu | `> 0.85`（核配额比） | 5m | `cpu-saturation` |
 | service-memory | `> 0.90`（limit 比） | 5m | `memory-saturation` |
-| service-runtime | `> 600s` 且 session 未拉起 | 10m | `session-not-started-after-grace` |
+| service-runtime | `> 600s` 且 session 未启动 | 10m | `session-not-started-after-grace` |
 | service-runtime | 心跳陈旧 `> 120s` | 2m | `runtime-stale` |
 | service-abnormal | `== 1` | 即时 | `reason` label 原值透传，不二次改写 |
 
 ### 3. 与 #88 dedup 稳定键的对齐
 
-- `Escalate` dedup 契约=`"<workflow>:<reason>"`（`scheme.yaml eventTypes.Escalate.dedup`；设计文档所标行号以类型名为准，并发改动会漂移）：workflow 固定 `builtin-devops-core`，reason 取 §2 闭集词形 → 例 `builtin-devops-core:phase-failed`。
+- `Escalate` dedup 契约=`"<workflow>:<reason>"`（`scheme.yaml eventTypes.Escalate.dedup`；设计文档所标行号以类型名为准，并发改动会漂移）：workflow 固定 `builtin-devops-core`，reason 取 §2 闭集形态 → 例 `builtin-devops-core:phase-failed`。
 - **同因刷新不新建**：dedup 命中时只刷新既有 run 的 payload（把新 run 号追加进 payload 列表），不新建 run——解 #88 的「同因反复新建 run」；run 号进 payload 列表是本契约的稳定行为。
 - 分层去重：`MetricThreshold` dedup=`<metric>:<window>`（`scheme.yaml eventTypes.MetricThreshold.dedup`，设计文档所标行号以类型名为准；同指标同窗口聚合防风暴）在数据面→信号面桥上先聚合；升级到 `Escalate` 再按 `<workflow>:<reason>` 聚合。两层不互相替代：前者挡样本风暴，后者挡跨指标同因 run 风暴。
-- 词形稳定性是 dedup 有效的前提：reason 词形一旦漂移，dedup key 就变，同因会新建 run——闭集只增不改（新增词形走本文档版本推进，不改既有词形）。
+- 形态稳定性是 dedup 有效的前提：reason 形态一旦漂移，dedup key 就变，同因会新建 run——闭集只增不改（新增形态走本文档版本推进，不改既有形态）。
 
 ### 4. 与 #90 10min 宽限的对齐
 
 - **时钟锚 T0 = cored ready（重启完成）时刻**，取自 sessionliveness / runtimestore 的 ready 事实，非 agent 自报、非 metrics 样本时间；与 #90/#82 batch 挂死根因（重启丢 service 会话 + 缺 lazy 恢复）同一时钟。
-- `T0 ≤ t < T0+10min`：session 未拉起 → `service-status.phase=Pending`、`service-up=0` 均**不判异常**，不发 `service-abnormal`，不进 judge；避开正常拉起窗口，防与拉起动作冲突。
-- `t ≥ T0+10min` 仍未拉起 → `service-abnormal=1` 且 `reason=session-not-started-after-grace` → judge 六重闸复核 → 走 A/B 分支；dedup 按 `<workflow>:<reason>`（§3）。
+- `T0 ≤ t < T0+10min`：session 未启动 → `service-status.phase=Pending`、`service-up=0` 均**不判异常**，不发 `service-abnormal`，不进 judge；避开正常启动窗口，防与启动动作冲突。
+- `t ≥ T0+10min` 仍未启动 → `service-abnormal=1` 且 `reason=session-not-started-after-grace` → judge 六重闸复核 → 走 A/B 分支；dedup 按 `<workflow>:<reason>`（§3）。
 - 与 #88 同锚：dedup 刷新也以 T0 为周期起点；重启后新周期不继承旧周期的 dedup 命中，避免旧记录误伤新窗口（重启即新 T0）。
-- 宽限只豁免「session 未拉起」这一类；`phase=Failed`/`phase=Unknown` 不受宽限豁免，即时判异常（避免把真故障藏进宽限期）。
+- 宽限只豁免「session 未启动」这一类；`phase=Failed`/`phase=Unknown` 不受宽限豁免，即时判异常（避免把真故障藏进宽限期）。
 
 ## 装配落点 notes（本文件只声明，不执行）
 

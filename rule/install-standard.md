@@ -7,9 +7,9 @@
 2. **落位**：bin 落宿主标准目录（`~/bin/`），声明 YAML 备齐（objects/ 三件套：WorkService/ConnectorOps/Provider）。
 3. **声明 apply**：经 apply 面（apply_doc.py 或 console）落 docsRoot——对象在册即被引擎按 scheme.dispatch 识别；零编译期依赖（解释器原则）。
 4. **scheme 注册校验**：ConnectorOps 声明 implements 的 Interface 必须在册（rule/ops-interface.md 三元标注）；provides/op 集完整性 lint。
-5. **探活**：requires 三型（rule/ops-interface.md §requires；#406 扩展 auth 型）逐项探活——cli/connectOps/interface/auth；任一未满足=显式未就绪词形（不假成功），对话式引导补齐（#406 通路：input-secret/install-cli/bind-connectOps）。
+5. **探活**：requires 三型（rule/ops-interface.md §requires；#406 扩展 auth 型）逐项探活——cli/connectOps/interface/auth；任一未满足=显式未就绪形态（不假成功），对话式引导补齐（#406 通路：input-secret/install-cli/bind-connectOps）。
 
-## 失败词形
+## 失败形态
 - 任一相位失败=安装未完成，显式注记相位与缺口；禁止跳过探活标 converged。
 - 卸载=逆序（摘声明→摘 bin），声明缺席即引擎不再路由（热生效）。
 

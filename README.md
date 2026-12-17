@@ -1,6 +1,6 @@
 # core_system — 用文档管 AI Agent 的控制面
 
-> 把"系统应该是什么"写进文档，用一个永续的收敛循环把"系统实际是什么"不停拉齐到它。
+> 把"系统应该是什么"写进文档，用一个永续的收敛循环把"系统实际是什么"不停对齐到它。
 > 本仓不是设计稿归档：**它本身就是被这套机制管理的根声明**（ServiceDesc，用户术语 SystemDesc）——改这里=改系统（经 Apply + 权限系统）。
 
 > **English translation (non-authoritative, for international readers) → [translate/en/](translate/en/README.md)**
@@ -25,7 +25,7 @@ core_system 的答案是把 K8s 的逻辑搬过来：**不把单个 agent 做得
 
 | 你的动作 | 是什么 |
 |---|---|
-| **改文档** | 改 Goal/Rule/Desc 经 Apply 落库=改系统；agent 代改的默认先进草稿缓存，你确认后才落库 |
+| **改文档** | 改 Goal/Rule/Desc 经 Apply 入库=改系统；agent 代改的默认先进草稿缓存，你确认后才入库 |
 | **批升级** | agent 收敛失败或拿不准时升级（Escalate）给人；它也可以提提案，由有权限者合入 |
 | **看关注报告** | 总控首屏=关注报告（值得关注/不值得关注+证据链），旁边直接开对话；系统/工作流/事件/审批页是钻取面 |
 
@@ -126,12 +126,12 @@ core_system/
 
 | 仓库 | 放什么 | 不放什么 |
 |---|---|---|
-| core_system（本仓） | Goal/需要干啥、核心系统概念、scheme 类型定义（kinds 词形与契约） | 具体实现规则、运行时数据、任何脚本 |
+| core_system（本仓） | Goal/需要干啥、核心系统概念、scheme 类型定义（kinds 形态与契约） | 具体实现规则、运行时数据、任何脚本 |
 | core_system_instance | goal 怎么实现：具体规则文档、Workflow 全文（可展示可 publish）、scheme 模板与具体支持、ux/code 规则、工程规范、skill 与经验 | 声明面概念定义 |
 | core_system_workservice | 代码：instance 文档 scheme 的具体实现承载 | 文档 |
 
-**scheme 与运行时**：scheme 在 cored-agent 运行时管理（数据库为权威）；仓库内 `core/scheme.yaml` 只承载类型定义与出厂声明，运行时实例数据（事件锚、dispatch 实例绑定、巡检判例）不暴露到公开仓。publish 时声明面（本仓）与实现面（instance）分开提交，词形同源。
+**scheme 与运行时**：scheme 在 cored-agent 运行时管理（数据库为权威）；仓库内 `core/scheme.yaml` 只承载类型定义与出厂声明，运行时实例数据（事件锚、dispatch 实例绑定、巡检判例）不暴露到公开仓。publish 时声明面（本仓）与实现面（instance）分开提交，形态同源。
 
 ## 自更新（声明面）
 
-部署侧换装序列的契约在 core_system_instance `runtime/cli.md` §11 / [core_system_instance:runtime/workflow.md](core_system_instance:runtime/workflow.md) 声明：`pull --ff-only → build → md5 → 换装 → restart → 探针 → 留痕`，版本对齐 / md5 相同 / 去抖窗口命中即幂等跳过；参考实现在 workservice `deploy/selfupdate_core.sh`（默认 dry-run，仅部署侧显式开关才 restart）。本仓只声明面，不在设计/单测机执行重启。
+部署侧替换部署序列的契约在 core_system_instance `runtime/cli.md` §11 / [core_system_instance:runtime/workflow.md](core_system_instance:runtime/workflow.md) 声明：`pull --ff-only → build → md5 → 替换部署 → restart → 探针 → 留痕`，版本对齐 / md5 相同 / 去抖窗口命中即幂等跳过；参考实现在 workservice `deploy/selfupdate_core.sh`（默认 dry-run，仅部署侧显式开关才 restart）。本仓只声明面，不在设计/单测机执行重启。

@@ -39,7 +39,7 @@ tags: [domain:devops, page:devops-sre, redesign:20261204]
 （磁盘 ≥85 危/≥75 警、内存 ≥90 危/≥80 警、load1>核数×1.5 警、verify gate 关=警、
 有 error 事件=警、近期有失败 run=警）。读数全缺=「无法判定」，**不许显示一切正常**。
 
-⑤ 的口径说明必须上屏：第三方服务（容器/k8s/中间件）在接上指标生产者之前不会出现——
+⑤ 的口径说明必须展示：第三方服务（容器/k8s/中间件）在接上指标生产者之前不会出现——
 **空不是正常，是没接**。
 
 ## 3. 流程重设计：从「A/B 双路 + judge」压成三条个人可跑的流程
@@ -48,7 +48,7 @@ tags: [domain:devops, page:devops-sre, redesign:20261204]
 
 `builtin-devops-core` 声明了 5 个入口事件（inspection-hang / ServiceAbnormal /
 MetricThreshold / ReconcileTick / SrePageRequested）、judge 分叉、A/B 双路、回灌 maxRounds=3。
-实际：入口事件没有生产者，judge 无输入，整条链空转；真正每天在跑的是
+实际：入口事件没有生产者，judge 无输入，整条链空运行；真正每天在跑的是
 `core-system-developer-loop`（自递归开发循环）。对个人使用者，这张图的成本远大于收益。
 
 ### 3.2 三条流程（建议新默认）
@@ -57,7 +57,7 @@ MetricThreshold / ReconcileTick / SrePageRequested）、judge 分叉、A/B 双�
 |---|---|---|---|
 | `devops-patrol`（巡检，新） | `ReconcileTick` 每 5 分钟 | 读 host-metrics + runs summary，按 §2 阈值判定；越线才产事件 `MetricThreshold`（scope=devops，dedup=`<metric>:<window>`）或 `ServiceAbnormal` | **零**（只读 + 发事件） |
 | `devops-respond`（处置，新） | `ServiceAbnormal` / `MetricThreshold` / `inspection-hang` | 分类：磁盘→「清理清单提案」；失败 run 多→「失败归因提案」；cored 不在→只告警（进程都没了，workflow 也跑不了） | 诊断只读；**危险动作（删/重启/改配置）必过审批闸** |
-| `inspection-hang` 自愈（保留） | 会话未拉起（grace 10m） | 拉起 → watch×3 全 ok 则收口 | 仅拉起会话 |
+| `inspection-hang` 自愈（保留） | 会话未启动（grace 10m） | 启动 → watch×3 全 ok 则收口 | 仅启动会话 |
 
 ### 3.3 页面 ↔ 事件 ↔ 流程 映射
 
@@ -81,12 +81,12 @@ MetricThreshold / ReconcileTick / SrePageRequested）、judge 分叉、A/B 双�
 
 ## 4. 验收（可机读）
 
-1. `devops-sre` 五块顺序固定，旧四区词形零残留（`服务在线 1|服务相位 1|已运行时长 0 最新值`）。
+1. `devops-sre` 五块顺序固定，旧四区形态零残留（`服务在线 1|服务相位 1|已运行时长 0 最新值`）。
 2. 阈值只在 `THRESHOLDS` 一处；页面与测试同读。
 3. 读数全缺 → 结论「无法判定」；单块读失败只影响本块，不拖垮整页。
 4. `devops-patrol` 每 5 分钟一拍，产物只有事件（`/v1/events?scope=devops` 可查），零写面。
 5. `devops-respond` 的提案进审批页；危险动作无批准不执行（审批闸 fail-closed）。
-6. ⑤ 自报区每项带单位与口径，非 k8s phase 词形显示「未上报」，不冒充相位。
+6. ⑤ 自报区每项带单位与口径，非 k8s phase 形态显示「未上报」，不谎称相位。
 
 ## 5. 工作台首页（2026-12-04 补充：与主首页一致 = Chat + 能干啥）
 

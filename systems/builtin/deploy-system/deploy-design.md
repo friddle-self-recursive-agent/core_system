@@ -26,7 +26,7 @@ ownerRefs: [{kind: ServiceDesc, name: builtin-deploy-system}]
 | `scm-ci` | 既有 SCM/CI（只读 + 回写） | build-status 回写、gate-status 抽查、产物登记 | `healthprobe`（gate-status 判据）+ `version`（release tag 回读） | 已有 buildspec 的业务 |
 
 ```yaml
-# 声明形状（值由部署侧绑定；builtin 只固定 op 词形与判据回路，不固定目标）
+# 声明形状（值由部署侧绑定；builtin 只固定 op 形态与判据回路，不固定目标）
 envs:
   - name: local
     default: true
@@ -57,10 +57,10 @@ envs:
 
 | 条款 | 声明 | 机读落点 |
 |---|---|---|
-| 安装幂等 | 同模板重装=no-op（先 get 后 apply；版本命令回读一致即跳过换装） | `version` op + 部署侧去抖 |
+| 安装幂等 | 同模板重装=no-op（先 get 后 apply；版本命令回读一致即跳过替换部署） | `version` op + 部署侧去抖 |
 | 失败回滚 | 镜像/配置/服务三段 undo；不可回滚项事前人审，不尝试回滚 | `rollback: {policy: auto\|ask, type: code\|irreversible, description}`（I `examples/deploy-system/system.yaml` 作业面 / W `internal/repository/h5_lint.go` 闸） |
 | 健康门槛 | deploy/restart 后必须跑 `healthprobe`，任一 check `ok:false`=结论 `[decision:blocked]` | W `connectors/deployhealth`（`healthprobe` op） |
-| 版本可见 | 部署结论必须携带回读版本，缺席=显式缺口不冒充 | W `connectors/deployhealth`（`version` op） |
+| 版本可见 | 部署结论必须携带回读版本，缺席=显式缺口不谎称 | W `connectors/deployhealth`（`version` op） |
 | 询问留痕 | 白名单外命令 / TemplateFound→安装前询问，均产 ApprovalNeeded 且获确认才执行；与 fork-bind 询问同族 | W `connectors/dsh`（ErrApprovalNeeded）+ 审批主干（见 I impl §8） |
 
 ```yaml

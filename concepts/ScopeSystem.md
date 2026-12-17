@@ -66,7 +66,7 @@ spec:
 
 **层级**：`builtin-default`（core 出厂，immutableNodes 不动）→ `business-template`（scope-service 的 `defaultWorkflows`，导入即带）→ `instance`（fork 副本，只改绑定值/审批档）。core 只认默认实现+契约。
 
-**Concern（关注项）**：业务词形的 Monitor+AgentRun 声明，**只声明不执行**。概念权威已移入 CBS 仓（common-business-system）`docs/concerns.md`——定义/schema/编译映射/规则/场景全在该文件；core 侧只留 `core/scheme.yaml` kind=Concern 机读契约与 `concern-contract` Interface。机制承载方式（底层概念如何托起 scope 的 docType）见 [doctype-scope.md](doctype-scope.md)。
+**Concern（关注项）**：业务形态的 Monitor+AgentRun 声明，**只声明不执行**。概念权威已移入 CBS 仓（common-business-system）`docs/concerns.md`——定义/schema/编译映射/规则/场景全在该文件；core 侧只留 `core/scheme.yaml` kind=Concern 机读契约与 `concern-contract` Interface。机制承载方式（底层概念如何托起 scope 的 docType）见 [doctype-scope.md](doctype-scope.md)。
 
 **BusinessMetrics 不建**：Metrics 已 appliesTo ServiceDesc（业务系统也是 ServiceDesc），业务指标 = Metrics@business scope；再建即双源。
 
@@ -77,7 +77,7 @@ scope-service 绑的 agent 跑两种 session 形态，差异只在注入：
 | 切面 | 咨询态（人与文档，三段式） | 执行态（引擎与系统，workflow service 节点） |
 |---|---|---|
 | `sessionScheme` | `business-consult` | `business-exec` |
-| `llmPrompt` | 业务词形 | **机制词形——必须了解 core 怎么实现** |
+| `llmPrompt` | 业务形态 | **机制形态——必须了解 core 怎么实现** |
 | `docsPolicy.read`（ref define） | `business/<scope>/*` + `shared/*` | 再加 `core/*` |
 | `docsPolicy.onDemand` | `true`（可下钻） | `true` |
 | `eventScopes` | 全域（不硬拦） | 全域 |
@@ -113,30 +113,30 @@ Scope 注册项的 `isolation` 字段承载**事件订阅与跨 scope 消费**�
 | 风险 | 级别 | 说明 | 缓解 |
 |---|---|---|---|
 | scope 注册漂移（改文件不改 Scheme） | ⚠️ 中 | 散文件被误当权威 | Scheme=唯一权威；`core/scopes/` 只读物化导出；lint 对账注册表与导出一致 |
-| 未注册 scope 落 builtin 被滥用 | ⚠️ 低 | 借缺省逃进 builtin | R-SCOPE-1 词形准入已拦路径形/拼形；builtin 落位留审计 |
+| 未注册 scope 落 builtin 被滥用 | ⚠️ 低 | 借缺省逃进 builtin | R-SCOPE-1 形态准入已拦路径形/拼形；builtin 落位留审计 |
 | 双向唯一约束过死 | ⚠️ 低 | 一 scope 一 agent 限制并行 | per-scope 唯一（§2 三条 lint）；并行靠 scope 内 Task/workflow |
 | 软硬隔离误配 | ⚠️ 中 | 敏感域误配 soft | isolation 属注册声明，改动走 Apply；hard 域越界必可见（观测面亮灯） |
 | Concern 声明与执行劈叉 | ⚠️ 中 | 声明在业务层、执行在 core workflow | 编译映射表入 scheme，对账 BIZ-WF-5 加域一致态 |
 
 **结论：可行。业务扩展=Apply 一个 scope-service；scope 注册进 Scheme 单轨管理；软硬两级隔离各安其位。**
 
-## 8. 作用域词形准入（R-SCOPE-1）
+## 8. 作用域形态准入（R-SCOPE-1）
 
-### 8.1 误形成因（闸门缺一类词形）
+### 8.1 误形成因（闸门缺一类形态）
 
-- **路径形**：`system.yaml` 里把 `storage: systems/<s>/connector-ops/<name>.yaml` 的**路径前缀**抄进了 `scope:`。安装器按字面落库，于是同一系统的对象分居两个 scope——按 scope 过滤永远漏一半。
+- **路径形**：`system.yaml` 里把 `storage: systems/<s>/connector-ops/<name>.yaml` 的**路径前缀**抄进了 `scope:`。安装器按字面入库，于是同一系统的对象分居两个 scope——按 scope 过滤永远漏一半。
 - **拼形**：`builtin-<s>`（如 `builtin-self-recursive-core`）把「层级」和「名字」拼成一个词；层级本该是 scope 第一段，不该长在名字里。
-- 根因：`internal/apply/scope_admit.go` 原文明确「metadata.scope 四层物化词不在此判（那是寻址键）」——只判了 `spec.scopeRef`/`domains` 的域注册，**从不判 scope 本人词形**。
+- 根因：`internal/apply/scope_admit.go` 原文明确「metadata.scope 四层物化词不在此判（那是寻址键）」——只判了 `spec.scopeRef`/`domains` 的域注册，**从不判 scope 本人形态**。
 
-### 8.2 R-SCOPE-1 scope 词形准入（已落代码）
+### 8.2 R-SCOPE-1 scope 形态准入（已落代码）
 
 `apply.ValidateScopeForm`（`internal/apply/scope_admit.go`，测试 `scope_form_test.go`）在 apply 准入段拦：
 
 - 放行：`builtin` / `global` / `<system>` / `<system>/<instance>`（以及存量 `core_system/default` 这类在册词——只收口确定的误形，不半翻转）；
 - 拒绝：`systems/...`（路径形）、`builtin-...`（拼形）、段数 >2、空 scope；
-- 报错给**正确词形建议**（`systems/stand-user-system` → 提示应为 `stand-user-system`）。
+- 报错给**正确形态建议**（`systems/stand-user-system` → 提示应为 `stand-user-system`）。
 
-### 8.3 存量搬移与 rehome（缺该端点时挂账）
+### 8.3 存量搬移与 rehome（缺该端点时挂起登记）
 
 运行期搬 scope 需要在正确 scope 建新对象再删旧对象；匿名写面 apply 可过、**DELETE 恒 403**（`permission: denied write on global (subject=anonymous)`），只能建重不能删旧 → 会留重复（`self-recursive-core` 的 Task 迁 `global`、系统三件迁 `builtin` 同被挡住）。
 
@@ -161,4 +161,4 @@ scope = <域>            // builtin | global | develop | devops | user | busines
 - 新增切片=新增一个 scope 词（注册进 Scheme，§2），不走「域 + system」两套登记；
 - 判据：任意对象只回答一次「我属于哪块」——看 `metadata.scope` 第一段即可。
 
-**命名与闸门的关系**：`R-SCOPE-1`（§8，已落代码）管词形（拒路径形/拼形）；`R-SCOPE-2` 管语义（名字对不对）——机判先做「scope 末段不得以 `-system` 结尾」这一条 lint，「是不是好切片名」仍需人审（切片划分是业务决策）。改名安全序：①先建新 scope 的对象（apply）→ ②`rehome` 搬旧对象（§8.3 缺该端点时挂账）→ ③删旧 scope 残留 → ④更新所有声明面（system.yaml / connector-ops / instance / 文档）。改名映射表见 §2。
+**命名与闸门的关系**：`R-SCOPE-1`（§8，已落代码）管形态（拒路径形/拼形）；`R-SCOPE-2` 管语义（名字对不对）——机判先做「scope 末段不得以 `-system` 结尾」这一条 lint，「是不是好切片名」仍需人审（切片划分是业务决策）。改名安全序：①先建新 scope 的对象（apply）→ ②`rehome` 搬旧对象（§8.3 缺该端点时挂起登记）→ ③删旧 scope 残留 → ④更新所有声明面（system.yaml / connector-ops / instance / 文档）。改名映射表见 §2。

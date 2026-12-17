@@ -14,12 +14,12 @@
 
 Workflow 是**循环本体**：收敛不是一次跑完，而是触发→整理→处理→回归的持续循环；系统不存在第二个循环概念（无 Loop），一切循环皆 Workflow。Workflow 没有「跑完」，只有 `InSync`（此刻一致）。
 
-## 2. 契约（类型定义，权威词形见 [core/scheme.yaml](../core/scheme.yaml) kind: Workflow）
+## 2. 契约（类型定义，权威形态见 [core/scheme.yaml](../core/scheme.yaml) kind: Workflow）
 
 1. **触发源**：事件（Event）、定时（timer）、Apply 写入、人工（ManualRun）、对象源（object 声明表）；`spec.enabled` 可启停。
-2. **相位机**：phases 声明式序列（+显式 transitions 表可表达判断分叉/挂起恢复边）；执行单元四词形 `unit=connectops|nodeExecute|agent|service`（gate=控制节点非执行单元；旧 session 词形退役）。
+2. **相位机**：phases 声明式序列（+显式 transitions 表可表达判断分叉/挂起恢复边）；执行单元四形态 `unit=connectops|nodeExecute|agent|service`（gate=控制节点非执行单元；旧 session 形态退役）。
 3. **审批闸**：`approval {mode: human|auto|agent}` + 审批判决文档（DocumentDiff，小内置 agent 生成）。
-4. **刹车与治理**：冷却门、拍面变更上限、runGovernance 可配（时效闸声明化，不拍死长任务）。
+4. **刹车与治理**：冷却门、轮面变更上限、runGovernance 可配（时效闸声明化，不轮死长任务）。
 5. **内置集**：builtinSet=[core-system-developer-loop, default-task]（出厂声明）；其余 workflow=实例/业务声明，落实例仓。
 6. **scope=节点执行权限的上限收敛面**（2026-12-10 用户裁定）：workflow 不携带/继承权限（无 workflow.role、无创建人投影）——节点 agent 在本 workflow 内的有效权限=`agent 自身 role ∩ workflow.scope`。scope（Global/System/Instance，存储路径天然携带）从归档信息升为判定用上限：只许收敛不许放大（[scope.md](scope.md) 就近遮蔽规则复用）。权限授予仍走 agent 绑 Role（规则 5/P7 一次性人审动作）；创建界面按创建人 role 预填候选清单=纯 UI 语法糖，机制层无"创建人"概念。
 

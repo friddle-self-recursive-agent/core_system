@@ -8,7 +8,7 @@ tags: [domain:devops, surface:sre-page, scope:devops]
 ---
 # CodeDesign — devops-sre 页面契约（阶段 4/5 前端声明与读面）
 
-> 权威：[devops-service-design.md](devops-service-design.md) §4（四区 / scope=devops metrics / k8s phase 直读）；指标词形与阈值见 [metrics.md](metrics.md) 与 [sre-metrics.md](sre-metrics.md)；页面声明见 [../system.yaml](../system.yaml) `spec.pages[0]`。本文只固化前端模块、读面与空态契约，不新建执行机制、不改全局 scheme。
+> 权威：[devops-service-design.md](devops-service-design.md) §4（四区 / scope=devops metrics / k8s phase 直读）；指标形态与阈值见 [metrics.md](metrics.md) 与 [sre-metrics.md](sre-metrics.md)；页面声明见 [../system.yaml](../system.yaml) `spec.pages[0]`。本文只固化前端模块、读面与空态契约，不新建执行机制、不改全局 scheme。
 
 ## modules
 
@@ -33,7 +33,7 @@ tags: [domain:devops, surface:sre-page, scope:devops]
 | `defaultOn` | `true` | 同上（安装 `builtin-deploy-service` 默认开启、可关） |
 | 挂载闸 | `page-mount` / `BIZ-WF-3` | `common-business-system/specs/plugin-pages.md` §1、`permissions.md` §1 |
 
-前端 `PAGE_DECL` 复述上述词形供测试锚定；`SRE_ROUTE = 'devops-sre'` 仅作路由注册 notes 的常量，不自行改 `main.js`。
+前端 `PAGE_DECL` 复述上述形态供测试锚定；`SRE_ROUTE = 'devops-sre'` 仅作路由注册 notes 的常量，不自行改 `main.js`。
 
 ## 四区与指标绑定
 
@@ -44,7 +44,7 @@ tags: [domain:devops, surface:sre-page, scope:devops]
 | `abnormal` 异常告警 | `service-abnormal` | `count` |
 | `resource` 资源占用 | `service-cpu`、`service-memory` | `avg` |
 
-- 聚合只需 `count/sum/avg/max/min/last` 声明面内词形（`W/internal/metricsinfo/metricsinfo.go`）；`window` 缺省空=跨窗口全量（后端查询语义），不编造窗口标签；生产者声明后再透传。
+- 聚合只需 `count/sum/avg/max/min/last` 声明面内形态（`W/internal/metricsinfo/metricsinfo.go`）；`window` 缺省空=跨窗口全量（后端查询语义），不编造窗口标签；生产者声明后再透传。
 - 六项按 `service-abnormal.reason` 闭集展示 reason 徽标（见 [metrics.md](metrics.md) §thresholds 2），有样本且带 reason 才显示；前端不重做阈值判定。
 
 ## 读面契约
@@ -90,5 +90,5 @@ tags: [domain:devops, surface:sre-page, scope:devops]
 ## 验收
 
 - `cd W/web && npm test`：新增 14 例通过，原有测试不回归（含 `ux-jargon-lint` / `ux-language` 源码扫描；全量 260 例通过）。
-- 上屏事实：四区齐备且顺序固定；相位只显示 k8s 四值；空数据/失败态均有诚实注记；页面无审批动作。
+- 展示事实：四区齐备且顺序固定；相位只显示 k8s 四值；空数据/失败态均有诚实注记；页面无审批动作。
 - 未做（依赖占用区）：真实样本生产（W/internal 占用）、`/v1/metrics` 的 scope 过滤确认、路由注册与 EN 词典——见上节 notes，已按约定只写 notes 不自行修改。

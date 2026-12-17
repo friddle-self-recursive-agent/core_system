@@ -9,13 +9,13 @@
 
 ## 1. 定义
 
-Selector 回答 **"怎么挑"**：把候选清单变成"选中谁 + 下一个是谁"的**纯规则**。用户词形两句定性：「Selector 是筛选方式」「Selector 是选规则」。
+Selector 回答 **"怎么挑"**：把候选清单变成"选中谁 + 下一个是谁"的**纯规则**。用户形态两句定性：「Selector 是筛选方式」「Selector 是选规则」。
 
-三段式（用户词形「默认 type 来自 loadbalance。然后 filter 规则」由此定型）：
+三段式（用户形态「默认 type 来自 loadbalance。然后 filter 规则」由此定型）：
 
 1. **filter（筛选）**——按 label/健康/trustLevel/tier 等条件裁剪候选；
 2. **strategy（分流）**——在存活候选间排序：roundRobin（默认，来自 loadbalance）/leastBusy/random/weighted/latencyFirst/pin；
-3. **fallback（降级）**——选中失败/池空时的下一步：下一个候选 → 次级池 → 按 tier 降档 → Ask/Escalate（逐层询问词形同 Template）。
+3. **fallback（降级）**——选中失败/池空时的下一步：下一个候选 → 次级池 → 按 tier 降档 → Ask/Escalate（逐层询问形态同 Template）。
 
 **纯规则三不**：无状态（不持有候选、不记轮询游标在自身 spec）、不执行动作（执行者是消费方/Cored 内置 resolve 机制）、不做语义判断（"哪个模型更聪明"不归它——档位归 Provider）。游标/在途等运行时计数落 Pool.status（观测面），Selector 只读。
 
@@ -98,9 +98,9 @@ spec:
 |---|---|---|---|
 | filter 谓词失控 | ⚠️ 中 | 表达式越写越像编程语言 | 词表闭合（规则 4）+ 只与不或；复杂需求拆多 Selector |
 | 分流与观测漂移 | ⚠️ 低 | 各自采数导致口径不一 | 观测唯一数据源=Pool.status（pool.md 规则 4） |
-| sticky 亲和与分流冲突 | ⚠️ 低 | 粘滞破坏均衡 | 第一版不做 sticky；确有 cache 亲和需求再加独立词形 |
+| sticky 亲和与分流冲突 | ⚠️ 低 | 粘滞破坏均衡 | 第一版不做 sticky；确有 cache 亲和需求再加独立形态 |
 | 直选/池选双轨心智负担 | ⚠️ 低 | 两种写法并存 | 判据写死：固定资源=直选；要分流/换源/降级=池选 |
 
 ## 8. 待决问题
 
-见 [open-questions.md#pool--selector](../open-questions.md#pool--selector)（filter 聚合视角、sticky 词形）。
+见 [open-questions.md#pool--selector](../open-questions.md#pool--selector)（filter 聚合视角、sticky 形态）。

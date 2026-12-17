@@ -15,7 +15,7 @@ Proposal 把"一次跨系统或高危变更意图"结构化为**一等文档对�
 
 - **与人类入口的边界（对齐 `goal.md` 与 console-ui §18.1）**：**人类用户的日常入口永远是统一的 rootAgent 对话框**（对话找文档、更新文档、发起任务），控制台**不再前置独立的「需求提案」一级菜单**——Proposal 退居机制层与审计层，供 agent 节点（跨系统提案 P6）、对话落地、API/CLI 与审批归档使用；用户只在「审批」与对象详情中感知待裁决提案。
 - **写路径唯一入口=apply 管线**（concepts/apply.md）——提案不是旁路通道，是过同一三步闸门的普通对象，入口多样、闸门唯一。
-- **审批事件锚对齐**：`ApprovalNeeded`（`involved=Proposal/<scope>/<name>`）进入审批面后，人工批准/驳回动作**直接支持 `Proposal/<scope>/<name>` 锚**（通过草稿/Apply 更新 `status=approved|rejected` 并同拍发布 `ApprovalGranted`/`ApprovalRejected`，不得因 `involved` 非 `Workflow/...` 而把审批按钮置灰成死路）。
+- **审批事件锚对齐**：`ApprovalNeeded`（`involved=Proposal/<scope>/<name>`）进入审批面后，人工批准/驳回动作**直接支持 `Proposal/<scope>/<name>` 锚**（通过草稿/Apply 更新 `status=approved|rejected` 并同轮发布 `ApprovalGranted`/`ApprovalRejected`，不得因 `involved` 非 `Workflow/...` 而把审批按钮置灰成死路）。
 
 ```
 <any 主体> 提需求/提更新（console 对话 / agent 节点 / API / CLI → 草稿 → fromDraft Apply）
@@ -24,9 +24,9 @@ Proposal 把"一次跨系统或高危变更意图"结构化为**一等文档对�
   → 审批双路（priority × 部署侧分流配置）：人审（ApprovalNeeded 自产→审批屏/通知）或 自动批准（auto-approve）
       ——autoLevel=all 的 agent 提案人可全自动走完含 approve 的整条链（同准入链，全留痕）
   → 批准（fromDraft Apply fieldManager=console:approve / proposal:auto → status=approved）
-      → apply-workflow agent 派单受理投影（GET /v1/agents/dispatches——受理≠拉起；载荷含 docsUpdate 义务）
+      → apply-workflow agent 派单受理投影（GET /v1/agents/dispatches——受理≠启动；载荷含 docsUpdate 义务）
   → 产出：文档草稿（docsRoot 对象）或部署侧任务文件（产物指针=spec.landing）+ **受影响现有文档随行更新**
-  → 状态回写 landed（真实落盘=apply-workflow agent 真实拉起段，declared-deferred）
+  → 状态回写 landed（真实落盘=apply-workflow agent 真实启动段，declared-deferred）
 ```
 
 ## 2. 边界
@@ -43,7 +43,7 @@ ApprovalRejected 事件族 + approval_log 判定账 + `console:approve`/`console
 - 不是 Goal 的替代（Goal 挂在 ServiceDesc 之下描述系统目标；Proposal 是需求进入系统的入口
   动作——落地时的验收标准词汇与 Goal.acceptance 同源，落点不同）；
 - 不自动执行代码（红线：Proposal 状态机本身不 enable 任何 workflow、不触发任何代码执行——
-  批准只产派单**受理投影**，真实拉起=dsh 会话挂载，declared-deferred）。
+  批准只产派单**受理投影**，真实启动=dsh 会话挂载，declared-deferred）。
 
 ## 3. 对象结构
 
@@ -78,11 +78,11 @@ spec:
   granted 行 judgedBy=引擎主体）；未命中（缺省=全部）走人审：引擎自产 `ApprovalNeeded`
   （involved=Proposal/<scope>/<name>，dedupKey=`proposal:<obj>`，source=core——event.md 规则 14），
   审批屏待审区与通知链（route `notification/*`）随行。
-- **agent 全自动链（autoLevel=all）**：agent 节点作为提案人时，`autoLevel=all` 的 agent 可**完全自动走完整条流程含 approve**——提交→上下文对照→自动批准→派单受理→（真实拉起同受 autoLevel 管辖）→apply；全程同一准入链零旁路，approval_log/apply_log 以 `agent/<name>` 主体全留痕。`autoLevel=ask` 的 agent 提案仍自产 ApprovalNeeded 走人审。
+- **agent 全自动链（autoLevel=all）**：agent 节点作为提案人时，`autoLevel=all` 的 agent 可**完全自动走完整条流程含 approve**——提交→上下文对照→自动批准→派单受理→（真实启动同受 autoLevel 管辖）→apply；全程同一准入链零旁路，approval_log/apply_log 以 `agent/<name>` 主体全留痕。`autoLevel=ask` 的 agent 提案仍自产 ApprovalNeeded 走人审。
 - **批准/驳回动作复用审批链**：批准=草稿（status=approved）→ `fromDraft` Apply
   `fieldManager=console:approve`（approval_log granted 行 + `ApprovalGranted` 事件，source=human——
   判定是人做出的）；驳回=草稿（status=rejected）→ `fromDraft` Apply `fieldManager=console:reject`
-  （approval_log rejected 行 + `ApprovalRejected` 事件）。判定落账与事件同拍（apply_log 承落库流水、
+  （approval_log rejected 行 + `ApprovalRejected` 事件）。判定入库与事件同轮（apply_log 承入库流水、
   approval_log 承判定、事件族承通知——三账同源可回指）。
 
 ## 4.5 录入方式：对话优先（通用规则见 rule/rule_ux.md R-UX-1）
@@ -113,15 +113,15 @@ Proposal 的录入**默认是对话**（session 对话），不是表单（表�
 ## 5. 设计规则
 
 1. **写路径唯一**：提案入册/状态迁移只走 apply 管线（三步闸门全量继承：scheme 准入=枚举闭合集、
-   权限准入、乐观锁落库）——无旁路写入端点。
-2. **派单=受理投影**：status=approved 落库即一条 `apply-workflow` 锚派单受理投影（flowbind 派单面
+   权限准入、乐观锁入库）——无旁路写入端点。
+2. **派单=受理投影**：status=approved 入库即一条 `apply-workflow` 锚派单受理投影（flowbind 派单面
    复用，载荷带 proposal 名/目标/验收标准/priority/proposer，eventId=DocApplied 回执同源可回指）；
-   **受理≠拉起**（诚实投影与 wake 面同口径）；rejected 不派单。
+   **受理≠启动**（诚实投影与 wake 面同口径）；rejected 不派单。
 3. **审批分流可配不可关严**：缺省（未配置）=全人审——自动批准是显式开启的部署决策（宁慢勿越）；
    分流配置经 stderr 装配锚在册可查。
 4. **产物指针声明式**：`spec.landing.target` ∈ `doc|task`——批准后执行体的落点声明；产物真实落盘
-   =apply-workflow agent 真实拉起段（declared-deferred），落盘后状态回写 `landed`（该回写动作亦走
-   apply 管线，写主体=执行体）。proposal 打通到派单受理+产物指针，不冒充产物已在。
+   =apply-workflow agent 真实启动段（declared-deferred），落盘后状态回写 `landed`（该回写动作亦走
+   apply 管线，写主体=执行体）。proposal 打通到派单受理+产物指针，不谎称产物已在。
 5. **R-PUB 纪律随行**：提案正文属公开仓内容（docsRoot git 权威）——标题/目标/验收禁真实 IP/凭据/
    内网信息；secret 只引用式（provider.md 规则 2 前缀集合）。
 6. **多主体入口**：提案人不限于 console——人经界面/对话、agent 节点、API/CLI 都可提需求提更新；
@@ -151,8 +151,8 @@ Proposal 的录入**默认是对话**（session 对话），不是表单（表�
 | 风险 | 等级 | 说明 | 缓解 |
 |---|---|---|---|
 | 提案风暴（人人可提） | ⚠️ 中 | 无门槛提交造成审批积压 | 优先级分流+dedup 窗口；landed/rejected 终态归档可对账；审批屏积压数可见 |
-| born-approved 绕审 | ⚠️ 低 | 直写 status=approved 跳过人审 | 派单受理 autoLevel=ask（真实拉起仍要批）；写主体/fieldManager 审计全留痕；机械迁移序收紧=余量 |
-| 产物指针冒充 | ⚠️ 低 | landing 声明被误读为产物已在 | 详情屏产物区=指针+缺席如实标注（诚实投影红线） |
+| born-approved 绕审 | ⚠️ 低 | 直写 status=approved 跳过人审 | 派单受理 autoLevel=ask（真实启动仍要批）；写主体/fieldManager 审计全留痕；机械迁移序收紧=余量 |
+| 产物指针谎称 | ⚠️ 低 | landing 声明被误读为产物已在 | 详情屏产物区=指针+缺席如实标注（诚实投影红线） |
 | 自动批准越权 | ⚠️ 中 | 低危判定失准 | 分流清单=部署显式配置（缺省全人审）；引擎自写 fieldManager=proposal:auto 可审计可回滚 |
 | agent 全自动自批失控 | ⚠️ 中 | autoLevel=all 的 agent 自提自批形成循环 | 权限域硬边界（越权照样拒）+ 全留痕可回滚 + 提案×上下文对照随行 + 审批屏对 agent 提案标注来源可筛选 |
 | 上下文对照误报 | ⚠️ 低 | 冲突判定失准误导审批 | 对照=辅助信息不改变准入判定；引用可展开复核；命中统计反馈迭代 |

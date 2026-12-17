@@ -14,7 +14,7 @@
 | 模式 | 适用 | 执行 | 失败语义 |
 |---|---|---|---|
 | `code` | 代码/结构可机械判定的规则 | **Rule → Scheme `ruleChecks` → `connectops-code-audit` ConnectorOps** 执行 checker | 结构化 findings；`error` 阻断 Verify/Deploy，`warn` 进 Report/Drift |
-| `agent` | 需要语义判断、无法正则/结构化的规则 | 把规则原文（ref+hash）+ diff/上下文**丢给 agent 验证**，返回 verdict + 证据 | verdict=`fail` 阻断/升级；`unverified` 显式不通过，不冒充 |
+| `agent` | 需要语义判断、无法正则/结构化的规则 | 把规则原文（ref+hash）+ diff/上下文**丢给 agent 验证**，返回 verdict + 证据 | verdict=`fail` 阻断/升级；`unverified` 显式不通过，不谎称 |
 | `human` | 高危/主观/需人裁的规则（缺省） | 人审 / ApprovalNeeded | 人未批不通过 |
 
 一句话：**代码规则不要靠人肉盯，走 scheme 注册 + ConnectorOps 审核；agent 规则就直接丢给 agent 验证。**

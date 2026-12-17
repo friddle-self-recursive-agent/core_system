@@ -51,7 +51,7 @@ resourceVersion：Core 每次成功写入自增；Apply 提交带回读到的版
 3. **git 导出提交消息结构化**：`<fieldManager> <action> <reason-ref>`（reason-ref 指向 DriftReport/PlanDoc/Event）；写路径本身落 sqlite+apply_log，不依附提交。
 4. 历史不可改写（no force-push；git 导出只追加/覆盖公开快照）。
 5. **LLM 语义 diff 的输出永远是提案**：事实基础是 sqlite 当前内容/导出快照的文本 diff；合并落地必须人裁或 权限系统 明确放行——LLM 不直接改历史。
-6. **默认 sqlite，git 只导出**：docs DB 是内容权威；git 布局=周期导出/公开，不参与写路径。逐次正文历史=`doc_history` 待补（当前 sqlite 后端 `GET /v1/rev-content` 返回 503 诚实降级，不得冒充逐次历史）。
+6. **默认 sqlite，git 只导出**：docs DB 是内容权威；git 布局=周期导出/公开，不参与写路径。逐次正文历史=`doc_history` 待补（当前 sqlite 后端 `GET /v1/rev-content` 返回 503 诚实降级，不得谎称逐次历史）。
 - 终态制：本文档只展示最终结果，变更历史只在 git 历史（[rule.md](../rule/rule.md)）。
 
 ## 7. 可行性分析
@@ -61,7 +61,7 @@ resourceVersion：Core 每次成功写入自增；Apply 提交带回读到的版
 | LLM diff 幻觉/漏判 | ⚠️ 中 | 语义归类可能错 | 文本 diff 为事实底座；LLM 只解读+提案；高危合并人裁 |
 | 文档级锁粒度粗 | ⚠️ 低 | 大文档并发互踩 | 写者少+拆文档；Conflict 率观测 |
 | sqlite 做乐观锁吞吐 | ⚠️ 低 | 单写者队列已串行化 | 结论不变；WAL+busy_timeout |
-| sqlite 无逐次正文历史 | ⚠️ 中 | rev-content/编辑器历史降级 | apply_log 有操作流水；doc_history 下一段；git 导出仅快照不冒充逐次 |
+| sqlite 无逐次正文历史 | ⚠️ 中 | rev-content/编辑器历史降级 | apply_log 有操作流水；doc_history 下一段；git 导出仅快照不谎称逐次 |
 
 **结论：可行。删除 SSA 后复杂度显著下降；LLM 语义 diff 的风险被"提案制"框住。**
 

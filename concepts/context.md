@@ -71,7 +71,7 @@ $$\text{RankScore}(A \to B) = \text{clamp}_{0..100}\Big( 0.70 \cdot \text{Releva
 
 **不是**：
 - 不是文档权威（权威是 SQLite `docs DB`；索引与 `CtxCache` 是**派生物**，删掉可重建）；
-- 不是无门槛自动篡改器（第三段属性回整默认自动只碰元数据；内容级 Proposal 走查重+人审闸，不无脑直接 Apply）；
+- 不是无门槛自动篡改器（第三段属性回整默认自动只碰元数据；内容级 Proposal 检查重+人审闸，不无脑直接 Apply）；
 - 不破坏 Prefix KV Prompt Cache（多轮对话复用本 Session，前缀规范化定序，不每轮推翻重建 prompt 头部）；
 - 不做全量灌入（"把 13MB 文档全读一遍"是本概念明确要消灭的反模式）；
 - 不是权限面（tag 不替代 role/scope 过滤；检索与 ctx 展示都在调用者权限域内进行）。
@@ -162,7 +162,7 @@ spec:
     levelBases:  {L0: 98, L1: 80, L2: 70, L3: 40, L4: 30}
     humanWeight: 0.60         # 界面人类评论/审核因子权重
     diversityDiscount: true   # 启用 w_div = 1 - max Relevance(T_i, T_j)/100
-    contentProposalHumanGate: true   # 内容级 Proposal 走查重+人审闸（session.md §5 闸门口径；属性回整默认自动）
+    contentProposalHumanGate: true   # 内容级 Proposal 检查重+人审闸（session.md §5 闸门口径；属性回整默认自动）
   recency: {halfLifeDays: 30}
   budget:                     # CtxCache 容量与单次提取大小均可调
     cachePoolMaxTokens: 500000
@@ -211,7 +211,7 @@ spec:
 4. **检索而非全量**：agent 默认不得整篇读设计文档；顺序恒为 `TagCtxShard / index 命中 → chunk 摘要 → 按需展开原文`。
 5. **双轨 Session（session.md §1 权威）**：Chat Session 三段=①背景装配段（最小底座预插 + 按 Tag 触发 `TagCtxShard` + 仅对未命中 Tag 差量侦察四族/Event/近期 Session）→ ②预更新草稿段（**会话自复用保 Prefix KV Cache** + JIT 增量更新；产出只有 draft）→ ③属性回整段（`DocApplied` 触发，默认自动只碰元数据；内容级 Proposal 查重+人审）。Worker Session=只读装配（无 draft 流程）+结束写 `session_writeback`（filesTouched/verdict/lessons 结构账，运行态非文档）。
 6. **按 Tag 细粒度触发缓存 + 容量/提取大小双可调**：`CtxCache` 以单 Tag 分片 `TagCtxShard[tagType:tag]` 为原子触发单元，辅以非对称覆盖率 `TagCoverage(Task, Cache) ≥ 90`；**缓存总大小/分片大小与每次会话拿到的 `takeBudget` 均支持动态调整**。
-7. **内容人审 + 人类评论因子 + 防同质刷分算法**：第三段属性回整默认自动（只碰元数据）；**内容级 Proposal 永远走查重+人审闸**；全局 `importance` 重算必须乘以跨任务多样性折扣 $w_{\text{div}}(T_i) = 1 - \max_{j<i}\text{Relevance}(T_i,T_j)/100$（5 个高相关任务只升局部 `tagRelevance` 不刷全局 `importance`），叠加 L0 宪法保底（95–100）与界面**人类审核评论因子（`humanScore`）**。
+7. **内容人审 + 人类评论因子 + 防同质刷分算法**：第三段属性回整默认自动（只碰元数据）；**内容级 Proposal 永远检查重+人审闸**；全局 `importance` 重算必须乘以跨任务多样性折扣 $w_{\text{div}}(T_i) = 1 - \max_{j<i}\text{Relevance}(T_i,T_j)/100$（5 个高相关任务只升局部 `tagRelevance` 不刷全局 `importance`），叠加 L0 宪法保底（95–100）与界面**人类审核评论因子（`humanScore`）**。
 8. **按相关性阈值抑制重建写放大**：`DocApplied` 时仅对满足 $\text{Relevance}(D_{\text{updated}}, B) \ge \theta_{\text{rebuild}}$（缺省 75，可配）的关联文档与缓存分片触发失效与重建，通过调整相关度算法分值降低级联重建。
 9. **ref+hash 引用**：pack 与缓存分片中每条摘要必带 `ref` + `hash`，可展开回原文；摘要与原文冲突以原文为准。
 10. **提案查重门槛**：第三段提 Proposal 必带实测冲突/阻塞 `ref+hash` 证据，且先算 `Relevance(Draft, Existing)`（`≥ 85` 自动合并补充，不重复提单）。

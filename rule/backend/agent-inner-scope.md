@@ -15,11 +15,11 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 | 需求层次 | 承载通路 | 禁止 |
 |---|---|---|
 | **底层概念 / 设计定义**（concepts/、core_design/、相位词汇、对象模型、规则语义） | **默认提交 GitHub issue**（core_system / core_design 仓），或直接修改 cored 源代码 | ❌ 在 agent.inner 实例侧（对话产物、实例文档、临时对象）"就地实现" |
-| **scheme 需求**（spec 结构、runtime 段、词形、校验、admission） | **提交 GH issue 或直接改 cored 源代码**（scheme 契约+解析面+admission 同批），实例 scheme-runtime.yaml 只落**声明值**不落结构 | ❌ 只改实例 YAML 发明引擎没有的结构/词形 |
+| **scheme 需求**（spec 结构、runtime 段、形态、校验、admission） | **提交 GH issue 或直接改 cored 源代码**（scheme 契约+解析面+admission 同批），实例 scheme-runtime.yaml 只落**声明值**不落结构 | ❌ 只改实例 YAML 发明引擎没有的结构/形态 |
 | **实例层配置与使用**（声明值调整、对象 CRUD、会话操作、页面操作） | agent.inner 控制台就地操作（既有通路不变） | — |
 
 ## R-INNER-2 判据与留痕
 
 - 判据一句话：**改动若需要动引擎/设计文档才能生效=底层需求→GH 或 cored 源码；只改声明值/用现有能力即可生效=实例层→就地**。
-- GH issue 提交带实例证据（run 号/页面词形/复现步骤），交付链=issue→判官分域→cored 源码/设计文档批次（issue-judge.md 同源）。
+- GH issue 提交带实例证据（run 号/页面形态/复现步骤），交付链=issue→判官分域→cored 源码/设计文档批次（issue-judge.md 同源）。
 - 实例侧不得为绕开引擎缺口而在对话/临时文档里自建平行机制（发现缺口=提 issue，不是实例侧打补丁）。

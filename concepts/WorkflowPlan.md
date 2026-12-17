@@ -9,15 +9,15 @@
 
 ## 1. 职责边界
 
-batch-judge 节点的产出物：把一批 issue/对象逐项判为 fix（下发修复链子 run）或 defer（回评链解释为什么不做）。同时是 fanout launcher 的读源与重启回读锚（幂等恢复不重派）。
+batch-judge 节点的产出物：把一批 issue/对象逐项判为 fix（下发修复链子 run）或 defer（回帖链解释不做原因）。同时是 fanout launcher 的读源与重启回读锚（幂等恢复不重派）。
 
-**是**：产出锚（workflow/run/node/decision）、合判 summary、计划项清单 items（key=issue 号，involved=子 run 溯源锚）。
+**是**：产出锚（workflow/run/node/decision）、研判 summary、计划项清单 items（key=issue 号，involved=子 run 溯源锚）。
 
 **不是**：
 - 不是 run（每项的执行记录在子 run.history；Plan 是计划不是轨迹）；
 - 不是审批文档（判决参考是 DocumentDiff）。
 
-## 2. 声明面词形（spec，摘自 scheme.yaml）
+## 2. 声明面形态（spec，摘自 scheme.yaml）
 
 ```yaml
 spec:
@@ -25,7 +25,7 @@ spec:
   run: "?int"                      # 产出 run 序号（幂等锚 plan-run<N>）
   node: "?string"                  # 产出节点名（batch-judge）
   decision: "?string"              # 判断词（worth_fixing|ignore——分叉边驱动）
-  summary: "?string"               # 合判一句话（子链 briefing 的 judge 输入）
+  summary: "?string"               # 研判一句话（子流程 briefing 的 judge 输入）
   items: "?[]{key: string, title: ?string, action: string(fix|defer), reason: ?string,
           risk: ?string, involved: ?string}"   # involved=Repository/<repo>#<n> 溯源锚
 status: {}
@@ -33,15 +33,15 @@ status: {}
 
 ## 3. 与运行时关系
 
-- fanout launcher 现读 items：action=fix 每项拉一子 run；defer 走回评链（reason 回评到 issue）；
+- fanout launcher 现读 items：action=fix 每项拉一子 run；defer 走回帖链（reason 回帖到 issue）；
 - 重启回读：以 (workflow, run, node) 幂等锚对账，已派项不重派；
-- decision 词形与 Workflow.transitions 分叉边同词汇（worth_fixing|ignore）。
+- decision 形态与 Workflow.transitions 分叉边同词汇（worth_fixing|ignore）。
 
 ## 4. 规则引用
 
 - 批量判断后下发（fanout 幂等恢复不重派）；
-- 幂等锚命名 plan-run<N>（声明面注释；与 SessionLog session-raw-run<N>、VerifyReport verify-report-run<N> 同族词形）；
-- involved 溯源词形 Repository/<repo>#<n>。
+- 幂等锚命名 plan-run<N>（声明面注释；与 SessionLog session-raw-run<N>、VerifyReport verify-report-run<N> 同族形态）；
+- involved 溯源形态 Repository/<repo>#<n>。
 
 ## 5. 反例
 

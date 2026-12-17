@@ -12,7 +12,7 @@ ownerRefs: [{kind: ServiceDesc, name: devops}]
 
 1. **developer 产物片**：devops console 列 developer-system 开发的程序（ServiceInstance 作业：程序名 / issue 锚 / commit / 状态）；
 2. **节点 session 片**：scope=all 的 workflow 详情（`#/wf/:name/r/:n`）节点行展示 `history[].sessionId`，点击进会话视图（复用既有 run→session 透链，零新机制）；
-3. **usage 深链片**：节点行与会话视图头部 usage 卡——经 `connectops-magpie`（模具=connectops-gh，只读 op：`session-list` / `session-get` / `session-usage`；`mode: http`，`provider: openai-default`，token 引用式 `env:MAGPIE_GATEWAY_KEY`）拉取该 session 的 token（prompt/completion/total）、模型、耗时渲染；`usageRef` 缺席=诚实空态「usage 锚未回填」，不冒充数据。token 值永不落本系统账本（只走 magpie 只读面）。
+3. **usage 深链片**：节点行与会话视图头部 usage 卡——经 `connectops-magpie`（模具=connectops-gh，只读 op：`session-list` / `session-get` / `session-usage`；`mode: http`，`provider: openai-default`，token 引用式 `env:MAGPIE_GATEWAY_KEY`）拉取该 session 的 token（prompt/completion/total）、模型、耗时渲染；`usageRef` 缺席=诚实空态「usage 锚未回填」，不谎称数据。token 值永不落本系统账本（只走 magpie 只读面）。
 
 ## 2. 落地口径（doc apply，不发请求）
 

@@ -18,7 +18,7 @@ User 是认证与授权链的锚对象：Role.on / Group.roles / NotificationPre
 - 不是权限定义（权限在 Role，User 只挂载）；
 - 不做认证执行（gate/dsh token 机制是运行面，User 只声明引用）。
 
-## 2. 声明面词形（spec，摘自 scheme.yaml）
+## 2. 声明面形态（spec，摘自 scheme.yaml）
 
 ```yaml
 spec:

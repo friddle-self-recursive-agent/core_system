@@ -9,21 +9,21 @@
 
 ## 1. 一句话
 
-**scope 不发明新机制，它复用四个底层概念的组合**：`Scheme.kind`（类型注册）→ `ScopeBinding`（scope 绑定字段视图）→ `system 自定义对象`（安装即注册）→ `翻译`（scheme + 概念文档 + core 代码，把业务词形降到机制词形）。以 Concern 为例：业务层只写一份 Concern 声明，core 按 kind 编译成 Metrics 阈值、Event dispatch、Workflow 入口——没有一行 core 代码为 Concern 而改。
+**scope 不发明新机制，它复用四个底层概念的组合**：`Scheme.kind`（类型注册）→ `ScopeBinding`（scope 绑定字段视图）→ `system 自定义对象`（安装即注册）→ `翻译`（scheme + 概念文档 + core 代码，把业务形态降到机制形态）。以 Concern 为例：业务层只写一份 Concern 声明，core 按 kind 编译成 Metrics 阈值、Event dispatch、Workflow 入口——没有一行 core 代码为 Concern 而改。
 
 ## 2. 四层承载（通用方法，任何 scope docType 同款）
 
 | 层 | 底层概念 | 承担什么 | Concern 实例 |
 |---|---|---|---|
 | L1 类型 | `Scheme.kind`（scheme.md §kind；kind 全局唯一，BussinessMetrics 裁决同款） | 给业务 docType 一个机读 schema：必填段、域标注（`domains`）、准入档；**注册即合法，不改代码** | `core/scheme.yaml` `kind: Concern`，domains=[business] |
-| L2 视图 | `ScopeBinding`（scheme.go ScopeBinding；scope-management-system） | scope 绑定字段视图：同一 kind 在不同 scope 呈现不同必填字段/默认值/列表投影；system 是解析宿主（一 scope 一 system） | company-info scope 把 Concern 的 `target` 视图绑到 `bi-system` 实体词形；devops scope 无此视图（不呈现该 kind） |
-| L3 载体 | system 自定义对象（systems/<x>/ 携带 docTypes/workflows/pages；安装即注册） | 对象随 system 安装落库，scope 即 system 默认带的作用域；自定义对象可注册、是数据（不是代码） | CBS scope-service 安装时带 `concern-contract` 实现与 Concern 实例对象 |
-| L4 翻译 | scheme + 原始概念 + core 代码 | 业务词形→机制词形的编译映射表，映射目标全部是**既有机制**（零新机制） | `concern-contract` Interface + CBS concerns.md §4 映射表：`watch+condition`→Metrics 阈值→`MetricThreshold` 事件；`action.workflow`→Event dispatch→Workflow |
+| L2 视图 | `ScopeBinding`（scheme.go ScopeBinding；scope-management-system） | scope 绑定字段视图：同一 kind 在不同 scope 呈现不同必填字段/默认值/列表投影；system 是解析宿主（一 scope 一 system） | company-info scope 把 Concern 的 `target` 视图绑到 `bi-system` 实体形态；devops scope 无此视图（不呈现该 kind） |
+| L3 载体 | system 自定义对象（systems/<x>/ 携带 docTypes/workflows/pages；安装即注册） | 对象随 system 安装入库，scope 即 system 默认带的作用域；自定义对象可注册、是数据（不是代码） | CBS scope-service 安装时带 `concern-contract` 实现与 Concern 实例对象 |
+| L4 翻译 | scheme + 原始概念 + core 代码 | 业务形态→机制形态的编译映射表，映射目标全部是**既有机制**（零新机制） | `concern-contract` Interface + CBS concerns.md §4 映射表：`watch+condition`→Metrics 阈值→`MetricThreshold` 事件；`action.workflow`→Event dispatch→Workflow |
 
-## 3. Concern 全链路走查（示例）
+## 3. Concern 全链路检查（示例）
 
 ```
-业务写声明（CBS 词形，纯数据）
+业务写声明（CBS 形态，纯数据）
   apiVersion: biz/v1
   kind: Concern                      ← L1：scheme 里已注册的类型
   metadata: { scope: business/company-info-system }
@@ -35,7 +35,7 @@ L2 ScopeBinding：scope=business/company-info-system 决定字段视图
         │
         ▼
 L3 system 安装：company-info-system（scope-management-system 宿主）安装时
-   Concern 实例作为自定义 docType 对象落库；core 只见"一个带 schema 的对象"
+   Concern 实例作为自定义 docType 对象入库；core 只见"一个带 schema 的对象"
         │
         ▼
 L4 翻译（core 代码按契约编译，不知道业务语义）
@@ -53,7 +53,7 @@ L4 翻译（core 代码按契约编译，不知道业务语义）
 - **R-DS-1 kind 全局唯一**：类型注册在 Scheme 一处，scope 只经 ScopeBinding 绑视图，禁止按 scope 复制 kind（同 BussinessMetrics 不建的裁决：scope 绑定的是字段视图，不是新类型）；
 - **R-DS-2 system 是宿主**：带自定义 doctype/workflow 的 scope 恰好挂在一个 system 上（一 scope 一 system）；system 默认带作用域，安装即注册对象；
 - **R-DS-3 零 core 改动**：新增业务 docType = scheme 注册 + system 安装 + 映射表，三件全是数据/文档；需要改 core 代码才算设计失败；
-- **R-DS-4 翻译可追溯**：每个业务词形字段必须能指到映射目标（机制词形），指不到的字段不许出现在声明里（引用不复制）。
+- **R-DS-4 翻译可追溯**：每个业务形态字段必须能指到映射目标（机制形态），指不到的字段不许出现在声明里（引用不复制）。
 
 ## 5. 与其他概念的关系
 

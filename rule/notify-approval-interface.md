@@ -3,9 +3,9 @@
 实现仓：connectops-feishu（通知寻址/出站，#439）、connectops-lark（审批交互域，#444）。本层只定义接口，不含任何实现参数。
 
 ## Interface/builtin/connector/feishu-notify（#439 用户裁定：scheme 化，connectOps 提供 function）
-- ops：`notify-send`（involved→用户解析→IM 送达）、`resolve-user`（involved→open_id）、`address-bind`（req-approval-bind 词形注册）
-- 寻址规则声明面化：involved 词形→目标解析规则在 ConnectorOps scheme 声明（provides 面可见），cored 零硬编码
-- 凭据：secret://feishu/app-id|app-secret 引用（secret:// 词形见 security-secrets.md）
+- ops：`notify-send`（involved→用户解析→IM 送达）、`resolve-user`（involved→open_id）、`address-bind`（req-approval-bind 形态注册）
+- 寻址规则声明面化：involved 形态→目标解析规则在 ConnectorOps scheme 声明（provides 面可见），cored 零硬编码
+- 凭据：secret://feishu/app-id|app-secret 引用（secret:// 形态见 security-secrets.md）
 
 ## Interface/builtin/connector/approval-im（connectops-lark，#444）
 - ops：`approval-card-send` / `approval-verdict-writeback` / `approval-list`

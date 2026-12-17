@@ -24,7 +24,7 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 | backend/agent-inner-scope.md | agent.inner 需求路由边界（后端分组）：底层概念/scheme 需求→GH 或 cored 源码，不在实例侧实现 | R-INNER-* |
 | rule_ux.md | 人机交互：对话 / scheme / 用户视角 / 报告主界面 / 工作台 | R-UX-* |
 | rule_ctx.md | 上下文与记忆：索引 / 检索 / tag / 缓存 | R-CTX-* |
-| rule_pub.md | 公开暴露面：脱敏 / 决策台账 / 运行时产物 | R-PUB-* |
+| rule_pub.md | 公开暴露面：脱敏 / 决策登记表 / 运行时产物 | R-PUB-* |
 | rule_type.md | 规则类型与 checker 契约 + 规则索引 | R-TYPE-* |
 | brand.md | 品牌与对象名：Fio 品牌词 / 系统 agent 对象命名 / 各覆盖面改哪里 | — |
 | issue-judge.md | GitHub issue 判官：作者分域 / 他人 issue 六重安全闸 / bind 与拉黑 / 判定留痕 | — |

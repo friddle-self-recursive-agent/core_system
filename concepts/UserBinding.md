@@ -11,14 +11,14 @@
 
 把「登录方式/渠道与 User 的绑定」账面化：dsh-token/ldap/sso/web-session 每种渠道绑定各占一对象，agent/workflow 派发主体 bind 与本账对齐，ldap-user-system provider 绑定走同一对象。
 
-**是**：被绑用户锚（user 必填）、渠道词形 kind、渠道引用 ref（凭据零明文）、绑定主体留痕 boundBy、生命周期 status（active/boundAt/revokedAt）。
+**是**：被绑用户锚（user 必填）、渠道形态 kind、渠道引用 ref（凭据零明文）、绑定主体留痕 boundBy、生命周期 status（active/boundAt/revokedAt）。
 
 **不是**：
 - 不承载凭据（ref 只存 secret: 引用或 provider 目录条目名）；
 - 不做认证判定（执行面在 gate/user-system）；
 - 不授权（授权在 Role）。
 
-## 2. 声明面词形（spec，摘自 scheme.yaml）
+## 2. 声明面形态（spec，摘自 scheme.yaml）
 
 ```yaml
 spec:
@@ -46,4 +46,4 @@ rules: [一个渠道一种绑定（同 user+kind 在册即拒绝新建，冲突�
 
 - 同一 user 建两条 kind=dsh-token 绑定——唯一性闸显式拒绝；
 - ref 写 LDAP 密码明文——拒绝；
-- kind 写 oidc（词形外）——枚举闭合集，checker 拒绝。
+- kind 写 oidc（形态外）——枚举闭合集，checker 拒绝。

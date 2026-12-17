@@ -17,7 +17,7 @@
 - 不是验收判定器（mode/conditions 声明在 Workflow.verification；本对象是报告载体）；
 - 不是证据存储（screenshot/evidence 存引用路径，不内嵌大对象）。
 
-## 2. 声明面词形（spec，摘自 scheme.yaml）
+## 2. 声明面形态（spec，摘自 scheme.yaml）
 
 ```yaml
 spec:
@@ -34,7 +34,7 @@ status: {}
 
 ## 3. 与运行时关系
 
-- 验证节点（unit=nodeExecute/agent）产出后按本词形落对象；页面审计等走同模式；
+- 验证节点（unit=nodeExecute/agent）产出后按本形态落对象；页面审计等走同模式；
 - verdict/findings 词表闭合：ok|fail|evidence_missing|design_missing、P0|P1|P2——拼错=apply 拒绝（checker）；
 - 报告在关注/验收视图现读展示。
 

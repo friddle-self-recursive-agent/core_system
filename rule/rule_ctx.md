@@ -55,7 +55,7 @@ pack 与 `CtxCache` 分片中每条摘要必须带 **`ref`（系统地址=`<repo
 
 ## R-CTX-7 属性回整与经验账闭环
 
-Chat Session 第三段由 `DocApplied` 触发（不是异步 `SessionClosed`）：压缩日志为 ContextNotes 并产出归因统计（`used_effective / queried_irrelevant / missed_in_phase1`）、`TagCtxShard` 增量更新与 Rerank 候选，属性类默认自动落账（免审但必须可见——属性变更账可查）；内容级 Proposal 走查重+人审闸。Worker Session 终结写 `session_writeback`（filesTouched/verdict/lessons），形成「检索 → 执行轨迹 → 归因回整 / 经验账 → 缓存与分值进化」的闭环。
+Chat Session 第三段由 `DocApplied` 触发（不是异步 `SessionClosed`）：压缩日志为 ContextNotes 并产出归因统计（`used_effective / queried_irrelevant / missed_in_phase1`）、`TagCtxShard` 增量更新与 Rerank 候选，属性类默认自动入库（免审但必须可见——属性变更账可查）；内容级 Proposal 检查重+人审闸。Worker Session 终结写 `session_writeback`（filesTouched/verdict/lessons），形成「检索 → 执行轨迹 → 归因回整 / 经验账 → 缓存与分值进化」的闭环。
 
 ## R-CTX-8 底座规则（按 Tag 装载四族上下文 + 近期 Session）
 
@@ -73,16 +73,16 @@ Chat Session 第三段由 `DocApplied` 触发（不是异步 `SessionClosed`）�
 
 ### 补充条款（rule-gap 自动提案）
 
-- #365 验收证据=build/vet 绿+锚测 4/4（scopeDir 下划线仓名/concretePath 展开/不安全词形仍拒/下划线对象名读写闭环）+apiserver/cmd 全绿+全量失败集甄别（patrol 缺 deploy 软链/repository export sanitize/setup netcheck 三组在 main fdd113bc detached 基线同红，均非 #365 面）
+- #365 验收证据=build/vet 绿+锚测 4/4（scopeDir 下划线仓名/concretePath 展开/不安全形态仍拒/下划线对象名读写闭环）+apiserver/cmd 全绿+全量失败集甄别（patrol 缺 deploy 软链/repository export sanitize/setup netcheck 三组在 main fdd113bc detached 基线同红，均非 #365 面）
 
 <!-- doc-supplement: rule-gap · core/trigger-run=29712;core/trigger-event=evt-ServiceSessionCompleted-1796743990745324339;core/trigger-issue=Repository/global/core_system_workservice#317 -->
 
 ### 补充条款（rule-gap 自动提案）
 
-- 甄别 lesson:锚测 doesNotMatch(/spawnSync/) 误伤历史注记词形——回退禁词形须锚调用形 spawnSync(
+- 甄别 lesson:锚测 doesNotMatch(/spawnSync/) 误伤历史注记形态——回退禁形态须锚调用形 spawnSync(
 
 <!-- doc-supplement: rule-gap · core/trigger-run=29733;core/trigger-event=evt-ServiceSessionCompleted-1796746976849959541;core/trigger-issue=Repository/global/core_system_workservice#329 -->
 
 ### 补充条款（rule-gap 自动提案）
 
-- （空——全部教训已在册：ghcred 锚词形按包甄别非文件名、go 工具链 PATH、setup 基线同红同形，零新增不重复记）
+- （空——全部教训已在册：ghcred 锚形态按包甄别非文件名、go 工具链 PATH、setup 基线同红同形，零新增不重复记）

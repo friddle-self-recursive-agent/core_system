@@ -5,7 +5,7 @@
 ## 1. 语义
 
 - **品牌名**：整个体系（六仓 + 控制台 + 引擎 + agent 族）对外统一称 **Fio**。
-- **对象名**：系统级 agent 对象可用 `Fio` 或 `Fio-<role>` 命名（如 `Fio-loop` 自循环、`Fio-dev` 开发会话）；历史技术名（core-headless 等）保留 alias 词形，投影面双读。
+- **对象名**：系统级 agent 对象可用 `Fio` 或 `Fio-<role>` 命名（如 `Fio-loop` 自循环、`Fio-dev` 开发会话）；历史技术名（core-headless 等）保留 alias 形态，投影面双读。
 
 ## 2. 书面规范
 
@@ -24,7 +24,7 @@
 
 ## 4. 与其他概念的关系
 
-- R-UX-3（用户语言）：品牌名是用户语言的一部分——工程名（core-headless/core-system 等）是实现词形，用户可见处优先品牌词。
+- R-UX-3（用户语言）：品牌名是用户语言的一部分——工程名（core-headless/core-system 等）是实现形态，用户可见处优先品牌词。
 - R-PUB（公开面）：品牌名可公开；运行时锚点/账号等仍按 R-PUB 占位符纪律。
 - i18n（workservice）：Fio 词条不进翻译键值（品牌恒名），词典迁移时保留原样。
 

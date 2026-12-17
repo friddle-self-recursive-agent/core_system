@@ -16,7 +16,7 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 
 ## R-DOC-2 历史的唯一去处
 
-变更历史只在 **git 提交历史**（概念文档无台账文件；裁决记录随提交信息留痕）。概念被删除/合并时不留墓碑文件，直接从 concepts/ 移除。
+变更历史只在 **git 提交历史**（概念文档无登记表文件；裁决记录随提交信息留痕）。概念被删除/合并时不留墓碑文件，直接从 concepts/ 移除。
 
 ## R-DOC-3 按概念落规则
 
@@ -41,7 +41,7 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 - 改设计=**两仓同步提交并 push**（触发 loop 下轮 pull 对账收录）；只改一侧=未完成。
 - 概念文档与 runtime/acceptance 文档头部互相回链（概念→落地口径；落地→概念依据）。
 - **目录按用途分层**（可多文件夹区分）：`runtime/`=机制与接口；`acceptance/<主题>/`=设计/验收基线（入库）；`acceptance/` 根=运行时验收报告（loop-*.md，不入库，见 R-PUB-3）。
-- **实现面文档一律放 core_system_instance，不入 core_system**：实现设计/界面与验收基线/实现状态台账（如 console-ui.md、chat/style/审计批→`acceptance/console/`，runtime 流程判据→`runtime/`）；core_system 只保留概念、规则、scheme 声明面与 R-DOC-10 临时对账文档（bug.md 类，终态即删）。判定问一句：**这篇讲"系统是什么/该是什么"（core_system）还是"具体怎么做/做到没有"（core_system_instance）**。
+- **实现面文档一律放 core_system_instance，不入 core_system**：实现设计/界面与验收基线/实现状态登记表（如 console-ui.md、chat/style/审计批→`acceptance/console/`，runtime 流程判据→`runtime/`）；core_system 只保留概念、规则、scheme 声明面与 R-DOC-10 临时对账文档（bug.md 类，终态即删）。判定问一句：**这篇讲"系统是什么/该是什么"（core_system）还是"具体怎么做/做到没有"（core_system_instance）**。
 
 ## R-DOC-6 元数据侧车与 0–100 全局统一标度
 
@@ -64,7 +64,7 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 ## R-DOC-7 文档库默认 sqlite；git=导出/公开
 
 1. **默认权威=sqlite**：文档内容权威=docs DB（`--docs-backend sqlite` 缺省；`doc` 表 `(kind,scope,name)` + `resourceVersion` 乐观锁），本地 storage 承载文件/产物；新建部署不再以 git 为权威。
-2. **git=导出/公开格式**：git 布局只作**导出/公开**（output/public）：从 sqlite 导出工作树（含 `.md.metadatainfo` 侧车）→ commit → push 远程；git 历史=导出快照，**不是逐次写账本**。**导出推送不再是常驻定时器功能，也不是独立配置面**（旧 `docs_export_config` 表 + `GET/PUT /v1/docs-export/config` + Run 定时拍已删）——导出=release 域 workflow 节点执行面（`connectops-docs` 连接器 `git-push` / `release-publish` op；gh-release 节点=docs git push + release 一步走），节点执行时拍一发一（幂等=水位无变化零提交零推送）；导出过滤=scheme.yaml `docTypes` 声明唯一真相源（`category: runtime` 缺省排除，零运行期可写口）。
+2. **git=导出/公开格式**：git 布局只作**导出/公开**（output/public）：从 sqlite 导出工作树（含 `.md.metadatainfo` 侧车）→ commit → push 远程；git 历史=导出快照，**不是逐次写账本**。**导出推送不再是常驻定时器功能，也不是独立配置面**（旧 `docs_export_config` 表 + `GET/PUT /v1/docs-export/config` + Run 定时轮已删）——导出=release 域 workflow 节点执行面（`connectops-docs` 连接器 `git-push` / `release-publish` op；gh-release 节点=docs git push + release 一步走），节点执行时拍一发一（幂等=水位无变化零提交零推送）；导出过滤=scheme.yaml `docTypes` 声明唯一真相源（`category: runtime` 缺省排除，零运行期可写口）。
 3. **root 不得选 git**：core_system（root）部署固定 sqlite + 本地 storage，启动参数不得出现 `--docs-backend git`；兼容期非 root 部署可显式 `--docs-backend git`，迁移后同上。
 4. **逐次内容历史=doc_history**：`apply_log` 有操作流水（谁/何时/哪个 rv/结果）；逐次正文快照由 `doc_history` 表承载（rv 内容可回溯，`GET /v1/rev-content` 按其返回），冷存策略随 A 类账本（只增不删、到期冷存）。
 5. **导出不阻塞写路径**：导出/推送失败=op 执行显式失败（run history `connectops-error` 行留痕，缺口可见不静默），不回滚 sqlite 写；导出目标（dir/remote）=ConnectorOps `connectops-docs` spec.config 声明值，规则写在本仓、实际值不入公开仓。
@@ -74,7 +74,7 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 ## R-DOC-8 Scheme 单文件单对象与细粒度 Aspect
 
 1. **禁止多 Scheme 在一个文件（自己保存的权威文件）**：系统自身保存的任何 Scheme / TaskScheme 文件（含 git 导出布局与 docsRoot 下的 `.yaml`），**严格一文件一 Scheme 对象**（禁止在单文件内用 `---` 拼接多个 Scheme，也禁止把多个独立 Scheme 塞入同一文件）。
-2. **导入例外（仅限导入输入源）**：外部导入（`import`）允许接收多 Scheme 聚合文件作为输入包，但**导入落库/保存时必须自动拆分为单文件单 Scheme**（每对象独立 `(kind, scope, name)` 与独立存储路径）。
+2. **导入例外（仅限导入输入源）**：外部导入（`import`）允许接收多 Scheme 聚合文件作为输入包，但**导入入库/保存时必须自动拆分为单文件单 Scheme**（每对象独立 `(kind, scope, name)` 与独立存储路径）。
 3. **按 `aspect: <xxx>` 细粒度拆分**：Scheme 与 TaskScheme 支持声明 `aspect: <xxx>`（如 `aspect: kinds` / `docTypes` / `eventTypes` / `dispatch` / `runtime` / `context` / `build` / `verify` / `reconcile` 等），按方面细粒度拆分管理與触发（见 concepts/scheme.md §5 规则 7–8）。
 4. **type: lint**：checker=`core_system_instance:tools/docs-lint/single-scheme.sh`（扫描全仓 `.yaml` 中 `kind: Scheme` / `kind: TaskScheme` 文档数，单文件出现 >1 个 Scheme 对象即红）。
 

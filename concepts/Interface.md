@@ -13,4 +13,4 @@ Interface 是 **builtin-system 的内容**：内置系统创建并拥有能力�
 
 ## 2. 契约要素与协议规则
 
-调用方式词形 `invocation: cli|web|api`、依赖标注三态 `requires {level: must|optional|disable}`、实现标注 `implements`（ops 面 ⊇ interface.ops，Lint R1 对账）、代码协议 OpsProtocol（通道词形/回执 JSON/错误码）——**协议与类型完整性规则权威 = [../rule/ops-interface.md](../rule/ops-interface.md)**，本页只留概念边界，不复制规则。
+调用方式形态 `invocation: cli|web|api`、依赖标注三态 `requires {level: must|optional|disable}`、实现标注 `implements`（ops 面 ⊇ interface.ops，Lint R1 对账）、代码协议 OpsProtocol（通道形态/回执 JSON/错误码）——**协议与类型完整性规则权威 = [../rule/ops-interface.md](../rule/ops-interface.md)**，本页只留概念边界，不复制规则。

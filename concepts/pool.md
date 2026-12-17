@@ -11,7 +11,7 @@
 
 Pool 回答 **"从哪儿选"**：一类可互换候选资源的声明式集合。它本身不干活也不挑——挑选是 [Selector](selector.md) 的事；它只声明三件事：**候选是谁、成员怎么进、出了事怎样降级**。
 
-用户词形两句定性：
+用户形态两句定性：
 
 - **Pool 就是池子**——同类资源的命名集合；
 - **Pool 是一个 Ref**——与 [ref.md](ref.md) 同构：声明"要什么类型的候选"，地址、模型、凭据一律不写在 spec 里；成员是对象 ref，解析结果由 owning 面回写 status。
@@ -98,7 +98,7 @@ spec:
 
 - **Ref**：Pool 是"要什么类型候选"的声明（同构）；成员本身就是对象 ref；Pool 自己可被 `pool/<name>` 引用。
 - **Selector**：消费方 `Pool + Selector` 成对出现；Selector 的候选输入 = `pool.type` 同 kind 成员（带观测位；healthy 裁剪是 Selector 默认 filter）。
-- **Provider**：`type=Provider` 时，模型分档（`modelTiers`/`defaultModel`）留在成员 Provider 内——用户词形「subProvider 为模型」由此兑现，池本身不写模型名。
+- **Provider**：`type=Provider` 时，模型分档（`modelTiers`/`defaultModel`）留在成员 Provider 内——用户形态「subProvider 为模型」由此兑现，池本身不写模型名。
 - **Agent**：`spec.selections` 挂池（选模型/机器）；子 agent `spawn: machine-instance` 的机器来自 `type=ServiceInstance` 池。直选 `providers` 保留两轨并存。
 - **Workflow**：节点 `unit=agent` 可 `{pool, selector}` 从 Agent 池挑执行体；与 Agent 用法同机制（用户令 R17.5）。
 - **Event / 观测**：`healthPolicy` 阈值触发 Event；观测数据是运行态（随 SessionLog 留痕"当时选了谁"），不进声明面。

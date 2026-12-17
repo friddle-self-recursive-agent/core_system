@@ -9,7 +9,7 @@
 
 ## 1. 定义（双轨 Session：Chat 三段式 + Worker 执行体）
 
-Session 有且只有两条轨，机制层（背景装配/CtxCache）共用，产出与询问词形分轨：
+Session 有且只有两条轨，机制层（背景装配/CtxCache）共用，产出与询问形态分轨：
 
 **轨一·Chat Session（人与文档，三段式）**：
 
@@ -71,29 +71,29 @@ Session 有且只有两条轨，机制层（背景装配/CtxCache）共用，产
 ## 4. 第二段·预更新执行
 
 - 会话内**反复沟通/ask 询问**（chat 面，可直接问人——与 headless 询问分轨，agent.md）；
-- **先答后改**：会话必须**先回答用户问题**（只读工具查询+人话答复），有 PLAN（改哪些文档、为什么）并经用户确认后才产 draft——禁止不问答、无 PLAN 直接改文档的词形；
+- **先答后改**：会话必须**先回答用户问题**（只读工具查询+人话答复），有 PLAN（改哪些文档、为什么）并经用户确认后才产 draft——禁止不问答、无 PLAN 直接改文档的形态；
 - 执行的唯一形态：**把要做的事落成文档预更新（draft）**——`POST /v1/design-docs/draft` 管线（已实现），永远不直接改权威文档；
 - **draft 可见+可改+中文小结**：
   1. **draft diff 必须在会话/文档面可见**——改了哪些文档、每处改动可查；
   2. **每个 draft 附 LLM 中文小结**（提示词中文/华夏语境——小结说人话：改了什么、为什么改、影响什么），不是裸 diff 甩给用户；
   3. **用户可继续编辑 draft**（draft 是工作副本不是终稿——改完再 apply），编辑器面已支持 draft 工作副本双视图，会话面入口对齐；
-- **【没有命令】**：用户在会话里说"改代码/跑构建"→ 会话把它落成对应文档的预更新（如 WorkflowDesign/ImplDoc 修订），真执行走 doc apply → workflow 的 agent 节点（headless）——**命令都到 workflow 的 agent 节点执行的 agent**；
+- **【没有命令】**：用户在会话里说"改代码/跑构建"→ 会话把它落成对应文档的预更新（如 WorkflowDesign/ImplDoc 修订），实际执行走 doc apply → workflow 的 agent 节点（headless）——**命令都到 workflow 的 agent 节点执行的 agent**；
 - 需要时**让用户 apply**（人审闸，唯一写权威入口）；**apply 后进入第三段**。
 
-### 4.1 回答≠直接落库：ref 冲突判定闸（R-SESSION-1）
+### 4.1 回答≠直接入库：ref 冲突判定闸（R-SESSION-1）
 
-用户在 ask 询问里的**回答不是可直接写进文档的事实**——它是输入，不是决策。会话拿到回答后，必须先做 ref 冲突判定，再决定要不要落稿：
+用户在 ask 询问里的**回答不是可直接写进文档的事实**——它是输入，不是决策。会话拿到回答后，必须先做 ref 冲突判定，再决定要不要写入：
 
 1. **取 ref**：本次要改文档的 `ref/refs`（frontmatter、metadatainfo.trace）与正文引用；
 2. **比对**：读被引用的规则文档（`rule/**`）与相关现有设计文档（`concepts/**`、`systems/**/docs/**`），逐条比对回答——与明文条款相反、覆盖或删改其约束=**冲突**；只补充未规定处且与条款相容=**不冲突**；
 3. **冲突则拦下**：**不产 draft、不 apply**；把「ref + 条款原文 + 回答中的冲突点」列给用户，请其裁决或改答（不静默合并、不自行解释成不冲突）；
-4. **无冲突才落稿/落库**：落稿与落库同一口径——`POST /v1/design-docs/draft` 与 `/v1/design-docs/apply` 都携 `fromAnswer=true` 与 `refCheck={checked:true, conflicts:[]}`，中文小结写明比对了哪些 ref。写面机械闸：带冲突条款=409（`ref-conflict`，回 `refConflicts`），未声明已比对=409（`ref-check-missing`）。
+4. **无冲突才写入/入库**：写入与入库同一口径——`POST /v1/design-docs/draft` 与 `/v1/design-docs/apply` 都携 `fromAnswer=true` 与 `refCheck={checked:true, conflicts:[]}`，中文小结写明比对了哪些 ref。写面机械闸：带冲突条款=409（`ref-conflict`，回 `refConflicts`），未声明已比对=409（`ref-check-missing`）。
 
-**为什么不能只靠代码硬编码**：冲突判定是语义活（条款 vs 回答），代码只能校验「声明齐不齐、有没有把冲突交上来」；规则原文必须随 **LLM 提示词**下发（chat 会话 prefix 与 headless/service 执行体 ContextPack 同一段原文，单一真相源），否则模型不知道要先比对，会直接把回答落库。
+**为什么不能只靠代码硬编码**：冲突判定是语义活（条款 vs 回答），代码只能校验「声明齐不齐、有没有把冲突交上来」；规则原文必须随 **LLM 提示词**下发（chat 会话 prefix 与 headless/service 执行体 ContextPack 同一段原文，单一真相源），否则模型不知道要先比对，会直接把回答入库。
 
 ## 5. 第三段·属性回整
 
-**触发**：`DocApplied`（第二段的预更新被 apply）即拉起——不再是异步 SessionClosed。
+**触发**：`DocApplied`（第二段的预更新被 apply）即启动——不再是异步 SessionClosed。
 
 **做什么（还是 LLM 判断）**：回看整个过程，判断哪些文档的哪些属性需要更改：
 - **ref 属性**（过程中解析/新产生的引用——顺手入册）；
@@ -135,7 +135,7 @@ Session 有且只有两条轨，机制层（背景装配/CtxCache）共用，产
 3. **属性回整只碰元数据**：第三段永不改文档正文/权威对象 spec——越界即回滚并记账。
 4. **默认自动、例外人审**：属性自动更新如需关闭（`autoMeta: false`），ContextPolicy 域可配；内容类永远人审。
 5. **第一段约束**：尽量使用系统查找上下文（RAG/缓存/索引优先）；类似 session 只导入描述不导入全文。
-6. **回答先过 ref 冲突判定**（R-SESSION-1，回答≠直接落库）：agent 询问得到的回答不是可直接落库的事实；先按 ref 读规则/现有设计文档比对，冲突则拦下并给出冲突条款（ref+原文），无冲突才产 draft/apply。该规则必须随 LLM 提示词下发，代码闸门只做声明/冲突兜底，不得替代语义判断。
+6. **回答先过 ref 冲突判定**（R-SESSION-1，回答≠直接入库）：agent 询问得到的回答不是可直接入库的事实；先按 ref 读规则/现有设计文档比对，冲突则拦下并给出冲突条款（ref+原文），无冲突才产 draft/apply。该规则必须随 LLM 提示词下发，代码闸门只做声明/冲突兜底，不得替代语义判断。
 
 ## 9. 会话内容契约：富类型展示与复杂 ask
 
@@ -143,13 +143,13 @@ Session 有且只有两条轨，机制层（背景装配/CtxCache）共用，产
 
 **Chat Session 与 Workflow/Worker Session 的转录共用同一渲染管线，零双源**：
 
-- **正文=Markdown，词形白名单**：标题（h1–h6）、代码块（pre+code，带语言标签）、表格（table/thead/tbody/th/td）、引用块（blockquote）、行内强调（em/strong/del/行内 code）、图片（img）、链接；白名单外词形不渲染原样转义；
-- **工具调用=卡片词形**：工具名+时长+折叠步骤，**不裸吐 JSON**；
-- **渲染落单一模块**：web `render/md.js` 词形白名单——Workflow 会话的节点产出区复用同一管线，**禁止第二套渲染器**。
+- **正文=Markdown，形态白名单**：标题（h1–h6）、代码块（pre+code，带语言标签）、表格（table/thead/tbody/th/td）、引用块（blockquote）、行内强调（em/strong/del/行内 code）、图片（img）、链接；白名单外形态不渲染原样转义；
+- **工具调用=卡片形态**：工具名+时长+折叠步骤，**不裸吐 JSON**；
+- **渲染落单一模块**：web `render/md.js` 形态白名单——Workflow 会话的节点产出区复用同一管线，**禁止第二套渲染器**。
 
 ### 9.2 复杂 ask（结构化提问）= 一等会话能力
 
-工具词形 **`ask_user_question`**，载荷 `questions[]`，每题字段：
+工具形态 **`ask_user_question`**，载荷 `questions[]`，每题字段：
 
 | 字段 | 形态 | 说明 |
 |---|---|---|
@@ -164,13 +164,13 @@ Session 有且只有两条轨，机制层（背景装配/CtxCache）共用，产
 
 ### 9.3 作答通路（headless 与 console 同一契约）
 
-- **console**：前端按 `callId` 渲染作答卡，走宿主 `chatFaces.answerQuestion`；宿主旧版未接线时**降级** `POST /core-console/chat-answer`（同载荷）；两条通路都缺席=显式错误词形，**绝不把「普通消息发送」冒充「已回答」**；
+- **console**：前端按 `callId` 渲染作答卡，走宿主 `chatFaces.answerQuestion`；宿主旧版未接线时**降级** `POST /core-console/chat-answer`（同载荷）；两条通路都缺席=显式错误形态，**绝不把「普通消息发送」谎称「已回答」**；
 - **询问状态机**：`pending`（可迟答/continued）→ `settled`（答案批）→ `closed`（失败销账）；
 - **「Agent 辅助」页**：按 `callId` 折叠展示全部未答题（跨会话扫最近 40 个会话的转录）。
 
 ### 9.4 Workflow agent 节点 / Worker Session 同样可发起 ask
 
-审批闸、越权授权弹窗（permission.md 规则 6/7）、人工确认（危险动作）**都复用同一 `ask` 词形与作答通路**——ask 是会话层通用能力，不绑定 Chat Session 专属。
+审批闸、越权授权弹窗（permission.md 规则 6/7）、人工确认（危险动作）**都复用同一 `ask` 形态与作答通路**——ask 是会话层通用能力，不绑定 Chat Session 专属。
 
 ## 10. 可行性分析（含现状账）
 
@@ -191,7 +191,7 @@ Session 有且只有两条轨，机制层（背景装配/CtxCache）共用，产
 | 背景 5k 装不全 | ⚠️ 中 | 大任务上下文超预算 | 块化按 RankScore 截断+第二段 JIT 补拉（context.find 不变） |
 | 属性自动改错 | ⚠️ 低 | LLM 误判 tag/importance | 只碰元数据可随时人工改回+归因轨迹可审计 |
 | 会话被误当成执行器 | ⚠️ 中 | 用户在会话里要求直接跑 | 规则 1 工具面无执行 ops+话术引导落 draft |
-| 第三段漏回整 | ⚠️ 低 | apply 后回整器未拉起 | DocApplied 事件驱动+漏回整=下轮第一段②缓存缺失可见 |
+| 第三段漏回整 | ⚠️ 低 | apply 后回整器未启动 | DocApplied 事件驱动+漏回整=下轮第一段②缓存缺失可见 |
 
 **结论：可行。三段中两段半的底座已实现（RAG/draft/tag 面）；本次改造主要是管线重排+闸门收窄+两个新面（背景溯源 UI、属性回整器）。**
 

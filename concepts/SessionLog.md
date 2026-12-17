@@ -1,4 +1,4 @@
-# SessionLog — raw session 原始对话落稿
+# SessionLog — raw session 原始对话写入
 
 | 项 | 值 |
 |---|---|
@@ -9,15 +9,15 @@
 
 ## 1. 职责边界
 
-workflow run 的原始对话无损落库：service 桥把会话原文（jsonl/text）原样写成对象，run 视图展开。此前仅 docTypes 声明未注册 kind，写入全被 scheme 闸拒绝——kind 必须先注册，否则写面零放行。
+workflow run 的原始对话无损入库：service 桥把会话原文（jsonl/text）原样写成对象，run 视图展开。此前仅 docTypes 声明未注册 kind，写入全被 scheme 闸拒绝——kind 必须先注册，否则写面零放行。
 
-**是**：产出锚（run/workflow/node/phase）、宿主会话 id、原始 transcript 路径、抓取时间、原文词形、raw 原文。
+**是**：产出锚（run/workflow/node/phase）、宿主会话 id、原始 transcript 路径、抓取时间、原文形态、raw 原文。
 
 **不是**：
 - 不做摘要加工（raw 无损，摘要在 DocumentDiff/briefing 层）；
 - 不是运行轨迹 FSM（run.history 才是轨迹；本对象是留痕原料）。
 
-## 2. 声明面词形（spec，摘自 scheme.yaml）
+## 2. 声明面形态（spec，摘自 scheme.yaml）
 
 ```yaml
 spec:
@@ -37,7 +37,7 @@ status: {}
 
 - Workflow.regression.reports=[DriftReport, SessionLog]——总结最后一步产出/挂接；
 - service 桥抓取→落对象→run 视图按 (run,node) 现读展开；
-- 幂等锚 session-raw-run<N>-<node> 防重启重写。
+- 幂等锚 session-raw-run<N>-<node> 防重复启重写。
 
 ## 4. 规则引用
 

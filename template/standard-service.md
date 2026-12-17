@@ -79,7 +79,7 @@ ownerRefs: [{kind: ServiceDesc, name: <name>}]
 - A2. <红线判据：100% 执行/无旁路>
 - A3. <产物判据：入库/命名/可追溯>
 - A4. <失败判据：失败→Event→谁 5min 可达>
-- A5. <闭环判据：「开始的循环」走查——commit→Event→Agent→…→Status>
+- A5. <闭环判据：「开始的循环」检查——commit→Event→Agent→…→Status>
 ```
 
 desc.md 同构（`docType: Desc`，`## overview` + `## boundaries`——boundaries 用「是/不是」两栏）。
@@ -111,14 +111,14 @@ workflow 节点引用本系统时（unit=service）：
 | op | 作业内容（ops[].job） | 完成信号 |
 |---|---|---|
 | develop | 拉代码/建分支（agent/ 前缀）/编辑/build/提交 | ServiceSessionCompleted（心跳终结） |
-| acceptance | 逐条解释执行 verification.conditions 验收清单 | 同上（结论带 decision 词形可驱动判断边） |
+| acceptance | 逐条解释执行 verification.conditions 验收清单 | 同上（结论带 decision 形态可驱动判断边） |
 | deploy | 按 DeployDesign.envs 升序发布/重启 | 同上 |
 
 **执行链规范**：apply 触发后先 plan session（PlanDoc+设计文档，可见可下钻）→ service 节点执行 → verify → 反馈——参照 standard-workflow.md §2/§4。
 
 ## 6. 设计检查清单（apply 前逐条过）
 
-- [ ] goal.md 有 acceptance 且每条可验证（探针/命令/查询词形）
+- [ ] goal.md 有 acceptance 且每条可验证（探针/命令/查询形态）
 - [ ] desc.md boundaries 写了「不是什么」（概念边界清晰）
 - [ ] Rule 条目带 ruleId；lint 型规则挂了 checker（lint/*.sh 在册）
 - [ ] instances[].agentRefs 挂了负责 agent；agent spec.mode 与用途匹配（执行=headless）

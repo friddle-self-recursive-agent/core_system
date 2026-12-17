@@ -8,11 +8,11 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 
 ## overview
 
-core_system 是自递归（self-recursive）控制面的根声明：一套用文档声明意图、用 Workflow 拉齐现实的机制（概念全集见 concepts/）。宪法口径：**一切设计是文档，一切文档是管理的对象；运行态数据非文档**（运行时缓存、运行时 scheme 参数、事件、kv-cache 是运行态，不是文档；文档=声明面设计意图）。它管理的第一个对象是它自己——本仓的三仓拆分就是 Desc/Instance/WorkService 三个概念的第一次落地：
+core_system 是自递归（self-recursive）控制面的根声明：一套用文档声明意图、用 Workflow 对齐现实的机制（概念全集见 concepts/）。宪法口径：**一切设计是文档，一切文档是管理的对象；运行态数据非文档**（运行时缓存、运行时 scheme 参数、事件、kv-cache 是运行态，不是文档；文档=声明面设计意图）。它管理的第一个对象是它自己——本仓的三仓拆分就是 Desc/Instance/WorkService 三个概念的第一次落地：
 
 | 仓 | 对应概念 | 内容 |
 |---|---|---|
-| core_system（本仓） | ServiceDesc | 根声明：requirements 存档、Goal/Rule、概念定义（Scheme 层）、builtin 服务声明、A-清单裁决台账 |
+| core_system（本仓） | ServiceDesc | 根声明：requirements 存档、Goal/Rule、概念定义（Scheme 层）、builtin 服务声明、A-清单裁决登记表 |
 | core_system_instance | ServiceInstance | 实现形式：ImplDoc（怎么实现/怎么保障）、运行时设计（四层执行模型、dsh 插件、总控界面、ops 日志）、Workflow 管线与 bootstrap、developer_system(onedev)/storage(nas+oss)/deploy 设计、可行性报告 |
 | core_system_workservice | 代码 | 核心代码：Igniter、Core 进程、dsh 插件宿主、内置 Connector |
 

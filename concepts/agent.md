@@ -16,9 +16,9 @@ Agent 是干活的最小自治单元：领任务 → 按需加载文档 → 分�
 **两类形态：对话 agent 与后台执行（headless）agent，内置都用 DSH 实现**：
 
 - **对话 agent**：与人对话的交互面——dsh 会话挂人（控制台对话面），多轮问答、可直接在会话内问人（挂起等人回话）；
-- **后台执行 agent（headless）**：无人值守执行体——loop 自循环、Task 派发、Workflow run 的落地执行都由它承担（宿主 core-headless 拉起的 dsh 进程）；
-- **两者的模式与询问不一致**：headless 没有在场的人——对话 agent「会话内直接问人」的词形在 headless 不成立（无人回话=死等）；headless 的询问一律走**两个默认工具**：**通知**（该让人知道的事送达，Notification 面）与**审批**（`ApprovalNeeded` 提升→`AwaitingApproval` 挂起→role 持有者批）——两工具**默认加入 headless agent 的 tools**（与「默认 Skill」同一 builtin 注入位）；headless 会话的对话过程**可观测**：run 卡与 session 视图下钻可见 headless 会话的多轮对话与工具调用行为（实现=前端 `headless_chat.js` 复用 `chat.js` 渲染管线，数据源=transcript/会话读面），headless 会话内**反复 ask 问人**的词形经通知/审批两工具落人面，不是死等；
-- **默认 Workflow 只可能是后台执行（headless）agent**：Workflow run 不落对话 agent（§4；workflow.md §5）；**边界（service 内部 agent 用 session 执行）**：拒绑 chat / headless 词形只约束 workflow **直接挂载**的 agent 节点（引擎派发校验 `spec.mode` 的对象面）——service 节点的内部 agent 挂 `ServiceDesc.instances.agentRefs`（ServiceDesc 文档面，非 workflow spec 直挂），由 service 以 **session** 驱动执行（workflow.md §1.3）：session 是完整执行形态（多轮/工具/三段式机制层），其「询问」仍走 headless 双默认工具（通知+审批）——形态突破的是「workflow 直挂」限制，不是询问词形分轨；
+- **后台执行 agent（headless）**：无人值守执行体——loop 自循环、Task 派发、Workflow run 的落地执行都由它承担（宿主 core-headless 启动的 dsh 进程）；
+- **两者的模式与询问不一致**：headless 没有在场的人——对话 agent「会话内直接问人」的形态在 headless 不成立（无人回话=死等）；headless 的询问一律走**两个默认工具**：**通知**（该让人知道的事送达，Notification 面）与**审批**（`ApprovalNeeded` 提升→`AwaitingApproval` 挂起→role 持有者批）——两工具**默认加入 headless agent 的 tools**（与「默认 Skill」同一 builtin 注入位）；headless 会话的对话过程**可观测**：run 卡与 session 视图下钻可见 headless 会话的多轮对话与工具调用行为（实现=前端 `headless_chat.js` 复用 `chat.js` 渲染管线，数据源=transcript/会话读面），headless 会话内**反复 ask 问人**的形态经通知/审批两工具落人面，不是死等；
+- **默认 Workflow 只可能是后台执行（headless）agent**：Workflow run 不落对话 agent（§4；workflow.md §5）；**边界（service 内部 agent 用 session 执行）**：拒绑 chat / headless 形态只约束 workflow **直接挂载**的 agent 节点（引擎派发校验 `spec.mode` 的对象面）——service 节点的内部 agent 挂 `ServiceDesc.instances.agentRefs`（ServiceDesc 文档面，非 workflow spec 直挂），由 service 以 **session** 驱动执行（workflow.md §1.3）：session 是完整执行形态（多轮/工具/三段式机制层），其「询问」仍走 headless 双默认工具（通知+审批）——形态突破的是「workflow 直挂」限制，不是询问形态分轨；
 - 与既有「两类」（builtinRoot/ServiceAgent）正交：那是 scope 分类，这是执行形态分类——每个 scope 类都可落 chat 或 headless 形态。
 
 **双轨 Session 与上下文按需装配（R-CTX-4——权威见 [session.md](session.md)）**：Chat Session 三段=**背景装配**（LLM 描述命令→tag 分析先查 CtxCache→三路注入→builtin RAG→类似 session→仓库定位→层层整理→背景 ≤5k 字逐块溯源可点击）→**预更新草稿**（反复 ask；**会话没有命令**——产出只有 draft，命令都到 workflow 的 agent 节点执行的 agent（headless，§1 两类形态）；用户 apply 后进第三段）→**属性回整**（`DocApplied` 触发：LLM 判断哪些文档的 ref/tag/重要程度/metainfo 要改，**默认自动更新**——判定裁决只闸内容类 Proposal）。**Worker Session**（workflow unit:service 执行体）=只读装配（无 draft 流程）+结束写 `session_writeback`（filesTouched/verdict/lessons 结构账，运行态非文档）。机制层（Relevance 0-100/CtxCache/Importance 防刷分/KV 前缀稳定）不变，见 concepts/context.md。
@@ -49,7 +49,7 @@ Agent 是干活的最小自治单元：领任务 → 按需加载文档 → 分�
 - 不是文档的作者：它不篡改 Spec（P6 不变）；其运转以**记录**留痕（见 §6 规则 1）而非逐写审批；
 - 不是连接器（它调 ConnectorOps，不自己写胶水代码）；
 - 不是 Instance 的属性（全局对象，被引用）；
-- 不是常驻守护（按任务拉起；常驻节拍是 Workflow 引擎的事）。
+- 不是常驻守护（按任务启动；常驻节拍是 Workflow 引擎的事）。
 
 ## 3. 对象结构
 
@@ -63,7 +63,7 @@ metadata:
  ownerRefs: [{kind: Agent, name: dev-ops-root}] # ParentAgent
  spec:
  runtime: dsh # rootAgent 默认=dsh 的 plugin；子 agent 看实现：可自写 go agent、直接调 opencode、或继续 dsh（经 ConnectorOps 描述）
- mode: headless # chat（与人对话）| headless（后台执行，缺省）——询问词形随 mode 分轨：chat 可会话内直接问人；headless 只走默认工具 通知+审批（默认 tools 注入）；默认 workflow 拒绑 chat agent
+ mode: headless # chat（与人对话）| headless（后台执行，缺省）——询问形态随 mode 分轨：chat 可会话内直接问人；headless 只走默认工具 通知+审批（默认 tools 注入）；默认 workflow 拒绑 chat agent
  subject: {user: builtin-user} # 执行主体身份 bind（默认 agent 节点 bind 都 bind 内置的这个用户——user-system.md builtin 单用户+token 授权；缺省恒 builtin-user，ldap/sso 阶段才显式覆写）
  autoLevel: auto # AUTOLEVEL：ask | auto | all（§3.1）
  connectorOps: # 默认挂 ConnectorOps（不是 Provider 类型）
@@ -156,7 +156,7 @@ Idle → (派发) Analyzing → Planning → [权限系统命中→AwaitingAppro
 | Session 记录被省略 | ⚠️ 中 | "看实现"的粒度容易松 | PlanDoc/SessionLog 为 Instance 必备 docType；缺记录=drift（Workflow 对账） |
 | 机器级子进程开销 | ⚠️ 低（已接受） | 每 agent 一进程，内存翻倍 | 已明确接受（架构决议）；换取崩溃隔离+直控+无共享状态 |
 | 按需加载读漏关键约束 | ⚠️ 中 | 会话自主决定读什么可能漏 Rule | L0 最低必载由 Workflow 注入（规则 2）；SessionLog 记录 docsLoaded 可审计"读了什么" |
-| 对话/headless 询问词形混用 | ⚠️ 中 | headless 误用会话内提问词形=无人应答死等 | 询问词形随 `spec.mode` 分轨：headless tools 无会话提问词形，只有**通知+审批**两个默认工具（builtin 注入）；Workflow 引擎派发校验 mode，默认 workflow 拒绑 chat agent |
+| 对话/headless 询问形态混用 | ⚠️ 中 | headless 误用会话内提问形态=无人应答死等 | 询问形态随 `spec.mode` 分轨：headless tools 无会话提问形态，只有**通知+审批**两个默认工具（builtin 注入）；Workflow 引擎派发校验 mode，默认 workflow 拒绑 chat agent |
 | Provider/ops 引用膨胀 | ⚠️ 低 | 权限面变大 | 并集+权限系统裁剪不变；无引用 Provider 告警 |
 
 **结论：可行。本设计放松了写路径管制、换上"记录+分级"治理——与 AUTOLEVEL 一样，都是 P8（机制不假设模型能力）的落地。**

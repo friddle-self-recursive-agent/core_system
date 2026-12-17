@@ -52,7 +52,7 @@
 | [Group.md](Group.md) | Group | 组（只绑 Role，授权语义零自身） |
 | [NotificationPreference.md](NotificationPreference.md) | NotificationPreference | 用户级通知偏好（渠道/等级下限/静默时段第二道裁剪） |
 | [Role.md](Role.md) | Role | 权限唯一定义点（permissions + on 对象挂载） |
-| [SessionLog.md](SessionLog.md) | SessionLog | raw session 原始对话落稿（run 全留痕） |
+| [SessionLog.md](SessionLog.md) | SessionLog | raw session 原始对话写入（run 全留痕） |
 | [User.md](User.md) | User | 认证与授权链锚对象（builtin 单用户+token） |
 | [UserBinding.md](UserBinding.md) | UserBinding | 人↔身份↔渠道绑定协议（dsh-token/ldap/sso/web-session） |
 | [VerifyReport.md](VerifyReport.md) | VerifyReport | 验收/审计报告实体（scheme 声明形状，词表闭合） |

@@ -72,24 +72,24 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 一切代码文件（`.go`/`.ts`/`.js`/`.jsx`/`.tsx`/`.css`/`.html`/`.sh`/`.py`/`.mjs`/`.cjs` 等一切代码与标记语言）**不允许超过 800 行**（含注释与空行）。
 
 1. **超限必须拆分**：Go 按职责拆文件/子包；TS/JS 按模块/屏拆；CSS 按组件域拆。拆分原则=**单一职责、命名可寻址、不改行为**（重构零语义变化）。
-2. **构建产物不入库**：`dist/` 等构建产物**不再豁免而是禁止入库**——tracked dist 文件=违规；产物本地构建（`npm run build`）或 env 指路（如 `CORE_CONSOLE_WEB_DIST`）供运行面解析；`.gitignore` 必须含 `dist/` 词形。
-3. **checker**：[core_system_instance:tools/docs-lint/max-file-lines.sh](core_system_instance:tools/docs-lint/max-file-lines.sh)（type=lint，机械可判）：`git ls-files` 遍历 tracked 代码文件，awk 数行，>800 即红并输出文件名与行数；tracked `dist/` 构建产物=违规红行；豁免仅剩 lockfile 词形（`*.lock`、`pnpm-lock.yaml`、`package-lock.json`、`go.sum`）。
+2. **构建产物不入库**：`dist/` 等构建产物**不再豁免而是禁止入库**——tracked dist 文件=违规；产物本地构建（`npm run build`）或 env 指路（如 `CORE_CONSOLE_WEB_DIST`）供运行面解析；`.gitignore` 必须含 `dist/` 形态。
+3. **checker**：[core_system_instance:tools/docs-lint/max-file-lines.sh](core_system_instance:tools/docs-lint/max-file-lines.sh)（type=lint，机械可判）：`git ls-files` 遍历 tracked 代码文件，awk 数行，>800 即红并输出文件名与行数；tracked `dist/` 构建产物=违规红行；豁免仅剩 lockfile 形态（`*.lock`、`pnpm-lock.yaml`、`package-lock.json`、`go.sum`）。
 4. **判据（机读）**：① lint 脚本 exit 0；② 超限文件清单与 tracked dist 清单均为空；③ 新增文件默认受检（受检集合=git ls-files，无需登记）；④ 豁免仅限 lockfile（dist 已从豁免转为禁入）。
 
 ## R-ENG-8 临时/验证文件规约
 
 1. **位置**：一切临时文件与验证产物（截图、探针脚本、一次性 fixture、构建旁产物）默认放**仓库内 `tmp/` 目录**——不放仓库根、不放系统 /tmp（会被清理且跨会话互撞，理由同 R-ENG-6 worktree 规约）。
-2. **永不入库**：`tmp/` 与常见临时产物词形（根级 `*.jpeg`/`*.png` 等）必须进 `.gitignore`；验证截图等验收证据若需长期留存，改放 `acceptance/<主题>/` 走正式文档入库（instance 仓分层例外），不冒充临时文件。
-3. **checker**：mode=agent——agent 侧自查：产生临时文件即落 `tmp/`；`git status` 出现根级临时词形即移入；提交前 `git status --short` 零意外 untracked。
+2. **永不入库**：`tmp/` 与常见临时产物形态（根级 `*.jpeg`/`*.png` 等）必须进 `.gitignore`；验证截图等验收证据若需长期留存，改放 `acceptance/<主题>/` 走正式文档入库（instance 仓分层例外），不谎称临时文件。
+3. **checker**：mode=agent——agent 侧自查：产生临时文件即落 `tmp/`；`git status` 出现根级临时形态即移入；提交前 `git status --short` 零意外 untracked。
 4. **判据（机读）**：① 各仓 `.gitignore` 含 `tmp/`；② `git status --short` 无根级截图/临时产物；③ 临时文件唯一合法仓库内位置=`tmp/`。
 
 ## R-ENG-9 数据零编造
 
 **默认就是不编造数据**——一切展示/投影/统计/报告/产物面，缺省=只呈现真实存在的数据；没有数据就诚实显示没有。
 
-1. **展示面**：无数据=诚实空态（「暂无 / 0 / —」显式缺席词形），禁止一切假数据（假模板卡、假历史账、幽灵词条、占位假数字、写死的示例值）；空态不得冒充有内容。
-2. **投影/统计面**：count/列表/时间线一律来自真实账目源（事件账/run 账/会话账/对象库），不推算、不脑补、不编造默认值；投影缺席=显式 null/「缺席」标注（「不冒充空对象」口径），缺口如实可见。
-3. **Agent/LLM 产物**：判决、摘要、报告只依据真实输入（被审物原文/账目/对象现势）；输入不可得=显式「（被审物不可读 / 缺席）」占位，不编造内容冒充真实判断（审批判决 subject 占位即先例）。
+1. **展示面**：无数据=诚实空态（「暂无 / 0 / —」显式缺席形态），禁止一切假数据（假模板卡、假历史账、幽灵词条、占位假数字、写死的示例值）；空态不得谎称有内容。
+2. **投影/统计面**：count/列表/时间线一律来自真实账目源（事件账/run 账/会话账/对象库），不推算、不脑补、不编造默认值；投影缺席=显式 null/「缺席」标注（「不谎称空对象」口径），缺口如实可见。
+3. **Agent/LLM 产物**：判决、摘要、报告只依据真实输入（被审物原文/账目/对象当前）；输入不可得=显式「（被审物不可读 / 缺席）」占位，不编造内容谎称真实判断（审批判决 subject 占位即先例）。
 4. **修复方向**：数据缺失的修复=修数据链（投影注册/心跳回写/快照字段补全），**不是展示侧造数兜底**——「core-headless 相关任务/会话恒空」类问题修投影断链，不在前端造卡充数。
 5. **判据（机读）**：① 任一展示数值可溯源到真实账目源；② 展示层零硬编码示例数据/零 mock 充数（fixtures 仅限测试）；③ 空态语义=真实缺席且可见；④ LLM 产物含显式不可得占位而非虚构。
 
@@ -97,23 +97,23 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 
 文档↔实现交叉对账与文档更新审批的**判定规则**，六项逐项过（尤其文档更新审批时）：
 
-1. **完善**——覆盖该面全场景不缺角，边界与异常路径有词形；
+1. **完善**——覆盖该面全场景不缺角，边界与异常路径有形态；
 2. **解耦**——不新增耦合与双源（同一语义单一权威源，引用不复制）；
 3. **可自动化运行**——引擎/巡检/测试能自动执行与机械验收（grep 清零、回归锚、机读判据）；
-4. **可用**——当前链路真能跑通（活体可验，不以声明面冒充）；
+4. **可用**——当前链路真能跑通（实际可验，不以声明面谎称）；
 5. **可扩展**——留扩展位（枚举/adapter/配置面），增量不破既有（零翻转范式）；
 6. **界面设计以人为本**——用户语言、可达、可恢复；要能用，且要好用。
 
-用法：文档更新与审批时逐项判定（DocumentDiff 判决文档逐项给判定词形，权威源=本条）；对账裁决「实现更完善→更新文档 / 文档更完善→提 issue 触发实现」同一把尺。
+用法：文档更新与审批时逐项判定（DocumentDiff 判决文档逐项给判定形态，权威源=本条）；对账裁决「实现更完善→更新文档 / 文档更完善→提 issue 触发实现」同一把尺。
 
 ## R-ENG-11 仓库外补丁目录禁止（最终一致性）
 
-**一切代码/文档修改直接落各自主仓**——禁止在仓库外建「补丁/暂存/待合并」目录（`_fixNNN/`、`patch-work/`、`stash-dir/` 等词形）作为工作概念，再倒灌回仓。
+**一切代码/文档修改直接落各自主仓**——禁止在仓库外建「补丁/暂存/待合并」目录（`_fixNNN/`、`patch-work/`、`stash-dir/` 等形态）作为工作概念，再倒灌回仓。
 
 1. **最终一致性**：仓库工作树=唯一事实源（single source of truth）；仓库外的修改副本没有投影、没有 run 账、没有 approval 留痕，天然分叉——「改了但没提交」对系统等于不存在。
 2. **历史面**：一切变更历史只住两处——**git 历史**（commit/分支/tag）与 **sqlite 账**（apply_log/run 账/审批账）；临时探针若确需存在，走 R-ENG-8 `tmp/` 且不入库、用完即删。
-3. **checker**：mode=agent——agent 侧自查：修改任何仓内容前先确认工作目录在仓内（`git rev-parse --show-toplevel`）；`ls` 出现仓库外补丁词形目录即迁移进仓或删除。
-4. **判据（机读）**：① 仓外零补丁词形目录（`_fix*`/`patch*` 等）；② 每笔落仓修改有 git commit 锚；③ 历史可由 git log / sqlite 账双面回查。
+3. **checker**：mode=agent——agent 侧自查：修改任何仓内容前先确认工作目录在仓内（`git rev-parse --show-toplevel`）；`ls` 出现仓库外补丁形态目录即迁移进仓或删除。
+4. **判据（机读）**：① 仓外零补丁形态目录（`_fix*`/`patch*` 等）；② 每笔落仓修改有 git commit 锚；③ 历史可由 git log / sqlite 账双面回查。
 
 ## R-ENG-12 功能拆解按模块归属（实现落在所属模块的实现面）
 
@@ -122,7 +122,7 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 
 | 层 | 归属位置 | 不允许 |
 |---|---|---|
-| Go 逻辑 | `internal/<module>/` 自持口径、进程内状态（如单例采集器）、错误词形；模块自带 `Face`/handler | 业务语义散落在通用路由/调用方包里 |
+| Go 逻辑 | `internal/<module>/` 自持口径、进程内状态（如单例采集器）、错误形态；模块自带 `Face`/handler | 业务语义散落在通用路由/调用方包里 |
 | 路由 | 通用读路由只做**注册一行**（`mux.Handle("GET /v1/x", mod.NewFace())`） | 在通用路由里持有插件的状态与换算 |
 | 前端 | `web/src/screens/<module>.js` 自持渲染、单位换算、刷新定时器；页面只**挂载**（调 block + hydrate） | 把别的模块的读数/单位/定时器写进本页屏文件 |
 | 声明 | `systems/**/<module>.yaml`：`pages.mount` / `pages.zone` 指路真实挂载位 | 声明一个没有路由的独立页，与实现不一致 |
@@ -134,7 +134,7 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 
 **与 R-ENG-3 的边界**：读本机 `/proc` 的**只读采样**（如 builtin-deploy-metric 的 hostmetrics）
 属引擎内最小驱动（与 `metricsrc`/`metricsinfo` 同类），不是「以代码承载的部署能力」，不迁
-`connectops-*` 仓；一旦要跨机采集/落库/告警（需要通道与凭据），即按 R-ENG-3 迁出。
+`connectops-*` 仓；一旦要跨机采集/入库/告警（需要通道与凭据），即按 R-ENG-3 迁出。
 
 **验收判据（机读）**：把模块文件搬走，调用方只应留下「一行挂载」与「一个挂载位断言」；
 `grep` 调用方文件里不得出现该模块的单位换算、刷新周期、读面 URL 字面量。
@@ -153,15 +153,15 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 
 ## R-ENG-15 静默失败禁止
 
-一切写操作（POST/PUT/DELETE/审批动作/草稿落库）失败必须同步回显：后端回结构化词形（状态码+对象名+原因码），前端 toast/inline 必现；异步失败（草稿落库、事件发布）同样必须产生可见错误。验收：任意写面故意 4xx/5xx，页面 2s 内出现含对象名的错误。零响应死点不得存在（#307 先例）。
+一切写操作（POST/PUT/DELETE/审批动作/草稿入库）失败必须同步回显：后端回结构化形态（状态码+对象名+原因码），前端 toast/inline 必现；异步失败（草稿入库、事件发布）同样必须产生可见错误。验收：任意写面故意 4xx/5xx，页面 2s 内出现含对象名的错误。零响应死点不得存在（#307 先例）。
 
 ## R-ENG-16 内部空值不得漏到 UI
 
-undefined/null/空串禁止原样渲染进模板；模板层统一空值兜底（占位「—」或显式错误态）。业务计数为空=0 或「不可用」词形，不得出现字面 undefined（#12「undefined 处变更」先例）。
+undefined/null/空串禁止原样渲染进模板；模板层统一空值兜底（占位「—」或显式错误态）。业务计数为空=0 或「不可用」形态，不得出现字面 undefined（#12「undefined 处变更」先例）。
 
 ## R-ENG-17 事件类型发布前 scheme 注册校验
 
-publish 未注册事件类型必须在启动期/编译期被 checker 拦截（扫描代码事件词形 vs scheme.eventTypes），不得运行时 404（#13 EscalateAnswered 先例）。
+publish 未注册事件类型必须在启动期/编译期被 checker 拦截（扫描代码事件形态 vs scheme.eventTypes），不得运行时 404（#13 EscalateAnswered 先例）。
 
 ## R-ENG-18 闸门幂等：同 dedupKey 在途唯一
 
@@ -169,7 +169,7 @@ publish 未注册事件类型必须在启动期/编译期被 checker 拦截（�
 
 ## R-ENG-19 悬挂状态必须可操作
 
-run 进入 Paused/AwaitingApproval/suspended 的同时，必须在审批屏或 run 详情页产生可操作的放行/终止入口；无入口=lint 红。卡相位超阈值必须写结构化原因（挂哪个节点、为何、预计），不写「不编造」式搪塞词形（#7/#13 先例）。
+run 进入 Paused/AwaitingApproval/suspended 的同时，必须在审批屏或 run 详情页产生可操作的放行/终止入口；无入口=lint 红。卡相位超阈值必须写结构化原因（挂哪个节点、为何、预计），不写「不编造」式搪塞形态（#7/#13 先例）。
 
 ## R-ENG-20 业务计数单源
 
@@ -177,16 +177,16 @@ run 进入 Paused/AwaitingApproval/suspended 的同时，必须在审批屏或 r
 
 ## R-ENG-21 修复提交规约
 
-fix 提交必须：①引用 issue 号；②附锚测（词形/回归各≥1）；③登记兼容词形（错误词形二分：凭据在账=权限不足 / 无凭据=未登录，此类词形变化写进提交与测试）。现状良好实践（#307/#308/#312）成文防退化。
+fix 提交必须：①引用 issue 号；②附锚测（形态/回归各≥1）；③登记兼容形态（错误形态二分：凭据在账=权限不足 / 无凭据=未登录，此类形态变化写进提交与测试）。现状良好实践（#307/#308/#312）成文防退化。
 
 ## R-ENG-22 设计五律（scheme 驱动，任何设计必经）
 
 任何设计（新功能/新产物/新连接）一律按以下五步落，缺一步=设计不完整（评审按此对照；五步展开与先例索引见 [design-five-laws.md](design-five-laws.md)）：
 
-1. **先有内置设计文档**：设计先落 builtin 设计文档（core_system 内 Doc/Concept），写清问题、判据、词形——没有文档的代码不带进主干。
-2. **文档配 scheme**：设计文档必须有对应 scheme 描述（kind 注册 + 字段词形 + 校验词形），文档与 scheme 一一对应，改一必改二。
-3. **代码=scheme 的翻译器**：实现层不发明第二词形——代码只是把 scheme 声明翻译成行为；词形冲突时 scheme 是唯一权威（对照 R-ENG-4 判定边界）。
-4. **连接也走 scheme+固定机制**：模块间连接（事件/触发/产物引用/渲染分发）不用点对点硬编码——统一经 scheme 声明 + 固定机制（adapter registry、capability 矩阵、事件总线词形）完成，杜绝点对点私约（#394 RenderAdapter、#395 关闭判据面先例）。
+1. **先有内置设计文档**：设计先落 builtin 设计文档（core_system 内 Doc/Concept），写清问题、判据、形态——没有文档的代码不带进主干。
+2. **文档配 scheme**：设计文档必须有对应 scheme 描述（kind 注册 + 字段形态 + 校验形态），文档与 scheme 一一对应，改一必改二。
+3. **代码=scheme 的翻译器**：实现层不发明第二形态——代码只是把 scheme 声明翻译成行为；形态冲突时 scheme 是唯一权威（对照 R-ENG-4 判定边界）。
+4. **连接也走 scheme+固定机制**：模块间连接（事件/触发/产物引用/渲染分发）不用点对点硬编码——统一经 scheme 声明 + 固定机制（adapter registry、capability 矩阵、事件总线形态）完成，杜绝点对点私约（#394 RenderAdapter、#395 关闭判据面先例）。
 5. **脚本也 ref**：凡是可执行件——哪怕是 builtin 自带脚本/内联命令——一律以 ref（对象引用/仓库路径+digest）声明与引用，禁止内联裸串；builtin 无豁免（对齐 R-ENG-3「每次变更必定提交」）。
 
 ## R-ENG-23 仓库分工与 publish 纪律（2026-12-09 用户裁决）
@@ -197,6 +197,6 @@ fix 提交必须：①引用 issue 号；②附锚测（词形/回归各≥1）�
    - `core_system`：Goal/需要干啥 + 核心系统概念 + scheme 类型定义。不放实现规则、运行时数据、脚本。
    - `core_system_instance`：goal 怎么实现——具体规则文档、Workflow 全文（可展示可 publish）、scheme 模板与具体支持、ux/code 规则、工程规范、skill 与经验。
    - `core_system_workservice`：代码，instance 文档 scheme 的实现承载。
-2. **改动落点判定**：讲「是什么/该是什么」→ core_system；讲「怎么做/做到没有」→ core_system_instance；「可执行」→ workservice。一句话跨两面时拆两份、各自进对应仓、互相留指针（词形同源）。
-3. **publish 纪律**：声明面（core_system）与实现面（instance）分开提交；同词形跨仓改动同 commit 窗口内跟改；运行时数据（事件锚/实例绑定/巡检判例/缓存）不进公开仓——运行时由 cored 数据库管理，publish 只导出声明与文档。
-4. **脚本不入概念仓**：checker/工具一律 core_system_instance `tools/docs-lint/`（概念仓零脚本，checker 路径词形=`core_system_instance:tools/docs-lint/<script>`）。
+2. **改动落点判定**：讲「是什么/该是什么」→ core_system；讲「怎么做/做到没有」→ core_system_instance；「可执行」→ workservice。一句话跨两面时拆两份、各自进对应仓、互相留指针（形态同源）。
+3. **publish 纪律**：声明面（core_system）与实现面（instance）分开提交；同形态跨仓改动同 commit 窗口内跟改；运行时数据（事件锚/实例绑定/巡检判例/缓存）不进公开仓——运行时由 cored 数据库管理，publish 只导出声明与文档。
+4. **脚本不入概念仓**：checker/工具一律 core_system_instance `tools/docs-lint/`（概念仓零脚本，checker 路径形态=`core_system_instance:tools/docs-lint/<script>`）。

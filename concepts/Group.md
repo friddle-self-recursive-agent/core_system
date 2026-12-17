@@ -17,7 +17,7 @@ Group 是用户的集合载体，授权语义零自身：只声明 roles 挂载�
 - 不定义权限字段（禁权限字段——scheme.yaml spec 注释明文）；
 - 不是通讯组/展示分组（通知到人走 NotificationPreference，不走组）。
 
-## 2. 声明面词形（spec，摘自 scheme.yaml）
+## 2. 声明面形态（spec，摘自 scheme.yaml）
 
 ```yaml
 spec: {roles: "[]ref"}     # 禁权限字段
@@ -31,7 +31,7 @@ spec: {roles: "[]ref"}     # 禁权限字段
 ## 4. 规则引用
 
 - 权限与挂载分立（Role 管权限+对象挂载；Group 管人集合）；
-- R-TYPE：roles 条目出现即校验形状（ref 词形）。
+- R-TYPE：roles 条目出现即校验形状（ref 形态）。
 
 ## 5. 反例
 

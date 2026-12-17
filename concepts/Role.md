@@ -17,7 +17,7 @@ Role 是权限唯一定义点：permissions 条目（scope 域 × actions 动作
 - 不声明成员（成员=User.roles/Group.roles 引用）；
 - 不做准入判定执行（判定面在 apply 引擎权限步与各写面闸）。
 
-## 2. 声明面词形（spec，摘自 scheme.yaml）
+## 2. 声明面形态（spec，摘自 scheme.yaml）
 
 ```yaml
 spec:
@@ -47,5 +47,5 @@ builtinSet: [global/admin]                     # 全权限不可删
 ```yaml
 # ✗ permissions 条目缺 scope 或 actions——子字段必填（!后缀），checker 拒绝
 # ✗ 删除 role/global/admin——内置集不可删
-# ✗ 用 write 冒充 publish 发布事件——发布域分立，发布闸拒绝
+# ✗ 用 write 谎称 publish 发布事件——发布域分立，发布闸拒绝
 ```

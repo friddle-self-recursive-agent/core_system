@@ -62,7 +62,7 @@
 
 1. Pool 观测周期与摘除窗口默认值（healthPolicy.unhealthyAfter 缺省 3m）——按真实调用失败率定；connector-probe 的探活间隔与节流。
 2. filter 的聚合视角：成员级标签够用，还是需要 Pool 级聚合标签（如按 zone 汇总后先选区再选成员）——需要真实多区部署样例驱动。
-3. sticky/亲和词形（同会话粘住同成员，cache 命中友好）——第一版不做，确有需求再加独立词形。
+3. sticky/亲和形态（同会话粘住同成员，cache 命中友好）——第一版不做，确有需求再加独立形态。
 4. Workflow 节点 `{pool, selector}` 的引擎校验时机（apply 时静态校验 vs pick 时动态校验）——随 runtime/workflow-runtime 实现批次定。
 
 ## task-scheduler（多任务并发）
@@ -94,7 +94,7 @@
 
 ## storage（文档库 sqlite / git 导出）
 
-1. sqlite 逐次正文历史 `doc_history` 表与 `GET /v1/rev-content` 读面——下一段；当前 sqlite 后端 503 诚实降级，不得用周期 git 快照冒充。
+1. sqlite 逐次正文历史 `doc_history` 表与 `GET /v1/rev-content` 读面——下一段；当前 sqlite 后端 503 诚实降级，不得用周期 git 快照谎称。
 2. 多 cored 共库写竞争（core-system/第二实例 若同 sqlite）——迁移期第二实例暂显式 git，后续定单写者/写面归属。
 3. 跨进程 sqlite 变更通知：`Watch` 当前为进程内写直通知，多 cored 共享 docs DB 时权限热装载/缓存不跨进程；下一段用 DB 轮询代际或事件总线补齐。
 

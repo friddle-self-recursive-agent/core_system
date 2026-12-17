@@ -101,7 +101,7 @@ spec:
 
 ### ③ 第三方 HTTP（docker/k8s pod 形态）
 - 实现=HTTP 服务暴露 ops 端点；协议：`POST /ops/<op>`，请求/响应 JSON 信封。
-- **默认授权协议**：请求头 `Authorization: sig v1=<HMAC-SHA256(key, token+"."+unix_ts+"."+ops_scheme_name)>`——key=初始化时默认生成（`connector-init --http --key <生成>` 写入双方配置）；时间窗 ±5min 防重放；ops_scheme_name=该 ConnectorScheme 名绑定（防跨 scheme 重放）。
+- **默认授权协议**：请求头 `Authorization: sig v1=<HMAC-SHA256(key, token+"."+unix_ts+"."+ops_scheme_name)>`——key=初始化时默认生成（`connector-init --http --key <生成>` 写入双方配置）；时间窗 ±5min 防重复放；ops_scheme_name=该 ConnectorScheme 名绑定（防跨 scheme 重放）。
 
 ### ConnectorScheme（scheme 面，必填）
 ```yaml

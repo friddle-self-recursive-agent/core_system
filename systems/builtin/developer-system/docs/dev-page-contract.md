@@ -38,14 +38,14 @@ sys→devops→dev 三态轮转（`cc.level` 记忆同源）。
 
 ## 四区与数据绑定（scope=developer）
 
-| 区（`data-dev-zone`） | 数据源 | 缺席词形 |
+| 区（`data-dev-zone`） | 数据源 | 缺席形态 |
 |---|---|---|
 | `pipeline` 开发流水线 | snapshot.runs（在途=非终态）/ snapshot.sessions（`/v1/sessions` 心跳行） | 「没有在途 run 或会话 · developer-loop 未在跑——零计数不代表流水线健康。」 |
-| `build` build 闸 | `GET /v1/metrics/query`（build-gate.last=1 达标 / build-gate.fail=0 达标 / push-receipt.last=1 达标） | 「暂无样本」——零样本不冒充常绿 |
+| `build` build 闸 | `GET /v1/metrics/query`（build-gate.last=1 达标 / build-gate.fail=0 达标 / push-receipt.last=1 达标） | 「暂无样本」——零样本不谎称常绿 |
 | `version` 产物版本 | `GET /v1/version` | 「版本未注入」——不编造版本号 |
 | `deliver` 待审交付 | snapshot.deliveries（status=accepted 未收尾行） | 「没有待审交付 · accepted 未收尾的交付为零——不代表交付闸无事发生。」 |
 
-指标词形与阈值见 `spec.concepts.metrics`：`build-gate.last`（1=最近一次 build/vet/test 全绿）、
+指标形态与阈值见 `spec.concepts.metrics`：`build-gate.last`（1=最近一次 build/vet/test 全绿）、
 `build-gate.fail`（失败计数）、`push-receipt.last`（1=分支已 push origin）、
 `delivery-verdict.last`（done=交付闸通过）。样本生产随开发者 loop 的 build/push/deliver
 动作落数据面（declared-deferred：声明面在册、生产者在册动作接通前查询投影=诚实空态）。
@@ -60,7 +60,7 @@ sys→devops→dev 三态轮转（`cc.level` 记忆同源）。
 
 ## 空态与失败（诚实，#138 口径）
 
-- 零实现纪律文案上屏：空态词形直陈「零计数不代表健康/不代表无事发生」；失败态显示
+- 零实现纪律文案展示：空态形态直陈「零计数不代表健康/不代表无事发生」；失败态显示
   「读取失败 HTTP <status>」，不显示成正常；单项失败不拖垮其余三区。
 - 本页只读，不提供批准/驳回控件，不自建审批节点（交付审批走既有审批中心）。
 
@@ -69,4 +69,4 @@ sys→devops→dev 三态轮转（`cc.level` 记忆同源）。
 - `cd W/web && npm test`：新增 issue139-dev 9 例通过，全量 571 例零回归。
 - `#/dev-overview` 路由可达；顶栏 tabs 出现 dev 工作台，点击切换侧栏与页面；
   品牌行副标题三态轮转 sys→devops→dev。
-- 上屏事实：四区齐备顺序固定；空数据/失败/未注入均有诚实注记；页面无审批动作。
+- 展示事实：四区齐备顺序固定；空数据/失败/未注入均有诚实注记；页面无审批动作。

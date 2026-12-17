@@ -133,7 +133,7 @@ spec:
 ## 5. 与其他概念的关系
 
 - Agent.spec.providers 引用（Agent 的能力账号面；权限并集的一部分，P7）。
-- Pool 的 `type=Provider` 成员直指本对象（[pool.md](pool.md)）：池不写模型名，模型分档仍归本 Provider 的 `modelTiers`/`defaultModel`（用户词形「subProvider 为模型」由此兑现）；运行时状态（健康/在途）归 Pool.status——本对象保持纯声明面。
+- Pool 的 `type=Provider` 成员直指本对象（[pool.md](pool.md)）：池不写模型名，模型分档仍归本 Provider 的 `modelTiers`/`defaultModel`（用户形态「subProvider 为模型」由此兑现）；运行时状态（健康/在途）归 Pool.status——本对象保持纯声明面。
 - Notification 的 channel 走 Provider（im/email/webhook 各配其 Provider）。
 - 网络出口类（kind: network）被 git/ssh/工具链的外网访问消费：部署侧读其 config 组装代理/路由；声明面只是接口契约，真实地址在运行时实例（规则 6）。
 
@@ -144,7 +144,7 @@ spec:
 3. connector 为空时，Agent 直连须在 config 声明目标域（审计可查出口）。
 4. 一个 Provider 一个用途；多环境=多 Provider（llm-main / llm-backup）。
 5. 原 Credential 的轮换/吊销规则并入本概念：rotation 必填（无轮换告警，超期降权）；吊销=删 Provider（Finalizer 清 granted 使用方）。
-6. **声明面与运行时面分离**：公开仓只存声明面（类别/接口/secret 引用/占位符）；Provider 运行时实例的真实地址、账号、密码只存部署侧（机器本地配置/ops DB/gitignored 台账，凭据值走部署侧秘密存储 `secret:<name>`——规则 2），**绝不提交公开仓**（rule/rule_pub.md R-PUB-1/2）。运行时实例≠声明对象：一台部署一份实例配置，多环境多实例，声明面唯一。
+6. **声明面与运行时面分离**：公开仓只存声明面（类别/接口/secret 引用/占位符）；Provider 运行时实例的真实地址、账号、密码只存部署侧（机器本地配置/ops DB/gitignored 登记表，凭据值走部署侧秘密存储 `secret:<name>`——规则 2），**绝不提交公开仓**（rule/rule_pub.md R-PUB-1/2）。运行时实例≠声明对象：一台部署一份实例配置，多环境多实例，声明面唯一。
 7. **通知类 Provider 的 secret 引用面即实现契约**：kind=email/im 类 Provider 的通道实现挂靠 ConnectorOps（connector 字段）→ 运行时经 connectors 包 **OpsConnector 五方法**（工具调用域：Type/Version/Ops/Invoke/Probe，R-ENG-3 契约层）出站——声明面只写引用式 secret 与占位符 config，授权码真实值永不入任何仓（R-PUB-1 凭据红线）。
 8. **能力→Provider→Skill 缓存**：可复用的工具能力（验收截图/浏览器渲染/检索等）以 Provider 登记（本地工具 kind: generic，connector 可空）；首次成功调用后沉淀为 **Skill**（运行时 agent-session §4：注入提示+成功调用示例），workflow 验收节点由 agent 直接调用该 skill（不即兴写命令）；Provider 契约变更/版本升级 → 对应 Skill 默认作废（Skill 是缓存不是真相）。
    - **实现落点**：沉淀=`cmd/cored/skill_deposit.go`（connectops op 成功回执处，connector→Provider 解析取名字序第一个，注入提示与示例落 `internal/skill/provider_cache.go`，幂等名=`CacheNameFor(provider, connector/op)`）；作废=`cmd/cored/skill_cache.go`（订阅 `DocApplied`，`involved=Provider/<scope>/<name>` 即该 Provider 名下缓存标 stale——**不删文件**，证据留存，`PromptSection` 立即停注，重新成功调用一次即复活）；读面=`GET /v1/skills?provider=<name>`；控制台=`#/providers`（能力面 auth/config/models/档位映射/任务映射 + 该 Provider 的技能缓存，只读——改声明仍走规则 1 人审）。手写/对话沉淀（origin 空/dialogue/human）不参与自动作废。

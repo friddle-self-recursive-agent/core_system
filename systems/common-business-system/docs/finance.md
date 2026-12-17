@@ -21,6 +21,6 @@ ownerRefs: [{kind: ServiceDesc, name: common-business-system}]
 | 科目超限 | 账本累计投影越过额度阈值（MetricThreshold 报警事件） | ApprovalNeeded → 高危审批；agent 只能提案调额 |
 | 大额动作 | 单笔超过实例声明的大额线 | 高危审批档 |
 | 外部付出 | 对外付款/发函类（undo:none 动作） | 人审档（R-BIZ-6 联动） |
-| 对账失败 | 业务代码内部对账发现账实不符 | 向上抛出**对账失败事件** + `DriftReport` → 控制面告警与处置 Workflow |
+| 对账失败 | 业务代码内部对账发现账实不符 | 向上报出**对账失败事件** + `DriftReport` → 控制面告警与处置 Workflow |
 
 结算口径：逐笔流水与内部对账由业务代码自己承接；外层控制面只收**系统级事件、报警/越限事件、对账失败事件**（R-BIZ-2/R-BIZ-7）；差异必须可见，禁止静默抹平。

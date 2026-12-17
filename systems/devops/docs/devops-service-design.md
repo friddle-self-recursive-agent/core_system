@@ -29,15 +29,15 @@ tags: [domain:devops, workflow:sre, audit:20261129]
                         ┌─ [proposal] → /proposal → core-system-developer-loop.approval-gate
 event-bind(entryEvents) ─┤                                   ↓ (ApprovalGranted)
                         │                              Planning → developer-system → verify → deploy
-                        └─ [up] → builtin agent 拉起服务
+                        └─ [up] → builtin agent 启动服务
                                    ↓
                               [watch] ×3（连续 3 次全 ok → finish）
                                    ↓ 不 ok
                               重走 agent-judge（六重闸复核）→ 回 A 或 B
 ```
 
-- A 路（声明/配置/代码变更）：`event-bind → agent-judge(分支=proposal) → /proposal → core-system-developer-loop 的 approval-gate → 后续 developer 链`。**提案必经审批闸，不直接落库**。
-- B 路（服务拉起/自愈）：`event-bind → agent-judge(分支=up) → up（默认内置 agent 拉服务）→ watch`。
+- A 路（声明/配置/代码变更）：`event-bind → agent-judge(分支=proposal) → /proposal → core-system-developer-loop 的 approval-gate → 后续 developer 链`。**提案必经审批闸，不直接入库**。
+- B 路（服务启动/自愈）：`event-bind → agent-judge(分支=up) → up（默认内置 agent 拉服务）→ watch`。
 - **交叉**：judge 输出可同时含 proposal 与 up 两个分支（如「改配置+重启」），两路并行/串接由 judge 在输出里声明 `branches: [proposal, up]` 与 `order`。watch 失败回灌 judge，形成 `judge→up→watch→judge` 闭环，最多 N 轮后 Escalate（N 可配，缺省 3）。
 - 复用现成闸：`core-system-developer-loop.yaml:94` 已有 `approval-gate`（AwaitingApproval，`ApprovalGranted→Planning`），`scheme.yaml:527` 有 `approvalGate` adapter（human/agent/auto + fallback），**无需新建审批节点**。
 - `event-bind` 不是新 unit：`scheme.yaml:157` 的 unit 枚举只有 `connectops|agent|service|gate`，用节点 `entryEvents` + 首个 `gate` 控制节点表达，零新机制。
@@ -59,7 +59,7 @@ agentJudge:
       userTemplate: ?string              # 输入模板（变量插值）
       ruleRefs: ?[]ref                   # 规则正文注入（如 rule/issue-judge）
       fewShot: ?[]{input,output}
-  outputs: []{id, kind, to}              # 可扩展输出词形（不再固定两值）
+  outputs: []{id, kind, to}              # 可扩展输出形态（不再固定两值）
     # id: worth_fixing|ignore|proposal|up|close|blacklist|bind|defer
     # to: 目标节点/终态（声明式路由）
   branches: ?{cross: bool (=true), maxParallel: int (=2), order: []string}
@@ -76,7 +76,7 @@ agentJudge:
 ## 3. inspection-hang 接入（scope=devops）
 
 - `inspection-hang` 事件 scope 从 `global` 改为 `devops`，EventBind 指向 `builtin-devops-core` 的 agent-judge。
-- **10min 宽限期**：以 cored ready（重启完成）时刻起算，10min 内 session 未拉起不判异常（避开正常拉起，防冲突）；超时仍未拉起 → judge 判分支 → 走 A/B。
+- **10min 宽限期**：以 cored ready（重启完成）时刻起算，10min 内 session 未启动不判异常（避开正常启动，防冲突）；超时仍未启动 → judge 判分支 → 走 A/B。
 - dedup 按 `<workflow>:<reason>`（scheme.yaml:418 契约），同因刷新不新建；run 号进 payload 列表（解 #88）。
 
 ## 4. SRE 监控页面（scope=devops metrics）
@@ -96,7 +96,7 @@ agentJudge:
 ## 6. 前置依赖
 
 1. **#93**：judge prompt 硬编码 + 输出 schema 只有 fix/defer —— 本设计 §2.2 一并解；
-2. **#97**：宿主 core_system / common-business-system 落后 GitHub main 一个提交、docs DB 无 scope-system —— 落库前先 fetch/pull + Apply 最新基线；
+2. **#97**：宿主 core_system / common-business-system 落后 GitHub main 一个提交、docs DB 无 scope-system —— 入库前先 fetch/pull + Apply 最新基线；
 3. **#88**：Escalate dedup 契约不一致 —— §3 已按 `<workflow>:<reason>` 设计；
 4. **#90/#82**：batch 252 挂死根因（重启丢 service 会话 + 缺 lazy 恢复）—— 与 §3 的 10min 判据同一时钟，需一致。
 

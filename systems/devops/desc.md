@@ -18,15 +18,15 @@ devops 是 `core`/`business`/`shared` 之外的**第四域**，以 `systems/devo
 
 **是**：
 - 第四域的**约束/接缝层**：声明 scope-service 身份、两对接口、概念词表、六项指标与页面，供 core 按契约无硬编码接入；
-- 内置 `builtin-devops-core`（`builtin-default`）的**声明宿主**：A 路（声明/配置/代码变更→proposal→复用 `core-system-developer-loop.yaml:94` 的 `approval-gate`）与 B 路（服务拉起/自愈→up→watch×3）并存，judge 交叉分支与回灌闭环（最多 N 轮，缺省 3）；
+- 内置 `builtin-devops-core`（`builtin-default`）的**声明宿主**：A 路（声明/配置/代码变更→proposal→复用 `core-system-developer-loop.yaml:94` 的 `approval-gate`）与 B 路（服务启动/自愈→up→watch×3）并存，judge 交叉分支与回灌闭环（最多 N 轮，缺省 3）；
 - SRE 监控页面的**数据契约**：四区（运行状态 / runtime / 异常告警 / 资源占用）取 `scope=devops` 的 MetricsInfo；
 - 规则 `R-DEVOPS-1`（lint，checker=`devops-scope-gate`）的宿主。
 
 **不是**：
 - 不写 WorkService 实现代码、不绑具体厂商/实例（能力声明归本域，实现归实例层/ops）；
 - 不新建执行机制：A/B 双路、judge、审批闸、watch、MetricsInfo 全部落在既有 Workflow 相位机 + gate + service + MetricsInfo + Apply 上；唯一扩展是 agent-judge 的 scheme 配置面与 LLM 输出 schema（设计 §2.2，属配置声明而非新机制）；
-- 不另造状态机：`Status` 直接取 k8s phase（`Running/Pending/Failed/Unknown`），`ServiceStatus` 只是该相位的只读投影词形；
-- 不直接修改 `core/scheme.yaml`：域注册项随本 ServiceDesc 声明，需 scheme 落库的部分随 scheme 修订统一处理（见本文末"未决/交接"）；
+- 不另造状态机：`Status` 直接取 k8s phase（`Running/Pending/Failed/Unknown`），`ServiceStatus` 只是该相位的只读投影形态；
+- 不直接修改 `core/scheme.yaml`：域注册项随本 ServiceDesc 声明，需 scheme 入库的部分随 scheme 修订统一处理（见本文末"未决/交接"）；
 - 不是 business 域的业务逻辑层，也不是 core 机制层；与二者仅通过 `scope-contract` 接缝交互。
 
 ## 契约面（contracts）
@@ -36,9 +36,9 @@ devops 是 `core`/`business`/`shared` 之外的**第四域**，以 `systems/devo
 | scope 身份 | `scope: devops`、`domains: [devops]`、`scopeRole: scope-agent` | 一 scope 一 service 一 agent；`agent/devops-agent` 双向唯一 |
 | 默认 workflow | `builtin-devops-core` @ `builtin-default` | 内置默认；未来可换用户自建 deploy-service（同 scope 契约，换 Ref） |
 | 接口 A | `scope-contract`（v1，`impl: ops`） | core 在册契约；ops 集 ⊇ `domain-resolve` / `concept-list` / `workflow-bind` / `rule-check`（见 `systems/builtin/self-recursive-core/interfaces/scope-contract.yaml`） |
-| 接口 B | `sre-metrics`（v1，`impl: ops`） | SRE 指标查询/投影契约；Interface 注册项随 scheme 修订统一落库（见末节） |
-| 概念 kinds | `ServiceStatus`、`ServiceMetric` | 业务层词形；`ServiceStatus` 投影 k8s phase，不另造状态机 |
-| 指标六项 | `service-up`、`service-status`、`service-runtime`、`service-cpu`、`service-memory`、`service-abnormal` | 对应设计 §4 的 `service-up / status / runtime / cpu / memory / abnormal`，统一 `service-` 前缀词形；落 `MetricsInfo`（scheme.yaml:78） |
+| 接口 B | `sre-metrics`（v1，`impl: ops`） | SRE 指标查询/投影契约；Interface 注册项随 scheme 修订统一入库（见末节） |
+| 概念 kinds | `ServiceStatus`、`ServiceMetric` | 业务层形态；`ServiceStatus` 投影 k8s phase，不另造状态机 |
+| 指标六项 | `service-up`、`service-status`、`service-runtime`、`service-cpu`、`service-memory`、`service-abnormal` | 对应设计 §4 的 `service-up / status / runtime / cpu / memory / abnormal`，统一 `service-` 前缀形态；落 `MetricsInfo`（scheme.yaml:78） |
 | 页面 | `devops-sre`（`kind: native`、`selfControlled: true`、`defaultOn: true`） | 安装 `builtin-deploy-service` 默认开启、可关；四区取上述六指标 |
 | 规则 | `R-DEVOPS-1`（`type: lint`、`checker: devops-scope-gate`） | scope 归属/三 lint 的机读校验 |
 
@@ -57,7 +57,7 @@ devops 是 `core`/`business`/`shared` 之外的**第四域**，以 `systems/devo
 
 ## 未决/交接
 
-- `sre-metrics@v1` Interface 尚无注册文件；`core/scheme.yaml` 亦未登记 `ServiceStatus`/`ServiceMetric` kind 与六项 metrics 词形（全局禁改，本域不自改）。
+- `sre-metrics@v1` Interface 尚无注册文件；`core/scheme.yaml` 亦未登记 `ServiceStatus`/`ServiceMetric` kind 与六项 metrics 形态（全局禁改，本域不自改）。
 - `B/specs/scope-domains.md` 的域表需补第四域 devops 行。
 - agent-judge scheme 扩展（`scheme.yaml:531`）、`inspection-hang` 事件 scope 改 devops、`builtin-devops-core` workflow 本体分别属其他批次；本域仅声明引用名。
 

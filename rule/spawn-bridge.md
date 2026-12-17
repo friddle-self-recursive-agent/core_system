@@ -8,5 +8,5 @@
 - **红线**：必须经 start-cored.sh（nohup）启动；绕过脚本直起=SPAWN_ADDR 缺席→ServiceSpawner 判缺席→全部 service run 显式失败（#174/#322 口径，不假收敛）。
 - 看门狗：core-watchdog.sh 周期核验进程/桥/端口三要素。
 
-## 失败词形
+## 失败形态
 - `ServiceSpawner 未挂接（CORE_SYSTEM_SERVICE_SPAWN_ADDR 缺席）`——出现即查启动路径，禁止猜端口手补 env（rebind 后必错，#322 实录）。
