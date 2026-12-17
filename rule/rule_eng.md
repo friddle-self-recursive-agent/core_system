@@ -197,11 +197,6 @@ fix 提交必须：①引用 issue 号；②附锚测（形态/回归各≥1）�
    - `core_system`：Goal/需要干啥 + 核心系统概念 + scheme 类型定义。不放实现规则、运行时数据、脚本。
    - `core_system_instance`：goal 怎么实现——具体规则文档、Workflow 全文（可展示可 publish）、scheme 模板与具体支持、ux/code 规则、工程规范、skill 与经验。
    - `core_system_workservice`：代码，instance 文档 scheme 的实现承载。
-<<<<<<< HEAD
-2. **改动落点判定**：讲「是什么/该是什么」→ core_system；讲「怎么做/做到没有」→ core_system_instance；「可执行」→ workservice。一句话跨两面时拆两份、各自进对应仓、互相留指针（形态同源）。
-3. **publish 纪律**：声明面（core_system）与实现面（instance）分开提交；同形态跨仓改动同 commit 窗口内跟改；运行时数据（事件锚/实例绑定/巡检判例/缓存）不进公开仓——运行时由 cored 数据库管理，publish 只导出声明与文档。
-4. **脚本不入概念仓**：checker/工具一律 core_system_instance `tools/docs-lint/`（概念仓零脚本，checker 路径形态=`core_system_instance:tools/docs-lint/<script>`）。
-=======
 2. **改动落点判定**：讲「是什么/该是什么」→ core_system；讲「怎么做/做到没有」→ core_system_instance；「可执行」→ workservice。一句话跨两面时拆两份、各自进对应仓、互相留指针（形态同源）。
 3. **publish 纪律**：声明面（core_system）与实现面（instance）分开提交；同形态跨仓改动同 commit 窗口内跟改；运行时数据（事件锚/实例绑定/巡检判例/缓存）不进公开仓——运行时由 cored 数据库管理，publish 只导出声明与文档。
 4. **脚本不入概念仓**：checker/工具一律 core_system_instance `tools/docs-lint/`（概念仓零脚本，checker 路径形态=`core_system_instance:tools/docs-lint/<script>`）。
@@ -215,4 +210,3 @@ fix 提交必须：①引用 issue 号；②附锚测（形态/回归各≥1）�
 2. **失败显式**：读不到就是读不到，走 off/failed 形态显式暴露（stderr/投影留痕），不静默降级到「次优但能用」的旧值。静默兜底=故障延迟放大。
 3. **缺省值进代码**：合理的默认值是代码常量（约定优于配置），不是「env 缺了再猜一个」的第二取值链。默认推导只允许一条，推导过程 stderr 可见。
 4. **判定口径**：review 时问「这个值有几种来源？」——答案必须恰好是 1。多于 1=冗余罪，删到 1 为止；0=配置缺口，显式报错而不是编一个。
->>>>>>> origin/main
