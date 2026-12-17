@@ -20,6 +20,8 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 | rule.md | 规则目录总文档：布局 / 编号 / 元数据 / 索引（本文件） | — |
 | rule_doc.md | 文档规则：终态制 / 双仓承载 / 元数据侧车 | R-DOC-* |
 | rule_eng.md | 工程规则：语言 / 幂等 / 代码归属 | R-ENG-* |
+| backend/env.md | env 与配置承载（后端分组）：没有 env 不读 env / flag-scheme 边界 / 保留 env 登记制 | R-ENV-* |
+| backend/agent-inner-scope.md | agent.inner 需求路由边界（后端分组）：底层概念/scheme 需求→GH 或 cored 源码，不在实例侧实现 | R-INNER-* |
 | rule_ux.md | 人机交互：对话 / scheme / 用户视角 / 报告主界面 / 工作台 | R-UX-* |
 | rule_ctx.md | 上下文与记忆：索引 / 检索 / tag / 缓存 | R-CTX-* |
 | rule_pub.md | 公开暴露面：脱敏 / 决策台账 / 运行时产物 | R-PUB-* |
@@ -42,6 +44,8 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 - 规则类型/checker 总表：[rule_type.md](rule_type.md)「规则索引（type 标注）」
 - 文档规则：[rule_doc.md](rule_doc.md)
 - 工程规则：[rule_eng.md](rule_eng.md)
+- env 与配置承载（后端）：[backend/env.md](backend/env.md)
+- agent.inner 需求路由边界（后端）：[backend/agent-inner-scope.md](backend/agent-inner-scope.md)
 - 人机交互：[rule_ux.md](rule_ux.md)
 - 上下文与记忆：[rule_ctx.md](rule_ctx.md)
 - 公开暴露面：[rule_pub.md](rule_pub.md)
