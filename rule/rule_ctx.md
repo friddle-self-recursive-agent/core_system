@@ -104,3 +104,9 @@ Chat Session 第三段由 `DocApplied` 触发（不是异步 `SessionClosed`）�
 ### 补充条款（rule-gap 自动提案）
 
 - #512 修复链（39df3411+8264368b6）在 agent/issue-512 父=main 68d0ac2a4 重验全绿：merge-tree 零冲突、build/vet 绿、双锚 10/10、web 全量 wt13⊂main15、gofmt 74⊂75、vet 10 行与基线逐行同——零改动不抢占，merge+push+dist 重建+pin bump 由父链/deploy 相位统一出账（repeat=1）
+
+<!-- doc-supplement: rule-gap · core/trigger-run=1166;core/trigger-event=evt-ServiceSessionCompleted-1797572217870029720;core/trigger-issue=Repository/global/core_system_workservice#516 -->
+
+### 补充条款（rule-gap 自动提案）
+
+- A/B 基线 worktree 必须建在 worktrees/ 同级并带 deploy 子模块实体（git submodule clone 走 ssh 不通，cp -a issue-516/deploy 兜底）
