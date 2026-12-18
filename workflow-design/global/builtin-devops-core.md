@@ -58,3 +58,9 @@
 ### 裁决落地面（2026-12-17 developer-system #1100 补记）
 
 上述三项裁决已全部物化进权威对象 `Workflow/global/builtin-devops-core`（rv16）：8 节点相位链（无 image-certify / deploy-system / report-archive / service-up / watch）；`Verifying --advance--> InSync` 收束；上游引用面（core-system-developer-loop `entryNode: plan-design`、gh-issue-trigger `entryNode: developer-system`）与对象 `entryEvents` 一致，引用链活体可跑。本文档正文已按 rv16 重写（本段即「以对象为准，并更新本文」的执行留痕）。
+
+## Core Agent 的 Codex 执行配置
+
+本实例的计划和开发节点指定 `connectops-codex`，引用 `Agent/global/core-codex-developer`。执行节点接收触发信息、判断依据、修复计划与上游产物，使用独立的 Codex 授权。权限审批、服务验收和仓库发布各自保留现有职责。没有可执行计划的配置变更只做检查。缺代码、权限或验证证据时返回 blocked，不能作为交付或关单依据。
+
+使用 `core-agent-codex-check` 校验模型及连接器的只读回执。计划和开发在新启动的运行中读取本配置。已启动的运行沿用原节点。普通聊天消息仍使用 HTTP 模型。
