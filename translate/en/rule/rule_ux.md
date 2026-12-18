@@ -149,6 +149,10 @@ Criteria (mechanical): an object workbench's first screen = content card + relat
 3. **same-cause aggregation**: repeated same-cause entries must aggregate into one entry with a count; members visible on click; no per-card flooding.
 4. **weight = information value**: visual weight (primary-action uniqueness, semantic color, layout size, default selection) aligns with information value; zero-count items are never the default selection.
 5. **plain-language dictionary**: the mapping from internal word forms to human language lives in a machine-readable dictionary (i18n layer); the main title is always plain language (the landing mechanism of R-UX-3).
+6. **Give each feature one place by default.** Controls that act on the same object with the same result are duplicates. Keep one entry point and remove superseded buttons, panels and menu items. Direct old links to the current workflow. Object details have one Edit action and an optional read-only source view.
+7. **Use a compact layout for information and controls.** Align the title, status and frequent actions. Group related fields, reduce whitespace and avoid repeated headings or nested cards. Reveal secondary details on demand. Reflow on narrow screens while preserving hierarchy, legible type and usable targets.
+
+Check the header, body, sidebar and expanded menus at desktop and mobile widths. Each action on a given object appears once. Users can still see key information and complete the main task with secondary content collapsed.
 
 ## R-UX-12 List-page layout: tab layering + two-column main axis
 
