@@ -36,6 +36,19 @@ status: {}
 - inner 通路（executorPerNode=inner 同款）：引擎内直调 Provider 不拉 session，低智商环节零启动开销；
 - run/审批视图每次现读对象展示，无缓存面。
 
+### 3.1 被审物（subject）读取链——词形分派
+
+判决与人审兜底共用同一份「被审物」文本（2026-11-28 用户裁定「原始 issue 是什么。我怎么没看到」），按对象键词形分派：
+
+| 词形 | 取数面 | 说明 |
+|---|---|---|
+| `Repository/<repo>#<n>` | GitHub 公共 REST（title+body） | 凭据缺席降级；作者白名单判定同词形 |
+| `DesignDoc/<repo>/<path>.md` | 设计文档面 HEAD 现读（`--design-repo` 白名单仓） | 对象库无 `DesignDoc` kind 现值——apply 触发的 ref-dev-flow 运行目标走此路，不落占位 |
+| `DesignDoc/<repo>/<path>.md.metadatainfo` | 侧车口面（只收 `<md>.metadatainfo`） | 侧车词形与本体分路；缺席不冒充现值 |
+| 其余 kind | 对象库现值 | `repo.Get` 同口径 |
+
+三路全空=显式「（被审物不可读 / 缺席）」占位——R-ENG-9 §3 的不可得占位不变；修复方向是**补取数链**（可得的词形接到真实读面），不是展示侧造数兜底（R-ENG-9 §4）。run 1168「应用 rule_ctx.md」/1170「应用 rule_ctx.md.metadatainfo」实证：DesignDoc 词形此前对象库无现值即落占位，而文档本体在 docrepo HEAD 完好——补读面后锚+首段可取，context.find 全文按查。
+
 ## 4. 规则引用
 
 - 审批裁定走小内置 agent 整理 DocumentDiff；

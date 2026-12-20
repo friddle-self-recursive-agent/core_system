@@ -158,7 +158,15 @@ Proposal 的录入**默认是对话**（session 对话），不是表单（表�
    对话卡片明确展示；装配失败降级 `degraded:true` 可见（不阻断提交、不静默）。
 9. **派工必须回写文档**：docsUpdate 缺省 true——执行体不更新受影响现有文档=不得 landed（deferred 须显式声明）；
    supplements 清单随派单载荷下发。
-10. **提交审批最小字段集是硬闸、展示回填是兜底**：`status=submitted` 缺 `title`/`summary`/`acceptance`/
+10. **系统内部来源直通（信任通道）**（2026-12-17 用户令「系统内部的文档直接审批通过」）：
+    `proposer=builtin:*`（内置工具自产提案——scheme validate 修复工单等）默认直通自动批准+派单受理，
+    不占人审队列（watcher `TrustProposers`，core_system_workservice `internal/proposal/watcher.go`）；
+    显式清单可追加精确词，`-` 词=整通道关断。配套（同令「scheme validate 不是权限审批」）：
+    apply 后自动 validate 的 **pass/零发现=纯日志零提案**（validate 全过不是审批事项）；
+    fail 才落 `validate-fix-*` 修复工单走本通道=**内部循环修复**（修完 apply 闭环；病根在
+    scheme 定义或 validate 文件本身时由修复链另行发起对应修改提案走人审）。全程 fieldManager/
+    approval_log 留痕可审计，越权对象照样被权限准入拒绝（规则 7 同界）。
+11. **提交审批最小字段集是硬闸、展示回填是兜底**：`status=submitted` 缺 `title`/`summary`/`acceptance`/
     `impact`/`proposer`/`afterApproval`/`rollback` 任一项=apply 拒绝并逐项点名（§4.7）；审批卡再从正文
     回填显示，投影缺字段不等于可以显示空。两条同源：**提交阶段保证有，展示阶段保证看得见**。
 

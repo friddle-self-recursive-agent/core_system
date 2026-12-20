@@ -2,4 +2,8 @@
 tags:
   - {tag: context, tag_type: domain}
   - {tag: rule, tag_type: doc}
+labels:
+  - core/trigger-event: "evt-ServiceSessionCompleted-1797572217870029720"
+  - core/trigger-issue: "Repository/global/core_system_workservice#516"
+  - core/trigger-run: "1166"
 importance: 95

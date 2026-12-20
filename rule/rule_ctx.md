@@ -92,3 +92,21 @@ Chat Session 第三段由 `DocApplied` 触发（不是异步 `SessionClosed`）�
 ### 补充条款（rule-gap 自动提案）
 
 - 规则口径：provider.md 规则 8 文档实体不在本仓（仅代码注释引用），R-SESSION-1 比对以在册 rule-eng/ux/ctx + 代码内嵌规则 8 + issue 裁决为面，显式 disable 裁决与规则相容、无需 draft/apply
+
+<!-- doc-supplement: rule-gap · core/trigger-run=33471;core/trigger-event=evt-ServiceSessionCompleted-1796949143049959594;core/trigger-issue=Repository/global/core_system_workservice#455 -->
+
+### 补充条款（rule-gap 自动提案）
+
+- #455 修复 c070b2a9 验收复核（agent/issue-455 父=main d1d61111）二次全绿：merge-tree 干净、build/permission -race/触及包 test 绿、回归锚两测 PASS、vet/gofmt 基线 diff 仅 server.go=main 侧 #453 文件非本支回归，零改动不抢占，merge+push 由父链/deploy 相位统一出账
+
+<!-- doc-supplement: rule-gap · core/trigger-run=739;core/trigger-event=evt-ServiceSessionCompleted-1797457800960631343;core/trigger-issue=Repository/global/core_system_workservice#512 -->
+
+### 补充条款（rule-gap 自动提案）
+
+- #512 修复链（39df3411+8264368b6）在 agent/issue-512 父=main 68d0ac2a4 重验全绿：merge-tree 零冲突、build/vet 绿、双锚 10/10、web 全量 wt13⊂main15、gofmt 74⊂75、vet 10 行与基线逐行同——零改动不抢占，merge+push+dist 重建+pin bump 由父链/deploy 相位统一出账（repeat=1）
+
+<!-- doc-supplement: rule-gap · core/trigger-run=1166;core/trigger-event=evt-ServiceSessionCompleted-1797572217870029720;core/trigger-issue=Repository/global/core_system_workservice#516 -->
+
+### 补充条款（rule-gap 自动提案）
+
+- A/B 基线 worktree 必须建在 worktrees/ 同级并带 deploy 子模块实体（git submodule clone 走 ssh 不通，cp -a issue-516/deploy 兜底）

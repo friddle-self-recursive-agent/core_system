@@ -102,3 +102,17 @@ bootstrap 时由 builtinRoot 写入首版 → 之后只能**追加与扩容**（
 ## 7. 待决问题
 
 见 [open-questions.md#scheme](../open-questions.md#scheme)。
+
+## ghIssueWatch.repos 订阅面校正（2026-12-17 巡检）
+
+#349 全组织 15 仓订阅清单与 GitHub 实况漂移：common_connector、ldap-user-system、
+stand-deploy-service 三仓实测 REST 404（仓不存在），每拍 issue-list 全部报错（per-repo
+隔离不饿死其余仓，但 404 噪声持续刷日志/错误账）。裁定：订阅面=声明式清单必须与仓库
+实况一致——剔除 404 三仓（后续建仓回填），其余 12 仓保留全订阅。
+
+## ChatMode 会话模式枚举（2026-12-17 增补）
+
+ChatMode.spec.mode 枚举 = talk | direct | task | doc-edit | install* | debug。
+
+- `debug`（2026-12-17 用户令「chat-debug-mode scheme + 主动测试记忆系统」）：记忆/上下文装配调试模式——每轮落 memory/debug 观测事件（命中来源锚/cacheWhy/用量/记忆正文预览），用于主动验证记忆系统是否 work。判据：用户明确要求调试或验证系统自身机制。
+- `install` 为组件安装引导模式（入口页固定路由，不在判别枚举文案内单列）。
