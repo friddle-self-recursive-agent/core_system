@@ -701,6 +701,10 @@ spec:
       # 部署真值由 scheme-runtime.yaml 的 hostPrograms 段覆盖（<HOST_BIN>/<CONSOLE_URL>/<HOST_LOGS> 占位符）；
       # 2026-12-18：公开仓不再落占位符条目——未覆盖时 hostprog 每拍 fork/exec <HOST_BIN>/start-dsh.sh 失败（产线实证）。
       # [runtime-only] 部署真值由部署侧 scheme-runtime.yaml 覆盖（脱敏 template 见 core/scheme-template.README.md）
+    runGovernance:                  # 运行治理（#461 波次串行门 / #363 会话预算分档——可调；scheme 声明 > 缺省；改后下一轮热生效）
+      agentCli:                     # agent-cli（ConnectorOps Agent 节点，codex-exec 族）会话预算（#544——原 15m 固定值把 gpt-6.2-sol xhigh 复杂任务在检出/推理中途掐死，run 2249/2310/2331 实证；改后下一轮会话生效）
+        sessionTimeout: 6h          # 会话总预算（duration；经 runtime envelope 透传 connectops-codex——旧二进制无该字段=回落其自身 15m 缺省，灰度兼容）
+        suspendTimeout: 6h30m       # 失联收尸阈值（duration；须 > sessionTimeout——预算未到点不得被收尸重派）
     ctxPackCache:                   # 装配包缓存相关性复用（2026-12-01 用户裁决「按tag*tag相关性匹配，多tag算整体相关性来触发缓存；阈值通过后面做另外workflow定时分析修改」）：装配器每拍热读 relevanceThreshold——近邻 tag 集（tagAffinity 整体均值）≥ 阈值即复用已装包（docTypes/记忆尾/索引版本仍须全等，动态面不模糊）；定时分析 workflow 可改此处或 POST /v1/context/cache-tune 热调
       relevanceThreshold: 80        # tag×tag 整体相关性门槛 ∈[0,100]
     ghIssueWatch:                   # GitHub Issue 事件源内置化（2026-11-30 用户裁决「gh 改成 cored 内置 scheme 读取配置；cored 自动拉起 event；再调用 connectOps 的命令或 cli 获得完整数据；service systemctl 管理的都去掉」）：cored 内部 timer 按 interval 轮询 connectops-gh issue-list，新开/重开 needs-triage issue 自产 GhIssueEvent 进总线（source=connector、dedupKey=gh-issue:<repo>:<num> 与外部桥同词形零旁路）；外部 gh-watch systemd 服务不再需要。任一键缺席/间隔非法/连接器缺席=不启动（cored 启动锚 stderr 可见）。
