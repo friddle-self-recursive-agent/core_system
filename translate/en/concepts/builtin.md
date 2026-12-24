@@ -56,7 +56,7 @@ metadata:
 
 ## 4. Lifecycle
 
-An object is born with the core_system code repo (builtin systems = code and connector built in, in the workservice repo) → upgrades ride with code releases (document-side changes still go through Apply) → **may be replaced by an installed complex real system**: after the install service installs a mature system, the builtin item of the same capability degrades to a default/fallback implementation, with its fate handled by each Service's own declaration → whether a system later merged into the core_system code repo is marked builtin is a naming/governance convention (open-questions).
+Built-in objects supply initial content. Each installation keeps its own working revisions.
 
 ## 5. Relationships with other concepts
 
@@ -71,19 +71,11 @@ An object is born with the core_system code repo (builtin systems = code and con
 2. Any design binding requirements (mandatory documents/human review/member approval) onto the Builtin concept is unconstitutional (this document is the counter-example).
 3. The origin marker is expressed doubly by scope + label: scope governs where it lives, label is for permission-system matching.
 4. builtinRoot's non-deletability is an independent hard rule (protecting a critical object), not generalized into a class rule.
-- Terminal-state convention: this document shows only final results; change history lives only in git ([rule.md](../rule/rule.md)).
 
 ## 7. Feasibility analysis
 
 | Risk | Level | Note | Mitigation |
 |---|---|---|---|
-| blurry origin boundary | ⚠️ low | whether a later-merged repo system counts as builtin | listed in open-questions; suggested criterion = whether it ships with default code releases |
 | governance config has nowhere to live | ⚠️ low | scenarios previously hard-managed by builtin | permission-system rules configured by origin label (equivalent capability, different mechanism) |
 
 **Conclusion: feasible. The concept got simpler, and the removed governance semantics all have correct homes in the permission system / DocType / Service layers.**
-
-## 9. Review annotation area
-
-| Marker | Location | Note |
-|---|---|---|
-| | | |

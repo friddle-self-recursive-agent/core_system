@@ -102,7 +102,6 @@ declare (built by whoever uses it, ownerRef mandatory) → runtime resolution + 
 3. A resolution result must carry `cacheTtl`; a resolution failure must emit an Event.
 4. Resolution-chain depth ≤2 (A's ref resolved by B, B may not recursively resolve via another ref); check for cycles at repo creation.
 5. owner must be attached; internal document references do not use Ref.
-- Terminal-state convention: this document shows only final results; change history lives only in git ([rule.md](../rule/rule.md)).
 
 ## 8. Feasibility analysis
 
@@ -114,9 +113,3 @@ declare (built by whoever uses it, ownerRef mandatory) → runtime resolution + 
 | declaration/implementation drift | ⚠️ low | misspelled params cannot resolve | Event on resolution failure; lint vocabulary for common params |
 
 **Conclusion: feasible. Equivalent to putting DNS/service discovery into the document plane — a purely incremental mechanism with immediate decoupling benefits.**
-
-## 10. Review annotation area
-
-| Marker | Location | Note |
-|---|---|---|
-| | | |

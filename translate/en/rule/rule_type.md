@@ -71,5 +71,3 @@ Criteria: a Rule entry has a mode; a code rule has a row in `ruleChecks` with a 
 | R-TYPE-* | policy | — (R-TYPE-3's `ruleChecks`/`connectops-code-audit` judged by Verify/CI criteria; may become lint after implementation lands) |
 | R-CTX-* | policy | — (tag-core index/two-part session/cache are runtime mechanisms; pack records auditable, lint deferred) |
 | R-UX-* | policy | — (UI wording/structure criteria go into prep probes and DOM assertions, see core_system_instance acceptance/console/console-ui.md §13.4/§14.7) |
-
-Terminal-state convention: this document shows only final results; change history lives only in git ([rule.md](rule.md)).

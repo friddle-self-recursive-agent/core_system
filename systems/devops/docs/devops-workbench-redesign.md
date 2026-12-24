@@ -3,33 +3,21 @@ name: devops-workbench-redesign
 docType: CodeDesign
 scope: devops
 ownerRefs: [{kind: ServiceDesc, name: devops}]
-tags: [domain:devops, page:devops-sre, redesign:20261204]
+tags: [domain:devops, page:devops-sre]
 ---
-# devops 工作台重设计
+# DevOps 工作台
 
-> 定位：`devops` 是**服务器与服务状态的监控面**，不是审批流水面。本文定页面结构与
-> 「巡检→处置→自愈」三条流程；页面已落地（`web/src/screens/devops-sre.js` +
-> `devops-sre-health.js`），流程部分待审批后物化。
+## 1. 使用范围
 
-## 1. 为什么要重设计（旧四区的实拍问题）
+工作台呈现服务器和服务的运行状态、异常、资源占用与采样依据。巡检发现异常后，按事件进入处置或自愈流程。审批历史由对应任务展示。
 
-| 旧区 | 问题 |
-|---|---|
-| 运行状态总览 | 「服务在线 1 / 服务相位 1」两个常数并列——常数不是状态 |
-| runtime | 只有一行「已运行时长 0 最新值」，独占整卡高度 |
-| 异常告警 | 铺的是全局审批/升级事件流水（ApprovalNeeded / Escalate），不是服务异常 |
-| 资源占用 | 「本机 CPU 24.7%」与「CPU 占用 1589999.17 均值」并列，两套数打架 |
-
-根因两条：① 页面按「六指标四区」声明拼装，而不是按「一个人打开这一页想知道什么」；
-② 数据面（`service-*`）由 cored 自观测探针产生，语义是"cored 自己"，却被当成"服务器与服务"。
-
-## 2. 页面结构（已实现）
+## 2. 页面结构
 
 一屏三问 → 五块：
 
 | 块 | 回答 | 数据面 |
 |---|---|---|
-| ① 体检条 | 现在到底有没有事 | 由 ②③④ + verifyGate 合成，结论四级（一切正常 / N 项需处置 / N 项危急 / 无法判定） |
+| ① 体检条 | 现在到底有没有事 | 由 ②③④ 的可观测结果合成，结论四级（一切正常 / N 项需处置 / N 项危急 / 无法判定） |
 | ② 这台机器 | 机器本身还好吗 | `GET /v1/host-metrics`（CPU/内存/**磁盘**/网络/负载/运行时长，10s 刷新） |
 | ③ 运行面 | 它跑的东西有没有事 | `runs/summary` + `runs?source=store&limit=200`（在跑/挂起/失败 + 近期失败按 workflow 归组） |
 | ④ 需处置 | 我该动哪一下 | `events?level=error&limit=20`（error/fatal，本地时刻；空≠没异常） |
@@ -42,16 +30,13 @@ tags: [domain:devops, page:devops-sre, redesign:20261204]
 ⑤ 的口径说明必须展示：第三方服务（容器/k8s/中间件）在接上指标生产者之前不会出现——
 **空不是正常，是没接**。
 
-## 3. 流程重设计：从「A/B 双路 + judge」压成三条个人可跑的流程
+## 3. 运维流程
 
-### 3.1 现状盘点（为什么不能沿用）
+### 3.1 事件入口
 
-`builtin-devops-core` 声明了 5 个入口事件（inspection-hang / ServiceAbnormal /
-MetricThreshold / ReconcileTick / SrePageRequested）、judge 分叉、A/B 双路、回灌 maxRounds=3。
-实际：入口事件没有生产者，judge 无输入，整条链空运行；真正每天在跑的是
-`core-system-developer-loop`（自递归开发循环）。对个人使用者，这张图的成本远大于收益。
+巡检、告警响应和自愈分别声明触发条件、处理权限及结束条件。事件携带来源、目标和观测时间。缺少有效样本时显示数据缺失。
 
-### 3.2 三条流程（建议新默认）
+### 3.2 默认流程
 
 | 流程 | 触发 | 做什么 | 副作用 |
 |---|---|---|---|

@@ -249,14 +249,3 @@ spec:
 | Summary distortion | ⚠️ medium | compression drops key constraints | mandatory ref+hash expandability; original wins on conflict |
 
 **Conclusion: feasible. The three-part async closed loop + per-tag fine-grained sharded cache + 0–100 global relevance formula preserve Prefix KV Cache performance while achieving safe self-recursive evolution through dual-Agent review and diversity discounting.**
-
-## 8. Open questions
-
-- chunk granularity (section vs paragraph) and the default maximum chunk size need measurement (suggest sections first, split paragraphs beyond 2k tokens).
-- the initial naming set of tagtypes (domain/mech/surface/lifecycle/…) is fixed at first full tagging, then add-only with no renames (open vocabulary, but renaming = invalidation amplification).
-
-## 9. Review annotation area
-
-| Marker | Location | Note |
-|---|---|---|
-| | | |

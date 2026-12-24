@@ -141,7 +141,6 @@ spec:
 9. **可复现**：checker 版本/ruleChecks 版本/agent 模型与提示版本随 findings/verdict 记录；同输入同结果（agent 文本可异，结论须可解释）。
 10. **安全**：`code-audit` 只读仓库/工作树，不接触 secret 值；输出不含明文凭据（R-PUB）。
 
-终态制：本文档只展示最终结果，变更历史只在 git 历史（[rule.md](../rule/rule.md)）。
 
 ## 7. 可行性分析
 

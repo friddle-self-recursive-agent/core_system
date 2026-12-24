@@ -29,5 +29,3 @@ ownerRefs: [{kind: ServiceDesc, name: devops}]
 - plugin 关（缺省）：console 无 usage 卡、无 magpie 出网请求（可审计）；
 - plugin 开：`#/wf/:name/r/:n` 节点行 sessionId 可点进会话视图，usage 卡渲染 token/model/耗时；无锚=空态；
 - 全链零明文 secret、零写放（只读三 op）、builtin 零改动。
-
-终态制：本文档只展示最终结果，变更历史只在 git 历史（rule.md）。

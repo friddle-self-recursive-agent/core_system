@@ -60,5 +60,3 @@ Chat Session 第三段由 `DocApplied` 触发（不是异步 `SessionClosed`）�
 ## R-CTX-8 底座规则（按 Tag 装载四族上下文 + 近期 Session）
 
 会话开启时**按 tag 装载 rule / provider / service 描述 / document 四族上下文（及近期相关事件与近期相关 session）**是**系统底层规则**：任何会话开工前必须经 CtxCache 按 Tag 触发复用或第一段差量侦察完成装配（多轮对话复用本会话自身上下文并按需触发任务缓存），装配失败必须显式降级（`degraded:true`）并可见，**不静默、不是可选优化**。
-
-终态制：本文档只展示最终结果，变更历史只在 git 历史（[rule.md](rule.md)）。

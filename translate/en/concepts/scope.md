@@ -72,7 +72,6 @@ Scope is fixed at object creation and cannot change afterwards (changing ownersh
 3. cross-system dependencies allow only three forms: referencing a Global object, being applied via a proposal, or being pointed to by a Ref.
 4. each level's directory structure is fixed by the instance repo's layout.md; the directory is the scope (the filesystem naturally implements resolution paths).
 5. **unattached-system resources displayed in two categories in the console **: the console system tree displays resources not attached to any system in two categories by residence, never mixed — **builtin** = shipped with core_system code (rebuildable from code; persisted in an independent sqlite, discardable, isolated from the main-line consistency domain, see event.md rule 21③); **runtime** = documents/objects produced at runtime (main-line persistence). Events are runtime objects and do not enter the tree (event.md rule 21①).
-- Terminal-state convention: this document shows only final results; change history lives only in git ([rule.md](../rule/rule.md)).
 
 ## 7. Feasibility analysis
 
@@ -86,9 +85,3 @@ Scope is fixed at object creation and cannot change afterwards (changing ownersh
 ## 8. Top-level domain cut
 
 The four-level ownership is unchanged; on top of it add `core`/`business`/`shared` top-level domains, with directory = domain+scope, registration surfaces `domains`/`defaultScope`, and domain-default views in the console — **authority: [ScopeSystem.md](ScopeSystem.md) §2** (this document keeps only a pointer).
-
-## 10. Review annotation area
-
-| Marker | Location | Note |
-|---|---|---|
-| | | |

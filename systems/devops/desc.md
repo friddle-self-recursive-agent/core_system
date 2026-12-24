@@ -26,7 +26,7 @@ devops 是 `core`/`business`/`shared` 之外的**第四域**，以 `systems/devo
 - 不写 WorkService 实现代码、不绑具体厂商/实例（能力声明归本域，实现归实例层/ops）；
 - 不新建执行机制：A/B 双路、judge、审批闸、watch、MetricsInfo 全部落在既有 Workflow 相位机 + gate + service + MetricsInfo + Apply 上；唯一扩展是 agent-judge 的 scheme 配置面与 LLM 输出 schema（设计 §2.2，属配置声明而非新机制）；
 - 不另造状态机：`Status` 直接取 k8s phase（`Running/Pending/Failed/Unknown`），`ServiceStatus` 只是该相位的只读投影词形；
-- 不直接修改 `core/scheme.yaml`：域注册项随本 ServiceDesc 声明，需 scheme 落库的部分随 scheme 修订统一处理（见本文末"未决/交接"）；
+- 域内声明遵循 `core/scheme.yaml` 的类型与事件契约。类型变更通过 Scheme 修订发布。
 - 不是 business 域的业务逻辑层，也不是 core 机制层；与二者仅通过 `scope-contract` 接缝交互。
 
 ## 契约面（contracts）
@@ -54,12 +54,6 @@ devops 是 `core`/`business`/`shared` 之外的**第四域**，以 `systems/devo
 | Instance | 用户 fork 后的 workflow 副本 / `stand-deploy-service` 模板实例，只改绑定值与审批档 |
 
 `scope=devops` 是 System 层取值，与 `labels.domain=devops` 的顶层域切面正交叠加，不冲突。
-
-## 未决/交接
-
-- `sre-metrics@v1` Interface 尚无注册文件；`core/scheme.yaml` 亦未登记 `ServiceStatus`/`ServiceMetric` kind 与六项 metrics 词形（全局禁改，本域不自改）。
-- `B/specs/scope-domains.md` 的域表需补第四域 devops 行。
-- agent-judge scheme 扩展（`scheme.yaml:531`）、`inspection-hang` 事件 scope 改 devops、`builtin-devops-core` workflow 本体分别属其他批次；本域仅声明引用名。
 
 ## 验收条款
 

@@ -2,11 +2,11 @@
 name: devops-sre-page-contract
 docType: CodeDesign
 scope: devops
-labels: {domain: devops, surface: console, audit: 20261129}
+labels: {domain: devops, surface: console}
 ownerRefs: [{kind: ServiceDesc, name: devops}]
 tags: [domain:devops, surface:sre-page, scope:devops]
 ---
-# CodeDesign — devops-sre 页面契约（阶段 4/5 前端声明与读面）
+# CodeDesign — devops-sre 页面契约
 
 > 权威：[devops-service-design.md](devops-service-design.md) §4（四区 / scope=devops metrics / k8s phase 直读）；指标形态与阈值见 [metrics.md](metrics.md) 与 [sre-metrics.md](sre-metrics.md)；页面声明见 [../system.yaml](../system.yaml) `spec.pages[0]`。本文只固化前端模块、读面与空态契约，不新建执行机制、不改全局 scheme。
 
@@ -76,19 +76,12 @@ tags: [domain:devops, surface:sre-page, scope:devops]
 - 读数失败：显示 `读取失败 HTTP <status>` 与错误文本，失败态不显示成正常/空；`Promise.all` 前每项请求各自 `catch`，单项失败不影响其他区。
 - 首屏为骨架（`skeletonRows`），不先填假数据；`hash` 戳变化即丢弃在途结果，避免串屏。
 
-## 路由注册 notes（待实现）
+## 路由与权限
 
-路由注册在 `W/web/src/main.js` 补四处（本文件只声明）：
-
-1. `import * as devopsSre from './screens/devops-sre.js';`
-2. 路由 `router.route('devops-sre', screenOf(devopsSre.render))`（与 `PAGE_DECL.id` / `SRE_ROUTE` 同名）。
-3. `NAV_TREE` 增加入口（建议「系统底层」子组：['devops-sre', 'SRE 监控', '◉']），`devops` profile 默认可见。
-4. `crumbLabel` / `paintNav` 映射补 `devops-sre`（面包屑显示 `PAGE_DECL.title`，导航高亮同 route）。
-
-另两项待实现：`W/web/src/core/{i18n-en.js,locales/}` 补本文新增中文键的英译，缺失时按既有 i18n 语义回退中文（诚实降级）；`D/systems/devops/system.yaml` 的 `docs:` 段如需纳入 DocIndex 可追加 `docs/devops-sre-page-contract.md`（待 scheme/system.yaml 修订时一并落地）。
+`devops-sre` 对应 `PAGE_DECL.id` 与 `SRE_ROUTE`。有权限的用户可以从 SRE 监控入口或直接链接打开同一页面。面包屑、导航高亮与页面标题一致。英文翻译缺失时回退中文。
 
 ## 验收
 
-- `cd W/web && npm test`：新增 14 例通过，原有测试不回归（含 `ux-jargon-lint` / `ux-language` 源码扫描；全量 260 例通过）。
-- 展示事实：四区齐备且顺序固定；相位只显示 k8s 四值；空数据/失败态均有诚实注记；页面无审批动作。
-- 未做（依赖占用区）：真实样本生产（W/internal 占用）、`/v1/metrics` 的 scope 过滤确认、路由注册与 EN 词典——见上节 notes，已按约定只写 notes 不自行修改。
+- 逐项核对运行状态、运行时间、异常告警和资源占用的顺序，以及 Kubernetes 四种相位映射。
+- 切换作用域后只显示有权访问的指标。空数据、请求失败和正常采样应可区分。
+- 监控页只读。进入和刷新页面均不得触发审批或修改运行状态。

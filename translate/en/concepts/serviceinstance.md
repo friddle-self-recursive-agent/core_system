@@ -96,7 +96,6 @@ cascade-deleted with the owner Desc (Finalizer cleans external side effects firs
 3. MetricsInfo stores only query declarations and the latest summary; raw series live on the observation plane. **Summary production is a default workflow**: collection is done by the respective ConnectorOps → the agent generates the report (checked by default, can be unchecked); how many days to keep / how to store / what matters = that workflow's LLM prompt + code implementation, **editable**; default **7-day records, one report per day**.
 4. Changing an Instance's Agent set = an instance-configuration change, goes through Apply.
 5. **N→1 / N→M `[metadata association]` reverse locking of implementation docs to design docs (R-DOC-9)**: every `ImplDoc` / `VerifyDoc` under `ServiceInstance` must explicitly declare in frontmatter `metadata.trace` (mirrored to the `<doc>.md.metadatainfo` sidecar and the SQLite `DocIndex`) `trace.implements: [{doc: "<ServiceDesc design doc path or URI>", sections: ["<section anchor>"], designRev: "<rv/sha at alignment time>"}]` (`VerifyDoc` also declares `trace.verifies: [...]`). This supports **one `ServiceDesc` design document being jointly realized by N `ServiceInstance` implementation/verification documents** (1:N tracing); when an upstream design doc version advances so that `designRev != currentDesignRev`, that `ImplDoc` is automatically marked `trace.status = stale`, triggering reconciliation — mechanistically eradicating the rot of "code/implementation changed, or design changed, but the corresponding document is disconnected and lying".
-- Terminal-state convention: this document shows only final results; change history lives only in git ([rule.md](../rule/rule.md)).
 
 ## 7. Feasibility analysis
 
@@ -104,12 +103,6 @@ cascade-deleted with the owner Desc (Finalizer cleans external side effects firs
 |---|---|---|---|
 | implementation-side Docs rot | ⚠️ medium | code changed but docs did not, ImplDoc lies | ImplDoc linked to Connector version for validation; Workflow reconciliation treats "stale document" as a form of drift |
 | MetricsInfo/document boundary eroded | ⚠️ medium | writing data into .md for convenience | permission-system lint: a metric series table appearing in a .md under Instance raises a warning |
-| multi-instance semantics | ⚠️ low | v1 has no instance-level Spec; instances differ only in name | if differentiation is needed, upgrade to instance-level Spec overlay, listed in open-questions |
+| Instance isolation | Required | Separate storage | Each instance owns its revisions, settings and credentials. |
 
 **Conclusion: feasible. ImplDoc anti-rotation is a long-term engineering problem; mechanically it is backed by "stale document = drift".**
-
-## 9. Review annotation area
-
-| Marker | Location | Note |
-|---|---|---|
-| | | |

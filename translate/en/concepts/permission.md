@@ -107,7 +107,6 @@ Cross-system (A's agent requests B's agent)
    - **over-privilege dialog state**: an explicit over-privilege/escalation request **triggers an authorization dialog by default** (built-in default, not dependent on configuration being enabled) — when a tool call declares an escalated permission tier (e.g. `sandbox_permissions: danger-full-access`) with a `justification` reason, it goes through ApprovalNeeded → a console **authorization dialog** (human approval = allow, rejection = recorded), reusing the existing approval gate anchor (the same path as headless inquiries), with a full trace;
    - the two states coexist without contradiction: direct grant is the daily default, the dialog is a **mandatory gate for risk-increasing actions** — when a requester itself declares it is crossing the boundary, it must obtain authorization in person; `justification` is retained with the audit ledger;
    - **spawn side follows the same wording**: the permission tier of a called dsh agent = **explicitly configured** (`default-dsh-agent/v1` contract's spawn-agent parameter `permissionMode`, builtin-connector interfaces/), not implicit full authority from a host script — the default danger-full-access is consistent with the direct-grant state, and overrides/downgrades/escalation declarations are all passed explicitly via contract parameters. **The configuration source is scheme** (`runtime.dshAgent.permissionMode/allowedModes`, scheme is used as configuration to modify dsh-agent behavior, with zero code change to scheme); priority = `Task.spec.permissionMode` override > scheme default > contract declaration; out-of-whitelist values fall back to the default.
-- Terminal-state convention: this document shows only final results; change history lives only in git ([rule.md](../rule/rule.md)).
 
 ## 7. Feasibility analysis
 
@@ -118,9 +117,3 @@ Cross-system (A's agent requests B's agent)
 | admin abuse | ⚠️ low | the full-permission backstop abused daily | full audit of admin actions + a lit indicator on the observation surface |
 
 **Conclusion: feasible. A standard RBAC backbone + a flexible judgment layer; complexity is comparable to the former authorization system but the boundaries are cleaner.**
-
-## 9. Review annotation area
-
-| Marker | Location | Note |
-|---|---|---|
-| | | |

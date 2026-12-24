@@ -23,39 +23,25 @@ source_frontmatter:
 
 > Part of: [rule.md](rule.md) rule directory. Rule IDs are globally stable; splitting a file never changes the numbers.
 
-## R-DOC-1 Terminal-state presentation
+## R-DOC-1 Current design
 
-Concept documents (`concepts/*.md`) **present only final results**: definition, boundary, structure, lifecycle, relationships, design rules, feasibility, open questions, review annotation area.
+Publish the effective definition, behavior, inputs, outputs, permissions, error handling and acceptance criteria.
 
-**Not presented**: version numbers (v0.x), correction rounds (R1–R12), A-number references, "original design annotations" or any change narrative. What the reader gets is the currently valid design; no need to assemble an evolution history.
+## R-DOC-2 Runtime evidence
 
-## R-DOC-2 The only home of history
+agent-core retains requests, discussions, technical debt, test results and execution evidence in its own runtime. Git records revisions of the published design.
 
-Change history lives only in **git commit history** (concept documents have no ledger file; ruling records are traced in commit messages). When a concept is deleted/merged, no tombstone file is left; it is removed directly from `concepts/`.
+## R-DOC-3 Revisions
 
-## R-DOC-3 Rules land per concept
-
-The last line of the "design rules" section of every concept document always carries:
-
-> Terminal-state convention: this document shows only final results; change history lives only in git (rule.md).
+Correct implementation defects against the current contract. Propose design changes for review. Update approved definitions and their references together. Derived caches may be refreshed automatically.
 
 ## R-DOC-4 Scope
 
-- **applies**: all concept documents under `concepts/`, the `concepts/README` index.
+These rules cover both repositories, including their translations, indexes, examples and metadata.
 
-## R-DOC-5 Dual-repo carrier and directory layering
+## R-DOC-5 Responsibilities
 
-Every design is **carried in two repos, neither dispensable**:
-
-| Repo | Carries |
-|---|---|
-| **core_system** (GitHub `core_system`) | concepts and rules: `concepts/`, `rule/`, `core/scheme.yaml` (declaration-surface authority) |
-| **core_system_instance** | machine-readable landing wording: `runtime/*.md` (flows/interfaces/criteria), `acceptance/<topic>/` design/acceptance baselines (e.g. console-ui) |
-
-- changing a design = **synchronized commits and pushes to both repos** (triggering the loop's next pull reconciliation); changing only one side = incomplete.
-- concept documents and runtime/acceptance documents cross-link in their headers (concept → landing wording; landing → concept basis).
-- **directories layered by purpose** (multiple folders allowed): `runtime/` = mechanisms and interfaces; `acceptance/<topic>/` = design/acceptance baselines (admitted); `acceptance/` root = runtime acceptance reports (loop-*.md, not admitted, see R-PUB-3).
-- **implementation-surface documents always go in core_system_instance, not core_system**: implementation design/UI and acceptance baselines/implementation state ledgers (e.g. console-ui.md, chat/style/audit batches → `acceptance/console/`, runtime flow criteria → `runtime/`); core_system keeps only concepts, rules, the scheme declaration surface and R-DOC-10 temporary reconciliation documents (bug.md-like, deleted at terminal state). The deciding question: **does this document describe "what the system is/should be" (core_system) or "how it is concretely done / whether it is done" (core_system_instance)**.
+The design repository describes concepts, rules, systems and schemas. The instance repository specifies implementation behavior, configuration semantics and acceptance checks. For changes that span both repositories, update the links in both directions and commit and push the changes together. Installed content can be edited independently. Updates preserve existing instance revisions.
 
 ## R-DOC-6 Metadata sidecars and the unified 0–100 global scale
 
@@ -107,16 +93,9 @@ Every document `<name>.md` carries `<name>.md.metadatainfo` in the same director
    - a design document/section declaring `trace.requires` but with an empty `implemented_by` is automatically alarmed as "orphaned design".
 4. **Workbench visibility**: the generic object workbench (R-UX-7), when opening any design or implementation document, directly displays the `1:N` / `N:1` `trace` association tree and `synced | stale` status badges, with clicks jumping across `ServiceDesc ↔ ServiceInstance`.
 
-## R-DOC-10 Bug documents are intermediate temporary artifacts (delete directly after task completion and verification OK)
+## R-DOC-10 Defect records
 
-1. **The essential positioning of a Bug**: the formal design follows the terminal-state convention (R-DOC-1); any inconsistency, contradiction or implementation misalignment in the formal design is a Bug. `bug.md` (and `acceptance/bugs/bug.md`) belongs to **intermediate temporary artifacts (temporary/ephemeral documents)**, used only to drive the transitional closed loop "discover inconsistency → align design → fix code → verify acceptance".
-2. **Delete immediately on verification OK (no permanent bug-history ledger)**:
-   - when a task corresponding to a Bug entry is complete and verified OK by Verify, **that Bug entry is deleted directly from the temporary document**;
-   - when all pending-fix entries in `bug.md` are verified OK, **delete the entire `bug.md` (and its `.md.metadatainfo` sidecar)** — not retained as a permanent history archive in the formal design repo (the historical fix process is available via git log; the formal design repo always keeps only the converged, consistent terminal-state design).
-3. **The feasibility master table is likewise an intermediate temporary artifact**:
-   - a centralized feasibility master table (e.g. the instance repo's `feasibility.md`) has the same lifecycle as bug.md: feasibility judgment is a **driving intermediate artifact** — entries are consumed one by one as implementation converges, and after the loop completes the whole table is meaningless and is **deleted directly (incl. sidecar), with no permanent retention**;
-   - **the only retained feasibility analyses are in two places**: the "feasibility analysis" subsection inside concept documents (part of the design, used for human review at ruling time, updated with the concept's terminal state) and the runtime/acceptance criteria (mechanically verifiable); no new resident centralized feasibility master table is created;
-   - the instance `feasibility.md` was deleted on after a full terminal-state review (zero live items: the concept table contained tombstones of deleted concepts / H2 had been superseded by R-DOC-7's sqlite authority / all MVP empirical countermeasures had landed).
+agent-core keeps defects and feasibility assessments in runtime storage. Verified defects become inactive and retain an audit trail. The public acceptance baseline contains reproducible checks.
 
 ## R-DOC-11 Document-lifecycle kernel: category / pagination / coldization / cleanup
 
@@ -132,5 +111,3 @@ Every document `<name>.md` carries `<name>.md.metadatainfo` in the same director
 8. **landing order and concurrency prerequisites**: ① registration fields + lint → ② DB split + cursor → ③ coldization + Expand → ④ cleanup node + cleanup ledger → ⑤ index increment by watermark, cold data not entering the hot index; each step independently verifiable. Multiple cored processes sharing a DB require single-writer ownership + DB polling-generation notification (to prevent pagination snapshots and coldization watermarks from colliding).
 
 Criteria: DocType registration entries contain category/export/retention fields; the List response contains `nextCursor` / `highWaterRv` with no `content` in the projection; the cold layer is an independent sqlite with expandable refs; cleanup is executed by a workflow node with actions in `cleanup_log`; A class has no deletion path.
-
-Terminal-state convention: this document shows only final results; change history lives only in git ([rule.md](rule.md)).

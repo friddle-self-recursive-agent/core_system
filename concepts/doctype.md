@@ -68,7 +68,6 @@ spec:
 5. **跨层 DocType 的 1:N `[metadata 关联]` 追踪（R-DOC-9）**：`appliesTo: ServiceDesc` 的设计类 DocType（`Goal` / `Desc` / `Rule` / `CodeDesign` / `DataDesign` / `WorkflowDesign`）与 `appliesTo: ServiceInstance` 的实现/验证类 DocType（`ImplDoc` / `VerifyDoc`）是 **1:N 映射关系**。所有 `ImplDoc` / `VerifyDoc` 必须通过 `metadata.trace.implements` / `verifies` 绑定上游设计文档（及可选章节锚点与 `designRev`），由 `DocIndex` 与 `.md.metadatainfo` 侧车反向聚合为设计文档的 `trace.implemented_by` / `verified_by`（1 对 N 追踪列表），支持设计变更时的下游过期（`stale`）自动标记与孤儿设计（`orphan`）对账。
 6. **生命周期字段注册化（R-DOC-11）**：每个类型必须声明 `category` 与 `exportDefault`；R/A 类另声明 `retention`（`after/idle/policy/keepRef`），D 类省略且永不冷化。禁止在 Go 代码中写死类型判断——导出与清理都读注册声明，走 workflow 节点。
 7. **类别固定、温度动态**：注册后不得改类别（改=新版本）；`policy` 只允许 `invalidate` / `archive` / `delete`，删除前必查活引用与 D 类 `trace`，A 类账本永不删除。
-- 终态制：本文档只展示最终结果，变更历史只在 git 历史（[rule.md](../rule/rule.md)）。
 
 ## 7. 可行性分析
 

@@ -10,11 +10,9 @@ issueRefs: [friddle-self-recursive-agent/core_system_workservice]
 
 > 权威链：`goal.md` A1（TemplateFound→ApprovalNeeded 询问留痕）→ `system.yaml`（install-workflow，
 > watch [InstallRequested, TemplateFound]）→ `deploy-design.md` §rollout `askGate.sameFamilyAs:
-> "fork-bind ask"` → I `impl/deploy-system.md` §8（同族判定）→ 本文件（专属契约形态）。
+> "fork-bind ask"` → I `impl/deploy-system.md` §6→ 本文件（专属契约形态）。
 >
-> 位置声明：本文件只声明**询问形态、fork→rebind 步骤契约、页面导入默认值、模板切换判据与登记表字段**，
-> 不含任何具体 GitHub org/repo、机器或凭据值。执行接线（W connectors / workflow 引擎）不在本文件范围，
-> 落地状态见 §8。D/core/scheme.yaml 全局禁改，本文件对 scheme 的一切诉求记为交接项，不直接改。
+> 运行时按实例提供仓库、机器和授权凭据。执行所需的能力见第八节。
 
 ## 1. 询问形态：TemplateFound → ApprovalNeeded（ask-fork）
 
@@ -43,7 +41,7 @@ fork 与 rebind 是两个动作、两道边界：fork 是外部副作用（GitHu
 
 | 步 | 动作 | 边界与契约 | 失败口径 |
 |---|---|---|---|
-| F1 | fork 模板仓到用户 GitHub 账户 | 经 connectops-gh 执行（op 形态 `fork-repo`，**未接线**，见 §8）；凭据面只经既有 opsauth 通道，任何凭据值不入公开仓/文档/登记表 | fork 失败=显式阻塞，**保留原绑定**，产 Event(warn) + 登记表 `status: fork-failed`；不静默降级 |
+| F1 | fork 模板仓到用户 GitHub 账户 | 经 connectops-gh 执行（op 形态 `fork-repo`，见 §8）；凭据面只经既有 opsauth 通道，任何凭据值不入公开仓/文档/登记表 | fork 失败=显式阻塞，**保留原绑定**，产 Event(warn) + 登记表 `status: fork-failed`；不静默降级 |
 | F2 | clone/挂载 fork 到 rebindTarget | 走既有 gitfs connector（🟢 在位）；workdir 隔离沿用 install 同款（每绑定一个独立目录） | 挂载失败同 F1：保留原绑定，显式阻塞 |
 | F3 | rebind Apply：ServiceDesc 绑定锚改指用户 fork | 走既有 Apply + 审批闸（approval-gate 同族），不直接写库；变更对象=ServiceDesc 的 `origin`（新增可选声明，见下）与 `implementationRef`/`docs` 类 Ref 的来源锚 | Apply 被驳回=停在 AwaitingApproval→Failed，fork 仓保留但绑定不变（可重发或删除） |
 | F4 | 重装一致性校验 | 对 fork 目标跑既有 `version`/`healthprobe` op（deploy-design.md rollout 门），确认新源可用后才把 run 收束为 Reporting | 校验 blocked=结论 `[decision:blocked]`，绑定回退判定见 §6 |
@@ -77,7 +75,7 @@ origin:
 
 ## 5. stand-deploy-service 模板切换判据
 
-未来以 `stand-deploy-service` 模板目录（k8s / docker 部署形态 + 各自文档）替代/并列 builtin 模板，
+实例可选择 `stand-deploy-service` 模板目录，
 切换判据三条同时满足才切，任一不满足保持 builtin：
 
 1. **scope 相同**：候选模板声明的 scope 与现行安装 scope 完全一致；
@@ -85,8 +83,7 @@ origin:
 3. **切换留痕**：切换本身产 ApprovalNeeded（同族询问闸）+ 登记表 `templateSwitch` 条目，
    记录 from/to 模板与两侧 commit，可按登记表回退到 from。
 
-同 scope 下多模板并存时以 stand 为默认来源（builtin 退为 fallback）；这是**未来切换点**，
-当前安装源仍为 builtin（落地状态见 §8）。
+切换成功后，相同 scope 下默认使用 stand 模板，保留 builtin 作为回退来源。
 
 ## 6. 审计登记表字段（forkbind 登记表行）
 
@@ -109,20 +106,10 @@ origin:
 
 - 与 goal A1 询问族：ask-fork 是 TemplateFound→ApprovalNeeded 同一闸的第二个应用点（第一个是安装确认本身）。
 - 与 deploy-design.md §rollout `askGate.sameFamilyAs: "fork-bind ask"`：本文件是该钩子的展开。
-- 与 I `impl/deploy-system.md` §8：那边记同族判定与接线边界，本文件记契约形态；两侧以四元组/登记表字段互引。
+- 与 I `impl/deploy-system.md` §6 共用询问四元组与登记表字段。
 - 与 （三仓 submodule 拆分）： 解决仓的物理形态，本契约解决安装后的派生与绑定，互不替代。
 - 与 system-import / page-mount（common-business-system）：形态同构，builtin 侧默认合流（§4）。
 
-## 8. 落地状态（诚实边界）
+## 8. 执行条件
 
-| 条款 | 状态 | 证据/缺口 |
-|---|---|---|
-| TemplateFound/InstallRequested 事件注册 | 🟢 在位 | D/core/scheme.yaml:426-427,460-461 |
-| 询问闸同族（ErrApprovalNeeded / 审批主干） | 🟢 在位 | W `connectors/dsh`、deploy-design.md rollout.askGate |
-| gitfs 挂载 / healthprobe / version op | 🟢 在位 | W `connectors/gitfs`、`connectors/deployhealth`（impl §7 六例单测） |
-| connectops-gh `fork-repo` op | 🔴 未接线 | W connectors 无 fork 形态；需 gh connector 侧扩 op（待实现） |
-| ask-fork workflow 节点 + 四元组询问载荷 | 🔴 未接线 | install-workflow 对象本身未建（impl §0 审计行）；本文件只落形态 |
-| ServiceDesc `origin` 字段 | 🔴 目标形态 | scheme.yaml 权威面统一收敛，准入/校验随 scheme 修订落地 |
-| 页面导入 default-on 开关 | 🔴 目标形态 | 依赖安装链 postInstall 自动登记（impl §0 🟡 项） |
-| stand-deploy-service 模板目录 | 🔴 未建 | 未来切换点（§5 判据先行声明） |
-| forkbind 登记表行 | 🔴 未接线 | 字段形态已定（§6），入库点随 ask-fork 节点接线 |
+Workflow 通过事件入口、审批节点和 ConnectorOps 绑定执行能力。分叉需要 `fork-repo`，重绑需要可审批的源引用变更、仓库挂载以及 `healthprobe` 和 `version`。执行前校验能力与授权。缺少能力时明示缺项并保留原绑定。报告分别引用分叉与重绑的执行证据。

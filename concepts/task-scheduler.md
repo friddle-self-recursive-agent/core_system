@@ -139,7 +139,6 @@ Task(queued) → 调度器（依赖/写集/上限）
     - **agent 侧落点=LLM 保活提示**：保活是两半——引擎半（本条扫描/判定/重拉兜底）+ **agent 半=节点 agent scheme 的 `keepalivePrompt`**（workflow.md §1.3 agent 点进即配项；spawn 桥载荷同带此段）：启动时随 system prompt 注入，agent 会话内自主参与保活——周期心跳、收到「继续」注入即恢复推进、特殊状态主动按 ERROR 流程上报、确认无法解决明确声明升级而非空运行假装在干。
     - **终态唯一口径**：任务死亡只能由 watchdog 依据账目闭研判定落 `failed`；任何通路（含恢复重启）不得把 `running` 直接改写 `done`——done 必须来自执行体 Verify 通过的回写。
 
-终态制：本文档只展示最终结果，变更历史只在 git 历史（[rule.md](../rule/rule.md)）。
 
 ## 7. 可行性分析
 

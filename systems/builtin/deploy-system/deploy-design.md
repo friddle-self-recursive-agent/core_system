@@ -8,7 +8,7 @@ ownerRefs: [{kind: ServiceDesc, name: builtin-deploy-system}]
 # DeployDesign — builtin-deploy-system 部署渠道声明
 
 > 权威链：`goal.md` A1–A4（询问留痕/幂等/三段 undo/纳管登记）→ `desc.md`（本机执行器，非通用远程部署）→
-> `system.yaml`（connectors=[dsh,gitfs]、install-workflow）→ I `impl/deploy-system.md` §5/§7。
+> `system.yaml`（connectors=[dsh,gitfs]、install-workflow）→ I `impl/deploy-system.md` §3/§5。
 >
 > 这份文档只声明**渠道类型与 op 契约**，不含任何具体机器/集群/凭据绑定值——
 > builtin deploy 就是本地启动，本体零部署锚点，

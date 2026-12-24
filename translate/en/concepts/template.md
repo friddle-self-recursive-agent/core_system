@@ -157,7 +157,6 @@ template discovery (search GitHub org for *-template repos → TemplateFound) �
 4. A template must declare a digest (for images); non-empty asks require human confirmation; even with no asks, one explicit confirmation is required (preventing accidental installation).
 5. All install steps are idempotent, with three-segment undo (image/config/service).
 6. When a template itself comes from a GitHub repo, the cloned copy is scanned by the permission system (a full-store plaintext-credential-pattern scan).
-- Terminal-state convention: this document shows only final results; change history lives only in git ([rule.md](../rule/rule.md)).
 
 ## 7. Feasibility analysis
 
@@ -170,9 +169,3 @@ template discovery (search GitHub org for *-template repos → TemplateFound) �
 | Kind rename migration | ⚠️ low | former WorkServiceTemplate objects | stock ones migrate by `appliesTo: workservice` (the directory is the object, a one-time migration commit) |
 
 **Conclusion: feasible. Five layers share one mechanism (including workflow templates), with requirement semantics isomorphic to Ref/Resolver — a template answers "what is wanted", the system answers "which one to use".**
-
-## 9. Review annotation area
-
-| Marker | Location | Note |
-|---|---|---|
-| | | |

@@ -144,7 +144,6 @@ registration (human review — a Provider is an index of key collections, high-r
 7. **A notification Provider's secret-reference surface is the implementation contract**: an im/email-kind Provider's channel implementation hangs off a ConnectorOps (the `connector` field) → outbound goes through the connectors package's **OpsConnector five methods** (the tool-invocation domain: Type/Version/Ops/Invoke/Probe, the R-ENG-3 contract layer) — the declaration surface writes only reference-style secrets and placeholder config, with the real auth code never entering any repo (R-PUB-1 credential red line).
 8. **Capability→Provider→Skill cache**: reusable tool capabilities (acceptance screenshots/browser rendering/retrieval etc.) are registered as Providers (local-tool `kind: generic`, connector may be empty); the first successful call is deposited as a **Skill** (runtime agent-session §4: an injected prompt + a successful-call example), and a workflow's acceptance node invokes that skill directly (no improvised commands); when a Provider contract changes/version upgrades, the corresponding Skill is invalidated by default (a Skill is a cache, not truth).
 9. **Internal-trust default and external-system `trustLevel` field **: internal systems are trusted by default (`spec.trustLevel: trusted`); external-system Providers and ConnectorOps add `spec.trustLevel: trusted | external` (external third-party APIs, external SCM/Webhooks, public-web scraping etc. are marked `external`). When consuming `trustLevel: external` content, a **Workflow-level configurable `trustGate`** has an **external inspection Agent or code** judge the content first (no injection/privilege escalation/pollution) before allowing it into Context and subsequent steps.
-- Terminal-state convention: this document shows only final results; change history lives only in git ([rule.md](../rule/rule.md)).
 
 ## 7. Feasibility analysis
 
@@ -155,9 +154,3 @@ registration (human review — a Provider is an index of key collections, high-r
 | runtime instances accidentally entering public repos | ⚠️ medium | real proxy addresses/accounts leak with the declaration surface | rule 6 declaration/runtime separation + R-PUB-1 lint (IP/real-path scanning) + reference-style secret retrieval |
 
 **Conclusion: feasible. Pure bookkeeping aggregation, with risk contained by boundary rules.**
-
-## 9. Review annotation area
-
-| Marker | Location | Note |
-|---|---|---|
-| | | |

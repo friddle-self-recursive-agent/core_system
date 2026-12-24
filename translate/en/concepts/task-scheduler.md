@@ -153,7 +153,6 @@ Task(queued) → scheduler (dependencies/write sets/caps)
     - **auto keepalive chain**: orphan/stalled → **idempotently re-pull headless within `maxAttempts`** (a single-flight lock prevents double pulls, with a `lastAction` trace "pull N/3") → a successful re-pull = keepalive (no error event); re-pulls exhausted → `phase=failed` + `TaskStalled` (error-level, event.md rule 14c④ diagnostic payload: lastAction/judgment evidence/state-query anchor) + Escalate — **humans intervene only at this point**, and the watchdog does not bypass the approval chain on its own.
     - **agent-side landing = an LLM keepalive prompt**: keepalive has two halves — the engine half (this rule's scan/judgment/re-pull backstop) + the **agent half = the node agent scheme's `keepalivePrompt`** (workflow.md §1.3's click-to-configure item; the spawn bridge payload carries this section too): injected with the system prompt on startup, the agent session participates in keepalive autonomously — periodic heartbeats, resume on receiving a "continue" injection, proactively reporting special states through the ERROR flow, and explicitly declaring escalation rather than spinning and pretending to work when it confirms it cannot resolve.
     - **sole terminal-state wording**: a task's death may only be judged by the watchdog from account closure and landed as `failed`; no path (incl. recovery restart) may rewrite `running` directly to `done` — done must come from the executor's Verify-passing writeback.
-Terminal-state convention: this document shows only final results; change history lives only in git ([rule.md](../rule/rule.md)).
 
 ## 7. Feasibility analysis
 
@@ -169,9 +168,3 @@ Terminal-state convention: this document shows only final results; change histor
 | scheduler complexity | ⚠️ medium | a new component | a thin scheduler: DAG + write sets + caps; execution/verification/landing reuse existing Agent/Apply/Verify |
 
 **Conclusion: feasible. The scheduler only "selects tasks + limits concurrency + starts them"; execution/verification/landing all reuse the existing Agent/Apply/Verify. The biggest risk is write conflicts, contained by write-set mutual exclusion + worktrees/the merge queue.**
-
-## 9. Review annotation area
-
-| Marker | Location | Note |
-|---|---|---|
-| | | |

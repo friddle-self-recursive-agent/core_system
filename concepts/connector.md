@@ -67,7 +67,6 @@ spec:
 2. ops 子集 ⊆ WorkService.tools 声明的 op 集（Lint）。
 3. 使用要权限（role 并集+权限系统，P7/）。
 4. **回滚类型、策略与文档描述**：`rollback.type: irreversible`（或 `undo: none`，根本没办法回滚）的工具（在 `WorkService.tools` 里声明）每次调用人审；需要回滚的工具必须按 `rollback: {policy: never|auto|ask|optional, type: irreversible|code|agent|human, description, docRef?}` 区分**要不要回滚**、**代码回滚 / Agent 回滚 / 人回滚**，并附带清晰的回滚文档描述（见 `workservice.md` 规则 8、`task-scheme.md` 规则 8）。
-- 终态制：本文档只展示最终结果，变更历史只在 git 历史（[rule.md](../rule/rule.md)）。
 
 6. **ConnectorOps=节点流转实现面（不是触发器）**：触发/相位/刹车/记账归 Workflow 引擎；节点内容与节点间流转归绑定的 ConnectorOps（Service 调用/Agent 唤醒/嵌套其他 ConnectorOps）。命名约定：缺省=`<workflow 名>` 同名；空绑定或未实现 → 决策面 `execution=unbound` 可见（缺口不静默）。
 

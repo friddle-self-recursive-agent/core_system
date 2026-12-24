@@ -76,7 +76,6 @@ cache at the use site (deposited after a successful session call) → loaded on 
 2. Deposition is automatic, promotion is human (promotion to Global goes through Apply + human review).
 3. Examples must be redacted (the credential-pattern scan follows the same rule).
 4. `invalidateOn.providerVersionChange` defaults to true (when the tool changes, the experience is void).
-- Terminal-state convention: this document shows only final results; change history lives only in git ([rule.md](../rule/rule.md)).
 
 ## 7. Feasibility analysis
 
@@ -86,9 +85,3 @@ cache at the use site (deposited after a successful session call) → loaded on 
 | cache bloat | ⚠️ low | Skills accumulate | eviction by reference heat (LRU) + TTL |
 
 **Conclusion: feasible. Essentially a prompt/example cache, a purely incremental mechanism whose risk is boxed in by the "cache is not truth" principle.**
-
-## 9. Review annotation area
-
-| Marker | Location | Note |
-|---|---|---|
-| | | |

@@ -52,7 +52,6 @@ resourceVersion：Core 每次成功写入自增；Apply 提交带回读到的版
 4. 历史不可改写（no force-push；git 导出只追加/覆盖公开快照）。
 5. **LLM 语义 diff 的输出永远是提案**：事实基础是 sqlite 当前内容/导出快照的文本 diff；合并落地必须人裁或 权限系统 明确放行——LLM 不直接改历史。
 6. **默认 sqlite，git 只导出**：docs DB 是内容权威；git 布局=周期导出/公开，不参与写路径。逐次正文历史=`doc_history` 待补（当前 sqlite 后端 `GET /v1/rev-content` 返回 503 诚实降级，不得谎称逐次历史）。
-- 终态制：本文档只展示最终结果，变更历史只在 git 历史（[rule.md](../rule/rule.md)）。
 
 ## 7. 可行性分析
 

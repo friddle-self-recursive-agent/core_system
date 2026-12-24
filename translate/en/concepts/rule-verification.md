@@ -156,7 +156,6 @@ output: {
 8. **failures explicit**: an unregistered/timed-out/crashed checker, an unavailable agent, an uncertain verdict — all explicit failures/degradations, never silent passes.
 9. **reproducible**: checker version/ruleChecks version/agent model and prompt version are recorded with findings/verdicts; the same input yields the same result (agent text may differ, but conclusions must be explainable).
 10. **security**: `code-audit` reads only repos/worktrees and does not touch secret values; output contains no plaintext credentials (R-PUB).
-Terminal-state convention: this document shows only final results; change history lives only in git ([rule.md](../rule/rule.md)).
 
 ## 7. Feasibility analysis
 
@@ -171,9 +170,3 @@ Terminal-state convention: this document shows only final results; change histor
 | cost of landing a new ConnectorOps | ⚠️ low | one more implementation repo | a thin implementation: execute the registry's checkers + aggregate; reuse existing lint/language tools |
 
 **Conclusion: feasible. Code rules are audited uniformly by ConnectorOps through scheme registration, while agent rules are simply handed to an agent; the Verify node turns both verification types into a hard gate, with zero new write paths.**
-
-## 9. Review annotation area
-
-| Marker | Location | Note |
-|---|---|---|
-| | | |

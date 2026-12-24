@@ -38,15 +38,10 @@ This repo and sister repos (core_system_instance / core_system_workservice / cor
 - exceptions: product names/package names/service names (dsh-core-agent, @deepseek-ai/dsh), GitHub org names — public identities, retained; document examples uniformly use the example.com range (203.0.113.x / api.example.com).
 - four fixed placeholder conventions: `<intranet domain>`, `<deploy root>`, `<PROVIDER>_API_KEY`, the "tier X" expression; actual values exist only in R-PUB-2's decision ledger.
 
-## R-PUB-2 Public designs
+## R-PUB-2 Instance settings
 
-Keep deployment-specific details and operational records separate from reusable design constraints.
+Instances own their provider configuration and secrets. Use placeholder data and references in public examples.
 
-## R-PUB-3 Runtime artifacts not in public repos; design and acceptance baselines layered
+## R-PUB-3 Publication scope
 
-The workflow loop's acceptance reports and version records (`acceptance/loop-<seq>.md` etc.) are **runtime temporary documents**: they land in core_system_instance's `acceptance/` root (.gitignored), **never committed**; public repos keep only mechanistic descriptions (core_system_instance runtime/acceptance.md).
-
-- **layering exception **: under `acceptance/<topic>/` one may commit **design/acceptance baseline documents** (e.g. `acceptance/console/console-ui.md`) — physically layered apart from runtime reports (root directory ignored, topic subdirectories admitted); each likewise carries a `.metadatainfo` sidecar (R-DOC-6).
-- key conclusions that affect design go through a document update commit (terminal-state convention), not through report admission.
-
-Terminal-state convention: this document shows only final results; change history lives only in git ([rule.md](rule.md)).
+Publish current design, implementation contracts, examples and acceptance criteria. agent-core keeps run histories, investigations, screenshots and individual results in runtime storage.

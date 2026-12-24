@@ -84,7 +84,6 @@ register (Builtin-level admission) → effective (the permission system validate
 5. **Cross-layer DocType 1:N `[metadata association]` tracing (R-DOC-9)**: design-class DocTypes with `appliesTo: ServiceDesc` (`Goal` / `Desc` / `Rule` / `CodeDesign` / `DataDesign` / `WorkflowDesign`) and implementation/verification-class DocTypes with `appliesTo: ServiceInstance` (`ImplDoc` / `VerifyDoc`) are in a **1:N mapping**. All `ImplDoc` / `VerifyDoc` must bind upstream design documents via `metadata.trace.implements` / `verifies` (with optional section anchors and `designRev`), and `DocIndex` plus `.md.metadatainfo` sidecars reverse-aggregate them into the design document's `trace.implemented_by` / `verified_by` (a 1-to-N tracing list), supporting automatic downstream `stale` marking and orphan-design (`orphan`) reconciliation on design changes.
 6. **Lifecycle fields registration-ized (R-DOC-11)**: every type must declare `category` and `exportDefault`; R/A classes additionally declare `retention` (`after/idle/policy/keepRef`), D class omits it and is never coldized. Hard-coding type judgments in Go code is forbidden — export and cleanup both read registration declarations and go through workflow nodes.
 7. **Fixed category, dynamic temperature**: a category may not be changed after registration (a change = a new version); `policy` allows only `invalidate` / `archive` / `delete`; before deleting, live references and D-class `trace` must be checked; A-class ledgers are never deleted.
-- Terminal-state convention: this document shows only final results; change history lives only in git ([rule.md](../rule/rule.md)).
 
 ## 7. Feasibility analysis
 
@@ -96,9 +95,3 @@ register (Builtin-level admission) → effective (the permission system validate
 | category drift | ⚠️ low | changing category at runtime flips export/cleanup semantics | rule 7 fixed category; changing category = new version through Builtin-level admission |
 
 **Conclusion: feasible. The compromise of a structured skeleton + natural-language flesh is this design's core answer to "documents facing both humans and machines".**
-
-## 9. Review annotation area
-
-| Marker | Location | Note |
-|---|---|---|
-| | | |

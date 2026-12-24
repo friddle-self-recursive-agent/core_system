@@ -108,7 +108,6 @@ Version and generation: every spec-side change increments `metadata.generation` 
    - **design side (the 1 side)**: may declare `trace.requires: [ImplDoc, VerifyDoc]` (requiring downstream implementation/verification coverage), and `DocIndex` automatically reverse-aggregates and fills `trace.implemented_by: [{doc, instance, sections?, designRev, status: synced|stale}]` and `trace.verified_by: [...]` (the 1-to-N mapping table; the original timed-exporter linkage was retired with the R-DOC-7 revision — export = release-node execution plane);
    - **staleness and orphan detection**: when the 1-side design document updates (`resourceVersion` / `blobSha` advances), all N `ImplDoc` / `VerifyDoc` linked via `trace.implemented_by` are automatically marked `stale` (and given a structural-coupling prior of full `100` in the global relevance `Relevance(DesignDoc, ImplDoc)`), driving Workflow reconciliation to produce a `DriftReport`; design clauses with no `ImplDoc` linkage are detected as "orphaned design".
 6. **service_group is management/classification display only (§3.1)**: a group is a virtual grouping of peer-level systems, default "ungrouped"; changing a group does not touch spec/`generation` and triggers no reconcile; implementation surfaces are forbidden from reading this field for scheduling/permission/routing decisions; if a real hierarchy is needed, establish a separate concept for review.
-- Terminal-state convention: this document shows only final results; change history lives only in git ([rule.md](../rule/rule.md)).
 
 ## 7. Feasibility analysis
 
@@ -124,9 +123,3 @@ Version and generation: every spec-side change increments `metadata.generation` 
 ## 9. scope-service (the sole seam of the domain, )
 
 A ServiceDesc has an optional role `scopeRole: scope-agent` + a bidirectional unique `agentBinding` + `concepts`/`defaultWorkflows`/`provides(scope-contract,concern-contract)`; one scope, one service, one agent. **Authority: [ScopeSystem.md](ScopeSystem.md) §3** (this document keeps only a pointer).
-
-## 10. Review annotation area
-
-| Marker | Location | Note |
-|---|---|---|
-| | | |

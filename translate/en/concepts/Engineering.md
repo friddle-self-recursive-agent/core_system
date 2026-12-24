@@ -69,5 +69,3 @@ Criteria: the first screen takes shape in one aggregate request; no full polling
 The runtime-side landing form (an `rt_*` schema draft, assembly flags and tightened acceptance) is in core_system_instance runtime/perf-lint-baseline.md.
 
 **The unified kernel for class/pagination/coldization/cleanup is in [docs.md](https://github.com/friddle-self-recursive-agent/core_system_instance/blob/main/runtime/docs.md) (R-DOC-11)**: `rt_*` is that kernel's runtime-projection layer (R class), with the ledger-untouched wording unchanged; read-side pagination and cold-layer expansion are also defined uniformly by that kernel.
-
-Terminal-state convention: this document shows only final results; change history lives only in git ([rule.md](../rule/rule.md)).

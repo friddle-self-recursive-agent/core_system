@@ -112,7 +112,6 @@ Field discipline: `evidence` has at least one item resolved by the server; `acti
 11. **reproducibility**: with the same window + candidate fingerprint + generator version, the item set and ordering are stable (LLM text may differ, but critical/high may not be added/removed).
 12. **live-convergence wording (aligned with P3 level-triggered, preventing endless backlog)**: the attention report, pending-review area and inbox (`/v1/inbox`) **project only currently unconverged live items** — when a Workflow run has left `AwaitingApproval` (entered `running`/`converged`/`failed`/`canceled`), a Proposal has left `submitted`, a draft has been Applied/discarded, or an `Escalate` has been confirmed/archived or its session terminated, it **immediately exits the pending queue**, remaining only in historical events/approval audit streams; showing append-only historical event counts as "pending for you" is strictly forbidden.
 
-Terminal-state convention: this document shows only final results; change history lives only in git ([rule.md](../rule/rule.md)).
 
 ## 7. Feasibility analysis
 
@@ -128,9 +127,3 @@ Terminal-state convention: this document shows only final results; change histor
 | generator/front-end dual source | ⚠️ low | the front end assembles its own report | reports generated server-side; the front end only renders the structure; data-source row nailed down |
 
 **Conclusion: feasible. Zero new mechanisms — read-side derivation + existing Provider (LLM) + ctx assembly + ops DB cache; worst-case degradation = a rule-template report, never a blank UI.**
-
-## 9. Review annotation area
-
-| Marker | Location | Note |
-|---|---|---|
-| | | |

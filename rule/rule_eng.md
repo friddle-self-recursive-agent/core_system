@@ -138,7 +138,6 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 **验收判据（机读）**：把模块文件搬走，调用方只应留下「一行挂载」与「一个挂载位断言」；
 `grep` 调用方文件里不得出现该模块的单位换算、刷新周期、读面 URL 字面量。
 
-终态制：本文档只展示最终结果，变更历史只在 git 历史（[rule.md](rule.md)）。
 
 ## R-ENG-13 代码禁止注释
 

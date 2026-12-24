@@ -122,7 +122,6 @@ spec:
    - **语义 op 卫生**：operators 通配数据通道词（query/exec/sql）= 准入拒绝，原始语句不接受客户端拼接。
    - 物理底座：**system 沟通默认全走 connectops**——agent 运行时零业务凭据（secrets 引用式取值，provider.md 规则 2），绕过网关=物理无路径；connectops 保留 agent 提供部分动态性的扩展位（动态 op 经同网关同判定链，零旁路）。
 
-- 终态制：本文档只展示最终结果，变更历史只在 git 历史（[rule.md](../rule/rule.md)）。
 
 ## 7. 可行性分析
 

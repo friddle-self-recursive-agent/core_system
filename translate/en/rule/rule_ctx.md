@@ -75,5 +75,3 @@ Part 2's session end immediately starts the part-3 summarization Session asynchr
 ## R-CTX-8 Base-layer rule (load four families of context by Tag + recent Sessions)
 
 At session start, **loading rule / provider / service description / document four families of context by tag (plus recently related events and recently related sessions)** is a **system base-layer rule**: before any session starts work, assembly must be completed via CtxCache per-Tag triggered reuse or part-1 delta reconnaissance (multi-turn dialogue reuses the session's own context and triggers task caches on demand); assembly failure must explicitly degrade (`degraded:true`) and be visible — **never silent, never an optional optimization**.
-
-Terminal-state convention: this document shows only final results; change history lives only in git ([rule.md](rule.md)).

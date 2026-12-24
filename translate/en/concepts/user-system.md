@@ -117,7 +117,6 @@ The Template `user-system-install` (`appliesTo: system/user-system`) authoritati
 5. **zero plaintext for passwords/credentials**: credentials collected by the wizard are all landed in Providers as secret references (R-PUB-1 / separation of runtime configuration and real values).
 6. **contact stores only references/addresses, not IM credentials** (credentials live in `Provider.auth.secret`).
 7. **authority transfer after switching IdP**: the User spec marks `syncedFrom: workservice/<idp>`, and local writes become read-only; the user cache (TTL/invalidation events) is declared with that stage.
-- Terminal-state convention: this document shows only final results; change history lives only in git ([rule.md](../rule/rule.md)).
 
 ## 8. Feasibility analysis
 
@@ -130,9 +129,3 @@ The Template `user-system-install` (`appliesTo: system/user-system`) authoritati
 | user-cache consistency | ⚠️ low (deferred) | only exists at the ldap/sso stage | cache policy (TTL/invalidation events) declared with the Interface contract version in that landing round |
 
 **Conclusion: feasible. The builtin phase is simpler than the previous design (one user + the existing token); the one-click wizard is a pure declaration + a small front-end change, reusing existing concepts throughout (Template asks/use-session/doc apply) with no new mechanisms.**
-
-## 10. Review annotation area
-
-| Marker | Location | Note |
-|---|---|---|
-| | | |

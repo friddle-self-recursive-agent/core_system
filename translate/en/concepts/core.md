@@ -87,7 +87,6 @@ Startup (bootstrap ignition → start the dsh host → load the core plugin) →
 2. All Core interfaces must support dry-run (preflight without state change).
 3. Prefer stateless Core: all state lives on the document plane, a Core restart loses no brain.
 4. Document-store writes must be serialized (single-writer queue); reads are unbounded.
-- Terminal-state convention: this document shows only final results; change history lives only in git ([rule.md](../rule/rule.md)).
 
 ## 7. Feasibility analysis
 
@@ -98,9 +97,3 @@ Startup (bootstrap ignition → start the dsh host → load the core plugin) →
 | multi-instance performance/availability | ⚠️ low (current) | Core is **not single-process by default**: core = workflow interpreter + default workflow implementation + builtin implementation, intrinsically non-replaceable; **each external ConnectorOps is replaceable**. Components abstract the same connector set; global startup flags configure the deployment mode: single machine / HA / throughput | HA not required now; expected bottleneck = event filtering and multi-call performance — not considered now, evolve automatically by mode when a real bottleneck appears (switching to HA mode = change startup params, not code) |
 
 **Conclusion: feasible, on condition that the v1 constraint of "git backend + serialized writes" is accepted.**
-
-## 9. Review annotation area
-
-| Marker | Location | Note |
-|---|---|---|
-| | | |

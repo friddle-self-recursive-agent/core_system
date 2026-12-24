@@ -98,7 +98,6 @@ spec:
    - **whether to roll back (`policy`)**: `never` (no rollback, preserve the scene for fix-forward, or no side effects), `auto` (automatic rollback), `ask` (**first ask a superior Agent or human whether to roll back**), `optional` (the Agent judges per scene);
    - **rollback type (`type`)**: ① **`irreversible`** (fundamentally unrollbackable: already-sent notifications/physically irreversible actions, no rollback attempt, high-risk permission gate before execution, and after failure follow `description` for post-event notification/remediation); ② **`code`** (code rollback: deterministic code/command/snapshot reversion such as `git revert`, `inverseOp`, SQLite version rollback, executed directly by the code layer); ③ **`agent`** (Agent rollback required: a complex half-done scene, wake the Agent to read the `description`/`docRef` rollback document, check the current state and execute targeted compensation); ④ **`human`** (human rollback required: high-risk production/manual correction, the system suspends and presents the `description`/`docRef` Runbook to a human, resuming after human confirmation);
    - **rollback document description mandatory**: any step requiring rollback (`policy != never` and `type != irreversible`) must write a clear `description` (or a `docRef` pointing at an ImplDoc rollback section); blind rollback without a document description is forbidden.
-- Terminal-state convention: this document shows only final results; change history lives only in git ([rule.md](../rule/rule.md)).
 
 ## 6. Feasibility analysis
 
@@ -111,9 +110,3 @@ spec:
 | data passing between steps | ⚠️ low | artifact paths etc. | v1 uses a local working directory + digest references, no data bus |
 
 **Conclusion: feasible. This is the key mechanism that cages "LLM convergence cannot be guaranteed" (H1) — determinism sinks down, intelligence floats up.**
-
-## 8. Review annotation area
-
-| Marker | Location | Note |
-|---|---|---|
-| | | |

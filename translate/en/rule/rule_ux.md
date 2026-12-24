@@ -166,5 +166,3 @@ Applies to every list-type page (object lists, workflow runs, event streams, app
 ## R-UX-13 Export annotations never enter the UI
 
 Pages show **no export-related tips by default** ("not exported", "not in export scope", etc.) — export belongs to the publishing-domain mechanism (R-DOC-7: the export filter = the sole truth of the `scheme.yaml` docTypes declaration), not something a content page should surface; only when truly necessary (e.g. a surface where the user explicitly configures export scope) may they appear, worded in plain language (R-UX-3). Acceptance: during UI acceptance walkthroughs, any "not exported" annotation = a defect; export attribution of document/object pages is carried entirely by scheme docTypes declarations — zero annotations in the UI.
-
-Terminal-state convention: this document shows only final results; change history lives only in git ([rule.md](rule.md)).

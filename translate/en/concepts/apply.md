@@ -80,7 +80,6 @@ The interface is permanent; semantics evolve with Scheme. **Ownership granularit
 5. Write-permission separation between Status and Spec is unchanged (P2/P6).
 6. **the draft cache is the home of editing**: all Spec/intent-class changes made/reviewed on the Agent's behalf first enter the draft, never edit the effective document in place (the runtime form of P6); drafts are inspectable/discardable and cleared after apply; a draft is not on the document plane (no Revision/events; it only counts at the moment of persistence).
 7. **concurrent conflicting tasks are intercepted at the Apply gate and directly ask "pause the first or abort the current task" **: two conflicting concurrent tasks are blocked at the `Apply` gate by the optimistic-lock `resourceVersion` / write-set ownership (guaranteeing eventual consistency). After the first task Applies, the second judges at the gate whether a material conflict exists: if so, **blind overwrite or looping step-on-each-other is forbidden**; it must directly raise an inquiry (`pause-first` to pause the first task vs `abort-current` to abandon the current second task), arbitrated by a superior Agent or human.
-- Terminal-state convention: this document shows only final results; change history lives only in git ([rule.md](../rule/rule.md)).
 
 ## 7. Feasibility analysis
 
@@ -90,9 +89,3 @@ The interface is permanent; semantics evolve with Scheme. **Ownership granularit
 | LLM semantic-diff hallucination | ⚠️ medium | merge suggestions may be wrong | the factual basis is always the git text diff; the LLM only interprets and proposes merges, and landing requires human arbitration (or a high-risk block by the permission system) |
 
 **Conclusion: feasible, and simpler than the previous version (the hardest SSA subset was removed).**
-
-## 9. Review annotation area
-
-| Marker | Location | Note |
-|---|---|---|
-| | | |

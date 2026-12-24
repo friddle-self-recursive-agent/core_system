@@ -23,15 +23,10 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 - 例外：产品名/包名/服务名（dsh-core-agent、@deepseek-ai/dsh）、GitHub org 名——公开身份，保留；文档示例统一用 example.com 段（203.0.113.x / api.example.com）。
 - 占位符约定固定四个：`<内网域名>`、`<部署根目录>`、`<PROVIDER>_API_KEY`、"X 档"表述，实际值只存在于 R-PUB-2 的决策登记表。
 
-## R-PUB-2 设计边界
+## R-PUB-2 实例数据
 
-设计只描述通用职责、行为和约束。实例参数与运行记录独立维护。
+环境选型、机器、Provider 和账号配置由实例管理，敏感值由 Secret 存储持有。公开文档只使用示例数据和引用。
 
-## R-PUB-3 运行时产物不入公开仓；设计与验收基线分层
+## R-PUB-3 发布范围
 
-workflow loop 的验收报告与版本记录（`acceptance/loop-<seq>.md` 等）是**运行时临时文档**：落 core_system_instance `acceptance/` 根（.gitignore），**永不提交**；公开仓只保留机制性描述（core_system_instance runtime/acceptance.md）。
-
-- **分层例外**：`acceptance/<主题>/` 下可提交**设计/验收基线文档**（如 `acceptance/console/console-ui.md`）——与运行时报告物理分层（根目录忽略，主题子目录入库）；每篇同样带 `.metadatainfo` 侧车（R-DOC-6）。
-- 关键结论若影响设计，走文档更新提交（终态制），不走报告入库。
-
-终态制：本文档只展示最终结果，变更历史只在 git 历史（[rule.md](rule.md)）。
+公开仓仅发布当前设计、实现契约、可复用样例和验收标准。agent-core 在运行时保存操作流水、技术债、运行报告、截图、评审讨论和原始请求。默认文档目录、搜索、上下文来源与公开导出只包含已发布的设计。影响设计的结论通过 Proposal 审核后直接更新正文。

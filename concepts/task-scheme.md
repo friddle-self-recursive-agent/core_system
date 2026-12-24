@@ -86,7 +86,6 @@ spec:
      3. **`agent`（需要 Agent 回滚）**：复杂半成品现场，唤醒 Agent 读 `description` / `docRef` 回滚文档，检查现状后执行针对性补偿；
      4. **`human`（需要人回滚）**：高危生产/人工冲正，系统挂起并把 `description` / `docRef` Runbook 呈交人类执行，人确认后恢复；
    - **回滚文档描述强制要求**：凡需回滚（`policy != never` 且 `type != irreversible`）的步骤必须写清 `description`（或 `docRef` 指向 `ImplDoc` 回滚章节），无文档描述不得盲目执行回滚。
-- 终态制：本文档只展示最终结果，变更历史只在 git 历史（[rule.md](../rule/rule.md)）。
 
 ## 6. 可行性分析
 

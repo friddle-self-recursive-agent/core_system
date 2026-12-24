@@ -82,7 +82,6 @@ Minimal (unchanged): bind → use → delete. No concept-level liveness/drift/fi
 2. the ops subset ⊆ the op set declared in WorkService.tools (lint).
 3. use requires permission (role union + permission system, P7).
 4. **rollback type, policy and document description **: tools with `rollback.type: irreversible` (or `undo: none`, fundamentally unrollbackable), declared in `WorkService.tools`, require human review on every call; tools needing rollback must distinguish **whether to roll back** and **code rollback / Agent rollback / human rollback** via `rollback: {policy: never|auto|ask|optional, type: irreversible|code|agent|human, description, docRef?}`, with a clear rollback-document description (see workservice.md rule 8, task-scheme.md rule 8).
-- Terminal-state convention: this document shows only final results; change history lives only in git ([rule.md](../rule/rule.md)).
 6. **ConnectorOps = node flow-implementation surface (not a trigger)**: triggers/phases/brakes/accounting belong to the Workflow engine; node content and inter-node flow belong to the bound ConnectorOps (Service calls / Agent wake-up / nesting other ConnectorOps). Naming convention: default = same name as `<workflow>`; an empty binding or unimplemented ops makes `execution=unbound` visible on the decision surface (gap not silent).
 7. **Code ownership and lifecycle (R-ENG-3)**: ConnectorOps code always belongs to a git repo managed by **deploy-system**, named after the small concept `connectops-<concept>` (e.g. connectops-chrome / connectops-dsh / connectops-opencode / connectops-gh); lifecycle = declaration (docs) → repo code → **build into effect** → runtime; **every change must be committed** (overrides too) — no runtime code changes; not built into effect = not referenceable at runtime (`execution=unbound` visible).
 8. **`connectops-context` (context index/affinity/invalidation/prewarming)**: the code-carrying capability for context retrieval belongs to deploy-system's `connectops-context` repo (R-ENG-3 same lifecycle: declaration → code → build into effect → runtime; every change must be committed). Op set: `index` (incremental/full DocIndex build), `affinity` (tag affinity matrix recompute, scheduled), `invalidate` (proactively invalidate chunk/pack caches on document changes), `prewarm` (L0/L1 resident summary prewarming), `evaluate` (hit-rate regression, factor suggestions only, no auto-apply). Two scheduling entries share one code path: cored built-in scheduling (flag off by default) or a deploy-side timer calling the CLI; factors and budgets come from the ContextPolicy object (effective via apply), not hard-coded.
@@ -102,9 +101,3 @@ Minimal (unchanged): bind → use → delete. No concept-level liveness/drift/fi
 | Ops and WorkService.tools description drift | ⚠️ low | tool changes leave a dangling subset | rule 2 lint + WorkService changes trigger related Workflow reconciliation |
 
 **Conclusion: feasible. Responsibilities are thinner than in the previous design (all descriptions live in WorkService), and the risk is smaller.**
-
-## 9. Review annotation area
-
-| Marker | Location | Note |
-|---|---|---|
-| | | |

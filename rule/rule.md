@@ -47,5 +47,3 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 - 公开暴露面：[rule_pub.md](rule_pub.md)
 - 品牌与对象名：[brand.md](brand.md)
 - 会话生命周期与 chat 模式：[session-lifecycle.md](session-lifecycle.md)（bug 会话处置指针=R-DOC-12）
-
-终态制：本文档只展示最终结果，变更历史只在 git 历史（[rule.md](rule.md)）。

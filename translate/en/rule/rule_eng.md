@@ -108,7 +108,6 @@ Every code file (`.go`/`.ts`/`.js`/`.jsx`/`.tsx`/`.css`/`.html`/`.sh`/`.py`/`.mj
 4. **fix direction**: fixing missing data = fixing the data chain (projection registration/heartbeat write-back/snapshot field completion), **not fabricating data on the display side as a backstop** — problems like "core-headless tasks/sessions always empty" are fixed by repairing the broken projection link, not by making up cards on the front end.
 5. **criteria (machine-readable)**: ① any displayed number is traceable to a real account source; ② zero hard-coded sample data or mock filling in the display layer (fixtures only in tests); ③ the empty state means real absence and is visible; ④ LLM artifacts contain explicit unavailable placeholders rather than fiction.
 
-Terminal-state convention: this document shows only final results; change history lives only in git ([rule.md](rule.md)).
 
 ## R-ENG-10 Six criteria for implementation reconciliation
 
@@ -144,5 +143,3 @@ When decomposing a feature, first answer: **which module does this implementatio
 | Declaration | `systems/**/<module>.yaml`: `pages.mount` / `pages.zone` point at the real mount location | declaring a standalone page with no route, inconsistent with the implementation |
 
 **Boundary with R-ENG-3**: read-only sampling of the local machine (e.g. builtin-deploy-metric's hostmetrics reading `/proc`) belongs to the owning module's implementation surface; the generic read route stays a single registration line.
-
-Terminal-state convention: this document shows only final results; change history lives only in git ([rule.md](rule.md)).

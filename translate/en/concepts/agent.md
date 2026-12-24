@@ -157,7 +157,6 @@ Simple dispatch uses `simple-shot` (Idle→Executing→Reporting). Tasks are ide
 7. builtinRoot cannot be deleted (hard rule unchanged).
 8. **Mandatory constraint on the `scope` range of Events handled by an Agent (event.md rule 19)**: every Agent must explicitly declare, via `spec.eventScopes`, the range of event `scope`s it is allowed to handle (a ServiceAgent defaults to its owning `systems/<s>` and `systems/<s>/instances/*`; a child Agent's `eventScopes` must be $\subseteq$ its ParentAgent's `eventScopes`; only `builtinRoot` may hold `["*"]`); both dispatch routing and pull consumption must validate `event.metadata.scope ∈ agent.spec.eventScopes` on both sides; consuming events across scope boundaries is strictly forbidden, and part-1 reconnaissance pulls of "recent related events" default to non-hidden events only within this Agent's `eventScopes` (automatically filtering base-layer events such as `Heartbeat` with `visibility: default-hidden`).
 9. **Process and session liveness is watched and recovered by `Heartbeat` (`pingheart`); high availability is out of scope at this layer**: this layer explicitly does not design multi-replica HA (Non-HA) or complex cascading process leases; the liveness of Agents and machine-level child Agents is uniformly watched and recovered by the `Heartbeat` (`pingheart`) watchdog — loss of liveness triggers the `SessionStalled` / `HeartbeatLost` self-healing chain (inject "continue" to wake up → diagnose restart/re-dispatch → report).
-- Terminal-state convention: this document shows only final results; change history lives only in git ([rule.md](../rule/rule.md)).
 
 ## 7. Feasibility analysis
 
@@ -171,9 +170,3 @@ Simple dispatch uses `simple-shot` (Idle→Executing→Reporting). Tasks are ide
 | Provider/ops reference bloat | ⚠️ low | permission surface grows | union + permission-system trimming unchanged; warn about unreferenced Providers |
 
 **Conclusion: feasible. This design relaxes write-path control and substitutes "records + grading" governance — like AUTOLEVEL, both are the landing of P8 (the mechanism does not assume model capability).**
-
-## 9. Review annotation area
-
-| Marker | Location | Note |
-|---|---|---|
-| | | |

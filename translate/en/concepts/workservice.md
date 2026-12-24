@@ -128,7 +128,6 @@ registered (Apply) → runtime-face probes continuously write back status → ob
      - `human` (**human rollback required**: involves high-risk production state or manual offline correction; the system suspends and notifies a human with the `description`/`docRef` Runbook, and resumes after the human confirms completion);
    - **rollback document description (`description`/`docRef`)**: for any operation with `policy != never` and `type != irreversible`, a clear rollback explanation or a pointer to an ImplDoc rollback section is mandatory (when to roll back, when not, and how), with blind rollback without documentation strictly forbidden.
 9. **Driver code in separate repos** (rule/rule_eng.md R-ENG-3): the workservice repo's `connectors/` holds only builtin drivers (gitfs/dsh); usage-type drivers (onedev/nas/oss etc., changing with the deployment) live in separate deploy-side repos, with impl/download pointing at their actual repos and the dependency direction always usage repo → workservice.
-- Terminal-state convention: this document shows only final results; change history lives only in git ([rule.md](../rule/rule.md)).
 
 ## 8. Feasibility analysis
 
@@ -139,9 +138,3 @@ registered (Apply) → runtime-face probes continuously write back status → ob
 | cleanup not written → residue | ⚠️ medium | no Finalizer, relying on explicit declarations | rule 7 mandatory paired declarations + lint |
 
 **Conclusion: feasible. The six-faced body makes WorkService the landing point of "everything is a document" for external systems, dual to ServiceDesc ("everything is a document" for internal systems).**
-
-## 10. Review annotation area
-
-| Marker | Location | Note |
-|---|---|---|
-| | | |

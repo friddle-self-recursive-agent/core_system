@@ -78,5 +78,3 @@ Rule 文档内的每条规则条目可携带 `type` 字段（缺省 `policy`）�
 | R-TYPE-* | policy | —（R-TYPE-3 的 `ruleChecks`/`connectops-code-audit` 由 Verify/CI 判据；实现落地后可转 lint） |
 | R-CTX-* | policy | —（tag 核心索引/两段会话/缓存为运行期机制；pack 记录可审计，lint 暂缓） |
 | R-UX-* | policy | —（界面文案/结构判据进 prep 探针与 DOM 断言，见 core_system_instance acceptance/console/console-ui.md §13.4/§14.7） |
-
-终态制：本文档只展示最终结果，变更历史只在 git 历史（[rule.md](rule.md)）。

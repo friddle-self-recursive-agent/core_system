@@ -58,5 +58,3 @@ source_frontmatter:
 - Human interaction: [rule_ux.md](rule_ux.md)
 - Context and memory: [rule_ctx.md](rule_ctx.md)
 - Public-exposure surface: [rule_pub.md](rule_pub.md)
-
-Terminal-state convention: this document shows only final results; change history lives only in git ([rule.md](rule.md)).

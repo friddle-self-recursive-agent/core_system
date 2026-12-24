@@ -59,7 +59,6 @@ spec:
 2. 沉淀自动、只读（Skill 不是可编辑配置面——改提示词/改配置一律走 Provider 人审；缓存视图仅查看）。
 3. 示例必须脱敏（凭证模式扫描同规则）。
 4. invalidateOn.providerVersionChange 默认 true（工具变了经验作废）。
-- 终态制：本文档只展示最终结果，变更历史只在 git 历史（[rule.md](../rule/rule.md)）。
 
 ## 7. 可行性分析
 

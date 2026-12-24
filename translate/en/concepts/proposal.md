@@ -132,9 +132,3 @@ A proposal goes through **the same context assembly** at the submission node and
 | dispatch document-update arrears | ⚠️ medium | implementation done but documents not written back | docsUpdate default true + a pre-check before landed writeback + the supplements list with the payload + an explicit declared-deferred exit |
 
 **Conclusion: feasible. A requirement becomes an object before it becomes work — multi-subject entries, dual approval paths, context comparison and document writeback are fully auditable, with zero runtime improvisation.**
-
-## 8. Review annotation area
-
-| Marker | Location | Note |
-|---|---|---|
-| | | |

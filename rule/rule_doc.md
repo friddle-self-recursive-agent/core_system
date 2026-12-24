@@ -8,39 +8,30 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 
 > 所属：[rule.md](rule.md) 规则目录。规则 ID 全局稳定，拆分不改号。
 
-## R-DOC-1 终态展示
+## R-DOC-1 设计仓只展示当前有效的设计
 
-概念文档（concepts/*.md）**只展示最终结果**：定义、边界、结构、生命周期、关系、设计规则、可行性、待决问题。
+读者应能从当前正文直接确定对象的用途、输入输出、约束、权限、失败处理和验收条件。保留适用边界和可验证的不变量。协议版本和兼容条件属于接口契约。
 
-**不展示**：版本号（v0.x）、修正轮次（R1–R12）、A-编号引用、"原始设计标注"等任何变更叙事。读者拿到的就是当前有效的设计，不需要拼装演进史。
+## R-DOC-2 过程与证据归运行时
 
-## R-DOC-2 历史的唯一去处
+agent-core 在运行时按系统、工作流、任务和派发轮次关联原始需求、讨论、备选方案、待决问题、技术债、失败记录、实测报告与附件。记录引用对应的设计版本。Git 保存公开设计的版本差异。运行记录遵循访问权限、保留期和审计规则，不随公开仓导出。
 
-变更历史只在 **git 提交历史**（概念文档无登记表文件；判定记录随提交信息留痕）。概念被删除/合并时不留墓碑文件，直接从 concepts/ 移除。
+## R-DOC-3 设计变更
 
-## R-DOC-3 按概念落规则
-
-每个概念文档的"设计规则"一节末行固定携带本条：
-
-> 终态制：本文档只展示最终结果，变更历史只在 git 历史（rule.md）。
+发现实现偏离现行设计时，记录缺陷和验证依据，按设计修复。设计本身需要变更时，提交 Proposal，批准后用新结论替换原文，同时更新引用、机读声明和验收条件。派生缓存可按引用版本自动重建，无需发起文档审批。
 
 ## R-DOC-4 适用范围
 
-- **适用**：concepts/ 全部概念文档、concepts/README 索引。
+两个仓库中的首页、概念、规则、系统定义、接口、流程、示例、验收基线、翻译和元数据都遵循同一边界。验收基线描述输入、操作、预期结果和拒绝条件。单次验收的时间、截图、日志、缺陷状态和修复进度由 agent-core 保存。
 
-## R-DOC-5 双仓承载与目录分层
+## R-DOC-5 两仓分工
 
-每一份设计**两仓承载、缺一不可**：
+| 仓库 | 当前设计 |
+| --- | --- |
+| `core_system` | 目标、概念、规则、系统边界和 Scheme 类型契约 |
+| `core_system_instance` | 实现约束、接口、流程、默认模板、可执行示例和验收标准 |
 
-| 仓 | 承载 |
-|---|---|
-| **core_system**（GitHub `core_system`） | 概念与规则：concepts/、rule/、core/scheme.yaml（声明面权威） |
-| **core_system_instance** | 机读落地口径：runtime/*.md（流程/接口/判据）、acceptance/<主题>/ 设计/验收基线（如 console-ui） |
-
-- 改设计=**两仓同步提交并 push**（触发 loop 下轮 pull 对账收录）；只改一侧=未完成。
-- 概念文档与 runtime/acceptance 文档头部互相回链（概念→落地口径；落地→概念依据）。
-- **目录按用途分层**（可多文件夹区分）：`runtime/`=机制与接口；`acceptance/<主题>/`=设计/验收基线（入库）；`acceptance/` 根=运行时验收报告（loop-*.md，不入库，见 R-PUB-3）。
-- **实现面文档一律放 core_system_instance，不入 core_system**：实现设计/界面与验收基线/实现状态登记表（如 console-ui.md、chat/style/审计批→`acceptance/console/`，runtime 流程判据→`runtime/`）；core_system 只保留概念、规则、scheme 声明面与 R-DOC-10 临时对账文档（bug.md 类，终态即删）。判定问一句：**这篇讲"系统是什么/该是什么"（core_system）还是"具体怎么做/做到没有"（core_system_instance）**。
+同一份设计通过引用连接声明与实现。跨两层的变更同步更新、提交并推送两仓，保留概念与实现间的双向引用。实际部署的可编辑文档、Workflow、Provider、Secret、权限和设置由各实例独立保存。产品默认内容只用于初始化缺失的首版。
 
 ## R-DOC-6 元数据侧车与 0–100 全局统一标度
 
@@ -93,17 +84,9 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 4. **工作台可视**：通用对象工作台（R-UX-7）打开任一设计或实现文档时，直接展示 `1:N` / `N:1` 的 `trace` 关联树与 `synced | stale` 状态徽章，点击即可跨 `ServiceDesc ↔ ServiceInstance` 跳转。
 5. **`definedBy` 形态扩展（R-TYPE-4，scheme v2.1 P1）**：Scheme bundle 入口 spec 的五上游指针（`conceptRef/defineRef/docRef/validateRef/templateRef`，形态 `core://`|`self://`）以 `definedBy` 关系入同一 trace 词族（与 implements/verifies 同构）——DocIndex 解析、stale 复用 designRev 机制派生（指针目标 rv 推进→stale）、零写路径；断裂判定与展示见 concepts/scheme.md §5 规则 9。
 
-## R-DOC-10 Bug 文档为中间临时产物（验证 OK 后 invalidate 失去效应）
+## R-DOC-10 缺陷记录生命周期
 
-1. **Bug 的本质定位**：正式设计采取终态制（R-DOC-1），任何正式设计中不一致、矛盾或实现未对齐的地方就是 Bug。`bug.md`（及 `acceptance/bugs/bug.md`）属于**中间临时产物（临时文档，`Temporary / Ephemeral Doc`）**，仅用于驱动「发现不一致 → 对齐设计 → 代码修复 → 验证验收」这一过渡闭环。
-2. **验证 OK 即 invalidate（失去效应/失效标记，不物理删除）**：
-   - BugDoc 的终态=**`invalidate`**：当某项 Bug 对应的任务完成且经 Verify 验证 OK 后，该 Bug 条目**标记失效（失去效应）**——不再进入任何待办/对账/导出视图，**不物理删除**（账面留痕可审计）；
-   - `bugDocPolicy` 缺省 `invalidate`，`cleanTempBugDoc: false` 不变；历史修复过程查 git 历史与 doc_history 即可，正式设计仓库始终只保留收敛一致的终态设计。
-
-3. **可行性总表同属中间临时产物**：
-   - 集中的可行性总表（如 instance 仓 `feasibility.md`）的生命周期与 bug.md 同类：可行性判断是**驱动的中间产物**——条目随实现收敛逐条耗尽，loop 完成后整表无意义，**直接删除（含侧车），不做永久保留**；
-   - **保留的可行性分析只有两处**：概念文档内的「可行性分析」小节（设计组成，判定时人审用，随概念终态更新）与 runtime/ 验收判据（机械可验）；不再新建集中可行性总表常驻文档；
-   - instance `feasibility.md` 已经终态核验后删除。
+BugDoc 和可行性评估由 agent-core 在运行时管理。记录问题、受影响的声明版本、可复现条件、责任范围与证据。复验通过后将临时条目标记为 `invalidate`，移出待办与默认检索，保留可审计的记录。验证失败或证据缺失时保持未通过。可复用的回归条件写入验收基线。
 
 ## R-DOC-11 文档生命周期内核：类别 / 分页 / 冷化 / 清理
 
@@ -120,6 +103,8 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 
 判据：DocType 注册项含类别/导出/保留字段；List 响应含 `nextCursor` / `highWaterRv` 且投影无 `content`；冷层独立 sqlite 且 ref 可展开；cleanup 由 workflow 节点执行且动作入 `cleanup_log`；A 类无任何删除路径。
 
+
+<a id="r-doc-12"></a>
 
 ## R-DOC-12 设计与实现一致性
 
