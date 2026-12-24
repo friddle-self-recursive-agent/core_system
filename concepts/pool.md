@@ -31,10 +31,21 @@ selections:
 
 这里的 model 表示“选择模型账号”。上面池成员标签里的 review 表示“供复核使用”。只修改池成员无法给 Agent 新增一份凭据。装配时还要检查账号的授权、模型配置、连接方式和有效版本。
 
+## 异常成员怎样回到池里
+
+真实调用失败只说明账号当下不可用。池停止向异常成员派发调用后，这个成员的观察不会再更新，即使额度窗口已经重置。实例在根 Scheme 的 `runtime.modelPool.healthCheckInterval` 声明巡检周期后，每轮对距上次观察满 `healthPolicy.unhealthyAfter` 的异常成员发起一次最小复查。复查成功，成员回到健康状态，随下次选择重新入池。未声明周期时不复查，观察只随真实调用更新。
+
+```yaml
+healthPolicy:
+  unhealthyAfter: 30m
+```
+
+已禁用的成员和管理员手动标记为异常的成员不参加复查，手动决定保持有效。健康成员的观察只在陈旧后刷新，复查不改变权重和轮转顺序。复查方式与消耗见[模型 Provider 说明](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/docs/model-providers.md)。
+
 ## 系统对照与职责边界
 
 类似负载均衡器的后端集合。池告诉选择器有哪些成员，成员权重何时起作用取决于选择算法。这里还要区分资源类型，轮换 Provider 和切换 Agent 会产生不同的身份影响。
 
 [Provider](provider.md) 保存具体账号配置，[Selector](selector.md) 给出过滤与选取方式。[Agent](agent.md) 的 selections 决定工作是否使用这个池。连接地址、密钥和模型参数保留在能力来源一侧。
 
-[Pool 类型定义](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/setup/default_scheme.yaml#L302-L314) · [选择函数](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/workflow/nodepool.go) · [模型池装配](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/cmd/cored/model_pool.go) · [健康观察](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/providerhealth/status.go) · [模型池示例](https://github.com/friddle-self-recursive-agent/core_system_instance/blob/main/examples/kinds/Pool.md) · [概念索引](README.md)
+[Pool 类型定义](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/setup/default_scheme.yaml#L302-L314) · [选择函数](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/workflow/nodepool.go) · [模型池装配](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/cmd/cored/model_pool.go) · [健康观察](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/providerhealth/status.go) · [周期巡检](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/cmd/cored/model_pool_health.go) · [模型池示例](https://github.com/friddle-self-recursive-agent/core_system_instance/blob/main/examples/kinds/Pool.md) · [概念索引](README.md)
