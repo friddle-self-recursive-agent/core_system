@@ -23,7 +23,7 @@ bindings:
 
 ## 默认工作流放在哪里
 
-系统可以用 defaultWorkflows 标记 builtin-default、business-template 或 instance，区分初始来源和适用层次。实际启动时还要找到已安装、已启用的定义。业务 [Concern](Concern.md) 描述值得关注的条件，执行路径仍由工作流定义。
+系统可以用 defaultWorkflows 标记 builtin-default、business-template 或 instance，区分初始来源和适用层次。实际启动时还要找到已安装、已启用的定义。[Concern](Concern.md) 是由业务系统自行定义的扩展示例，执行路径由工作流定义。
 
 ## 系统对照与职责边界
 

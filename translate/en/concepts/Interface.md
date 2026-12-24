@@ -90,4 +90,4 @@ A contract evolves with its owning builtin system: version increments (same-majo
 
 ## 9. Business-domain-layer contracts
 
-core pre-defines two builtin Interfaces, `scope-contract` / `concern-contract` (owned by the core system), and a business-layer scope-service implements the same op set with `impl: ops` — core does not know Concern's internal structure. Same as rules 3/4. **Authority: [ScopeSystem.md](ScopeSystem.md) §3** (this document keeps only a pointer).
+The core system defines `scope-contract`. A business service implements its operations and registers any additional concepts in its own Scheme. [ScopeSystem](ScopeSystem.md) shows how this works with the optional Concern example.

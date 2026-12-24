@@ -111,4 +111,4 @@ Version and generation: every spec-side change increments `metadata.generation` 
 
 ## 9. scope-service (the sole seam of the domain, )
 
-A ServiceDesc has an optional role `scopeRole: scope-agent` + a bidirectional unique `agentBinding` + `concepts`/`defaultWorkflows`/`provides(scope-contract,concern-contract)`; one scope, one service, one agent. **Authority: [ScopeSystem.md](ScopeSystem.md) §3** (this document keeps only a pointer).
+A ServiceDesc has an optional role `scopeRole: scope-agent` + a bidirectional unique `agentBinding` + `concepts`/`defaultWorkflows`/`provides(scope-contract)`; one scope, one service, one agent. **Authority: [ScopeSystem.md](ScopeSystem.md) §3** (this document keeps only a pointer).

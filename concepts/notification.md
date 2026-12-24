@@ -22,6 +22,6 @@ route:
 
 类似告警管理器的路由和去重。这里还需要把角色解析为人，并核对个人渠道。收到消息、决定批准、流程离开审批相位是三个可分别验证的结果。
 
-[Concern](Concern.md) 写触发条件，[事件](event.md) 记录发生了什么，[个人偏好](NotificationPreference.md) 限制接收方式，[gate](workflow-nodes/gate.md) 处理经过确认的审批结果。发送失败也不代表审批被驳回。
+业务系统可以像 [Concern 示例](Concern.md) 那样定义触发条件，[事件](event.md) 记录发生了什么，[个人偏好](NotificationPreference.md) 限制接收方式，[gate](workflow-nodes/gate.md) 处理经过确认的审批结果。发送失败也不代表审批被驳回。
 
 [Notification 类型定义](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/setup/default_scheme.yaml#L339-L348) · [订阅配置](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/scheme/notifyfaces.go) · [启动装配](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/cmd/cored/startup_core.go) · [渠道调用](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/cmd/cored/outbound_connector.go) · [对象示例](https://github.com/friddle-self-recursive-agent/core_system_instance/blob/main/examples/kinds/Notification.md) · [概念索引](README.md)

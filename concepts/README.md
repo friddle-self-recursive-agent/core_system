@@ -94,7 +94,7 @@
 | [角色](Role.md) | Role | 汇集权限与对象挂载 |
 | [权限系统](permission.md) | 机制 | 根据主体、范围和操作判断是否允许 |
 | [权限条目](permission-entry.md) | Role 的条目 | 把允许动作限定到指定范围 |
-| [关注项](Concern.md) | Concern | 声明值得关注的条件和动作 |
+| [关注项](Concern.md) | 业务扩展示例 | 演示业务系统如何声明关注条件和动作 |
 | [通知](notification.md) | Notification | 组织订阅与投递 |
 | [通知偏好](NotificationPreference.md) | NotificationPreference | 表达个人接收渠道与偏好 |
 
