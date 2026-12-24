@@ -83,7 +83,3 @@ status: # 由 builtinRoot Agent 回写
 | 多实例性能/可用性 | ⚠️ 低（当前） | Core **是单进程、Non-HA**：核心=workflow 解释器+默认 workflow 实现+builtin 实现，本身不可替换；**每个对外的 ConnectorOps 可替换**，不同组件抽象同一套 connector。dsh 为被 Core 监护的子程序（启动/健康探针/崩溃重启）。高可用暂无要求；预期瓶颈=event 过滤与多调用性能——真有瓶颈按部署模式演进（改启动参数，不改代码） |
 
 **结论：可行，条件是接受"git 后端 + 串行写"的 v1 约束。**
-
-## 8. 待决问题
-
-见 open-questions.md#core

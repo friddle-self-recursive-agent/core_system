@@ -1,7 +1,6 @@
 ---
 lang: en
 translation_of: "../../../rule/rule_type.md"
-translation_date: 2026-11-29
 authoritative: false
 authoritative_language: zh
 non_authoritative_notice: >-
@@ -67,7 +66,7 @@ Criteria: a Rule entry has a mode; a code rule has a row in `ruleChecks` with a 
 | R-ENG-7 | **lint** | core_system_instance:tools/docs-lint/max-file-lines.sh (≤800 lines per file — all code/markup languages; dist and lockfile exemptions) |
 | R-ENG-8 | **agent** | temp/verification files always in in-repo `tmp/` + `.gitignore` never committed (agent self-check; long-term acceptance evidence goes through the `acceptance/<topic>/` layering exception) |
 | R-PUB-1 | **lint** | core_system_instance:tools/docs-lint/personal-info.sh |
-| R-PUB-2 | lint (partial) | personal-info.sh scans for residual references to friddle_decision.md |
+| R-PUB-2 | review | Keep instance-specific data out of design documents. |
 | R-PUB-3 | lint (directory-level) | `acceptance/` root is in .gitignore, `acceptance/<topic>/` admitted; checker deferred |
 | R-TYPE-* | policy | — (R-TYPE-3's `ruleChecks`/`connectops-code-audit` judged by Verify/CI criteria; may become lint after implementation lands) |
 | R-CTX-* | policy | — (tag-core index/two-part session/cache are runtime mechanisms; pack records auditable, lint deferred) |

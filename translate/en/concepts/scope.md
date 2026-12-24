@@ -1,7 +1,6 @@
 ---
 lang: en
 translation_of: "../../../concepts/scope.md"
-translation_date: 2026-11-29
 authoritative: false
 authoritative_language: zh
 non_authoritative_notice: >-
@@ -84,13 +83,9 @@ Scope is fixed at object creation and cannot change afterwards (changing ownersh
 
 **Conclusion: feasible. "Directory is scope" makes v1 cost-free.**
 
-## 8. Top-level domain cut (2026-11-29)
+## 8. Top-level domain cut
 
 The four-level ownership is unchanged; on top of it add `core`/`business`/`shared` top-level domains, with directory = domain+scope, registration surfaces `domains`/`defaultScope`, and domain-default views in the console — **authority: [ScopeSystem.md](ScopeSystem.md) §2** (this document keeps only a pointer).
-
-## 9. Open questions
-
-See open-questions.md#scope
 
 ## 10. Review annotation area
 

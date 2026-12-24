@@ -1,7 +1,6 @@
 ---
 lang: en
 translation_of: "../../../rule/rule_pub.md"
-translation_date: 2026-11-29
 authoritative: false
 authoritative_language: zh
 non_authoritative_notice: >-
@@ -38,11 +37,10 @@ This repo and sister repos (core_system_instance / core_system_workservice / cor
 - **criterion**: a reader can understand the design without knowing "where it is deployed, whose what is used".
 - exceptions: product names/package names/service names (dsh-core-agent, @deepseek-ai/dsh), GitHub org names — public identities, retained; document examples uniformly use the example.com range (203.0.113.x / api.example.com).
 - four fixed placeholder conventions: `<intranet domain>`, `<deploy root>`, `<PROVIDER>_API_KEY`, the "tier X" expression; actual values exist only in R-PUB-2's decision ledger.
-- **runtime instances follow the same rule**: Provider/connector runtime configuration (real proxy addresses, account passwords, machine anchors) is stored only on the deploy side (local config/ops DB or friddle_decision.md); public documents always use placeholders + secret-reference descriptions (concepts/provider.md rule 6: declaration surface and runtime surface separated).
 
-## R-PUB-2 Personal decisions not in public repos
+## R-PUB-2 Public designs
 
-**Decisions** involving my own environment/accounts/choices (e.g. details of the LLM provider direct-connect scheme, deploy machine anchors) are all recorded in **friddle_decision.md** (repo root, .gitignored, never committed; each clone creates its own). Public documents keep only mechanistic conclusions, with placeholders at detail points; the placeholder↔actual-value mapping table is maintained only in that file.
+Keep deployment-specific details and operational records separate from reusable design constraints.
 
 ## R-PUB-3 Runtime artifacts not in public repos; design and acceptance baselines layered
 

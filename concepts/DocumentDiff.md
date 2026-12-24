@@ -38,7 +38,7 @@ status: {}
 
 ### 3.1 被审物（subject）读取链——词形分派
 
-判决与人审兜底共用同一份「被审物」文本（2026-11-28 用户裁定「原始 issue 是什么。我怎么没看到」），按对象键词形分派：
+判决与人审兜底共用同一份「被审物」文本，按对象键词形分派：
 
 | 词形 | 取数面 | 说明 |
 |---|---|---|
@@ -51,7 +51,7 @@ status: {}
 
 ## 4. 规则引用
 
-- 审批裁定走小内置 agent 整理 DocumentDiff；
+- 审批判定走小内置 agent 整理 DocumentDiff；
 - R-TYPE：target 必填（checker）；provider 缺省 openai-default；
 - inner agent 形态 ops_core_inner_agent 与 Workflow.executorPerNode 同词汇。
 

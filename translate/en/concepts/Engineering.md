@@ -1,12 +1,11 @@
 ---
 lang: en
-translation_of: "../../../concepts/Engineering.md"
-translation_date: 2026-11-29
+translation_of: "https://github.com/friddle-self-recursive-agent/core_system_instance/blob/main/runtime/engineering.md"
 authoritative: false
 authoritative_language: zh
 non_authoritative_notice: >-
   Non-authoritative English translation. The Chinese source at
-  ../../../concepts/Engineering.md is authoritative; consult it before relying
+  https://github.com/friddle-self-recursive-agent/core_system_instance/blob/main/runtime/engineering.md is authoritative; consult it before relying
   on any wording here.
 glossary: ../GLOSSARY.md
 ---
@@ -14,7 +13,7 @@ glossary: ../GLOSSARY.md
 # Engineering — high-performance and engineering baseline recommendations
 
 > **Non-authoritative translation** of
-> [Engineering.md](../../../concepts/Engineering.md). Terms follow
+> [Engineering.md](https://github.com/friddle-self-recursive-agent/core_system_instance/blob/main/runtime/engineering.md). Terms follow
 > [GLOSSARY.md](../GLOSSARY.md).
 
 | Item | Value |
@@ -69,6 +68,6 @@ Criteria: the first screen takes shape in one aggregate request; no full polling
 
 The runtime-side landing form (an `rt_*` schema draft, assembly flags and tightened acceptance) is in core_system_instance runtime/perf-lint-baseline.md.
 
-**The unified kernel for class/pagination/coldization/cleanup is in [docs.md](docs.md) (R-DOC-11)**: `rt_*` is that kernel's runtime-projection layer (R class), with the ledger-untouched wording unchanged; read-side pagination and cold-layer expansion are also defined uniformly by that kernel.
+**The unified kernel for class/pagination/coldization/cleanup is in [docs.md](https://github.com/friddle-self-recursive-agent/core_system_instance/blob/main/runtime/docs.md) (R-DOC-11)**: `rt_*` is that kernel's runtime-projection layer (R class), with the ledger-untouched wording unchanged; read-side pagination and cold-layer expansion are also defined uniformly by that kernel.
 
 Terminal-state convention: this document shows only final results; change history lives only in git ([rule.md](../rule/rule.md)).

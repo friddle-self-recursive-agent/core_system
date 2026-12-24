@@ -1,7 +1,6 @@
 ---
 lang: en
 translation_of: "../../../concepts/proposal.md"
-translation_date: 2026-11-29
 authoritative: false
 authoritative_language: zh
 non_authoritative_notice: >-
@@ -46,7 +45,7 @@ A Proposal structures "a cross-system or high-risk change intent" into a **first
 
 ## 2. Boundary
 
-**Is**: the first-class objectification of requirements (a structured carrier at the intent layer); a reuse party of the approval chain (the ApprovalNeeded/ApprovalGranted/ApprovalRejected event family + the approval_log verdict ledger + the `console:approve`/`console:reject` conventions); a second source for the dispatch surface (the flowbind dispatch projection's `kind=proposal` row — a new trigger source beyond the v0.50 workflow skeleton dispatch).
+**Is**: the first-class objectification of requirements (a structured carrier at the intent layer); a reuse party of the approval chain (the ApprovalNeeded/ApprovalGranted/ApprovalRejected event family + the approval_log verdict ledger + the `console:approve`/`console:reject` conventions); a second source for the dispatch surface (the flowbind dispatch projection's `kind=proposal` row — a new trigger source beyond the workflow skeleton dispatch).
 
 **Is not**:
 - not a Workflow (a Workflow = reconciliation cadence/phase machine, looping on events; a Proposal = a static carrier of one requirement, submitted by a human and going through approval — after approval it **dispatches to an agent**, it does not turn itself into a Workflow object);
@@ -105,7 +104,7 @@ A proposal goes through **the same context assembly** at the submission node and
 1. **single write path**: proposal registration/state transitions go only through the apply pipeline (all three gates inherited: scheme admission = closed enum set, permission admission, optimistic-lock persistence) — no bypass write endpoint.
 2. **dispatch = acceptance projection**: a `status=approved` persistence immediately produces an `apply-workflow` anchor dispatch-acceptance projection (reusing the flowbind dispatch surface, with the payload carrying proposal name/goal/acceptance criteria/priority/proposer, eventId sharing origin with the DocApplied receipt); **acceptance ≠ startup** (honest projection, same wording as the wake surface); rejected → no dispatch.
 3. **approval routing configurable but not forcibly closed**: the default (unconfigured) = full human review — auto-approval is an explicitly enabled deploy decision (better slow than overreaching); the routing config is registered and queryable via a stderr assembly anchor.
-4. **declarative artifact pointer**: `spec.landing.target` ∈ `doc|task` — an executor's landing-point declaration after approval; the real artifact landing = the apply-workflow agent's real startup segment (declared-deferred), with status written back `landed` after landing (that writeback also goes through the apply pipeline, writer = the executor). This round (v0.51) connects up to dispatch acceptance + artifact pointer, without pretending the artifact already exists.
+4. **declarative artifact pointer**: `spec.landing.target` ∈ `doc|task` — an executor's landing-point declaration after approval; the real artifact landing = the apply-workflow agent's real startup segment (declared-deferred), with status written back `landed` after landing (that writeback also goes through the apply pipeline, writer = the executor). This round  connects up to dispatch acceptance + artifact pointer, without pretending the artifact already exists.
 5. **R-PUB discipline travels along**: the proposal body is public-repo content (docsRoot git authority) — no real IP/credentials/intranet info in title/goal/acceptance; secrets are reference-only (the prefix set in provider.md rule 2).
 6. **multi-subject entries **: a proposer is not limited to the console — humans via UI/conversation, agent nodes, API/CLI may all raise requirements/updates; the console is just one entry (`origin` records the entry for pure audit); diverse entries, **one gate** (all through the same apply pipeline and approval chain).
 7. **bounded full agent automation**: an `autoLevel=all` agent may automatically run the whole chain including approve, but only **within its permission domain** (role union) — out-of-permission objects are still refused by admission; the full chain is traced with fieldManager/subject and rollback-able; autoLevel≠all always goes to human review.

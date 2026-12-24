@@ -1,7 +1,6 @@
 ---
 lang: en
 translation_of: "../../../concepts/Interface.md"
-translation_date: 2026-11-29
 authoritative: false
 authoritative_language: zh
 non_authoritative_notice: >-
@@ -99,11 +98,7 @@ A contract evolves with its owning builtin system: version increments (same-majo
 
 **Conclusion: feasible. A contract is a small piece of a builtin system's declaration content; external integration = an ops implementation + one annotation, with zero platform coupling.**
 
-## 8. Open questions
-
-See open-questions.md#interface
-
-## 9. Business-domain-layer contracts (2026-11-29)
+## 9. Business-domain-layer contracts
 
 core pre-defines two builtin Interfaces, `scope-contract` / `concern-contract` (owned by the core system), and a business-layer scope-service implements the same op set with `impl: ops` — core does not know Concern's internal structure. Same as rules 3/4. **Authority: [ScopeSystem.md](ScopeSystem.md) §3** (this document keeps only a pointer).
 

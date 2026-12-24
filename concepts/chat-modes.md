@@ -1,28 +1,9 @@
-# ChatMode
+# ChatMode · 单轮对话模式
 
-ChatMode 声明会话可用的模式、能力和作用域。默认入口为裸对话。Agent 根据当前话轮在已启用的模式中选择，用户可以用自然语言纠正选择。
+描述一次交互的提示、工具、能力和可引用的资料或工作流。对话策略先限制可选范围，路由再确定这一轮用哪个模式。
 
-| 模式 | 使用场景 | 能力与副作用 | 失败时的反馈 |
-|---|---|---|---|
-| `talk` | 问答、解释、澄清 | 只读上下文与对话回复 | 说明缺失的上下文 |
-| `direct` | 直接交互，例如组件授权 | 可调用授权交互，具体操作受工具权限约束 | 显示需要补充的授权及入口 |
-| `task` | 委派执行或提单 | 可创建运行或 issue，交付提交结果和链接 | 显示提交失败及原因 |
-| `doc-edit` | 修改文档或 Scheme | 生成草稿，经审批后通过 Apply 写入 | 显示缺失权限、草稿失败或审批状态 |
+## 与其他对象的边界
 
-模式由 `spec.mode` 标识，`spec.enable` 决定可用性。能力旗标分别为 `doc-edit`、`task-create` 和 `credential-input`。服务端在调用点校验能力。关闭文档编辑能力时，文档编辑请求返回 403。
+talk 用于问答，direct 用于直接交互，task 用于提交任务，doc-edit 用于修订文档，debug 用于检查上下文，install 用于安装引导。引用工作流不会自动创建 Run。
 
-全局声明提供缺省配置，匹配会话作用域的声明覆盖对应模式。默认 `route: prompt` 提供可用模式与工具，交由 Agent 选择。专用会话可通过 `route: fixed` 绑定一个模式。安装包可以携带模式声明和定义文档，卸载后恢复缺省配置。
-
-### 系统模板要求
-
-系统用 `ServiceDesc.spec.chatModeTemplateRef: Template/global/<name>` 指向 `appliesTo: servicedesc` 的模板。模板的 `spec.chatModes` 为每个模式声明 `level`，沿用接口要求的三个状态。
-
-| 状态 | 运行结果 |
-|---|---|
-| `must`（缺省） | 须有已安装且启用的 ChatMode 声明。要求未满足时，该系统的会话会报告缺失的模式。 |
-| `optional` | 有已安装、启用的声明时才提供模式。模式缺失时会话可使用其他可用模式。 |
-| `disable` | 在该系统的会话中禁用该模式，即使全局或局部已有启用的声明。 |
-
-范围取 Scope 注册表的所属系统，实例继承所在系统的要求。会话实时读取已生效的 ServiceDesc、模板和模式对象。模板未点名的模式保留原有继承和缺省配置。先安装所需模式，再将模板标记为 `must`，可在不中断该范围会话的情况下切换。卸载模式后，适用的模板要求仍然生效。
-
-任务和文档修改继续使用 [Session](session.md) 的阶段机制。交互规范见 [R-UX-16](../rule/rule_ux.md#r-ux-16-对话模式入口默认裸对话agent-自判路由)。
+[会话中的位置](session.md) · [字段、校验与实例](https://github.com/friddle-self-recursive-agent/core_system_instance/blob/main/runtime/schemes/ChatMode.md) · [实现](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/sessionchat/modeadapter.go)

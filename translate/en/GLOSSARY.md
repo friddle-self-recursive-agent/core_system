@@ -2,7 +2,6 @@
 lang: en
 document_type: glossary
 translation_of: ~
-translation_date: 2026-11-29
 authoritative: false
 authoritative_language: zh
 non_authoritative_notice: >-
@@ -34,7 +33,7 @@ sources:
   uses a term differently, the source wins and this glossary should be flagged
   stale.
 - "Three-part session" (三段式) is the historical user-facing wording; the
-  current architectural name is **Agent Flow**. See [issue #64/#66 context]
+  current architectural name is **Agent Flow**. See [ context]
   and `concepts/context.md` in the Chinese source.
 
 ## Brand and naming
@@ -88,11 +87,11 @@ sources:
 | TaskScheme / TaskScheduler / Task | TaskScheme / TaskScheduler / Task | Deterministic step graph / concurrency scheduler / task object. |
 | Docs（文档管理内核） | Docs (document-management kernel) | D/R/A categories + temperature + pagination + cold-storage + cleanup (R-DOC-11). |
 | 三段式会话 | three-part session | Historical wording; current architectural name: Agent Flow. |
-| Agent Flow | Agent Flow | Current name for the three-part session architecture (issue #64). |
+| Agent Flow | Agent Flow | Current name for the three-part session architecture . |
 | ContextPack / TagCtxShard / DocIndex / ContextNotes / CtxCache | (kept verbatim) | Derived, discardable/rebuildable artifacts of context assembly. |
 | 0–100 全局相关性 | 0–100 global relevance | Context scoring scale from `concepts/context.md`. |
-| AcceptanceDoc | AcceptanceDoc | Acceptance-document concept; runtime docs do not enter the core loop (issue #69 lineage). |
-| raw（11-28 YAML 裁决） | raw (2026-11-28 YAML ruling) | YAML treated as raw text in the relevant rule chain; see `rule/rule_ux.md`. |
+| AcceptanceDoc | AcceptanceDoc | Acceptance-document concept; runtime docs do not enter the core loop ( lineage). |
+| raw（11-28 YAML 判定） | raw (YAML ruling) | YAML treated as raw text in the relevant rule chain; see `rule/rule_ux.md`. |
 | md.metadatainfo | md.metadatainfo | Sidecar per document: `tags[{tag,tag_type}]` + `importance` 0–100 (R-DOC-6). |
 | 终态制 | terminal-state convention | Concept docs show only final results; no tombstones, history lives in git. |
 | Level-triggered / Edge-triggered | level-triggered / edge-triggered | Reconciliation re-compares desired vs. reality on every signal (P3). |

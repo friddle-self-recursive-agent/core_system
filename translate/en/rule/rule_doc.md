@@ -1,7 +1,6 @@
 ---
 lang: en
 translation_of: "../../../rule/rule_doc.md"
-translation_date: 2026-11-29
 authoritative: false
 authoritative_language: zh
 non_authoritative_notice: >-
@@ -43,7 +42,6 @@ The last line of the "design rules" section of every concept document always car
 ## R-DOC-4 Scope
 
 - **applies**: all concept documents under `concepts/`, the `concepts/README` index.
-- **not applies**: `requirements/` (draft archive), `open-questions.md` (live question list), git history (the only history).
 
 ## R-DOC-5 Dual-repo carrier and directory layering
 
@@ -118,7 +116,7 @@ Every document `<name>.md` carries `<name>.md.metadatainfo` in the same director
 3. **The feasibility master table is likewise an intermediate temporary artifact**:
    - a centralized feasibility master table (e.g. the instance repo's `feasibility.md`) has the same lifecycle as bug.md: feasibility judgment is a **driving intermediate artifact** — entries are consumed one by one as implementation converges, and after the loop completes the whole table is meaningless and is **deleted directly (incl. sidecar), with no permanent retention**;
    - **the only retained feasibility analyses are in two places**: the "feasibility analysis" subsection inside concept documents (part of the design, used for human review at ruling time, updated with the concept's terminal state) and the runtime/acceptance criteria (mechanically verifiable); no new resident centralized feasibility master table is created;
-   - the instance `feasibility.md` was deleted on 2026-11-27 after a full terminal-state review (zero live items: the concept table contained tombstones of deleted concepts / H2 had been superseded by R-DOC-7's sqlite authority / all MVP empirical countermeasures had landed).
+   - the instance `feasibility.md` was deleted on after a full terminal-state review (zero live items: the concept table contained tombstones of deleted concepts / H2 had been superseded by R-DOC-7's sqlite authority / all MVP empirical countermeasures had landed).
 
 ## R-DOC-11 Document-lifecycle kernel: category / pagination / coldization / cleanup
 

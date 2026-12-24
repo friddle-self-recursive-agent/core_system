@@ -1,7 +1,6 @@
 ---
 lang: en
 translation_of: "../../../concepts/template.md"
-translation_date: 2026-11-29
 authoritative: false
 authoritative_language: zh
 non_authoritative_notice: >-
@@ -171,10 +170,6 @@ template discovery (search GitHub org for *-template repos → TemplateFound) �
 | Kind rename migration | ⚠️ low | former WorkServiceTemplate objects | stock ones migrate by `appliesTo: workservice` (the directory is the object, a one-time migration commit) |
 
 **Conclusion: feasible. Five layers share one mechanism (including workflow templates), with requirement semantics isomorphic to Ref/Resolver — a template answers "what is wanted", the system answers "which one to use".**
-
-## 8. Open questions
-
-See open-questions.md#template
 
 ## 9. Review annotation area
 

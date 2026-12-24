@@ -99,7 +99,3 @@ spec:
 | 步骤间数据传递 | ⚠️ 低 | artifact 路径等 | v1 用本地工作目录+digest 引用，不做数据总线 |
 
 **结论：可行。这是把"LLM 收敛不可保证"（H1）关进笼子的关键机制——确定性下沉，智能上浮。**
-
-## 7. 待决问题
-
-见 [open-questions.md#task-scheme](../open-questions.md#task-scheme)。

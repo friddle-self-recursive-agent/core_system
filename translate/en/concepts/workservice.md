@@ -1,7 +1,6 @@
 ---
 lang: en
 translation_of: "../../../concepts/workservice.md"
-translation_date: 2026-11-29
 authoritative: false
 authoritative_language: zh
 non_authoritative_notice: >-
@@ -20,7 +19,7 @@ glossary: ../GLOSSARY.md
 | Item | Value |
 |---|---|
 | Kubernetes analogy | Node + its exporters/tool surface (one object manages one whole external node) |
-| Form | `global/workservices/<name>/workservice.yaml` (six-faced spec; scope = Global in the same table row — materialized into the `global/` bucket from v0.44, with the old root-level layout migrated in the same round) |
+| Form | `global/workservices/<name>/workservice.yaml` (six-faced spec; scope = Global in the same table row — materialized into the `global/` bucket from , with the old root-level layout migrated in the same round) |
 | Scope | Global |
 | Status | Finalized (terminal-state convention, rule/rule.md) |
 
@@ -75,7 +74,7 @@ spec:
     usage: "REST+git dual channel…"
     llmPrompt: "you can use onedev tools…"
   observation: # observation face
-    metrics: [{name: pickup_p95, query: "...", thresholds: [{op: gte, limit: 5}]}, {name: runners, query: "..."}] # thresholds = alarm-face declaration (gt|gte|lt|lte; assembly-layer threshold-bridge binding anchor, out-of-declaration predicates unbound; effective immediately on apply persistence — DocApplied drives hot rebind of the binding table without restart, event.md rule 13 v0.47 note; for self-referential events.<type> thresholds the sample-source continuity is a deploy-side responsibility — injection/real traffic, unbinding breaks the stream and a zero-sample first window after rebinding is a legal waiting state, event.md rule 13 v0.48 note)
+    metrics: [{name: pickup_p95, query: "...", thresholds: [{op: gte, limit: 5}]}, {name: runners, query: "..."}] # thresholds = alarm-face declaration (gt|gte|lt|lte; assembly-layer threshold-bridge binding anchor, out-of-declaration predicates unbound; effective immediately on apply persistence — DocApplied drives hot rebind of the binding table without restart, event.md rule 13 note; for self-referential events.<type> thresholds the sample-source continuity is a deploy-side responsibility — injection/real traffic, unbinding breaks the stream and a zero-sample first window after rebinding is a legal waiting state, event.md rule 13 note)
     logs: {ref: ref/onedev-logs}
   data: # data face
     entities: [{name: project, store: ref/onedev-db, access: via-connector}]
@@ -140,10 +139,6 @@ registered (Apply) → runtime-face probes continuously write back status → ob
 | cleanup not written → residue | ⚠️ medium | no Finalizer, relying on explicit declarations | rule 7 mandatory paired declarations + lint |
 
 **Conclusion: feasible. The six-faced body makes WorkService the landing point of "everything is a document" for external systems, dual to ServiceDesc ("everything is a document" for internal systems).**
-
-## 9. Open questions
-
-See open-questions.md#workservice
 
 ## 10. Review annotation area
 

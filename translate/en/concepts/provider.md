@@ -1,7 +1,6 @@
 ---
 lang: en
 translation_of: "../../../concepts/provider.md"
-translation_date: 2026-11-29
 authoritative: false
 authoritative_language: zh
 non_authoritative_notice: >-
@@ -156,10 +155,6 @@ registration (human review — a Provider is an index of key collections, high-r
 | runtime instances accidentally entering public repos | ⚠️ medium | real proxy addresses/accounts leak with the declaration surface | rule 6 declaration/runtime separation + R-PUB-1 lint (IP/real-path scanning) + reference-style secret retrieval |
 
 **Conclusion: feasible. Pure bookkeeping aggregation, with risk contained by boundary rules.**
-
-## 8. Open questions
-
-See open-questions.md#provider
 
 ## 9. Review annotation area
 

@@ -1,7 +1,6 @@
 ---
 lang: en
 translation_of: "../../../concepts/builtin.md"
-translation_date: 2026-11-29
 authoritative: false
 authoritative_language: zh
 non_authoritative_notice: >-
@@ -82,10 +81,6 @@ An object is born with the core_system code repo (builtin systems = code and con
 | governance config has nowhere to live | ⚠️ low | scenarios previously hard-managed by builtin | permission-system rules configured by origin label (equivalent capability, different mechanism) |
 
 **Conclusion: feasible. The concept got simpler, and the removed governance semantics all have correct homes in the permission system / DocType / Service layers.**
-
-## 8. Open questions
-
-See open-questions.md#builtin
 
 ## 9. Review annotation area
 

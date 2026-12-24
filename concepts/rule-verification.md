@@ -156,7 +156,3 @@ spec:
 | 新 ConnectorOps 落地成本 | ⚠️低 | 多一个实现仓 | 薄实现：执行注册表 checker + 汇总；复用现有 lint/语言工具 |
 
 **结论：可行。code 规则经 scheme 注册由 ConnectorOps 统一审核，agent 规则直接丢给 agent；Verify 节点把两类验证变成硬 gate，零新写路径。**
-
-## 8. 待决问题
-
-见 [open-questions.md#rule-verification（规则验证）](../open-questions.md#rule-verification规则验证)（`connectops-code-audit` 实现范围、ruleChecks 首批条目、agent verdict schema）。

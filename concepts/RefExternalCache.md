@@ -1,6 +1,6 @@
 # RefCache — 对外 ref 自动缓存与展示
 
-**裁决**：Ref 的唯一缓存机制（resolver 结果缓存与对外形态缓存都走本机制；[ref.md](ref.md) 不另设缓存）——ref 对外自动有缓存，缓存到文档存储中；缓存时间可配置，默认永久；scheme 可配置。默认查看对外的 ref **简单展示描述**，详细直接看缓存。ref 必须支持 `lark_doc:url` 形态——connectorLark 支持给 Ref 使用的 scheme。
+**判定**：Ref 的唯一缓存机制（resolver 结果缓存与对外形态缓存都走本机制；[ref.md](ref.md) 不另设缓存）——ref 对外自动有缓存，缓存到文档存储中；缓存时间可配置，默认永久；scheme 可配置。默认查看对外的 ref **简单展示描述**，详细直接看缓存。ref 必须支持 `lark_doc:url` 形态——connectorLark 支持给 Ref 使用的 scheme。
 
 ## 1. 形态（外部 ref）
 

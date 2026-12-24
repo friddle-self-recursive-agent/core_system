@@ -13,7 +13,7 @@ Proposal 把"一次跨系统或高危变更意图"结构化为**一等文档对�
 走审批（**双路缺省**：界面人审 或 自动批准，按 priority 分流配置），批准后派单 `apply-workflow` agent 落地为文档草稿（docsRoot 对象）或
 部署侧任务文件，产物落盘后状态回写 `landed`。
 
-- **与人类入口的边界（对齐 `goal.md` 与 console-ui §18.1）**：**人类用户的日常入口永远是统一的 rootAgent 对话框**（对话找文档、更新文档、发起任务），控制台**不再前置独立的「需求提案」一级菜单**——Proposal 退居机制层与审计层，供 agent 节点（跨系统提案 P6）、对话落地、API/CLI 与审批归档使用；用户只在「审批」与对象详情中感知待裁决提案。
+- **与人类入口的边界（对齐 `goal.md` 与 console-ui §18.1）人类用户的日常入口永远是统一的 rootAgent 对话框**（对话找文档、更新文档、发起任务），控制台**不再前置独立的「需求提案」一级菜单**——Proposal 退居机制层与审计层，供 agent 节点（跨系统提案 P6）、对话落地、API/CLI 与审批归档使用；用户只在「审批」与对象详情中感知待判定提案。
 - **写路径唯一入口=apply 管线**（concepts/apply.md）——提案不是旁路通道，是过同一三步闸门的普通对象，入口多样、闸门唯一。
 - **审批事件锚对齐**：`ApprovalNeeded`（`involved=Proposal/<scope>/<name>`）进入审批面后，人工批准/驳回动作**直接支持 `Proposal/<scope>/<name>` 锚**（通过草稿/Apply 更新 `status=approved|rejected` 并同轮发布 `ApprovalGranted`/`ApprovalRejected`，不得因 `involved` 非 `Workflow/...` 而把审批按钮置灰成死路）。
 
@@ -113,7 +113,7 @@ Proposal 的录入**默认是对话**（session 对话），不是表单（表�
 
 **派工含文档更新（同口径）**：批准派单的载荷带 **`docsUpdate` 义务（缺省 true）**——执行体完成实现后**必须随行更新受影响的现有文档**（终态制：文档=唯一权威，改动不回写文档=验收不过）；supplements 清单随载荷下发作为"该更新哪些"的起点；landed 回写前文档更新必须完成（或显式 declared-deferred 并说明理由）。
 
-### 4.7 提交审批的最小字段集（2026-12-04 用户令：审批卡必须写清「审什么」）
+### 4.7 提交审批的最小字段集
 
 `status: submitted` 的 Proposal 必须齐备七项，缺任一项=**apply 阶段硬闸拒绝**（400，错误逐项点名，
 不是让审批人面对空卡片）：
@@ -158,7 +158,7 @@ Proposal 的录入**默认是对话**（session 对话），不是表单（表�
    对话卡片明确展示；装配失败降级 `degraded:true` 可见（不阻断提交、不静默）。
 9. **派工必须回写文档**：docsUpdate 缺省 true——执行体不更新受影响现有文档=不得 landed（deferred 须显式声明）；
    supplements 清单随派单载荷下发。
-10. **系统内部来源直通（信任通道）**（2026-12-17 用户令「系统内部的文档直接审批通过」）：
+10. **系统内部来源直通（信任通道）**：
     `proposer=builtin:*`（内置工具自产提案——scheme validate 修复工单等）默认直通自动批准+派单受理，
     不占人审队列（watcher `TrustProposers`，core_system_workservice `internal/proposal/watcher.go`）；
     显式清单可追加精确词，`-` 词=整通道关断。配套（同令「scheme validate 不是权限审批」）：

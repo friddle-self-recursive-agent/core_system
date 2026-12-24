@@ -1,7 +1,6 @@
 ---
 lang: en
 translation_of: "../../../concepts/permission.md"
-translation_date: 2026-11-29
 authoritative: false
 authoritative_language: zh
 non_authoritative_notice: >-
@@ -119,10 +118,6 @@ Cross-system (A's agent requests B's agent)
 | admin abuse | ⚠️ low | the full-permission backstop abused daily | full audit of admin actions + a lit indicator on the observation surface |
 
 **Conclusion: feasible. A standard RBAC backbone + a flexible judgment layer; complexity is comparable to the former authorization system but the boundaries are cleaner.**
-
-## 8. Open questions
-
-See open-questions.md#permission
 
 ## 9. Review annotation area
 

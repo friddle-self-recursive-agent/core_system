@@ -1,7 +1,6 @@
 ---
 lang: en
 translation_of: "../../../concepts/context.md"
-translation_date: 2026-11-29
 authoritative: false
 authoritative_language: zh
 non_authoritative_notice: >-
@@ -31,7 +30,7 @@ glossary: ../GLOSSARY.md
 1. **Index (DocIndex)**: all documents + events + recent Sessions + a structured projection of the declaration plane (level / module / tag / section / summary / content fingerprint) — a prerequisite: **no index, no retrieval**;
 2. **Global relevance and scoring (`Relevance(A, B) ∈ [0, 100]`)**: every score in the system (`importance`, `tagRelevance`, `affinity`, `humanScore`, event `importance`) is unified on a **`0–100` scale**; relevance between any two entities (task, document, chunk, cache shard, event, proposal, session) is computed by the same global formula `Relevance(A, B) ∈ [0, 100]`;
 3. **Fine-grained per-tag sharded cache (`CtxCache`: `TagCtxShard` + `ComboCache`)**: replaces coarse whole-pack Cosine matching — cache shards are split **by a single Tag (`tagType:tag`)** (hitting any Tag triggers the corresponding shard cache), supplemented by asymmetric weighted coverage (`TagCoverage ≥ 90`) for combo reuse; **the total `CtxCache` capacity / shard size and the per-session extraction budget (`takeBudget`) are both dynamically adjustable**;
-4. **Three-part Session (finalized 2026-11-27, authority: [session.md](session.md))**: **part 1 · background assembly** (LLM describes the command → tag analysis and cache hits → three-way injection → builtin RAG → similar sessions → developer_system repo discovery → layered organization → background output ≤5k characters with per-block clickable provenance); **part 2 · pre-update execution** (repeated `ask` inquiries; **sessions have no commands** — the only thing they can do is a document pre-update draft; command execution belongs to workflow agent nodes; after user apply, proceed to part 3); **part 3 · attribute reconciliation** (apply triggers it: LLM decides which documents' ref/tag/importance/metainfo need changes, **updated automatically by default**); the old "session self-reusing execution segment / async summarization-evolution segment + Judge gate" definition is void — the mechanism layer (stable KV prefix / cache / formulas) is fully retained;
+4. **Three-part Session (finalized , authority: [session.md](session.md))**: **part 1 · background assembly** (LLM describes the command → tag analysis and cache hits → three-way injection → builtin RAG → similar sessions → developer_system repo discovery → layered organization → background output ≤5k characters with per-block clickable provenance); **part 2 · pre-update execution** (repeated `ask` inquiries; **sessions have no commands** — the only thing they can do is a document pre-update draft; command execution belongs to workflow agent nodes; after user apply, proceed to part 3); **part 3 · attribute reconciliation** (apply triggers it: LLM decides which documents' ref/tag/importance/metainfo need changes, **updated automatically by default**); the old "session self-reusing execution segment / async summarization-evolution segment + Judge gate" definition is void — the mechanism layer (stable KV prefix / cache / formulas) is fully retained;
 5. **Rebuild suppression by relevance threshold (anti write-amplification avalanche)**: `DocApplied` only triggers recompute and invalidation for highly relevant documents/cache shards satisfying $\text{Relevance}(D_{\text{updated}}, B) \ge \theta_{\text{rebuild}}$, reducing cascading rebuilds by tuning the relevance algorithm and threshold.
 
 ### 1.1 Tag model and the unified 0–100 scale (RAG core)
@@ -102,7 +101,7 @@ The cross-turn memory division of labor: **cross-turn handoff still uses `loop-n
 apiVersion: context.core/v1
 kind: DocIndex
 spec:
-  builtAt: "2026-11-26T00:00:00Z"
+  builtAt: "2000-01-01T00:00:00Z"
   source: {backend: sqlite, highWaterRv: 128, commit: "<export-sha>"}
   docs:
     - path: concepts/event.md
@@ -136,10 +135,10 @@ spec:
   shardMaxTokens: 6000        # shard size dynamically adjustable (ContextPolicy.cache.shardMaxTokens)
   tokens: 3200
   chunks:                     # summary blocks pre-sorted by Relevance(tag, chunk) and importance
-    - {ref: "concepts/context.md#3", hash: "<sha>", relevance: 95, importance: 90, tokens: 800, summary: "..."}
-    - {ref: "core_system_instance/runtime/context-rag.md#6", hash: "<sha>", relevance: 92, importance: 85, tokens: 950, summary: "..."}
-  builtAt: "2026-11-26T03:00:00Z"
-  expiresAt: "2026-12-03T03:00:00Z"
+    - {ref: "concepts/context.md", hash: "<sha>", relevance: 95, importance: 90, tokens: 800, summary: "..."}
+    - {ref: "core_system_instance/runtime/context-rag.md", hash: "<sha>", relevance: 92, importance: 85, tokens: 950, summary: "..."}
+  builtAt: "2000-01-01T00:00:00Z"
+  expiresAt: "2000-01-01T00:00:00Z"
   hits: 14
   stale: false
 
@@ -154,8 +153,8 @@ spec:
   shardsHit: ["domain:console", "mech:cache"]     # cache shards hit directly by Tag trigger
   deltaSearched: ["mech:retrieval"]               # delta reconnaissance in part 1 only for missed/stale Tags
   chunks:
-    - {ref: "concepts/workflow.md#1.3", hash: "<blob sha>@<commit>", why: "TagShard domain:workflow hit", score: 88, tokens: 900}
-    - {ref: "core_system_instance/acceptance/console/console-ui.md#11", hash: "<blob sha>@<commit>", why: "TagShard domain:console hit", score: 84, tokens: 2400}
+    - {ref: "concepts/workflow.md.3", hash: "<blob sha>@<commit>", why: "TagShard domain:workflow hit", score: 88, tokens: 900}
+    - {ref: "core_system_instance/acceptance/console/console-ui.md", hash: "<blob sha>@<commit>", why: "TagShard domain:console hit", score: 84, tokens: 2400}
     - {ref: "loop-next.md#full", hash: "<blob sha>@<commit>", why: "cross-turn handoff compressed summary", score: 100, tokens: 800}
   citations: ["<repo>@<commit>:<path>#<anchor>"]
   tokens: 24500                                    # ≤ takeBudget
@@ -204,7 +203,7 @@ spec:
 
 ## 4. Lifecycle (three-part Session closed loop)
 
-1. **Part 1 · background assembly (finalized 2026-11-27, authority: [session.md](session.md) §3)**: LLM describes the command → tag analysis and **first consult CtxCache** (a `TagCtxShard`/`ComboCache` hit is sliced directly; asymmetric coverage reuse and `takeBudget` unchanged; missed tags go through delta retrieval) → three-way injection (tool-use conventions / service descriptions and tags / global index and tags) → **builtin RAG queries relevant documents** (core constraint: prefer system-provided context discovery) → similar sessions imported as description → code repositories located via developer_system → layer-by-layer organization producing **background**: at most 5k characters by default, each block explicitly identifying which resource and which file, clickable to its context;
+1. **Part 1 · background assembly (finalized , authority: [session.md](session.md) §3)**: LLM describes the command → tag analysis and **first consult CtxCache** (a `TagCtxShard`/`ComboCache` hit is sliced directly; asymmetric coverage reuse and `takeBudget` unchanged; missed tags go through delta retrieval) → three-way injection (tool-use conventions / service descriptions and tags / global index and tags) → **builtin RAG queries relevant documents** (core constraint: prefer system-provided context discovery) → similar sessions imported as description → code repositories located via developer_system → layer-by-layer organization producing **background**: at most 5k characters by default, each block explicitly identifying which resource and which file, clickable to its context;
 2. **Part 2 · pre-update execution (sessions have zero execution)**: repeated `ask` inquiries in the session (same session preserves the Prefix KV Cache, JIT on-demand `context.find/expand`, attribution trail unchanged); **sessions have no commands** — the only possible action is a **document pre-update (draft)**; command execution all goes to workflow agent nodes (headless, two agent forms in agent.md); the user reviews the draft diff → apply → part 3;
 3. **Part 3 · attribute reconciliation (apply-triggered, automatic by default)**: the LLM decides which documents' **ref / tag / importance / metainfo** attributes need changing, **updated automatically by default** (writes metadatainfo sidecars + index projections); cache attribution pruning (`used_effective`/`queried_irrelevant`/`missed_in_phase1` compensation into `TagCtxShard`) happens automatically with reconciliation; **content-level Proposals still require dedup + human review**; the old "Judge Agent arbitrates all part-3 output" is narrowed to gate only content-class output (session.md §5 gate-narrowing ruling); the anti-gaming Importance/TagRelevance Rerank algorithm (diversity discount $w_{\text{div}}$ and `humanScore` factor) is used as normal during reconciliation;
 4. **Document update → relevance-threshold filtering → localized hints and rebuild**:
@@ -242,7 +241,7 @@ spec:
 
 | Risk | Level | Note | Mitigation |
 |---|---|---|---|
-| Document-update write-amplification avalanche | ⚠️ medium→low | frequent Applies that rebuild everything would crush index and cache | localized invalidation/rebuild by `Relevance(UpdatedDoc, B) ≥ rebuildThreshold`; sidecars refreshed only when exporting to Git at a release node (R-DOC-7 2026-11-28 revision — export = workflow-node execution plane) |
+| Document-update write-amplification avalanche | ⚠️ medium→low | frequent Applies that rebuild everything would crush index and cache | localized invalidation/rebuild by `Relevance(UpdatedDoc, B) ≥ rebuildThreshold`; sidecars refreshed only when exporting to Git at a release node (R-DOC-7 revision — export = workflow-node execution plane) |
 | Per-turn new reconnaissance breaking Prefix KV Cache | ⚠️ high→low | reordering the head or reopening sessions each turn spikes Prefill cost | session self-reuse across turns + `TagCtxShard` canonical lexicographic ordering + part-1 delta reconnaissance only for missed tags |
 | Discrete Cosine ≥ 0.9 false misses/matches | ⚠️ medium→low | whole-pack Cosine hit rate is very low | switch to per-Tag fine-grained `TagCtxShard` triggering + asymmetric coverage `TagCoverage(Task, Cache) ≥ 90` |
 | Homogeneous-task gaming inflating Importance | ⚠️ high→low | 5 similar tasks inflate a peripheral document to 100 | cross-task diversity discount $w_{\text{div}}$ + local/global decoupling + rigid L0 floor 95 + independent review Agent + human comment factor |

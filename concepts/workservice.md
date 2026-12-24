@@ -25,7 +25,7 @@ WorkService 是对一个外部系统的**完整管理描述**，一个对象六�
 |---|---|---|
 | **connector 连接** | 类型标注 types、实现绑定 impl（tool/image/source+Ref）、download、使用 schema、usage | **原 ConnectorProvider 整体并入** |
 | **observation 观测** | 这个服务怎么被观测：指标点、日志位、告警面（意图描述，数据本体在 MetricsInfo） | 新增 |
-| **data 数据** | 它管理什么数据、数据在哪、怎么取（供 Ref 解析与 DataMetrics 用）；**数据目录=Permission 数据类词表权威**（operators/rowOwnership 列，见 [Permission.md](Permission.md)） | 新增 |
+| **data 数据** | 它管理什么数据、数据在哪、怎么取（供 Ref 解析与 DataMetrics 用）；**数据目录=Permission 数据类词表权威**（operators/rowOwnership 列，见 [permission-entry.md](permission-entry.md)） | 新增 |
 | **flows 流程** | 它的业务流程描述（jenkins 的 pipeline 阶段、bug 系统的状态机…） | 新增 |
 | **runtime 运行状态观测** | 健康/版本/可达的探针定义（→ status conditions） | 原 status 职责正式化 |
 | **tools 工具与调用描述** | 提供哪些工具、怎么调用：ops 集、参数、llmPrompt 注入说明 | 原 ConnectorOps 的描述层 |
@@ -60,9 +60,9 @@ spec:
  observation: # 观测面
  metrics: [{name: pickup_p95, query: "...", thresholds: [{op: gte, limit: 5}]}, {name: runners, query: "..."}] # thresholds=告警面声明（gt|gte|lt|lte；装配层阈值桥绑定锚，声明面外谓词不绑定；apply 入库即生效——DocApplied 驱动绑定表热重绑免重启，event.md 规则 13 注记；自参考阈值 events.<type> 的样本源持续性=部署侧职责——注入/真实流量，绑定摘除即断流、重绑首窗零样本=合法等待态，event.md 规则 13 注记）
  logs: {ref: ref/onedev-logs}
- data: # 数据面（Ref/DataMetrics 消费 + Permission 数据类词表权威——见 Permission.md）
+ data: # 数据面（Ref/DataMetrics 消费 + Permission 数据类词表权威——见 permission-entry.md）
  entities: [{name: project, store: ref/onedev-db, access: via-connector}]
- # entity 扩列（Permission data 类词表，2026-12-10 裁定；操作类词表=tools.ops）：
+ # entity 扩列（Permission data 类词表，判定；操作类词表=tools.ops）：
  #   operators: [read, create, ...]   # 本实体操作词汇（数据域 operator 值域；通配通道词 query/exec/sql=准入拒绝）
  #   rowOwnership: owner?             # 行级归属字段（声明性——core 不执行，实例内过滤归本系统数据面）
  # 消费方注记：operators/rowOwnership 仅被 Permission data 类判定链消费；Ref 解析与 DataMetrics 忽略之（实现面禁止误读）
@@ -105,7 +105,7 @@ status:
 3. 观测/数据/流程是**意图描述**——把抓取数据写进来即违反 Q1（数据进 MetricsInfo）。
 4. 命名解析（无前缀=默认 org）规则随连接面迁入，作用于 impl/download 引用。
 5. **capabilities 词表归 Scheme 管**：global 一套内置词表（scheme.yaml 维护）；非 global 的系统域自加自管（服务前缀命名，如 `<system>:<capability>`）——防"按能力引用"退化成"按名字引用"。
-6. **外部系统所有权冲突不裁决**：同一外部系统被两个系统纳管/同时操作闹崩，不在本系统职责内（各自 connector 自行幂等防护）。
+6. **外部系统所有权冲突不判定**：同一外部系统被两个系统纳管/同时操作闹崩，不在本系统职责内（各自 connector 自行幂等防护）。
 5. 删除清理职责显式写在 tools/flows 里（代替 Finalizer）：有外部创建动作的 tools 必须成对声明清理 op（Lint）。
 8. **工具回滚分类、策略与文档描述必填**：`tools` 面每个写/副作用 `op` 必须显式声明 `rollback: {policy, type, description, docRef?, inverseOp?}`——既明确**要不要回滚（`policy`）**，又明确**回滚类型（`type`）与文档描述（`description`）**：
    - **要不要回滚（`policy`）**：`never`（无需/不作回滚，如只读、幂等覆盖或直修 `fix-forward`）| `auto`（失败自动触发回滚）| `ask`（失败时**先询问上级 Agent 或人要不要回滚**）| `optional`（由 Agent 按现场与描述判断）；
@@ -127,7 +127,3 @@ status:
 | 删除清理不写导致残留 | ⚠️ 中 | 无 Finalizer 后靠显式声明 | 规则 5 强制成对声明+Lint |
 
 **结论：可行。六面体让 WorkService 成为"外部系统的一切皆文档"的落点，与 ServiceDesc（内部系统的一切皆文档）对偶。**
-
-## 9. 待决问题
-
-见 [open-questions.md](../open-questions.md)。

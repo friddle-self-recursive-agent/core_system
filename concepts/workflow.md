@@ -1,45 +1,36 @@
-# Workflow — 循环本体（概念声明与契约）
+# Workflow · 节点、相位与交接
 
-> 本仓是纯概念声明面：只声明「必须有 Workflow、它的概念与类型契约是什么」。
-> 具体规则、内置 workflow 全文、相位规则、模板与反模式复盘等**实现面文档**在 core_system_instance `runtime/workflow.md`（可展示可 publish）；运行时引擎落地在其 `runtime/workflow-runtime.md`。
+Workflow 描述一项工作从入口到完成、失败或重新处理的路径。Run 是一次执行。phase 表示工作当前的位置，unit 决定谁执行该位置的动作。暂停或等待描述运行状态，不能据此推断已经移到另一相位。
 
-| 项 | 值 |
-|---|---|
-| Kind | Workflow |
-| K8s 对照 | Controller / Reconciler + 相位机 |
-| 作用域 | Global / System / Instance |
-| 状态 | 定稿（终态制，[rule.md](../rule/rule.md)） |
+## 六类节点
 
-## 1. 定义
+| unit | 职责 | 定义 | 实现 |
+| --- | --- | --- | --- |
+| [gate](workflow-nodes/gate.md) | 等待信号、审批或记录终点 | [GateNode](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/workflowcontract/schemes/gate.yaml) | [GateAdapter](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/workflowcontract/gate.go) |
+| [connectops](workflow-nodes/connectops.md) | 调用连接器上的操作 | [ConnectOpsNode](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/workflowcontract/schemes/connectops.yaml) | [ConnectOpsAdapter](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/workflowcontract/connectops.go) |
+| [nodeExecute](workflow-nodes/node-execute.md) | 执行 NodeExecuteOps 声明的操作 | [NodeExecuteNode](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/workflowcontract/schemes/node-execute.yaml) | [NodeExecuteAdapter](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/workflowcontract/node_execute.go) |
+| [agent](workflow-nodes/agent.md) | 由 Agent 执行工作方案 | [AgentNode](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/workflowcontract/schemes/agent.yaml) | [AgentAdapter](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/workflowcontract/agent.go) |
+| [service](workflow-nodes/service.md) | 调用服务操作或接收作业回执 | [ServiceNode](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/workflowcontract/schemes/service.yaml) | [ServiceAdapter](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/workflowcontract/service.go) |
+| [workflow](workflow-nodes/subworkflow.md) | 启动并汇聚子流程 | [SubWorkflowNode](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/workflowcontract/schemes/subworkflow.yaml) | [SubWorkflowAdapter](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/workflowcontract/subworkflow.go) |
 
-Workflow 是**循环本体**：收敛不是一次跑完，而是触发→整理→处理→回归的持续循环；系统不存在第二个循环概念（无 Loop），一切循环皆 Workflow。Workflow 没有「跑完」，只有 `InSync`（此刻一致）。
+每种类型有自己的职责文档、严格 Scheme 和适配器。严格契约用于离线检查。运行中的流程仍使用内联节点，见[执行边界](https://github.com/friddle-self-recursive-agent/core_system_instance/blob/main/runtime/workflow-runtime.md)。
 
-## 2. 契约（类型定义，权威形态见 [core/scheme.yaml](../core/scheme.yaml) kind: Workflow）
+## 从 A 到 B
 
-1. **触发源**：事件（Event）、定时（timer）、Apply 写入、人工（ManualRun）、对象源（object 声明表）；`spec.enabled` 可启停。
-2. **相位机**：phases 声明式序列（+显式 transitions 表可表达判断分叉/挂起恢复边）；执行单元四形态 `unit=connectops|nodeExecute|agent|service`（gate=控制节点非执行单元；旧 session 形态退役）。
-3. **审批闸**：`approval {mode: human|auto|agent}` + 审批判决文档（DocumentDiff，小内置 agent 生成）。
-4. **刹车与治理**：冷却门、轮面变更上限、runGovernance 可配（时效闸声明化，不轮死长任务）。
-5. **内置集**：builtinSet=[core-system-developer-loop, default-task]（出厂声明）；其余 workflow=实例/业务声明，落实例仓。
-6. **scope=节点执行权限的上限收敛面**（2026-12-10 用户裁定）：workflow 不携带/继承权限（无 workflow.role、无创建人投影）——节点 agent 在本 workflow 内的有效权限=`agent 自身 role ∩ workflow.scope`。scope（Global/System/Instance，存储路径天然携带）从归档信息升为判定用上限：只许收敛不许放大（[scope.md](scope.md) 就近遮蔽规则复用）。权限授予仍走 agent 绑 Role（规则 5/P7 一次性人审动作）；创建界面按创建人 role 预填候选清单=纯 UI 语法糖，机制层无"创建人"概念。
-7. **loop 分类学（2026-12-11 用户裁定）**：循环按供给源分环，各环独立 workflow、互不依赖——
-   - **issue 环**（gh-issue-trigger）：GitHub Issue 触发 → batch-judge → 派发修复 → 回帖；
-   - **doc 环（doc-insync-loop）**：**doc-apply → dev-flow → report-archive** 三段——文档写入（Apply）即入环：dev-flow 消化实现、report-archive 归档报告回 InSync。提案批准走 doc 写入的（如 landing: doc）天然从本环消化，**不依赖 issue 环开关**；
-   - **chat 环**：对话中对齐后 → **直接进 doc-insync-loop**（chat 产出=文档草稿，写入即入 doc 环；chat 自身不派工）。
-   - 判据：文档面变更的消化只看 doc 环；issue 环只管 Issue 供给源；chat 只生产文档不入工单。
-   - 引擎落地（core_system_workservice#476）：doc-insync-loop 为 builtinSet 在册内置对象（undeletable；发行面 builtin-optional——出厂 enabled=false，manual 显式意图放行带形态；与 issue 环 gh-issue-trigger 的 spec.enabled 互不牵连）。接线=dispatch 表 DocApplied 双行：`{for: owner:* → owner-workflow}`（issue 环对账锚）+ `{for: any → workflows/doc-insync-loop}`（doc 环入口）多目标路由各拉各的；chat 环=chat 落草稿 → Apply 必发 DocApplied → 即入本环（零旁路，apply.md rule 1 同一总线主干）。
+1. 受理触发事件，选择流程和版本。按入口条件选择第一相位。
+2. A 收到已授权的输入。执行者返回判断词和产物。只接受与本次派发匹配的回执。
+3. 用当前相位和判断词匹配 `from + on`。命中边的 `to` 指向下一相位。没有匹配时不移动。审批、重试、失败和子流程汇聚各自使用声明的出口。
+4. 按边的 `bind` 将 A 的输出交给 B 的输入。缺少必需产物时停止交接，不能用历史运行或其他节点的同名值补齐。
+5. B 按自己的工作方案执行。Run 到达终点后保留结果和证据。若需继续处理，由明确的回边或下一次符合条件的事件启动。
 
-## 3. 与其他概念的关系
+例如 A 在 Preparing 生成 workspace，B 在 Building 需要 base。声明 `Preparing + advance → Building` 且 `bind: {base: workspace}`。如果 A 返回 blocked，只有声明了对应出口才能走该分支。
 
-- **Event**：触发入口；dispatch 表 {on, for, dispatch} 路由到 workflow（表序首行胜出）。
-- **ConnectorOps / NodeExecuteOps**：执行承载（工具调用面/节点执行面）。
-- **Permission**：scope 上限收敛面（契约第 6 项）——节点有效权限=`agent.role ∩ workflow.scope`，两域条目形（data/operator）同受此收窄；见 [Permission.md](Permission.md)。
-- **TaskScheme**：确定性步骤图（四层执行第三层），Workflow 编排其上。
-- **WorkflowPlan**：批量执行计划实体（batch-judge 产出，fanout launcher 读源）。
-- **Proposal**：审批双路入口之一；Workflow 无「跑完」终态，收敛失败走 Escalate。
+## 三种独立进度
 
-## 4. 权威文档指针
+会话的 S1 到 S3 描述一次调用。Workflow 边描述一次 Run 的相位移动。变更计划按交付阶段核对证据。写回会话、完成某个 Run、完成整个计划分别有自己的条件。
 
-- 概念（本篇）：定义/边界/契约。
-- 具体规则与全文：`core_system_instance:runtime/workflow.md`（相位规则、内置 workflow 权威 YAML、模板、逐层询问、熔断闸、手动触发、修改路径三段式、反模式复盘）。
-- 引擎运行时：`core_system_instance:runtime/workflow-runtime.md`（管线/编辑/展示/数据流/落地 agent）。
+[流程设计模板](../template/standard-workflow.md) · [具体迁移表](https://github.com/friddle-self-recursive-agent/core_system_instance/blob/main/runtime/workflow.md)
+
+## 复用已定义的节点
+
+可以引用同一作用域或全局工作流中已有的具名节点。引用固定来源和版本，当前流程负责为各出口接线。通过准入后保存展开的快照，来源变化不会改写已经保存的版本。若需要运行整条子流程，使用 workflow 单元并明确汇聚条件。

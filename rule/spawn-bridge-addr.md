@@ -24,7 +24,3 @@ cored 与 dsh 宿主之间的 spawn 桥是 TCP 连接，宿主重启后端口会
 - 启动脚本日志打印 `CORE_SYSTEM_SERVICE_SPAWN_ADDR=…（探测命中；候选 file/host/env 三源可见）`；
 - `GET /v1/workflows/service-spawns` 的 `bridge.reachable=true`；
 - 新 service 节点 `status=spawned` 且带真实 pid（不是 spawn-error）。
-
-## 待决问题
-
-见 open-questions.md。

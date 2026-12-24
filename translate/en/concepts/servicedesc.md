@@ -1,7 +1,6 @@
 ---
 lang: en
 translation_of: "../../../concepts/servicedesc.md"
-translation_date: 2026-11-29
 authoritative: false
 authoritative_language: zh
 non_authoritative_notice: >-
@@ -106,7 +105,7 @@ Version and generation: every spec-side change increments `metadata.generation` 
 3. Inter-document references use relative paths or `system://<name>/<doc>` URIs, not bare file paths (leaving a seam for future storage swaps).
 4. one system, one directory; directory name = object name (instance repo layout.md).
 5. **1:N `[metadata association]` traceability of design docs to implementation docs (R-DOC-9)**: one design document under `ServiceDesc` (`Goal`, `Desc`, `Rule`, `CodeDesign`, `DataDesign`, `WorkflowDesign`, etc.) often corresponds in reality to **N** `ServiceInstance`-side implementation documents (`ImplDoc`) or verification documents (`VerifyDoc`) (across multiple instances or multiple modules/repos within one instance). The system establishes **bidirectional 1:N traceable associations** via document frontmatter `metadata.trace` and the `trace` field of the `<doc>.md.metadatainfo` sidecar:
-   - **design side (the 1 side)**: may declare `trace.requires: [ImplDoc, VerifyDoc]` (requiring downstream implementation/verification coverage), and `DocIndex` automatically reverse-aggregates and fills `trace.implemented_by: [{doc, instance, sections?, designRev, status: synced|stale}]` and `trace.verified_by: [...]` (the 1-to-N mapping table; the original timed-exporter linkage was retired with the 2026-11-28 R-DOC-7 revision — export = release-node execution plane);
+   - **design side (the 1 side)**: may declare `trace.requires: [ImplDoc, VerifyDoc]` (requiring downstream implementation/verification coverage), and `DocIndex` automatically reverse-aggregates and fills `trace.implemented_by: [{doc, instance, sections?, designRev, status: synced|stale}]` and `trace.verified_by: [...]` (the 1-to-N mapping table; the original timed-exporter linkage was retired with the R-DOC-7 revision — export = release-node execution plane);
    - **staleness and orphan detection**: when the 1-side design document updates (`resourceVersion` / `blobSha` advances), all N `ImplDoc` / `VerifyDoc` linked via `trace.implemented_by` are automatically marked `stale` (and given a structural-coupling prior of full `100` in the global relevance `Relevance(DesignDoc, ImplDoc)`), driving Workflow reconciliation to produce a `DriftReport`; design clauses with no `ImplDoc` linkage are detected as "orphaned design".
 6. **service_group is management/classification display only (§3.1)**: a group is a virtual grouping of peer-level systems, default "ungrouped"; changing a group does not touch spec/`generation` and triggers no reconcile; implementation surfaces are forbidden from reading this field for scheduling/permission/routing decisions; if a real hierarchy is needed, establish a separate concept for review.
 - Terminal-state convention: this document shows only final results; change history lives only in git ([rule.md](../rule/rule.md)).
@@ -122,11 +121,7 @@ Version and generation: every spec-side change increments `metadata.generation` 
 
 **Conclusion: feasible. The core risk is decidability of natural language, contained by templates + verification sections.**
 
-## 8. Open questions
-
-See open-questions.md#servicedesc
-
-## 9. scope-service (the sole seam of the domain, 2026-11-29)
+## 9. scope-service (the sole seam of the domain, )
 
 A ServiceDesc has an optional role `scopeRole: scope-agent` + a bidirectional unique `agentBinding` + `concepts`/`defaultWorkflows`/`provides(scope-contract,concern-contract)`; one scope, one service, one agent. **Authority: [ScopeSystem.md](ScopeSystem.md) §3** (this document keeps only a pointer).
 

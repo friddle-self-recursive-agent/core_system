@@ -106,10 +106,6 @@ service_group 是 ServiceDesc `metadata.serviceGroup` 上的一个**纯管理分
 
 **结论：可行。核心风险是自然语言的可判定性，用模板+验证段压住。**
 
-## 8. 待决问题
-
-见 [open-questions.md](../open-questions.md)。
-
 ## 9. scope-service（域的唯一接缝）
 
 ServiceDesc 可选角色 `scopeRole: scope-agent` + 双向唯一 `agentBinding` + `concepts`/`defaultWorkflows`/`provides(scope-contract,concern-contract)`；一 scope 一 service 一 agent。**权威=[ScopeSystem.md](ScopeSystem.md) §3**（本文只留指针）。

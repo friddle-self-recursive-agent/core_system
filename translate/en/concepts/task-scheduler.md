@@ -1,7 +1,6 @@
 ---
 lang: en
 translation_of: "../../../concepts/task-scheduler.md"
-translation_date: 2026-11-29
 authoritative: false
 authoritative_language: zh
 non_authoritative_notice: >-
@@ -148,7 +147,7 @@ Task(queued) → scheduler (dependencies/write sets/caps)
 9. **no verification bypass**: a task must pass Verify before completion (code/agent/human, R-TYPE-3); a verification failure may not reach done.
 10. **budget and backpressure**: concurrency is constrained by LLM/machine/quota; over-limit tasks queue without burning quota; queue backlogs are visible.
 11. **concurrent conflicting tasks are intercepted at the Apply gate and asked directly "pause the first or abandon the current task" **: even if two concurrent tasks did not declare overlapping `touches` during scheduling, at the landing `Apply` (or the merge queue) the optimistic lock intercepts them. After the first task Applies, the second judges at the gate whether a material conflict exists; if so, it **suspends immediately and asks a superior Agent or human: "pause the first task (`pause-first`) or abandon the current task (`abort-current`)?"** — background mutual stepping between two tasks is never allowed.
-12. **Task watchdog: startup traversal + hang reclamation + auto keepalive (closing issue #1 "a Task hung in running after a spawn-bridge headless abnormal exit with no watchdog reclamation")**:
+12. **Task watchdog: startup traversal + hang reclamation + auto keepalive (closing  "a Task hung in running after a spawn-bridge headless abnormal exit with no watchdog reclamation")**:
     - **three-state judgment (with the account as source of truth)**: for tasks with `phase∈{running,verifying}`, judge each as `alive` (the agentSession's session account advances / a heartbeat exists) | `stalled` (past `leaseTtl` with no heartbeat but the account exists) | `orphan` (the spawn process is dead ∧ the account has stopped updating — **a dead spawn pid ≠ a dead task**, the pid is the starter, not the executor; closure of the session account governs); an absent liveness projection (sessions) does not participate in judging death (event.md rule 14c② scan-basis wording).
     - **startup traversal**: the watchdog's first tick after service startup performs a full traversal of unfinished Tasks (queued/ready/blocked/running/verifying) to rebuild the current state and leases (preventing lost accounts on restart), applying the three-state judgment to each; orphan/stalled items enter the handling chain directly.
     - **auto keepalive chain**: orphan/stalled → **idempotently re-pull headless within `maxAttempts`** (a single-flight lock prevents double pulls, with a `lastAction` trace "pull N/3") → a successful re-pull = keepalive (no error event); re-pulls exhausted → `phase=failed` + `TaskStalled` (error-level, event.md rule 14c④ diagnostic payload: lastAction/judgment evidence/state-query anchor) + Escalate — **humans intervene only at this point**, and the watchdog does not bypass the approval chain on its own.
@@ -170,10 +169,6 @@ Terminal-state convention: this document shows only final results; change histor
 | scheduler complexity | ⚠️ medium | a new component | a thin scheduler: DAG + write sets + caps; execution/verification/landing reuse existing Agent/Apply/Verify |
 
 **Conclusion: feasible. The scheduler only "selects tasks + limits concurrency + starts them"; execution/verification/landing all reuse the existing Agent/Apply/Verify. The biggest risk is write conflicts, contained by write-set mutual exclusion + worktrees/the merge queue.**
-
-## 8. Open questions
-
-See [open-questions.md#task-scheduler](../../../open-questions.md) (default concurrency values, Task-DAG persistence, spawn-bridge session association, and merge-queue implementation).
 
 ## 9. Review annotation area
 

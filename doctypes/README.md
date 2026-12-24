@@ -38,13 +38,13 @@
 | `ImplDoc` | required | how / mapping | Agent（随实现生成） | "我怎么实现这些功能的"（原稿 DOCS 前半）：声明→实现对照 |
 | `VerifyDoc` | required | guarantees / probes | Agent/owner | "怎么进行约束保障的"（原稿 DOCS 后半）：验证手段、探针、兜底 |
 | `DriftReport` | auto | drifts[] / actions[] | Workflow 生成 | 每轮对账的差距与动作记录；也是下轮的压缩上下文 |
-| `PlanDoc` | required | intent / steps | Agent | v0.3：Agent 每次 PLAN 必须落档；含引用的 TaskScheme/Workflow |
-| `SessionLog` | required | phases / docsLoaded / outcome | Agent/dsh 会话 | v0.3：每完成一次 Session 记录；态机可回放、上下文可审计 |
+| `PlanDoc` | required | intent / steps | Agent | ：Agent 每次 PLAN 必须落档；含引用的 TaskScheme/Workflow |
+| `SessionLog` | required | phases / docsLoaded / outcome | Agent/dsh 会话 | ：每完成一次 Session 记录；态机可回放、上下文可审计 |
 | `Runbook` | optional | — | 人 | 人肉处理手册（Escalate 后人看的东西） |
 
 > 记忆不走 DocType：记忆 = **CtxCache（热上下文缓存）+ session_writeback（运行时跨任务经验账，运行态非文档）**（concepts/session.md §1、concepts/context.md）。
 
-## 3. 必带级别归属（v0.5，A37：与 Builtin 无关）
+## 3. 必带级别归属（A37：与 Builtin 无关）
 
 三档（required / default / optional）由两层声明，**是 Scheme 与 Service 自己强调的事情**：
 
@@ -53,8 +53,7 @@
 | DocType 注册级（Scheme 层） | doctype 注册的 mandatory 字段 | Goal/Desc 全局 required；Rule 为 default |
 | Service 自身声明级 | system.yaml 的 docs.required（只可加严） | developer-system 自要求 Auth 必带 |
 
-Builtin 只是起源标记（core_system 自带开发，concepts/builtin.md v0.5），**不携带任何必带文档要求**；builtin 起源的对象同样适用上述两层。
-
+Builtin 只是起源标记（core_system 自带开发，concepts/builtin.md ），**不携带任何必带文档要求**；builtin 起源的对象同样适用上述两层。
 
 ## 4. 类别与保留策略（R-DOC-11）
 

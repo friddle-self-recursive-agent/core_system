@@ -89,7 +89,6 @@ builtin v0：Igniter 装载 `builtin-user`（一个用户，至少持 admin role
 
 ## 6. 一键安装向导（use-session 一键安装用户体系）——需求方案
 
-**需求原话要点**：「界面可以 use-session 一键安装。然后一路询问具体配置或者安装一路下来能把用户体系搭建了。」
 
 ### 6.1 交互形态
 
@@ -144,7 +143,3 @@ Template `user-system-install`（appliesTo: system/user-system）权威 YAML 存
 | 用户缓存一致性 | ⚠️ 低（延后） | ldap/sso 阶段才有 | 缓存策略（TTL/失效事件）在该落地轮随 Interface 契约版本一并声明 |
 
 **结论：可行。builtin 阶段比现设计更简（就一个用户+现有 token）；一键安装向导是纯声明+前端小改，机制全部复用现有概念（Template asks/use-session/doc apply），无新增机制。**
-
-## 9. 待决问题
-
-见 [open-questions.md#permission--user-system](../open-questions.md#permission--user-system)。

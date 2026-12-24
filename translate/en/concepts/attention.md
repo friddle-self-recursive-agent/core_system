@@ -1,12 +1,11 @@
 ---
 lang: en
-translation_of: "../../../concepts/attention.md"
-translation_date: 2026-11-29
+translation_of: "https://github.com/friddle-self-recursive-agent/core_system_instance/blob/main/runtime/attention.md"
 authoritative: false
 authoritative_language: zh
 non_authoritative_notice: >-
   Non-authoritative English translation. The Chinese source at
-  ../../../concepts/attention.md is authoritative; consult it before relying
+  https://github.com/friddle-self-recursive-agent/core_system_instance/blob/main/runtime/attention.md is authoritative; consult it before relying
   on any wording here.
 glossary: ../GLOSSARY.md
 ---
@@ -14,7 +13,7 @@ glossary: ../GLOSSARY.md
 # AttentionReport — the attention report (read-side derivative: deserves attention / does not + evidence chain)
 
 > **Non-authoritative translation** of
-> [attention.md](../../../concepts/attention.md). Terms follow
+> [attention.md](https://github.com/friddle-self-recursive-agent/core_system_instance/blob/main/runtime/attention.md). Terms follow
 > [GLOSSARY.md](../GLOSSARY.md).
 
 | Item | Value |
@@ -51,8 +50,8 @@ Generation = **deterministic candidates + LLM narration**:
 # ops DB attention_report (derived record; example)
 report:
   id: ar-20261126-001
-  asOf: 2026-11-26T12:00:00+08:00
-  window: {from: 2026-11-25T12:00:00+08:00, to: 2026-11-26T12:00:00+08:00}
+  asOf: 2000-11-26T12:00:00+08:00
+  window: {from: 2000-11-25T12:00:00+08:00, to: 2000-11-26T12:00:00+08:00}
   scope: {kind: global | service | workflow | instance, ref: "..."}  # home = global; workflow page = that workflow
   viewer: {subject: user/root, scopes: [core_system, developer-system], permHash: sha256(...)}
   generatedBy: llm | rules                 # rules = degradation
@@ -129,10 +128,6 @@ Terminal-state convention: this document shows only final results; change histor
 | generator/front-end dual source | ⚠️ low | the front end assembles its own report | reports generated server-side; the front end only renders the structure; data-source row nailed down |
 
 **Conclusion: feasible. Zero new mechanisms — read-side derivation + existing Provider (LLM) + ctx assembly + ops DB cache; worst-case degradation = a rule-template report, never a blank UI.**
-
-## 8. Open questions
-
-See [open-questions.md#attention](../../../open-questions.md) (three items: item-count thresholds / cache granularity and TTL / clear window).
 
 ## 9. Review annotation area
 

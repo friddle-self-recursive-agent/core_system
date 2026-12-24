@@ -8,7 +8,7 @@ ownerRefs: [{kind: ServiceDesc, name: builtin-developer-system}]
 
 > 归属：builtin-developer-system 的 verify 相位规则。规则 ID 全局稳定、只增不改号。
 > 配套文档：`verify-vlm-report.md`（验收报告/数据链形态）；workflow 模具：`core_system_instance/examples/workflows/verify-vlm-frontend.yaml`（复用既有 `verify` 相位 + `report-archive` 通道）。
-> 规则挂在 verify 相位（connectops-code-audit / developer-system Agent 验收 session，op=acceptance），**不是**新增旁路审核通路：判定失败即 verify gate 不通过，走既有 `onFail: retry-develop` 回 #39 修复回路。
+> 规则挂在 verify 相位（connectops-code-audit / developer-system Agent 验收 session，op=acceptance），**不是**新增旁路审核通路：判定失败即 verify gate 不通过，走既有 `onFail: retry-develop` 回  修复回路。
 
 ## R-VLM-1 前端改动判别：命中即强制，纯后端豁免
 
@@ -40,7 +40,7 @@ ownerRefs: [{kind: ServiceDesc, name: builtin-developer-system}]
 2. 性质=**运行时临时文档**：`{name: AcceptanceDoc, mandatory: optional, category: runtime, exportDefault: false, writers: [agent], appliesTo: ServiceInstance, admission: normal}`（对照 DocumentDiff/WorkflowPlan 同款 runtime 族）。
    - 不进 doc-apply 入口、不进 `PlanDoc`/`ImplDoc` 那套 apply 循环、不占 mandatory docTypes、不触发发布导出链（默认不导出）。
    - 只在 verify/report-archive 相位由 agent 写入，同名幂等（`acceptance-run<N>`）；run 终态归档后按保留策略清理（默认 14 天供回溯，GC 面后续定）。
-3. 落地状态：`AcceptanceDoc` kind 已在 `D/core/scheme.yaml` 注册（kinds 注册表 + docTypes runtime 行——2026-12-07 issue #324 批随 scheme 修订统一落位）；未注册前后端 GET 面按 scheme 查不到该 kind——不得假装已生效（本条为历史注记留痕）。
+3. 落地状态：`AcceptanceDoc` kind 已在 `D/core/scheme.yaml` 注册（kinds 注册表 + docTypes runtime 行——批随 scheme 修订统一落位）；未注册前后端 GET 面按 scheme 查不到该 kind——不得假装已生效（本条为历史注记留痕）。
 
 ## R-VLM-5 run 卡可点：反馈/终态相位显示「验收报告」
 
@@ -51,4 +51,3 @@ ownerRefs: [{kind: ServiceDesc, name: builtin-developer-system}]
 ## R-VLM-6 报告图片必须可见（不落地=verify 失败）
 
 验收报告里的截图证据必须达到「打开报告即能看到图」：①截图以附件/引用形态写入报告对象（AcceptanceDoc/VerifyReport），前端详情页直接渲染图片本体（非纯路径文本、非 base64 裸串）；②每张图带 changeId 对照，逐条判定可点图回看；③报告对象引用的截图文件缺失或不可渲染=verify 条件失败，不得只写「已截图存于 <路径>」。
-

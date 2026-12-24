@@ -16,7 +16,7 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 
 ## R-DOC-2 历史的唯一去处
 
-变更历史只在 **git 提交历史**（概念文档无登记表文件；裁决记录随提交信息留痕）。概念被删除/合并时不留墓碑文件，直接从 concepts/ 移除。
+变更历史只在 **git 提交历史**（概念文档无登记表文件；判定记录随提交信息留痕）。概念被删除/合并时不留墓碑文件，直接从 concepts/ 移除。
 
 ## R-DOC-3 按概念落规则
 
@@ -27,7 +27,6 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 ## R-DOC-4 适用范围
 
 - **适用**：concepts/ 全部概念文档、concepts/README 索引。
-- **不适用**：requirements/（原稿存档）、open-questions.md（活问题清单）、git 历史（唯一历史）。
 
 ## R-DOC-5 双仓承载与目录分层
 
@@ -54,7 +53,7 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 | `human_score` | `?int 0–100` | 可选；界面审核时人工给出的评论/重要度锚定分（有值时优先锚定 `importance`） |
 | `trace` | `?{requires?, implements?, verifies?, implemented_by?, verified_by?}` | 可选；`ServiceDesc` 设计文档与 `ServiceInstance` 实现/验证文档之间的 **1:N `[metadata 关联]` 双向设计追踪**（见 R-DOC-9） |
 
-- **系统内部权威 + 侧车导出**：正文以 `.md`（或 SQLite `doc.content`）为准（单一真相）；tag / relevance / importance 在系统内部维护并随第三段总结 Session 的 Rerank（经独立审核 Agent 与人类评论因子裁决）动态更新；侧车是导出至 Git 工作树/GitHub 镜像时的元数据载体（R-DOC-7 定时导出时同步刷新侧车，不会反向触发写放大）。
+- **系统内部权威 + 侧车导出**：正文以 `.md`（或 SQLite `doc.content`）为准（单一真相）；tag / relevance / importance 在系统内部维护并随第三段总结 Session 的 Rerank（经独立审核 Agent 与人类评论因子判定）动态更新；侧车是导出至 Git 工作树/GitHub 镜像时的元数据载体（R-DOC-7 定时导出时同步刷新侧车，不会反向触发写放大）。
 - **导出保留**：GitHub 导出/镜像必须带侧车；侧车随文档同目录、同提交；搬文档=搬侧车。
 - **生成与校验**：由 DocIndex/打标/导出流程生成或校正；缺侧车、字段非法、孤儿侧车=红，checker=`core_system_instance:tools/docs-lint/metadatainfo.sh`。
 - **全系统统一 0–100 标度**：文档 `importance`、`tagRelevance`、`affinity`、事件分诊 `importance`（event.md 规则 16）、以及全局相关性函数 `Relevance(A, B)` **一律统一为 `0–100` 标度**（消灭旧 1–5 与 0–1 混用）。
@@ -103,7 +102,7 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 
 3. **可行性总表同属中间临时产物**：
    - 集中的可行性总表（如 instance 仓 `feasibility.md`）的生命周期与 bug.md 同类：可行性判断是**驱动的中间产物**——条目随实现收敛逐条耗尽，loop 完成后整表无意义，**直接删除（含侧车），不做永久保留**；
-   - **保留的可行性分析只有两处**：概念文档内的「可行性分析」小节（设计组成，裁决时人审用，随概念终态更新）与 runtime/ 验收判据（机械可验）；不再新建集中可行性总表常驻文档；
+   - **保留的可行性分析只有两处**：概念文档内的「可行性分析」小节（设计组成，判定时人审用，随概念终态更新）与 runtime/ 验收判据（机械可验）；不再新建集中可行性总表常驻文档；
    - instance `feasibility.md` 已经终态核验后删除。
 
 ## R-DOC-11 文档生命周期内核：类别 / 分页 / 冷化 / 清理
@@ -121,18 +120,7 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 
 判据：DocType 注册项含类别/导出/保留字段；List 响应含 `nextCursor` / `highWaterRv` 且投影无 `content`；冷层独立 sqlite 且 ref 可展开；cleanup 由 workflow 节点执行且动作入 `cleanup_log`；A 类无任何删除路径。
 
-## R-DOC-12 bug 处置文档先行（2026-12-09 用户令）
 
-> 权威源=本条。一切 bug 处置面（gh-issue-trigger 判定 agent、chat 会话修 bug 请求、developer-system 修复链、cored-bug-report 提单模板）同源引用本条；规则原文随 LLM 提示词下发（`internal/promptrule.BugFirstDocRule()`，chat 前缀/ContextPack/任务文件同一真相源——R-SESSION-1 同款注入口径）。
+## R-DOC-12 设计与实现一致性
 
-**顺序铁律：有 bug → 先查设计文档/规则 → 文档过关后再改代码。**
-
-1. **第一步核对文档**：领到 bug 报告，先核对对应域的设计文档/规则文档是否在册、是否与现象矛盾。矛盾=**修文档**；缺席=**先补文档框架**（哪怕只是占位骨架+已知判据）；文档判定过关（或显式注记「文档无需改：<doc>」）后才允许开始改代码。代码与文档同错的，文档修正先行落定，代码随文档走。
-2. **留痕三段式**：领单 → 文档核对注记（在 run/提交说明写「文档已核/已修 <doc>」或「文档无需改 <doc>」） → 文档修正 commit（如有） → 代码 commit——顺序可审计可回放；PR/提交说明必须带文档核对注记。
-3. **提单同口径**：bug 单描述须含「设计文档核对结果」（在册文档名 + 结论：修正/补充/无需改）；缺席不阻断领单，但 agent 领单后第一步自补该注记（提单模板与 trigger 判定提示同句式）。
-4. **文档定位先判仓**（R-ENG-23/R-DOC-5）：概念/规则层（是什么/该是什么）→ core_system `rule/**`；实现/流程判据（怎么做/做到没有）→ core_system_instance `runtime/**`、`impl/**`；ConnectOps 驱动面 → 各 connectops 仓声明文档。修文档=改对仓，两仓承载的按 R-DOC-5 双仓同步。
-5. **与本仓其他规则的关系**：修文档本身走 Apply/两仓 publish 纪律（R-DOC-5/R-ENG-23），不是 bug 例外通道；BugDoc 临时文档生命周期仍按 R-DOC-10（invalidate 失去效应）；issue 判定 agent 的安全闸（issue-judge §2）在本顺序之前照常生效——文档先行是修法顺序，不改变闸判定。
-
-判据：bug 修复链的 run/commit 面可查到「文档已核/已修/无需改 <doc>」注记且注记先于代码 commit；判定 agent 的 system prompt 含本条规则原文（promptrule 单测锚）；提单模板含「设计文档核对结果」句式。
-
-终态制：本文档只展示最终结果，变更历史只在 git 历史（[rule.md](rule.md)）。
+变更前对照职责、字段与实际执行路径。缺少契约时先补定义。修改后验证引用、默认行为、错误路径和已有对象的兼容性。提交记录和运行证据独立保存。

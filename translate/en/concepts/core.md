@@ -1,7 +1,6 @@
 ---
 lang: en
 translation_of: "../../../concepts/core.md"
-translation_date: 2026-11-29
 authoritative: false
 authoritative_language: zh
 non_authoritative_notice: >-
@@ -99,10 +98,6 @@ Startup (bootstrap ignition → start the dsh host → load the core plugin) →
 | multi-instance performance/availability | ⚠️ low (current) | Core is **not single-process by default**: core = workflow interpreter + default workflow implementation + builtin implementation, intrinsically non-replaceable; **each external ConnectorOps is replaceable**. Components abstract the same connector set; global startup flags configure the deployment mode: single machine / HA / throughput | HA not required now; expected bottleneck = event filtering and multi-call performance — not considered now, evolve automatically by mode when a real bottleneck appears (switching to HA mode = change startup params, not code) |
 
 **Conclusion: feasible, on condition that the v1 constraint of "git backend + serialized writes" is accepted.**
-
-## 8. Open questions
-
-See open-questions.md#core
 
 ## 9. Review annotation area
 

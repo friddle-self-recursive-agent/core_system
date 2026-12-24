@@ -7,7 +7,7 @@ supersedes: []
 # Rule — 设计图像认证（R-DIM）
 
 >
-> 再定位（2026-12-17 用户裁决）：本规则原是 `builtin-devops-core` 开发流程 `Certifying` 相位
+> 再定位：本规则原是 `builtin-devops-core` 开发流程 `Certifying` 相位
 > （节点 `image-certify`）的判定口径；该相位已删除（见 `workflow-design/global/builtin-devops-core.md`
 > 变更段），chrome-driverless 截图通道转入**验收取证用**。本文件不再是独立相位的判定口径，
 > 而是 `verify` 验收（改动真实性核对 / reality-check 条件）需要截图+VLM 比对取证时的

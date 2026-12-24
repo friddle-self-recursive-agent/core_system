@@ -91,7 +91,3 @@ metricsInfo: # ：查询入口声明，非数据本体
 | 多实例语义 | ⚠️ 低 | v1 无实例级 Spec，实例间只差名字 | 如需差异化，升级为实例级 Spec 覆盖（overlay），列入 open-questions |
 
 **结论：可行。ImplDoc 防腐化是长期工程问题，机制上以"文档过期=drift"兜住。**
-
-## 8. 待决问题
-
-见 [open-questions.md#serviceinstance--metrics](../open-questions.md#serviceinstance--metrics)。

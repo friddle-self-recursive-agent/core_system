@@ -4,7 +4,6 @@ docType: ServiceDesc
 scope: builtin
 labels: {domain: deploy, tier: system, origin: builtin}
 ---
-# builtin-deploy-metric —— 部署资源指标（内置实现：监控**当前运行机器**）
 
 spec:
   goalRef: goal.md
@@ -23,8 +22,6 @@ spec:
       - host.network.rate.bytes_per_sec
       - host.uptime.seconds
   pages:
-    # 2026-12-04 用户裁决：本机资源不做独立路由页——它挂在 devops 工作台 #/devops-sre
-    # 的「资源占用」区（mount/zone 两字段指路），总览不再展示（部署资源不占行动面首屏）。
     - {id: host-metric, kind: native, section: devops, title: 本机资源, mount: devops-sre, zone: resource, selfControlled: true, defaultOn: true}
   docs:
     - rule: '口径：CPU=两次 /proc/stat 采样差值；内存 used=MemTotal-MemAvailable；网络=全部非 lo 网卡累计字节 + 相对上次采样速率。'

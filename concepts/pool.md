@@ -53,7 +53,7 @@ spec:
     minHealthy: 1                        # 健康成员数低于此值必发 Event(warn)，不静默
   fallback: last-known                   # 全员不健康：last-known（用上次成功成员）| empty（拒绝并 Event(error)）
 status:                                  # 引擎回写（运行时状态；运行态非文档导出面）
-  observedAt: 2026-12-17T00:00:00Z
+  observedAt: 2000-01-01T00:00:00Z
   members:
   - {ref: provider/llm-main,  healthy: true,  inflight: 2, lastError: ""}
   - {ref: provider/llm-backup, healthy: false, inflight: 0, lastError: "429 rate limited"}
@@ -75,7 +75,7 @@ spec:
   fallback: empty
 ```
 
-Agent 池（Workflow 选 Agent——用户令「Workflow 也可以选择 Agent」）：
+Agent 池（Workflow 选 Agent——「Workflow 也可以选择 Agent」）：
 
 ```yaml
 apiVersion: core/v1
@@ -100,7 +100,7 @@ spec:
 - **Selector**：消费方 `Pool + Selector` 成对出现；Selector 的候选输入 = `pool.type` 同 kind 成员（带观测位；healthy 裁剪是 Selector 默认 filter）。
 - **Provider**：`type=Provider` 时，模型分档（`modelTiers`/`defaultModel`）留在成员 Provider 内——用户形态「subProvider 为模型」由此兑现，池本身不写模型名。
 - **Agent**：`spec.selections` 挂池（选模型/机器）；子 agent `spawn: machine-instance` 的机器来自 `type=ServiceInstance` 池。直选 `providers` 保留两轨并存。
-- **Workflow**：节点 `unit=agent` 可 `{pool, selector}` 从 Agent 池挑执行体；与 Agent 用法同机制（用户令 R17.5）。
+- **Workflow**：节点 `unit=agent` 可 `{pool, selector}` 从 Agent 池挑执行体；与 Agent 用法同机制。
 - **Event / 观测**：`healthPolicy` 阈值触发 Event；观测数据是运行态（随 SessionLog 留痕"当时选了谁"），不进声明面。
 
 ## 6. 设计规则
@@ -123,7 +123,3 @@ spec:
 | 成员膨胀 | ⚠️ 低 | 池越挂越多 | 命名规范 `<type>-<用途>` + 无引用告警 |
 
 **结论：可行。纯声明+回写状态的两面结构，与 Ref/Provider 同构，零新机制。**
-
-## 8. 待决问题
-
-见 [open-questions.md#pool--selector](../open-questions.md#pool--selector)（观测周期数值、聚合视角）。

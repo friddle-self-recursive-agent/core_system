@@ -1,7 +1,6 @@
 ---
 lang: en
 translation_of: "../../../concepts/skill.md"
-translation_date: 2026-11-29
 authoritative: false
 authoritative_language: zh
 non_authoritative_notice: >-
@@ -57,7 +56,7 @@ spec:
     write back build status with build-status rather than direct REST; before a failure retry, first read current state with gate-status…
   examples: # successful call examples (redacted)
   - {op: checkout, args: {ref: main}, outcome: ok}
-  origin: {sessionRef: session-2026…, cachedAt: 2026-11-20}
+  origin: {sessionRef: session-2026…, cachedAt: }
   cache权限系统: {ttl: 30d, invalidateOn: {providerVersionChange: true}}
 ```
 
@@ -87,10 +86,6 @@ cache at the use site (deposited after a successful session call) → loaded on 
 | cache bloat | ⚠️ low | Skills accumulate | eviction by reference heat (LRU) + TTL |
 
 **Conclusion: feasible. Essentially a prompt/example cache, a purely incremental mechanism whose risk is boxed in by the "cache is not truth" principle.**
-
-## 8. Open questions
-
-See open-questions.md#skill
 
 ## 9. Review annotation area
 

@@ -4,7 +4,7 @@
 |---|---|
 | K8s 对照 | Service 名/DNS（逻辑名→由权威方解析地址）；ExternalName 的声明化 |
 | 形态 | 对象：`global/refs/<name>.yaml` 或系统目录内 refs/ |
-| 作用域 | Global 或 System（"Ref 属于哪个 System 还是 Global"→ 由 Scope 规则裁决） |
+| 作用域 | Global 或 System（"Ref 属于哪个 System 还是 Global"→ 由 Scope 规则判定） |
 | 状态 | 定稿（终态制，rule/rule.md） |
 
 ## 1. 定义
@@ -98,7 +98,3 @@ resolve(ref)
 | 声明与实现漂移 | ⚠️ 低 | params 拼写错解析不到 | 解析失败即 Event；常用 params 建 Lint 词表 |
 
 **结论：可行。等价于把 DNS/服务发现做进文档面，纯增量机制，解耦收益直接。**
-
-## 9. 待决问题
-
-见 [open-questions.md#ref](../open-questions.md#ref)（解析缓存 TTL 数值）。

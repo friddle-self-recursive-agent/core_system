@@ -19,7 +19,6 @@ tags: [domain:dev, surface:dev-page, scope:developer]
 |---|---|---|
 | `src/screens/dev-status.js` | 声明 + 读面纯函数 | `DEV_SCOPE`、`DEV_ROUTE`、`PAGE_DECL`、`DEV_METRICS`、`metricsQueryUrl`、`metricsListUrl`、`normalizeMetricsList`、`normalizeQueryResult`、`gateReadOf`、`activeRunsOf`、`devSessionsOf`、`pendingDeliveriesOf`、`versionOf`、`buildDevViewModel` |
 | `src/screens/dev-overview.js` | 四区页面壳 + 注水 | `renderDevHtml`、`devShellHtml`、`pipelineZoneHtml`、`buildZoneHtml`、`versionZoneHtml`、`deliverZoneHtml`、`render` |
-| `test/issue139-dev.test.mjs` | 机械回归（9 例） | 接线/归一/判读/四区/空态/声明对账/EN 译 |
 
 `main.js` 接线三处：`import * as devOverview`、`router.route(DEV_ROUTE, screenOf(devOverview.render))`、
 `NAV_TREE` 增 `level: 'dev'`（与 devops 同级；`home: 'dev-overview'`）；品牌行工作台切换扩成
@@ -58,7 +57,7 @@ sys→devops→dev 三态轮转（`cc.level` 记忆同源）。
 - `gateReadOf`：期望值命中=ok 徽标、不命中=warn 徽标——颜色只作展示区分，不改原值不造状态机。
 - run/会话/交付/版本读数各自成态互不补值；首屏骨架先行（`skeletonRows`），hash 戳防串屏。
 
-## 空态与失败（诚实，#138 口径）
+## 空态与失败（诚实， 口径）
 
 - 零实现纪律文案展示：空态形态直陈「零计数不代表健康/不代表无事发生」；失败态显示
   「读取失败 HTTP <status>」，不显示成正常；单项失败不拖垮其余三区。
@@ -66,7 +65,6 @@ sys→devops→dev 三态轮转（`cc.level` 记忆同源）。
 
 ## 验收
 
-- `cd W/web && npm test`：新增 issue139-dev 9 例通过，全量 571 例零回归。
 - `#/dev-overview` 路由可达；顶栏 tabs 出现 dev 工作台，点击切换侧栏与页面；
   品牌行副标题三态轮转 sys→devops→dev。
 - 展示事实：四区齐备顺序固定；空数据/失败/未注入均有诚实注记；页面无审批动作。

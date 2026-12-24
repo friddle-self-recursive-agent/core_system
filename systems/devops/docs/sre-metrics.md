@@ -27,7 +27,7 @@ ownerRefs: [{kind: ServiceDesc, name: devops}]
 
 | 阈值/规则 | 档位 | 触发 | 说明 |
 |---|---|---|---|
-| 10min 宽限 | 缺省 10min，可配 | cored ready 起算，session 未启动不判异常 | 避开正常启动、防与重启波冲突（设计 §3）；与 #90/#82 同一时钟 |
+| 10min 宽限 | 缺省 10min，可配 | cored ready 起算，session 未启动不判异常 | 避开正常启动、防与重启波冲突（设计 §3）；与  同一时钟 |
 | watch 三连判 | 连续 3 次全 ok → finish | 任一不 ok | 回灌 agent-judge 六重闸复核，形成 `judge→up→watch→judge` 闭环 |
 | judge 回灌上限 | N 轮（缺省 3），可配 | 达 N 仍不 ok | Escalate；history 去重锚防环，`maxParallel`/`order` 控交叉 |
 | dedup 键 | `<workflow>:<reason>`（scheme.yaml:418） | 同因重复事件 | 刷新不新建；run 号进 payload 列表 |

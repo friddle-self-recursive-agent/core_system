@@ -33,12 +33,12 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 | 命名 | 按小概念建仓 `connectops-<concept>`：如 `connectops-chrome`、`connectops-dsh`、`connectops-opencode`、`connectops-gh`（builtin 系统默认使用 github → 该仓） |
 | 生命周期 | 声明（docs/scheme）→ 仓库代码 → **build 生效** → 运行时；**每次变更必定提交**（override 亦同，github 等远端一样走提交，不存在"运行时改代码"） |
 | 构建产物 | digest 入账（幂等，P4）；未 build 生效的实现不得被运行态引用（缺口可见=`execution=unbound`） |
-| 豁免 | core_system 引擎本体（workservice/plugin）不在此列；随引擎打包的最小驱动保留在 `core_system_workservice/connectors/` 并注明理由——在册清单（#438 收窄，2026-12-09 用户令四件拆仓后）：`gitfs` / `dsh` / `codeaudit` / `deployhealth` / `docsdocs`（进程内无独立通信栈）；feishu/jev/magpie/usersysso 已拆独立 `connectops-<name>` 仓 |
+| 豁免 | core_system 引擎本体（workservice/plugin）不在此列；随引擎打包的最小驱动保留在 `core_system_workservice/connectors/` 并注明理由——在册清单：`gitfs` / `dsh` / `codeaudit` / `deployhealth` / `docsdocs`（进程内无独立通信栈）；feishu/jev/magpie/usersysso 已拆独立 `connectops-<name>` 仓 |
 
 - 依赖方向恒为：deploy-system 仓 → workservice 契约层（connectors 五方法接口），反向禁止。
 - 旧口径的"用法型/通用型"分类由本模型吸收：分仓判据=是否属于**部署能力代码**，不以跨部署复用性区分。
 - 已迁移：common_connector→connectops-mail（common_connector 按模块逐个拆分、邮件模块首拆独立成仓；后续模块各自独立 connectops-* 仓；新代码一律 `connectops-*`）。
-- **宿主工具面贡献不算 connector 驱动**（E5b 归属裁决）：agent-comm 四 op 工具是 core_system_dsh_plugin 对 dsh 宿主 `ctx.tools.register` 的贡献——进程内通道、无独立通信栈，工具宿主=plugin 仓本体，不建新仓；声明集种子（ConnectorOps/WorkService 对象）是文档库数据，非代码。
+- **宿主工具面贡献不算 connector 驱动**（E5b 归属判定）：agent-comm 四 op 工具是 core_system_dsh_plugin 对 dsh 宿主 `ctx.tools.register` 的贡献——进程内通道、无独立通信栈，工具宿主=plugin 仓本体，不建新仓；声明集种子（ConnectorOps/WorkService 对象）是文档库数据，非代码。
 
 ## R-ENG-4 Scheme 值修改 vs 触发代码改动的判定边界
 
@@ -104,7 +104,6 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 5. **可扩展**——留扩展位（枚举/adapter/配置面），增量不破既有（零翻转范式）；
 6. **界面设计以人为本**——用户语言、可达、可恢复；要能用，且要好用。
 
-用法：文档更新与审批时逐项判定（DocumentDiff 判决文档逐项给判定形态，权威源=本条）；对账裁决「实现更完善→更新文档 / 文档更完善→提 issue 触发实现」同一把尺。
 
 ## R-ENG-11 仓库外补丁目录禁止（最终一致性）
 
@@ -141,7 +140,6 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 
 终态制：本文档只展示最终结果，变更历史只在 git 历史（[rule.md](rule.md)）。
 
-
 ## R-ENG-13 代码禁止注释
 
 交付代码（Go/TS/JS/Shell 等一切源文件）不得包含注释——行注释、块注释、doc comment 都不允许。说明靠自解释命名与 docs/ 设计文档承载；确需解释设计意图写入设计文档，不在代码内留注释。lint：源文件出现注释即红。
@@ -150,34 +148,32 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 
 国际化默认语言为英文；所有报错兜底文案必须为英文（不得出现未翻译中文兜底）。国际化实现走 JSON 资源文件 + 稳定 key 引用（代码不得内联字面量文案，统一 i18n key 调用）；key 用小写点分路径；en 为 fallback 资源，缺失 key 回退 en。
 
-
 ## R-ENG-15 静默失败禁止
 
-一切写操作（POST/PUT/DELETE/审批动作/草稿入库）失败必须同步回显：后端回结构化形态（状态码+对象名+原因码），前端 toast/inline 必现；异步失败（草稿入库、事件发布）同样必须产生可见错误。验收：任意写面故意 4xx/5xx，页面 2s 内出现含对象名的错误。零响应死点不得存在（#307 先例）。
+一切写操作（POST/PUT/DELETE/审批动作/草稿入库）失败必须同步回显：后端回结构化形态（状态码+对象名+原因码），前端 toast/inline 必现；异步失败（草稿入库、事件发布）同样必须产生可见错误。验收：任意写面故意 4xx/5xx，页面 2s 内出现含对象名的错误。零响应死点不得存在。
 
 ## R-ENG-16 内部空值不得漏到 UI
 
-undefined/null/空串禁止原样渲染进模板；模板层统一空值兜底（占位「—」或显式错误态）。业务计数为空=0 或「不可用」形态，不得出现字面 undefined（#12「undefined 处变更」先例）。
+undefined/null/空串禁止原样渲染进模板；模板层统一空值兜底（占位「—」或显式错误态）。业务计数为空=0 或「不可用」形态，不得出现字面 undefined。
 
 ## R-ENG-17 事件类型发布前 scheme 注册校验
 
-publish 未注册事件类型必须在启动期/编译期被 checker 拦截（扫描代码事件形态 vs scheme.eventTypes），不得运行时 404（#13 EscalateAnswered 先例）。
+publish 未注册事件类型必须在启动期/编译期被 checker 拦截（扫描代码事件形态 vs scheme.eventTypes），不得运行时 404。
 
 ## R-ENG-18 闸门幂等：同 dedupKey 在途唯一
 
-同 dedupKey 已有在途 run 时，重复触发必须合并（计数+1）或显式拒绝，禁止平行新建 run；重派场景沿用新生代幂等键约定（#298）。
+同 dedupKey 已有在途 run 时，重复触发必须合并（计数+1）或显式拒绝，禁止平行新建 run；重派场景沿用新生代幂等键约定。
 
 ## R-ENG-19 悬挂状态必须可操作
 
-run 进入 Paused/AwaitingApproval/suspended 的同时，必须在审批屏或 run 详情页产生可操作的放行/终止入口；无入口=lint 红。卡相位超阈值必须写结构化原因（挂哪个节点、为何、预计），不写「不编造」式搪塞形态（#7/#13 先例）。
+run 进入 Paused/AwaitingApproval/suspended 的同时，必须在审批屏或 run 详情页产生可操作的放行/终止入口；无入口=lint 红。卡相位超阈值必须写结构化原因（挂哪个节点、为何、预计），不写「不编造」式搪塞形态。
 
 ## R-ENG-20 业务计数单源
 
-同一业务计数（待批数/待办数）全站只有一个权威接口；前端各页不得自行推算；badge、tab、顶部提示、API 字段必须同源同值（#6/#9 先例）。
+同一业务计数（待批数/待办数）全站只有一个权威接口；前端各页不得自行推算；badge、tab、顶部提示、API 字段必须同源同值。
 
 ## R-ENG-21 修复提交规约
 
-fix 提交必须：①引用 issue 号；②附锚测（形态/回归各≥1）；③登记兼容形态（错误形态二分：凭据在账=权限不足 / 无凭据=未登录，此类形态变化写进提交与测试）。现状良好实践（#307/#308/#312）成文防退化。
 
 ## R-ENG-22 设计五律（scheme 驱动，任何设计必经）
 
@@ -186,10 +182,10 @@ fix 提交必须：①引用 issue 号；②附锚测（形态/回归各≥1）�
 1. **先有内置设计文档**：设计先落 builtin 设计文档（core_system 内 Doc/Concept），写清问题、判据、形态——没有文档的代码不带进主干。
 2. **文档配 scheme**：设计文档必须有对应 scheme 描述（kind 注册 + 字段形态 + 校验形态），文档与 scheme 一一对应，改一必改二。
 3. **代码=scheme 的翻译器**：实现层不发明第二形态——代码只是把 scheme 声明翻译成行为；形态冲突时 scheme 是唯一权威（对照 R-ENG-4 判定边界）。
-4. **连接也走 scheme+固定机制**：模块间连接（事件/触发/产物引用/渲染分发）不用点对点硬编码——统一经 scheme 声明 + 固定机制（adapter registry、capability 矩阵、事件总线形态）完成，杜绝点对点私约（#394 RenderAdapter、#395 关闭判据面先例）。
+4. **连接也走 scheme+固定机制**：模块间连接（事件/触发/产物引用/渲染分发）不用点对点硬编码——统一经 scheme 声明 + 固定机制（adapter registry、capability 矩阵、事件总线形态）完成，杜绝点对点私约。
 5. **脚本也 ref**：凡是可执行件——哪怕是 builtin 自带脚本/内联命令——一律以 ref（对象引用/仓库路径+digest）声明与引用，禁止内联裸串；builtin 无豁免（对齐 R-ENG-3「每次变更必定提交」）。
 
-## R-ENG-23 仓库分工与 publish 纪律（2026-12-09 用户裁决）
+## R-ENG-23 仓库分工与 publish 纪律
 
 文档更新与 publish 必须**先判仓、再动手**——放错仓=返工重提，不是小事：
 
@@ -201,8 +197,7 @@ fix 提交必须：①引用 issue 号；②附锚测（形态/回归各≥1）�
 3. **publish 纪律**：声明面（core_system）与实现面（instance）分开提交；同形态跨仓改动同 commit 窗口内跟改；运行时数据（事件锚/实例绑定/巡检判例/缓存）不进公开仓——运行时由 cored 数据库管理，publish 只导出声明与文档。
 4. **脚本不入概念仓**：checker/工具一律 core_system_instance `tools/docs-lint/`（概念仓零脚本，checker 路径形态=`core_system_instance:tools/docs-lint/<script>`）。
 
-
-## R-ENG-24 零冗余零兜底（2026-12-10 用户裁定）
+## R-ENG-24 零冗余零兜底
 
 配置与代码**不允许兜底通路**——同一件事只允许一条取值路径：
 

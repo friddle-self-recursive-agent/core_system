@@ -5,7 +5,7 @@ scope: devops
 ownerRefs: [{kind: ServiceDesc, name: devops}]
 tags: [domain:devops, page:devops-sre, redesign:20261204]
 ---
-# devops 工作台重设计（2026-12-04 用户令：按个人用的维度）
+# devops 工作台重设计
 
 > 定位：`devops` 是**服务器与服务状态的监控面**，不是审批流水面。本文定页面结构与
 > 「巡检→处置→自愈」三条流程；页面已落地（`web/src/screens/devops-sre.js` +
@@ -88,7 +88,7 @@ MetricThreshold / ReconcileTick / SrePageRequested）、judge 分叉、A/B 双�
 5. `devops-respond` 的提案进审批页；危险动作无批准不执行（审批闸 fail-closed）。
 6. ⑤ 自报区每项带单位与口径，非 k8s phase 形态显示「未上报」，不谎称相位。
 
-## 5. 工作台首页（2026-12-04 补充：与主首页一致 = Chat + 能干啥）
+## 5. 工作台首页
 
 路由 `#/devops-home`（`pages.devops-home`），版型与 sys 首页同构，差别只有两处：
 

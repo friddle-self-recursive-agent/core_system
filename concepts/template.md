@@ -167,7 +167,3 @@ spec:
 | kind 更名迁移 | ⚠️ 低 | 原 WorkServiceTemplate 对象 | 存量按 appliesTo: workservice 平移（目录即对象，一次性迁移提交） |
 
 **结论：可行。五层模具一套机制（含 workflow 模板），要求语义与 Ref/Resolver 同构——模板回答"要什么"，系统回答"用哪个"。**
-
-## 8. 待决问题
-
-见 [open-questions.md](../open-questions.md)（业务系统模具时机等）。

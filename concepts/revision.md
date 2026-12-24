@@ -64,7 +64,3 @@ resourceVersion：Core 每次成功写入自增；Apply 提交带回读到的版
 | sqlite 无逐次正文历史 | ⚠️ 中 | rev-content/编辑器历史降级 | apply_log 有操作流水；doc_history 下一段；git 导出仅快照不谎称逐次 |
 
 **结论：可行。删除 SSA 后复杂度显著下降；LLM 语义 diff 的风险被"提案制"框住。**
-
-## 8. 待决问题
-
-见 [open-questions.md](../open-questions.md#storage文档库-sqlite--git-导出)（逐次正文历史与读面）。

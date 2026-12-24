@@ -88,7 +88,6 @@ spec:
 
 13. **builtin 契约的外部接入=用 ops 实现（concepts/Interface.md）**：builtin 系统创建 Interface 契约（`systems/builtin/<s>/interfaces/`，scheme 版本化）；core_system 调用 builtin 直接调接口（进程内）；以后接入 ldap/其他，**只需用 ops 实现该契约**（ConnectorOps/WorkService.tools 的 ops 集 ⊇ 契约 op 集）+ 一条 `provides` 标注（`impl: ops`）。**系统间相互直接 ServiceWork 调用是系统间自己的事情，跟本项目无关**——相应接口授权文档在各自系统仓内写清楚，本项目不做约定不纳管。
 
-
 ## 7. 接入三通道与默认授权协议（正本）
 
 ### ① builtin（core 内置）
@@ -131,7 +130,3 @@ spec:
 | Ops 与 WorkService.tools 描述漂移 | ⚠️ 低 | 工具变更后子集悬空 | 规则 2 Lint + WorkService 变更触发相关 Workflow 对账 |
 
 **结论：可行。职责更薄（描述全在 WorkService），风险更小。**
-
-## 9. 待决问题
-
-见 [open-questions.md](../open-questions.md#scheme)（capabilities 词表等）。

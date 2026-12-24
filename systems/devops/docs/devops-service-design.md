@@ -69,7 +69,7 @@ agentJudge:
 ```
 
 配套：
-- `runner.go:136` 的硬编码 sys prompt 改为读取 `llm.prompt.system` + `ruleRefs` 注入（**解 #93/本设计前置**）；
+- `runner.go:136` 的硬编码 sys prompt 改为读取 `llm.prompt.system` + `ruleRefs` 注入（**解 /本设计前置**）；
 - 输出 schema 从 `fix|defer` 扩到含 `proposal/up/close/blacklist/bind`，devops judge 与 issue-judge 共用这套扩展；
 - 前端 workflow-config 增加 agent-judge 配置面板（绑 agent、模型、提示词、输出分支）。
 
@@ -77,7 +77,7 @@ agentJudge:
 
 - `inspection-hang` 事件 scope 从 `global` 改为 `devops`，EventBind 指向 `builtin-devops-core` 的 agent-judge。
 - **10min 宽限期**：以 cored ready（重启完成）时刻起算，10min 内 session 未启动不判异常（避开正常启动，防冲突）；超时仍未启动 → judge 判分支 → 走 A/B。
-- dedup 按 `<workflow>:<reason>`（scheme.yaml:418 契约），同因刷新不新建；run 号进 payload 列表（解 #88）。
+- dedup 按 `<workflow>:<reason>`（scheme.yaml:418 契约），同因刷新不新建；run 号进 payload 列表（解 ）。
 
 ## 4. SRE 监控页面（scope=devops metrics）
 
@@ -86,25 +86,25 @@ agentJudge:
 - `Status` 直接取 k8s phase（Running/Pending/Failed/Unknown），不另造状态机。
 - 现有数据面已就位：`/v1/metrics`、`/v1/metrics/query`、`scheme.yaml:78 metricsInfo`；当前为空（`{"metrics":[],"total":0}`），建 MetricsInfo 对象即可，零新机制。
 
-## 5. 模板与派生（与 #98 对齐）
+## 5. 模板与派生（与  对齐）
 
 - builtin 默认绑定 = `builtin-deploy-service`（页面默认开）。
 - 未来可换用户自建 deploy-service（同 scope 契约，换 Ref）。
 - 同 scope 安装可切 `stand-deploy-service` 模板（支持 k8s/docker + 文档）。
-- 安装后 agent 主动询问 fork → 重新 bind 到用户自己仓库目录；细节已提 #98。
+- 安装后 agent 主动询问 fork → 重新 bind 到用户自己仓库目录；细节已提 。
 
 ## 6. 前置依赖
 
-1. **#93**：judge prompt 硬编码 + 输出 schema 只有 fix/defer —— 本设计 §2.2 一并解；
-2. **#97**：宿主 core_system / common-business-system 落后 GitHub main 一个提交、docs DB 无 scope-system —— 入库前先 fetch/pull + Apply 最新基线；
-3. **#88**：Escalate dedup 契约不一致 —— §3 已按 `<workflow>:<reason>` 设计；
-4. **#90/#82**：batch 252 挂死根因（重启丢 service 会话 + 缺 lazy 恢复）—— 与 §3 的 10min 判据同一时钟，需一致。
+1. judge prompt 硬编码 + 输出 schema 只有 fix/defer —— 本设计 §2.2 一并解；
+2. 宿主 core_system / common-business-system 落后 GitHub main 一个提交、docs DB 无 scope-system —— 入库前先 fetch/pull + Apply 最新基线；
+3. Escalate dedup 契约不一致 —— §3 已按 `<workflow>:<reason>` 设计；
+4. batch 252 挂死根因（重启丢 service 会话 + 缺 lazy 恢复）—— 与 §3 的 10min 判据同一时钟，需一致。
 
 ## 7. 落地阶段与验收
 
 | 阶段 | 内容 | 验收 |
 |---|---|---|
-| P0 | #97 宿主同步 + #93 judge schema 扩展 | core_system 与 GitHub main 一致；outputs 含 proposal/up/close/blacklist |
+| P0 |  宿主同步 +  judge schema 扩展 | core_system 与 GitHub main 一致；outputs 含 proposal/up/close/blacklist |
 | P1 | devops 域/scope/scope-service 注册（system.yaml 本文） | `corectl get ServiceDesc devops` 可见；控制台 devops profile |
 | P2 | builtin-devops-core A/B 双路 + judge 交叉 | inspection-hang 触发 judge；proposal 进 approval-gate；up→watch 三连判 |
 | P3 | SRE 页面 + MetricsInfo | 安装 builtin-deploy-service 后页面默认可见，四区有数 |

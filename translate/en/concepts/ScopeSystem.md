@@ -1,7 +1,6 @@
 ---
 lang: en
 translation_of: "../../../concepts/ScopeSystem.md"
-translation_date: 2026-11-29
 authoritative: false
 authoritative_language: zh
 non_authoritative_notice: >-

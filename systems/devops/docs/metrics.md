@@ -38,7 +38,7 @@ metricsInfo:
 |---|---|---|---|---|---|
 | `service-up` | 服务存活 | 运行状态 | gauge 0/1 | k8s deployment readiness / pod Ready | 1=存活，0=不存活（宽限内 0 不判异常） |
 | `service-status` | 运行状态 | 运行状态 | gauge + `phase` label | k8s pod `.status.phase` | 权威值=`phase` label（四相位）；数值 0/1/2/3 仅作图与阈值投影，见下表 |
-| `service-runtime` | 运行时长 | runtime | gauge 秒 | pod `.status.startTime` | `time() - start_time_seconds`；宽限锚另见 §#90 |
+| `service-runtime` | 运行时长 | runtime | gauge 秒 | pod `.status.startTime` | `time - start_time_seconds`；宽限锚另见 § |
 | `service-cpu` | CPU 占用 | 资源占用 | gauge 核 | k8s metrics-server `container_cpu_usage_seconds_total` | 5m rate 求和，单位核 |
 | `service-memory` | 内存占用 | 资源占用 | gauge 字节 | k8s metrics-server `container_memory_working_set_bytes` | working set 求和，单位 byte |
 | `service-abnormal` | 异常告警 | 异常告警 | gauge 0/1 + `reason` label | 阈值桥/判定结果投影 | 1=当前异常，`reason` 取闭集；0=健康 |
@@ -54,7 +54,7 @@ metricsInfo:
 | k8s `.status.phase` | `service-status` 的 `phase` label | 数值投影 | 判异常 | 说明 |
 |---|---|---|---|---|
 | `Running` | `Running` | 0 | 否 | 仍由 `service-up`/`service-runtime` 交叉确认；phase 本身不判异常 |
-| `Pending` | `Pending` | 1 | 宽限期内否；超时是 | 见 §#90；超时 reason=`session-not-started-after-grace` |
+| `Pending` | `Pending` | 1 | 宽限期内否；超时是 | 见 §；超时 reason=`session-not-started-after-grace` |
 | `Failed` | `Failed` | 2 | 是 | reason=`phase-failed` |
 | `Unknown` | `Unknown` | 3 | 是 | reason=`phase-unknown` |
 | 无 pod / 无 deployment（取不到 phase） | `Pending`（缺省），超时转 `Unknown` | 1 → 3 | 宽限期内否；超时是 | 不新增第五个 phase；只复用既有四值 |
@@ -88,19 +88,19 @@ metricsInfo:
 | service-runtime | 心跳陈旧 `> 120s` | 2m | `runtime-stale` |
 | service-abnormal | `== 1` | 即时 | `reason` label 原值透传，不二次改写 |
 
-### 3. 与 #88 dedup 稳定键的对齐
+### 3. 与  dedup 稳定键的对齐
 
 - `Escalate` dedup 契约=`"<workflow>:<reason>"`（`scheme.yaml eventTypes.Escalate.dedup`；设计文档所标行号以类型名为准，并发改动会漂移）：workflow 固定 `builtin-devops-core`，reason 取 §2 闭集形态 → 例 `builtin-devops-core:phase-failed`。
-- **同因刷新不新建**：dedup 命中时只刷新既有 run 的 payload（把新 run 号追加进 payload 列表），不新建 run——解 #88 的「同因反复新建 run」；run 号进 payload 列表是本契约的稳定行为。
+- **同因刷新不新建**：dedup 命中时只刷新既有 run 的 payload（把新 run 号追加进 payload 列表），不新建 run——解  的「同因反复新建 run」；run 号进 payload 列表是本契约的稳定行为。
 - 分层去重：`MetricThreshold` dedup=`<metric>:<window>`（`scheme.yaml eventTypes.MetricThreshold.dedup`，设计文档所标行号以类型名为准；同指标同窗口聚合防风暴）在数据面→信号面桥上先聚合；升级到 `Escalate` 再按 `<workflow>:<reason>` 聚合。两层不互相替代：前者挡样本风暴，后者挡跨指标同因 run 风暴。
 - 形态稳定性是 dedup 有效的前提：reason 形态一旦漂移，dedup key 就变，同因会新建 run——闭集只增不改（新增形态走本文档版本推进，不改既有形态）。
 
-### 4. 与 #90 10min 宽限的对齐
+### 4. 与  10min 宽限的对齐
 
-- **时钟锚 T0 = cored ready（重启完成）时刻**，取自 sessionliveness / runtimestore 的 ready 事实，非 agent 自报、非 metrics 样本时间；与 #90/#82 batch 挂死根因（重启丢 service 会话 + 缺 lazy 恢复）同一时钟。
+- **时钟锚 T0 = cored ready（重启完成）时刻**，取自 sessionliveness / runtimestore 的 ready 事实，非 agent 自报、非 metrics 样本时间；与  batch 挂死根因（重启丢 service 会话 + 缺 lazy 恢复）同一时钟。
 - `T0 ≤ t < T0+10min`：session 未启动 → `service-status.phase=Pending`、`service-up=0` 均**不判异常**，不发 `service-abnormal`，不进 judge；避开正常启动窗口，防与启动动作冲突。
 - `t ≥ T0+10min` 仍未启动 → `service-abnormal=1` 且 `reason=session-not-started-after-grace` → judge 六重闸复核 → 走 A/B 分支；dedup 按 `<workflow>:<reason>`（§3）。
-- 与 #88 同锚：dedup 刷新也以 T0 为周期起点；重启后新周期不继承旧周期的 dedup 命中，避免旧记录误伤新窗口（重启即新 T0）。
+- 与  同锚：dedup 刷新也以 T0 为周期起点；重启后新周期不继承旧周期的 dedup 命中，避免旧记录误伤新窗口（重启即新 T0）。
 - 宽限只豁免「session 未启动」这一类；`phase=Failed`/`phase=Unknown` 不受宽限豁免，即时判异常（避免把真故障藏进宽限期）。
 
 ## 装配落点 notes（本文件只声明，不执行）

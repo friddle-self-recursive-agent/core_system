@@ -1,5 +1,4 @@
 # Interface default-dsh-agent/v1 —— builtin-connector 拥有的 dsh agent 调用契约（interface.md）
-# 2026-11-27 用户裁定：dsh 默认调用即完全权限是隐式行为，权限档必须成为调用 dsh agent 的显式配置——
 # 配置面收敛在本契约（宿主 spawn 桥/调度器/Task 覆写都只是契约参数的传递口，不自造机制）。
 apiVersion: core/v1
 kind: Interface

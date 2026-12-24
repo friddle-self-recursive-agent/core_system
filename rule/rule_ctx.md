@@ -9,7 +9,7 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 > 所属：[rule.md](rule.md) 规则目录。规则 ID 全局稳定，拆分不改号。
 
 > 文档先有 **index**，再分级别/分模块/打 tag/相关度；**动态调用工具取上下文，不读全量**；内置 RAG；类型对应缓存（类 Skill）+ 文档更新主动失效。（跨轮交接维持 `loop-next.md` 散文。）
-> **tag 是这个 RAG 的核心**——tag 带 tagType；**文档 / scheme / provider / service 描述四族都打 tag**；词表无全局数量上限，**数量限制在会话装配面**（pack：每 tagType ≤5、总计 ≤20，可配）；**全系统分数统一 0–100**（`importance`、`tagRelevance`、`affinity`、全局相关性基元 `Relevance(A, B) ∈ [0, 100]`）；**双轨 Session**（权威见 [concepts/session.md](../concepts/session.md) §1）：**Chat Session 三段**=①背景装配→②预更新草稿（会话没有命令，产出只有 draft）→③属性回整（`DocApplied` 触发默认自动；判定裁决只闸内容类 Proposals）；**Worker Session**（workflow unit:service 执行体）=只读装配+结束写 `session_writeback`（filesTouched/verdict/lessons 结构账，运行态非文档）；**CtxCache 按 Tag 细粒度分片触发（`TagCtxShard`）+ 非对称覆盖率拼装**，缓存容量与单次提取大小（`takeBudget`）均可动态调整；文档更新按 `Relevance(UpdatedDoc, Target) ≥ rebuildThreshold` 控制关联重建（避免全量写放大雪崩）；**ctx 在 session 界面可视，可设缓存实效**。本规则组是**底层系统规则**。
+> **tag 是这个 RAG 的核心**——tag 带 tagType；**文档 / scheme / provider / service 描述四族都打 tag**；词表无全局数量上限，**数量限制在会话装配面**（pack：每 tagType ≤5、总计 ≤20，可配）；**全系统分数统一 0–100**（`importance`、`tagRelevance`、`affinity`、全局相关性基元 `Relevance(A, B) ∈ [0, 100]`）；**双轨 Session**（权威见 [concepts/session.md](../concepts/session.md) §1）：**Chat Session 三段**=①背景装配→②预更新草稿（会话没有命令，产出只有 draft）→③属性回整（`DocApplied` 触发默认自动；判定只闸内容类 Proposals）；**Worker Session**（workflow unit:service 执行体）=只读装配+结束写 `session_writeback`（filesTouched/verdict/lessons 结构账，运行态非文档）；**CtxCache 按 Tag 细粒度分片触发（`TagCtxShard`）+ 非对称覆盖率拼装**，缓存容量与单次提取大小（`takeBudget`）均可动态调整；文档更新按 `Relevance(UpdatedDoc, Target) ≥ rebuildThreshold` 控制关联重建（避免全量写放大雪崩）；**ctx 在 session 界面可视，可设缓存实效**。本规则组是**底层系统规则**。
 
 ## R-CTX-1 索引先行
 
@@ -38,7 +38,7 @@ agent 默认**不得整篇读设计文档**（尤其 >20KB 的单篇）；顺序
    - **动态增量更新（JIT）**：中途背景不足或跨模块时再次增量拉取并更新当前上下文集，忠实记录引用轨迹（`used_effective` / `queried_irrelevant` / `missed_in_phase1`）；
    - **会话没有命令**：产出只有**文档预更新 draft**（人 apply 才生效）。
 3. **第三段·属性回整（`DocApplied` 触发，默认自动）**：
-   - LLM 判断过程中哪些文档的 **ref / tag / importance / metainfo** 属性要改，**默认自动更新**（写 metadatainfo 侧车+索引投影）；缓存归因裁剪随回整自动；**判定裁决只闸内容类 Proposals**（查重 `Relevance ≥ 85` + 人审闸；必带 `ref+hash` 证据）；
+   - LLM 判断过程中哪些文档的 **ref / tag / importance / metainfo** 属性要改，**默认自动更新**（写 metadatainfo 侧车+索引投影）；缓存归因裁剪随回整自动；**判定只闸内容类 Proposals**（查重 `Relevance ≥ 85` + 人审闸；必带 `ref+hash` 证据）；
    - **防同质刷分的 Importance / TagRelevance Rerank**：局部高频只调 `tagRelevance(doc, tag)`；全局 `importance` 必须叠加跨任务多样性折扣 $w_{	ext{div}}(T_i) = 1 - \max_{j<i}	ext{Relevance}(T_i,T_j)/100$（高相关同质任务不抬升全局 `importance`）+ **L0 宪法刚性保底（95–100）** + **界面人类审核/评论因子（`humanScore`）**。
 
 **Worker Session**（Workflow unit:service 执行体）：**只读装配**（同第一段管线 + `contextPassing` 上一轮上下文注入；**没有 draft 流程**），会话终结写 **`session_writeback`** 结构账（`{filesTouched, verdict, lessons}`——运行态跨任务经验账，非文档、可丢弃可重建），供下轮同类任务装配注入。
@@ -62,51 +62,3 @@ Chat Session 第三段由 `DocApplied` 触发（不是异步 `SessionClosed`）�
 会话开启时**按 tag 装载 rule / provider / service 描述 / document 四族上下文（及近期相关事件与近期相关 session）**是**系统底层规则**：任何会话开工前必须经 CtxCache 按 Tag 触发复用或第一段差量侦察完成装配（多轮对话复用本会话自身上下文并按需触发任务缓存），装配失败必须显式降级（`degraded:true`）并可见，**不静默、不是可选优化**。
 
 终态制：本文档只展示最终结果，变更历史只在 git 历史（[rule.md](rule.md)）。
-
-<!-- doc-supplement: rule-gap · core/trigger-run=29400;core/trigger-event=evt-ServiceSessionCompleted-1796710808090247078;core/trigger-issue=Repository/global/core_system_workservice#346 -->
-
-### 补充条款（rule-gap 自动提案）
-
-- #346 验收证据=build/vet绿+Go锚测9/9（connector-install 1+install 5+setup 2+apiserver 1）+web锚测2/2+全量61包ok且2既知基线失败不在diff
-
-<!-- doc-supplement: rule-gap · core/trigger-run=29550;core/trigger-event=evt-ServiceSessionCompleted-1796725420121039901;core/trigger-issue=Repository/global/core_system_workservice#365 -->
-
-### 补充条款（rule-gap 自动提案）
-
-- #365 验收证据=build/vet 绿+锚测 4/4（scopeDir 下划线仓名/concretePath 展开/不安全形态仍拒/下划线对象名读写闭环）+apiserver/cmd 全绿+全量失败集甄别（patrol 缺 deploy 软链/repository export sanitize/setup netcheck 三组在 main fdd113bc detached 基线同红，均非 #365 面）
-
-<!-- doc-supplement: rule-gap · core/trigger-run=29712;core/trigger-event=evt-ServiceSessionCompleted-1796743990745324339;core/trigger-issue=Repository/global/core_system_workservice#317 -->
-
-### 补充条款（rule-gap 自动提案）
-
-- 甄别 lesson:锚测 doesNotMatch(/spawnSync/) 误伤历史注记形态——回退禁形态须锚调用形 spawnSync(
-
-<!-- doc-supplement: rule-gap · core/trigger-run=29733;core/trigger-event=evt-ServiceSessionCompleted-1796746976849959541;core/trigger-issue=Repository/global/core_system_workservice#329 -->
-
-### 补充条款（rule-gap 自动提案）
-
-- （空——全部教训已在册：ghcred 锚形态按包甄别非文件名、go 工具链 PATH、setup 基线同红同形，零新增不重复记）
-
-<!-- doc-supplement: rule-gap · core/trigger-run=32045;core/trigger-event=evt-ServiceSessionCompleted-1796862865523358322;core/trigger-issue=Repository/global/core_system_workservice#449 -->
-
-### 补充条款（rule-gap 自动提案）
-
-- 规则口径：provider.md 规则 8 文档实体不在本仓（仅代码注释引用），R-SESSION-1 比对以在册 rule-eng/ux/ctx + 代码内嵌规则 8 + issue 裁决为面，显式 disable 裁决与规则相容、无需 draft/apply
-
-<!-- doc-supplement: rule-gap · core/trigger-run=33471;core/trigger-event=evt-ServiceSessionCompleted-1796949143049959594;core/trigger-issue=Repository/global/core_system_workservice#455 -->
-
-### 补充条款（rule-gap 自动提案）
-
-- #455 修复 c070b2a9 验收复核（agent/issue-455 父=main d1d61111）二次全绿：merge-tree 干净、build/permission -race/触及包 test 绿、回归锚两测 PASS、vet/gofmt 基线 diff 仅 server.go=main 侧 #453 文件非本支回归，零改动不抢占，merge+push 由父链/deploy 相位统一出账
-
-<!-- doc-supplement: rule-gap · core/trigger-run=739;core/trigger-event=evt-ServiceSessionCompleted-1797457800960631343;core/trigger-issue=Repository/global/core_system_workservice#512 -->
-
-### 补充条款（rule-gap 自动提案）
-
-- #512 修复链（39df3411+8264368b6）在 agent/issue-512 父=main 68d0ac2a4 重验全绿：merge-tree 零冲突、build/vet 绿、双锚 10/10、web 全量 wt13⊂main15、gofmt 74⊂75、vet 10 行与基线逐行同——零改动不抢占，merge+push+dist 重建+pin bump 由父链/deploy 相位统一出账（repeat=1）
-
-<!-- doc-supplement: rule-gap · core/trigger-run=1166;core/trigger-event=evt-ServiceSessionCompleted-1797572217870029720;core/trigger-issue=Repository/global/core_system_workservice#516 -->
-
-### 补充条款（rule-gap 自动提案）
-
-- A/B 基线 worktree 必须建在 worktrees/ 同级并带 deploy 子模块实体（git submodule clone 走 ssh 不通，cp -a issue-516/deploy 兜底）

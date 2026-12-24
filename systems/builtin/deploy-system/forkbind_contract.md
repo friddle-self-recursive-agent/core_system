@@ -4,7 +4,7 @@ docType: ForkBindContract
 scope: builtin
 labels: {domain: platform, aspect: deploy-forkbind}
 ownerRefs: [{kind: ServiceDesc, name: builtin-deploy-system}]
-issueRefs: [friddle-self-recursive-agent/core_system_workservice#98]
+issueRefs: [friddle-self-recursive-agent/core_system_workservice]
 ---
 # ForkBindContract — 安装后 fork 询问与 rebind 契约
 
@@ -110,10 +110,10 @@ origin:
 - 与 goal A1 询问族：ask-fork 是 TemplateFound→ApprovalNeeded 同一闸的第二个应用点（第一个是安装确认本身）。
 - 与 deploy-design.md §rollout `askGate.sameFamilyAs: "fork-bind ask"`：本文件是该钩子的展开。
 - 与 I `impl/deploy-system.md` §8：那边记同族判定与接线边界，本文件记契约形态；两侧以四元组/登记表字段互引。
-- 与 （三仓 submodule 拆分）：#96 解决仓的物理形态，本契约解决安装后的派生与绑定，互不替代。
+- 与 （三仓 submodule 拆分）： 解决仓的物理形态，本契约解决安装后的派生与绑定，互不替代。
 - 与 system-import / page-mount（common-business-system）：形态同构，builtin 侧默认合流（§4）。
 
-## 8. 落地状态（诚实边界，2026-11-29）
+## 8. 落地状态（诚实边界）
 
 | 条款 | 状态 | 证据/缺口 |
 |---|---|---|

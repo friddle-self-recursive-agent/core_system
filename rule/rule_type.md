@@ -72,10 +72,9 @@ Rule 文档内的每条规则条目可携带 `type` 字段（缺省 `policy`）�
 | R-VLM-* | policy | —（设计图像图片认证 verify 规则，见 systems/builtin/developer-system/verify-vlm-frontend.md；判定进 verify gate，checker 随 acceptance 探针） |
 | R-TYPE-2（checker 契约落地） | **lint** | core_system_instance:tools/docs-lint/docsroot-admission.sh（docsRoot 存量对象净入 lint wrapper，回指 scheme.md 设计规则 6 应用点②） |
 | R-PUB-1 | **lint** | core_system_instance:tools/docs-lint/personal-info.sh |
-| R-PUB-2 | lint（部分） | personal-info.sh 扫 IP/绝对路径/个人标识（内网域名词表、企业词、provider 选型残留、个人邮箱形态）；**friddle_decision.md 登记表在排除清单内（不扫其残留）** |
+| R-PUB-2 | 人工复核 | 核对设计与实例记录的边界。 |
 | R-PUB-3 | policy | acceptance/ 根在 .gitignore、acceptance/<主题>/ 入库；checker 待补 |
 | R-BRAND-*（rule/brand.md） | policy | —（品牌恒名：Fio 词条不进翻译键值；判据为人工审阅+巡检） |
-| R-JUDGE-*（rule/issue-judge.md） | policy | —（九重安全闸：语义判定为主；判定留痕可审计，机械 checker 不适用） |
 | R-TYPE-* | policy | —（R-TYPE-3 的 `ruleChecks`/`connectops-code-audit` 由 Verify/CI 判据；实现落地后可转 lint） |
 | R-CTX-* | policy | —（tag 核心索引/两段会话/缓存为运行期机制；pack 记录可审计，lint 暂缓） |
 | R-UX-* | policy | —（界面文案/结构判据进 prep 探针与 DOM 断言，见 core_system_instance acceptance/console/console-ui.md §13.4/§14.7） |

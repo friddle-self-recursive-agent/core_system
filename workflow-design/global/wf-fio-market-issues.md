@@ -1,27 +1,5 @@
-# wf-fio-market-issues —— 工作流设计
+# wf-fio-market-issues · 流程设计引用
 
-> 本文件由 workflow-design 设计面补全（2026-12-17）。权威声明=Workflow/global/wf-fio-market-issues 对象；本文是设计说明，不替代对象声明。
+[节点与逐边相位表](https://github.com/friddle-self-recursive-agent/core_system_instance/blob/main/runtime/workflows/wf-fio-market-issues-design.md) · [如何读取相位和交接](../../concepts/workflow.md)
 
-## 目的与入口
-
-入口声明：entryEvents: [GhIssueEvent]}
-
-## 相位与节点
-
-| 节点 | 说明 |
-| --- | --- |
-| listen | — |
-| judge | — |
-| handle | — |
-| reply | — |
-
-## Scheme 声明
-
-- 对象：`Workflow/global/wf-fio-market-issues`，rv 见控制台现读
-- 相位链：见对象 spec.phases
-- 判定/审批：见对象 `spec.approval` 与节点 `op`；systemone 判定走 `NodeExecuteOps/global/core-development-judge`。
-
-## 验收口径
-
-- 运行从入口事件受理，沿 transitions 到终态；终态后同状态回执不延长耗时。
-- 设计文档与对象声明不一致时以对象为准，并更新本文。
+保留此路径供 Workflow.designRef 解析。运行时按本次选中的对象版本和迁移表处理。

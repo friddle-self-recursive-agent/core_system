@@ -1,12 +1,11 @@
 ---
 lang: en
-translation_of: "../../../systems/common-business-system/desc.md"
-translation_date: 2026-11-29
+translation_of: "../../../../systems/common-business-system/desc.md"
 authoritative: false
 authoritative_language: zh
 non_authoritative_notice: >-
   Non-authoritative English translation. The Chinese source at
-  ../../../systems/common-business-system/desc.md is authoritative; consult
+  ../../../../systems/common-business-system/desc.md is authoritative; consult
   it before relying on any wording here.
 glossary: ../../../GLOSSARY.md
 source_frontmatter:
@@ -19,7 +18,7 @@ source_frontmatter:
 # Desc — common-business-system
 
 > **Non-authoritative translation** of
-> [desc.md](../../../systems/common-business-system/desc.md).
+> [desc.md](../../../../systems/common-business-system/desc.md).
 
 **Is**: a generic enterprise-service model (a constraint layer) above core-system — a data-flow/information-flow design and loop-governance discipline for enterprises' actual operating state. Outputs = DocTypes (StateModel/Finance) + the R-BIZ rule set + a common state-basis vocabulary.
 

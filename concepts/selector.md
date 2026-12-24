@@ -78,7 +78,7 @@ spec:
 - **Pool**：Selector 的输入是 Pool 的候选集+观测位；两者成对引用 `{pool, selector}`——Pool 说"从哪选"，Selector 说"怎么选"。
 - **Provider**：`tier` filter 引用 Provider.modelTiers 的档位键；"subProvider 为模型"经此传递（选中 Provider 后按档位取模型），Selector 不写模型名。
 - **Agent**：`spec.selections` 挂 `{pool, selector, tier}`；选模型/选机器统一此通路。
-- **Workflow**：`phases[].unit=agent` 节点可挂 `{pool, selector}` 从 Agent 池挑执行体（用户令：Workflow 也可以选择 Agent）。
+- **Workflow**：`phases[].unit=agent` 节点可挂 `{pool, selector}` 从 Agent 池挑执行体。
 - **Permission**：filter 的 `trustLevel`/scope 与权限系统同向收敛——Selector 只收窄不放大；选中成员并入消费方权限面（P7 并集）。
 - **Event**：filter 全空（候选被裁剪光）时由消费方发 Event(warn)，Selector 自己不发（纯规则）。
 
@@ -100,7 +100,3 @@ spec:
 | 分流与观测漂移 | ⚠️ 低 | 各自采数导致口径不一 | 观测唯一数据源=Pool.status（pool.md 规则 4） |
 | sticky 亲和与分流冲突 | ⚠️ 低 | 粘滞破坏均衡 | 第一版不做 sticky；确有 cache 亲和需求再加独立形态 |
 | 直选/池选双轨心智负担 | ⚠️ 低 | 两种写法并存 | 判据写死：固定资源=直选；要分流/换源/降级=池选 |
-
-## 8. 待决问题
-
-见 [open-questions.md#pool--selector](../open-questions.md#pool--selector)（filter 聚合视角、sticky 形态）。

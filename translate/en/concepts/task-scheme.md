@@ -1,7 +1,6 @@
 ---
 lang: en
 translation_of: "../../../concepts/task-scheme.md"
-translation_date: 2026-11-29
 authoritative: false
 authoritative_language: zh
 non_authoritative_notice: >-
@@ -112,10 +111,6 @@ spec:
 | data passing between steps | ⚠️ low | artifact paths etc. | v1 uses a local working directory + digest references, no data bus |
 
 **Conclusion: feasible. This is the key mechanism that cages "LLM convergence cannot be guaranteed" (H1) — determinism sinks down, intelligence floats up.**
-
-## 7. Open questions
-
-See open-questions.md#task-scheme
 
 ## 8. Review annotation area
 

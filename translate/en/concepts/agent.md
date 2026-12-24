@@ -1,7 +1,6 @@
 ---
 lang: en
 translation_of: "../../../concepts/agent.md"
-translation_date: 2026-11-29
 authoritative: false
 authoritative_language: zh
 non_authoritative_notice: >-
@@ -38,14 +37,14 @@ An Agent is the smallest autonomous unit that does the work: receive a task → 
 - **the default Workflow can only use a background execution (headless) agent**: a Workflow run never lands on a conversational agent (§4; workflow.md §5); **boundary (builtin service agents execute via sessions)**: the ban on binding chat / headless wording only constrains the agent nodes **directly mounted** by a workflow (the object surface where the engine validates `spec.mode`) — a service node's internal agent is mounted via `ServiceDesc.instances.agentRefs` (the ServiceDesc document surface, not a direct workflow spec mount), and the service drives execution with a **session** (workflow.md §1.3): a session is a complete execution form (multi-turn / tools / three-part mechanism layer), and its "inquiry" still goes through the headless dual default tools (notification + approval) — what the form breaks through is the "workflow direct-mount" restriction, not the inquiry-track separation;
 - orthogonal to the existing "two types" (builtinRoot/ServiceAgent): that is a scope classification, this is an execution-form classification — every scope type can land as chat or headless form.
 
-**Three-part Session and on-demand context assembly (R-CTX-4, finalized 2026-11-27 — authority: [session.md](session.md))**: one logical intent/task is completed by a **three-part Session**: **part 1 · background assembly** (LLM describes the command → tag analysis first consults CtxCache → three-way injection (tool usage / service descriptions and tags / global index and tags) → builtin RAG → similar sessions → developer_system locates the repo → layered organization → background ≤5k characters with per-block clickable provenance); **part 2 · pre-update execution** (repeated `ask` inquiries; **sessions have no commands** — the only possible action is a document pre-update draft, and **all commands are executed by the agent at a workflow agent node** (headless, two forms in §1); after user apply, enter part 3); **part 3 · attribute reconciliation** (apply-triggered: the LLM decides which documents' ref/tag/importance/metainfo need changes, **updated automatically by default** — the Judge gate is narrowed to gate only content-class Proposals). The mechanism layer (Relevance 0-100 / CtxCache / Importance anti-gaming / stable KV prefix) is unchanged, see concepts/context.md.
+**Three-part Session and on-demand context assembly (R-CTX-4, finalized — authority: [session.md](session.md))**: one logical intent/task is completed by a **three-part Session**: **part 1 · background assembly** (LLM describes the command → tag analysis first consults CtxCache → three-way injection (tool usage / service descriptions and tags / global index and tags) → builtin RAG → similar sessions → developer_system locates the repo → layered organization → background ≤5k characters with per-block clickable provenance); **part 2 · pre-update execution** (repeated `ask` inquiries; **sessions have no commands** — the only possible action is a document pre-update draft, and **all commands are executed by the agent at a workflow agent node** (headless, two forms in §1); after user apply, enter part 3); **part 3 · attribute reconciliation** (apply-triggered: the LLM decides which documents' ref/tag/importance/metainfo need changes, **updated automatically by default** — the Judge gate is narrowed to gate only content-class Proposals). The mechanism layer (Relevance 0-100 / CtxCache / Importance anti-gaming / stable KV prefix) is unchanged, see concepts/context.md.
 
 **One Service, one Agent**: each Service (system) has one responsible Agent (ServiceAgent); **the full design of the Agent↔Service communication protocol is in the instance repo runtime/agent-service-protocol.md**. Key points:
 - **part-1 minimal base pre-insertion**: when handling an intent, the Agent first injects basic command conventions and the Service resource catalog Index (shelf tags), preferentially triggers `TagCtxShard` cache shards, and fetches full text itself for delta tags;
 - **no information isolation among Agents inside a Service**: no SubAgent-level information isolation — the ServiceAgent decides for itself what to read and who to show it to;
 - **one intent = one three-part logical Session** (reconnaissance segment → execution segment self-reuse → async summarization-evolution segment);
 - a Service may **propose document updates** during runtime or part-3 async summarization (Proposal, dedup before submitting), and may **submit Ref-type records at runtime** (resolved resources registered along the way);
-- **the default memory system lives in the Service's document management and CtxCache**: persistent experience is stored as documents in the Service document domain (Memory DocType, SQLite `docs DB` authoritative + Git export at release nodes — R-DOC-7 2026-11-28 revision), and hot session memory lands in per-Tag sharded `CtxCache` (capacity and extraction size both adjustable).
+- **the default memory system lives in the Service's document management and CtxCache**: persistent experience is stored as documents in the Service document domain (Memory DocType, SQLite `docs DB` authoritative + Git export at release nodes — R-DOC-7 revision), and hot session memory lands in per-Tag sharded `CtxCache` (capacity and extraction size both adjustable).
 
 **Default Skill (system document and context query)**: when an Agent is invoked (root/upstream dispatches a task), it is by default fed "query this system and context" as a skill (the part-1 pre-inserted base) — a set of imperative tools (`context.find / pack / expand`, fetch documents by scope/name/DocType, read Status/recent events/recent related Sessions); the Agent obtains context by calling commands, not by guessing from memory. This skill belongs to the builtin base-loop call code (concepts/builtin.md), ships with the code and takes effect automatically.
 
@@ -172,10 +171,6 @@ Simple dispatch uses `simple-shot` (Idle→Executing→Reporting). Tasks are ide
 | Provider/ops reference bloat | ⚠️ low | permission surface grows | union + permission-system trimming unchanged; warn about unreferenced Providers |
 
 **Conclusion: feasible. This design relaxes write-path control and substitutes "records + grading" governance — like AUTOLEVEL, both are the landing of P8 (the mechanism does not assume model capability).**
-
-## 8. Open questions
-
-See open-questions.md#agent
 
 ## 9. Review annotation area
 

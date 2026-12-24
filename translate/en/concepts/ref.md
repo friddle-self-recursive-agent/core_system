@@ -1,7 +1,6 @@
 ---
 lang: en
 translation_of: "../../../concepts/ref.md"
-translation_date: 2026-11-29
 authoritative: false
 authoritative_language: zh
 non_authoritative_notice: >-
@@ -70,7 +69,7 @@ spec:
     ttl: 90d # declaration validity (optional)
 status:
   lastResolution: # written back by the resolution action (cache)
-    at: 2026-11-20T10:00:00Z
+    at: 2000-01-01T00:00:00Z
     by: developer-system/local-ci
     value: "git@host:onedev/onedev.git"
     cacheTtl: 10m
@@ -115,10 +114,6 @@ declare (built by whoever uses it, ownerRef mandatory) → runtime resolution + 
 | declaration/implementation drift | ⚠️ low | misspelled params cannot resolve | Event on resolution failure; lint vocabulary for common params |
 
 **Conclusion: feasible. Equivalent to putting DNS/service discovery into the document plane — a purely incremental mechanism with immediate decoupling benefits.**
-
-## 9. Open questions
-
-See open-questions.md#ref
 
 ## 10. Review annotation area
 

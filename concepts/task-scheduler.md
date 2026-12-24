@@ -132,7 +132,7 @@ Task(queued) → 调度器（依赖/写集/上限）
 9. **不绕过验证**：任务完成前必须过 Verify（code/agent/human，R-TYPE-3）；验证失败不得 done。
 10. **预算与背压**：并发受 LLM/机器/配额约束；超限排队，不刷额度；队列积压可见。
 11. **并发冲突任务在 Apply 关口拦截并直接询问「暂停第一个还是放弃当前任务」**：即便两个并发任务在调度期未声明重叠 `touches`，在落地 `Apply`（或合并队列）这一关也会被乐观锁拦截。当第一个任务 Apply 后，第二个任务到达 Apply 关口时先判断有没有实质冲突；一旦判定有冲突，**直接挂起并询问上级 Agent 或人类：「暂停第一个任务（`pause-first`）还是放弃当前任务（`abort-current`）？」**，绝不允许两个任务后台循环互踩。
-12. **Task watchdog：启动遍历+悬挂回收+自动保活（收口 issue #1「spawn 桥 headless 异常退出后 Task 悬挂 running 无 watchdog 回收」）**：
+12. **Task watchdog：启动遍历+悬挂回收+自动保活**：
     - **三态判定（以账目为真相源）**：对 `phase∈{running,verifying}` 的任务逐个判定——`alive`（agentSession 会话账推进/心跳在）｜`stalled`（超 `leaseTtl` 无心跳但账目存在）｜`orphan`（spawn 进程已死 ∧ 账目停更——**spawn pid 退出≠任务死**，pid 是启动器不是执行体；以会话账闭合为准）。活性投影（sessions）缺席不参与判死（event.md 规则 14c② 扫描基口径）。
     - **启动遍历**：服务启动后第一拍全量遍历未结束 Task（queued/ready/blocked/running/verifying）重建当前与租约（防重复启数据丢失），逐项落三态判定；orphan/stalled 直接入处置链。
     - **自动保活链**：orphan/stalled → `maxAttempts` 内**幂等重拉 headless**（单飞锁防双拉，lastAction 留痕「第 N/3 次启动」）→ 重拉成功=保活（不产 error 事件）；重拉耗尽 → `phase=failed` + `TaskStalled`（error 级，event.md 规则 14c④ 诊断载荷：lastAction/判定证据/状态查询锚）+Escalate——**人只在这一拍介入**，watchdog 不自行绕过审批链。
@@ -155,7 +155,3 @@ Task(queued) → 调度器（依赖/写集/上限）
 | 调度器复杂度 | ⚠️中 | 新组件 | 薄调度器：DAG+写集+上限；执行/验证/落地复用既有 Agent/Apply/Verify |
 
 **结论：可行。调度器只做"选任务+限并发+启动"，执行/验证/落地全部复用既有 Agent/Apply/Verify；最大风险是写冲突，用写集互斥+worktree/合并队列兜住。**
-
-## 8. 待决问题
-
-见 [open-questions.md#task-scheduler（多任务并发）](../open-questions.md#task-scheduler多任务并发)（并发上限默认值、任务 DAG 持久化、spawn 桥会话关联、合并队列实现）。

@@ -12,4 +12,4 @@
 
 ## 2. 一句话
 
-业务域关注项：盯什么（target+watch）、什么算触发（condition）、触发了做什么（action）、谁来裁决（gate）。**只声明不执行**——执行落 workflow；声明与执行分离是本 kind 的核心纪律。
+业务域关注项：盯什么（target+watch）、什么算触发（condition）、触发了做什么（action）、谁来判定（gate）。**只声明不执行**——执行落 workflow；声明与执行分离是本 kind 的核心纪律。

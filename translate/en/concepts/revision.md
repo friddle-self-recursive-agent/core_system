@@ -1,7 +1,6 @@
 ---
 lang: en
 translation_of: "../../../concepts/revision.md"
-translation_date: 2026-11-29
 authoritative: false
 authoritative_language: zh
 non_authoritative_notice: >-
@@ -81,10 +80,6 @@ Created with the object, evolving with every Apply; after a real deletion the `a
 | sqlite has no per-write body history | ⚠️ medium | rev-content/editor history degraded | apply_log has the operation stream; doc_history is the next segment; git export is snapshot-only, never faking per-write history |
 
 **Conclusion: feasible. Removing SSA lowered complexity significantly; the LLM semantic-diff risk is boxed in by the "proposal system".**
-
-## 8. Open questions
-
-See open-questions.md#revision
 
 ## 9. Review annotation area
 

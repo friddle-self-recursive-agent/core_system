@@ -1,7 +1,6 @@
 ---
 lang: en
 translation_of: "../../../concepts/rule-verification.md"
-translation_date: 2026-11-29
 authoritative: false
 authoritative_language: zh
 non_authoritative_notice: >-
@@ -172,10 +171,6 @@ Terminal-state convention: this document shows only final results; change histor
 | cost of landing a new ConnectorOps | ⚠️ low | one more implementation repo | a thin implementation: execute the registry's checkers + aggregate; reuse existing lint/language tools |
 
 **Conclusion: feasible. Code rules are audited uniformly by ConnectorOps through scheme registration, while agent rules are simply handed to an agent; the Verify node turns both verification types into a hard gate, with zero new write paths.**
-
-## 8. Open questions
-
-See [open-questions.md#rule-verification](../../../open-questions.md) (the implementation scope of `connectops-code-audit`, the first batch of ruleChecks entries, and the agent verdict schema).
 
 ## 9. Review annotation area
 

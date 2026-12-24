@@ -65,7 +65,3 @@ metadata:
 | 治理配置无处安放 | ⚠️ 低 | 原靠 builtin 硬管的场景 | 权限系统 规则按 origin label 配置（等能力、不同机制） |
 
 **结论：可行。概念变简单了，删掉的治理语义在 权限系统/DocType/Service 层都有正确归宿。**
-
-## 8. 待决问题
-
-见 [open-questions.md](../open-questions.md)。

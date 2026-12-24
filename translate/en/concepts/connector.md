@@ -1,7 +1,6 @@
 ---
 lang: en
 translation_of: "../../../concepts/connector.md"
-translation_date: 2026-11-29
 authoritative: false
 authoritative_language: zh
 non_authoritative_notice: >-
@@ -103,10 +102,6 @@ Minimal (unchanged): bind → use → delete. No concept-level liveness/drift/fi
 | Ops and WorkService.tools description drift | ⚠️ low | tool changes leave a dangling subset | rule 2 lint + WorkService changes trigger related Workflow reconciliation |
 
 **Conclusion: feasible. Responsibilities are thinner than in the previous design (all descriptions live in WorkService), and the risk is smaller.**
-
-## 8. Open questions
-
-See open-questions.md#connector
 
 ## 9. Review annotation area
 

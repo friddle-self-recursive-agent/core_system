@@ -1,12 +1,11 @@
 ---
 lang: en
-translation_of: "../../../systems/common-business-system/goal.md"
-translation_date: 2026-11-29
+translation_of: "../../../../systems/common-business-system/goal.md"
 authoritative: false
 authoritative_language: zh
 non_authoritative_notice: >-
   Non-authoritative English translation. The Chinese source at
-  ../../../systems/common-business-system/goal.md is authoritative; consult
+  ../../../../systems/common-business-system/goal.md is authoritative; consult
   it before relying on any wording here.
 glossary: ../../../GLOSSARY.md
 source_frontmatter:
@@ -19,7 +18,7 @@ source_frontmatter:
 # Goal — common-business-system
 
 > **Non-authoritative translation** of
-> [goal.md](../../../systems/common-business-system/goal.md).
+> [goal.md](../../../../systems/common-business-system/goal.md).
 
 ## intent
 

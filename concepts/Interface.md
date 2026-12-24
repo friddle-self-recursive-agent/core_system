@@ -15,9 +15,9 @@ Interface 是 **builtin-system 的内容**：内置系统创建并拥有能力�
 
 调用方式形态 `invocation: cli|web|api`、依赖标注三态 `requires {level: must|optional|disable}`、实现标注 `implements`（ops 面 ⊇ interface.ops，Lint R1 对账）、代码协议 OpsProtocol（通道形态/回执 JSON/错误码）——**协议与类型完整性规则权威 = [../rule/ops-interface.md](../rule/ops-interface.md)**，本页只留概念边界，不复制规则。
 
-## 3. 标准契约登记：system-auth/v1（数据权限委托，2026-12-10 裁定）
+## 3. 标准契约登记：system-auth/v1（数据权限委托，判定）
 
-非 builtin 系统的**Permission data 类委托标准契约**（权威概念=[Permission.md](Permission.md)）。实现了本契约的 system，其数据访问判定走两段链——core 三元组交集（①段）+ 本契约 authorize 委托（②段，行级/字段级归 system 自己维护）；未声明=①段交集即终判（向后兼容）。
+非 builtin 系统的**Permission data 类委托标准契约**（权威概念=[permission-entry.md](permission-entry.md)）。实现了本契约的 system，其数据访问判定走两段链——core 三元组交集（①段）+ 本契约 authorize 委托（②段，行级/字段级归 system 自己维护）；未声明=①段交集即终判（向后兼容）。
 
 ```yaml
 kind: Interface

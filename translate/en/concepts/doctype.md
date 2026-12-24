@@ -1,7 +1,6 @@
 ---
 lang: en
 translation_of: "../../../concepts/doctype.md"
-translation_date: 2026-11-29
 authoritative: false
 authoritative_language: zh
 non_authoritative_notice: >-
@@ -67,14 +66,14 @@ spec:
 
 register (Builtin-level admission) → effective (the permission system validates incoming documents accordingly) → evolve (add-only; **compatibility period/migration approach configurable — default auto-generate, auto-modify, auto-evolve**, with full records: migration actions go into the ops DB) → deprecate (tombstone, existing documents read-only).
 
-**Fixed category, dynamic temperature**: `category` (declared/runtime/audit) is fixed at registration; changing category = a new version through Builtin-level admission; temperature (hot/warm/cold) is mechanically judged by the engine per the `retention` declaration, with no Agent participation ([docs.md](docs.md) / R-DOC-11).
+**Fixed category, dynamic temperature**: `category` (declared/runtime/audit) is fixed at registration; changing category = a new version through Builtin-level admission; temperature (hot/warm/cold) is mechanically judged by the engine per the `retention` declaration, with no Agent participation ([docs.md](https://github.com/friddle-self-recursive-agent/core_system_instance/blob/main/runtime/docs.md) / R-DOC-11).
 
 ## 5. Relationships with other concepts
 
 - The document sets of ServiceDesc and the implementation-side Docs of Instance all take their types from here.
 - The permission system is its enforcer; Scheme is its registration center.
 - The first built-in type list is in doctypes/README.md (Goal, Desc, Rule, WorkflowDesign, Metrics, DataDesign, DataMetrics, Auth, DeployDesign, CodeDesign, ImplDoc, VerifyDoc, DriftReport, Runbook).
-- [docs.md](docs.md) consumes this registration's `category` / `exportDefault` / `retention`: the category decides where to store, whether to export, and when to coldize/clean up; Scheme's `aspect: docs` volume is its machine-readable landing.
+- [docs.md](https://github.com/friddle-self-recursive-agent/core_system_instance/blob/main/runtime/docs.md) consumes this registration's `category` / `exportDefault` / `retention`: the category decides where to store, whether to export, and when to coldize/clean up; Scheme's `aspect: docs` volume is its machine-readable landing.
 
 ## 6. Design rules
 
@@ -97,10 +96,6 @@ register (Builtin-level admission) → effective (the permission system validate
 | category drift | ⚠️ low | changing category at runtime flips export/cleanup semantics | rule 7 fixed category; changing category = new version through Builtin-level admission |
 
 **Conclusion: feasible. The compromise of a structured skeleton + natural-language flesh is this design's core answer to "documents facing both humans and machines".**
-
-## 8. Open questions
-
-See open-questions.md#doctype
 
 ## 9. Review annotation area
 

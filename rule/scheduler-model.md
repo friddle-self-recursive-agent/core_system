@@ -1,4 +1,4 @@
-# Scheduler / Fanout / Join — 收敛模型（概念层，2026-12-09 定稿）
+# Scheduler / Fanout / Join — 收敛模型（概念层，定稿）
 
 实现与现行参数：core_system_instance runtime/scheduler-params.md（互指，R-ENG-23）。
 
@@ -8,10 +8,10 @@ run 沿声明相位序列推进（Idle→Analyzing→AwaitingApproval→Planning
 ## Fanout / Join
 - 父 run 派生嵌套子 run；join=父不谎称，子终态聚研判定。
 - 子挂起超时：`childStaleJoinTimeout=25min`（实现 internal/workflow/fanout.go）——超时子按 failed 参与 join（留痕可见，不静默丢弃）。
-- fanout-deferred：子 run 受理限速（如 1 分钟 30 个上限）触发时不谎称 join，父 run escalate 挂起待人裁决或限速窗口过后 EscalateResume（#30664 实例）。
+- fanout-deferred：子 run 受理限速（如 1 分钟 30 个上限）触发时不谎称 join，父 run escalate 挂起待人判定或限速窗口过后 EscalateResume。
 
 ## 刹车（brakes）
 - 声明面：`brakes: {cooldown, maxMutationsTick}`——同 tick 变更上限与冷却窗，超限=defer 不硬顶。
 
 ## 失败语义红线
-- 显式失败不假收敛（#174/#228 口径：外部世界零变化不得 converged）——本模型一切判定以留痕为准，空态/缺席=诚实缺口形态。
+- 显式失败不假收敛——本模型一切判定以留痕为准，空态/缺席=诚实缺口形态。

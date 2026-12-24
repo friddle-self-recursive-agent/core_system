@@ -1,7 +1,6 @@
 ---
 lang: en
 translation_of: "../../../concepts/user-system.md"
-translation_date: 2026-11-29
 authoritative: false
 authoritative_language: zh
 non_authoritative_notice: >-
@@ -59,7 +58,7 @@ spec:
   contact: {} # the full contact resolution is enabled only at the ldap/sso stage
   roles: [role/global/admin] # the single user holds the admin role by default (role/global/admin is undeletable, same anti-lockdown as Scheme builtinSet)
 status:
-  lastSeen: 2026-11-27T09:00:00Z # console login/operation time (audit)
+  lastSeen: 2000-01-01T00:00:00Z # console login/operation time (audit)
 ```
 
 On the Scheme side (core/scheme.yaml): `User.builtinSet: [builtin-user]` (undeletable); `spec.auth.mode: token` (extended with an `idp` value at the ldap/sso stage). Multi-user/Group/organization-structure objects are **dormant and not pre-embedded** in the builtin phase — enabled in the ldap/sso landing round.
@@ -76,7 +75,7 @@ builtin v0: the Igniter loads `builtin-user` (one user, holding at least the adm
 - **Interface (interface.md)**: the `user-directory/v1` contract belongs to this builtin system; external providers such as ldap-user-system integrate by implementing that contract with ops (`impl: ops`).
 - **Template resolver (workflow.md §9b)**: the source of the one-click wizard's inquiry-ladder mechanism (default/install/import).
 
-## 6. One-click install wizard (use-session one-click installation of the user system) — requirement proposal (2026-11-27)
+## 6. One-click install wizard (use-session one-click installation of the user system) — requirement proposal
 
 **Key points from the requirement**: "the UI can one-click install via use-session, then asking along the way about concrete configuration or installation to build the user system."
 
@@ -131,10 +130,6 @@ The Template `user-system-install` (`appliesTo: system/user-system`) authoritati
 | user-cache consistency | ⚠️ low (deferred) | only exists at the ldap/sso stage | cache policy (TTL/invalidation events) declared with the Interface contract version in that landing round |
 
 **Conclusion: feasible. The builtin phase is simpler than the previous design (one user + the existing token); the one-click wizard is a pure declaration + a small front-end change, reusing existing concepts throughout (Template asks/use-session/doc apply) with no new mechanisms.**
-
-## 9. Open questions
-
-See open-questions.md#user-system
 
 ## 10. Review annotation area
 

@@ -1,6 +1,4 @@
 # Interface session-stats/v1 —— 会话统计契约（OpsInterface 示范 2：magpie devops 落地）
-# 2026-12-01 用户裁决「magpie 的 connectOps 的 devops 也可以落地 session 统计的 interface」：
-# 实现者=connectops-magpie（usage/统计同源 #202）；消费=console 会话统计视图/巡检简报；
 # system 对本接口三态开关（must/optional/disable）——不勾选即不开启统计能力。
 apiVersion: core/v1
 kind: Interface

@@ -21,7 +21,7 @@ Agent 是干活的最小自治单元：领任务 → 按需加载文档 → 分�
 - **默认 Workflow 只可能是后台执行（headless）agent**：Workflow run 不落对话 agent（§4；workflow.md §5）；**边界（service 内部 agent 用 session 执行）**：拒绑 chat / headless 形态只约束 workflow **直接挂载**的 agent 节点（引擎派发校验 `spec.mode` 的对象面）——service 节点的内部 agent 挂 `ServiceDesc.instances.agentRefs`（ServiceDesc 文档面，非 workflow spec 直挂），由 service 以 **session** 驱动执行（workflow.md §1.3）：session 是完整执行形态（多轮/工具/三段式机制层），其「询问」仍走 headless 双默认工具（通知+审批）——形态突破的是「workflow 直挂」限制，不是询问形态分轨；
 - 与既有「两类」（builtinRoot/ServiceAgent）正交：那是 scope 分类，这是执行形态分类——每个 scope 类都可落 chat 或 headless 形态。
 
-**双轨 Session 与上下文按需装配（R-CTX-4——权威见 [session.md](session.md)）**：Chat Session 三段=**背景装配**（LLM 描述命令→tag 分析先查 CtxCache→三路注入→builtin RAG→类似 session→仓库定位→层层整理→背景 ≤5k 字逐块溯源可点击）→**预更新草稿**（反复 ask；**会话没有命令**——产出只有 draft，命令都到 workflow 的 agent 节点执行的 agent（headless，§1 两类形态）；用户 apply 后进第三段）→**属性回整**（`DocApplied` 触发：LLM 判断哪些文档的 ref/tag/重要程度/metainfo 要改，**默认自动更新**——判定裁决只闸内容类 Proposal）。**Worker Session**（workflow unit:service 执行体）=只读装配（无 draft 流程）+结束写 `session_writeback`（filesTouched/verdict/lessons 结构账，运行态非文档）。机制层（Relevance 0-100/CtxCache/Importance 防刷分/KV 前缀稳定）不变，见 concepts/context.md。
+**双轨 Session 与上下文按需装配（R-CTX-4——权威见 [session.md](session.md)）**：Chat Session 三段=**背景装配**（LLM 描述命令→tag 分析先查 CtxCache→三路注入→builtin RAG→类似 session→仓库定位→层层整理→背景 ≤5k 字逐块溯源可点击）→**预更新草稿**（反复 ask；**会话没有命令**——产出只有 draft，命令都到 workflow 的 agent 节点执行的 agent（headless，§1 两类形态）；用户 apply 后进第三段）→**属性回整**（`DocApplied` 触发：LLM 判断哪些文档的 ref/tag/重要程度/metainfo 要改，**默认自动更新**——判定只闸内容类 Proposal）。**Worker Session**（workflow unit:service 执行体）=只读装配（无 draft 流程）+结束写 `session_writeback`（filesTouched/verdict/lessons 结构账，运行态非文档）。机制层（Relevance 0-100/CtxCache/Importance 防刷分/KV 前缀稳定）不变，见 concepts/context.md。
 
 **一个 Service 一个 Agent**：每个 Service（系统）一个负责 Agent（ServiceAgent）；**Agent↔Service 沟通协议的完整设计见 instance 仓 runtime/agent-service-protocol.md**。要点：
 - **第一段最小底座预插入**：Agent 处理意图时，第一段先注入基础命令规范与 Service 资源目录 Index（catalog 货架标签），优先触发 `TagCtxShard` 缓存分片，并对差量 Tag 自行拉取全文；
@@ -160,7 +160,3 @@ Idle → (派发) Analyzing → Planning → [权限系统命中→AwaitingAppro
 | Provider/ops 引用膨胀 | ⚠️ 低 | 权限面变大 | 并集+权限系统裁剪不变；无引用 Provider 告警 |
 
 **结论：可行。本设计放松了写路径管制、换上"记录+分级"治理——与 AUTOLEVEL 一样，都是 P8（机制不假设模型能力）的落地。**
-
-## 8. 待决问题
-
-见 open-questions.md#agent

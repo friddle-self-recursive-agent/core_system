@@ -1,7 +1,6 @@
 ---
 lang: en
 translation_of: "../../../concepts/apply.md"
-translation_date: 2026-11-29
 authoritative: false
 authoritative_language: zh
 non_authoritative_notice: >-
@@ -91,10 +90,6 @@ The interface is permanent; semantics evolve with Scheme. **Ownership granularit
 | LLM semantic-diff hallucination | ⚠️ medium | merge suggestions may be wrong | the factual basis is always the git text diff; the LLM only interprets and proposes merges, and landing requires human arbitration (or a high-risk block by the permission system) |
 
 **Conclusion: feasible, and simpler than the previous version (the hardest SSA subset was removed).**
-
-## 8. Open questions
-
-See open-questions.md#apply
 
 ## 9. Review annotation area
 

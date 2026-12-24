@@ -1,7 +1,6 @@
 ---
 lang: en
 translation_of: "../../../rule/brand.md"
-translation_date: 2026-11-29
 authoritative: false
 authoritative_language: zh
 non_authoritative_notice: >-
@@ -43,4 +42,4 @@ glossary: ../GLOSSARY.md
 
 - R-UX-3 (user language): the brand name is part of user language — engineering names (core-headless/core-system etc.) are implementation word forms; user-visible surfaces prefer the brand term.
 - R-PUB (public surface): the brand name may be public; runtime anchors/accounts etc. still follow R-PUB placeholder discipline.
-- i18n (workservice #36): the Fio entry does not enter translation key-values (the brand is a constant name); preserved verbatim during dictionary migration.
+- i18n (workservice ): the Fio entry does not enter translation key-values (the brand is a constant name); preserved verbatim during dictionary migration.

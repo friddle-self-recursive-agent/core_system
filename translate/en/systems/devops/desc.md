@@ -1,12 +1,11 @@
 ---
 lang: en
-translation_of: "../../../systems/devops/desc.md"
-translation_date: 2026-11-29
+translation_of: "../../../../systems/devops/desc.md"
 authoritative: false
 authoritative_language: zh
 non_authoritative_notice: >-
   Non-authoritative English translation. The Chinese source at
-  ../../../systems/devops/desc.md is authoritative; consult it before relying
+  ../../../../systems/devops/desc.md is authoritative; consult it before relying
   on any wording here.
 glossary: ../../../GLOSSARY.md
 source_frontmatter:
@@ -19,15 +18,15 @@ source_frontmatter:
 # Desc — devops (the fourth-domain scope-service / the SRE operations domain)
 
 > **Non-authoritative translation** of
-> [desc.md](../../../systems/devops/desc.md).
+> [desc.md](../../../../systems/devops/desc.md).
 
 ## overview
 
-devops is the **fourth domain** besides `core`/`business`/`shared`, with `systems/devops/` as its domain directory (the directory is the domain; authority: [ScopeSystem.md](../../../concepts/ScopeSystem.md) §2). It is self-contained within its domain: the scope-service, default workflows, rules, SRE pages and metrics all belong via `scope: devops` / `labels.domain: devops`.
+devops is the **fourth domain** besides `core`/`business`/`shared`, with `systems/devops/` as its domain directory (the directory is the domain; authority: [ScopeSystem.md](../../../../concepts/ScopeSystem.md) §2). It is self-contained within its domain: the scope-service, default workflows, rules, SRE pages and metrics all belong via `scope: devops` / `labels.domain: devops`.
 
 - **identity**: `scope=devops` itself is the sole scope-service (`scopeRole: scope-agent`, `agentBinding: agent/devops-agent`), obeying the three lints of one scope one service one agent (① a domain prefix ② at most one scope-service per scope ③ at most one scope-service bound per agent).
 - **responsibility**: declare the SRE closed loop of "discover—judge—handle—self-heal—monitor" as reconcilable documents and workflows, writing no execution code and adding no execution mechanism.
-- **authoritative design**: [docs/devops-service-design.md](../../../systems/devops/docs/devops-service-design.md) (finalized: the fourth domain / the A+B dual path / the agent-judge scheme detailed / the four SRE page regions); this document only lands contracts and boundaries and does not copy the body.
+- **authoritative design**: [docs/devops-service-design.md](../../../../systems/devops/docs/devops-service-design.md) (finalized: the fourth domain / the A+B dual path / the agent-judge scheme detailed / the four SRE page regions); this document only lands contracts and boundaries and does not copy the body.
 
 ## boundaries (what it is / is not)
 
@@ -59,7 +58,7 @@ devops is the **fourth domain** besides `core`/`business`/`shared`, with `system
 
 ## Consistency with scope.md's four-level wording
 
-The four-level ownership (`Instance → System → Global → Builtin` with nearest shadowing, [scope.md](../../../concepts/scope.md) §1–§2) is unchanged; devops only adds a top-level domain cut:
+The four-level ownership (`Instance → System → Global → Builtin` with nearest shadowing, [scope.md](../../../../concepts/scope.md) §1–§2) is unchanged; devops only adds a top-level domain cut:
 
 | Level | Landing point within the devops domain |
 |---|---|
@@ -78,4 +77,4 @@ The four-level ownership (`Instance → System → Global → Builtin` with near
 
 ## Acceptance clauses
 
-See [goal.md](goal.md) `acceptance`; the data-plane criteria are in [docs/sre-metrics.md](../../../systems/devops/docs/sre-metrics.md).
+See [goal.md](goal.md) `acceptance`; the data-plane criteria are in [docs/sre-metrics.md](../../../../systems/devops/docs/sre-metrics.md).

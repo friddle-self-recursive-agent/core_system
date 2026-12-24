@@ -1,81 +1,58 @@
-# 概念文档总索引（终态制）
+# 概念索引
 
-> 每个概念一份文档，统一模板：定义 / 边界 / 对象结构 / 生命周期 / 关系 / 设计规则 / 可行性 / 待决问题。
-> 终态制（[rule.md](../rule/rule.md)）：本表与各文档只展示最终结果；被删除/合并的概念不留墓碑，历史只在 git 历史。
-> **命名纪律**：核心基础概念=文档名首字母小写；扩展概念=文档名首字母大写（CamelCase）。两表不得混放。
+先读 [Scheme](scheme.md)、[Session](session.md) 和 [Workflow](workflow.md)。每种会话策略各有设计页。工作流的[六类节点与相位交接](workflow.md)分别链接字段和实现。权限系统与权限条目分别说明授权范围和具体条目。
 
-## 核心概念
-
-| 文档 | Kind | 一句话 | K8s 对照 |
-|---|---|---|---|
-| [core.md](core.md) | — | 控制面（dsh plugin 承载） | apiserver+etcd+controller-manager |
-| [scheme.md](scheme.md) | Scheme | 类型注册表 + 事件路由表 | scheme/CRD 注册 |
-| [agent.md](agent.md) | Agent | 执行与收敛单元（dsh 会话；AUTOLEVEL） | Pod/Job + controller |
-| [servicedesc.md](servicedesc.md) | ServiceDesc | 系统声明=一组文档 | Deployment Spec |
-| [serviceinstance.md](serviceinstance.md) | ServiceInstance | 声明的现实化 | Pod + status |
-| [workservice.md](workservice.md) | WorkService | 外部系统完整管理描述（六面体） | Node + exporter |
-| [connector.md](connector.md) | ConnectorOps | 工具调用面 | 已装工具入口 |
-| [ref.md](ref.md) | Ref | 声明式逻辑引用（要什么，不写在哪） | Service 名/DNS |
-| [builtin.md](builtin.md) | Builtin | 起源标记（core_system 自带开发） | kube-system（仅自带类比） |
-| [event.md](event.md) | Event | 短生命周期信号（log 式 Level；dsh 队列） | Event/watch |
-| [apply.md](apply.md) | — | 文档面唯一写路径 = 系统间调用 | kubectl apply |
-| [workflow.md](workflow.md) | Workflow | 循环本体（触发→整理→处理→回归；Workflow=其实例） | Controller/Reconciler + 相位机 |
-| [proposal.md](proposal.md) | Proposal | 需求提案（多主体提需求→审批双路→派工的一等对象；对话为主入口，机制层/审计层留存） | Issue/Enhancement 提案 |
-| [task-scheme.md](task-scheme.md) | TaskScheme | 确定性步骤图（四层执行第三层） | Job spec |
-| [template.md](template.md) | Template | 统一模具×五层 appliesTo（要求语义/Resolver/逐层询问；含 workflow 层与下探层序） | Helm Chart |
-| [provider.md](provider.md) | Provider | 外部能力账号包（auth.secret 内化） | Secret+ConfigMap+Endpoint 聚合 |
-| [pool.md](pool.md) | Pool | 候选资源池（Pool 是一个 Ref：同类候选的声明式集合+运行时观测） | Service + EndpointSlice |
-| [selector.md](selector.md) | Selector | 选择规则（filter→strategy→fallback 纯规则；Agent/Workflow 共用） | Service selector + LB 策略 |
-| [notification.md](notification.md) | Notification | 通知渠道（一 Scheme 一 Instance） | Alertmanager route |
-| [user-system.md](user-system.md) | User | 用户目录（builtin 本地表） | — |
-| [permission.md](permission.md) | Role/Group | 权限系统（scope 域；只绑 role；灵活判定） | RBAC |
-| [skill.md](skill.md) | Skill | 工具使用缓存（会话层经验） | — |
-| [doctype.md](doctype.md) | DocType | 文档类型注册（本系统的 CRD） | CRD 机制 |
-| [scope.md](scope.md) | — | 四层作用域（目录即 scope） | Namespace |
-| [revision.md](revision.md) | — | 版本管理（乐观锁/审计/语义 diff） | resourceVersion + audit |
-| [context.md](context.md) | — | 上下文装配（索引/检索/压缩/缓存/背景会话） | —（informer 缓存 + 调度 predicate） |
-| [rule-verification.md](rule-verification.md) | — | 规则验证（code→scheme→ConnectorOps；agent→丢规则给 agent） | admission/policy audit |
-| [task-scheduler.md](task-scheduler.md) | Task | 多任务并发调度（无关并行 agent，相关串行；并发度可调） | Job/queue controller |
-| [chat-modes.md](chat-modes.md) | ChatMode | 会话模式、能力与作用域 | — |
-| [session.md](session.md) | Session | 会话三段式（背景装配→预更新执行→属性回整；ref 冲突判定闸 R-SESSION-1） | Job/Pod 会话 |
-
-## 扩展概念（首字母大写）
-
-| 文档 | Kind | 一句话 |
-|---|---|---|
-| [DoctypeScope.md](DoctypeScope.md) | — | DocType@Scope：scope 自定义文档类型的承载原理（以 Concern 为例；scheme+原始概念+core 代码翻译） |
-| [Interface.md](Interface.md) | Interface | builtin 系统能力契约（Ops 声明支持/scheme 有即实现/代码协议 cli·web·api） |
-| [NodeExecuteOps.md](NodeExecuteOps.md) | NodeExecuteOps | workflow 节点执行面（独立概念，不复用 ConnectorOps） |
-| [RefExternalCache.md](RefExternalCache.md) | — | RefCache：对外 ref 自动缓存（缓存入文档存储、时长/scheme 可配、默认展示描述） |
-| [ScopeSystem.md](ScopeSystem.md) | Scope | Scope 单轨模型（可注册 scheme 对象/scope-service 接缝/软硬两级隔离） |
-| [Concern.md](Concern.md) | Concern | 业务域关注项（盯什么/触发条件/动作/裁决闸；只声明不执行） |
-| [DocumentDiff.md](DocumentDiff.md) | DocumentDiff | 审批判决文档（ops_core_inner_agent 生成「改了什么/影响面/风险」） |
-| [Group.md](Group.md) | Group | 组（只绑 Role，授权语义零自身） |
-| [NotificationPreference.md](NotificationPreference.md) | NotificationPreference | 用户级通知偏好（渠道/等级下限/静默时段第二道裁剪） |
-| [Role.md](Role.md) | Role | 权限唯一定义点（permissions + on 对象挂载） |
-| [SessionLog.md](SessionLog.md) | SessionLog | raw session 原始对话写入（run 全留痕） |
-| [User.md](User.md) | User | 认证与授权链锚对象（builtin 单用户+token） |
-| [UserBinding.md](UserBinding.md) | UserBinding | 人↔身份↔渠道绑定协议（dsh-token/ldap/sso/web-session） |
-| [VerifyReport.md](VerifyReport.md) | VerifyReport | 验收/审计报告实体（scheme 声明形状，词表闭合） |
-| [WorkflowPlan.md](WorkflowPlan.md) | WorkflowPlan | 批量执行计划实体（batch-judge 产出，fanout launcher 读源） |
-
-> Kind 分册纪律：每 Kind 恰一份概念文档。ConnectorOps/TaskScheme/NodeExecuteOps 的 Kind 分册已并入 [connector.md](connector.md) / [task-scheme.md](task-scheme.md) / [NodeExecuteOps.md](NodeExecuteOps.md)（终态制不留墓碑）。
->
-> **概念/规则分界**：概念文档只讲「是什么」（定义/边界/对象/生命周期/关系），具体规则、纪律、不变量、方法律一律落 [rule/](../rule/rule.md)——设计五律（[rule/design-five-laws.md](../rule/design-five-laws.md)，R-ENG-22）、Workflow 交付闭环不变量（[rule/workflow-close-loop.md](../rule/workflow-close-loop.md)）、spawn 桥地址解析（[rule/spawn-bridge-addr.md](../rule/spawn-bridge-addr.md)，R-BRIDGE-1）、Ops 接口协议与类型完整性（[rule/ops-interface.md](../rule/ops-interface.md)）。
-
-## 边界矩阵（一屏总览）
-
-| 概念 | 管意图还是现实 | 内部还是外部 | 唯一存在理由 |
-|---|---|---|---|
-| ServiceDesc | 意图 | 内 | 说清系统应该是什么 |
-| ServiceInstance | 现实快照与证据 | 内 | 证明系统现在是什么 |
-| WorkService | 外部系统的六面体描述 | 外 | 把外部系统（含代码仓库）纳入管控面 |
-| Agent | — | 内 | 干活与收敛 |
-| ConnectorOps | — | 边界 | 工具调用面 |
-| Ref | 声明 | 外 | 说要什么；地址由 owning system 给 |
-| Pool / Selector | 声明 + 观测态 | 内 | Pool 说"从哪选"，Selector 说"怎么选"；消费方（Agent/Workflow）共用 |
-| Event | 现实边沿 | — | 触发"看一眼" |
-| MetricsInfo | 现实序列 | — | 支撑判断与验证 |
-| Core/Scheme | 机制 | 内 | 让以上一切成立 |
-| RuleVerification | 意图验证 | 内 | 规则怎么验（code→scheme→ConnectorOps / agent→agent） |
-| TaskScheduler | 执行调度 | 内 | 多任务怎么并行/排队（无关并发、相关串行、可调） |
+- [Agent — 执行与收敛单元](agent.md)
+- [AgentWorkScheme · 节点工作方案](agentworkscheme.md)
+- [Apply — 文档面唯一写路径与系统间调用](apply.md)
+- [Builtin — 起源标记（core_system 自带开发）](builtin.md)
+- [ChatMode · 单轮对话模式](chat-modes.md)
+- [ChatModeScheme · 对话策略](chatmodescheme.md)
+- [ChatScheme · 兼容对话策略](chatscheme.md)
+- [Concern — 业务域关注项（指针页）](Concern.md)
+- [ConnectorOps — 工具调用面（挂载使用）](connector.md)
+- [Context — 上下文装配（Tag 核心 / 0–100 全局相关性 / 按 Tag 分片缓存 / 三段式会话与自演化）](context.md)
+- [Core — 控制面](core.md)
+- [DocType — 文档类型注册（本系统的 CRD）](doctype.md)
+- [DocType@Scope — 底层概念如何承载 scope 的 docType（以 Concern 为例）](DoctypeScope.md)
+- [DocumentDiff — 审批判决文档](DocumentDiff.md)
+- [Event — 变化通知](event.md)
+- [Group — 组（只绑 Role）](Group.md)
+- [Interface — builtin 系统能力契约](Interface.md)
+- [MemoryMode · 记忆选择](memorymode.md)
+- [MemoryScheme · 记忆方案](memoryscheme.md)
+- [NodeExecuteOps — 节点执行面（独立概念，不复用 ConnectorOps）](NodeExecuteOps.md)
+- [Notification — 通知（一个 Scheme 一个 Instance）](notification.md)
+- [NotificationPreference — 用户级通知偏好](NotificationPreference.md)
+- [Permission — 权限系统](permission.md)
+- [Permission — 权限条目（data 数据类 + operator 操作类，两段判定）](permission-entry.md)
+- [Pool — 候选资源池](pool.md)
+- [Proposal — 需求提案（多主体提需求 → 审批双路 → 派工的一等对象）](proposal.md)
+- [Provider — 外部能力账号包](provider.md)
+- [Ref — 声明式逻辑引用（说"要什么"，不写"在哪"）](ref.md)
+- [RefCache — 对外 ref 自动缓存与展示](RefExternalCache.md)
+- [Revision — 版本、并发与审计](revision.md)
+- [Role — 权限 + 对象挂载](Role.md)
+- [RuleVerification — 规则验证（code→scheme→ConnectorOps；agent→丢规则给 agent）](rule-verification.md)
+- [RuleScheme · 规则方案](rulescheme.md)
+- [Scheme · 类型与约束](scheme.md)
+- [Scope — 四层作用域与名字解析](scope.md)
+- [ScopeSystem — Scope 单轨模型（可注册 Scheme 对象 / scope-service / 默认 Workflow 层级 / 软硬两级隔离）](ScopeSystem.md)
+- [Selector — 选择规则](selector.md)
+- [ServiceDesc — 系统声明](servicedesc.md)
+- [ServiceInstance — 声明的现实化](serviceinstance.md)
+- [Session · 一次对话或工作中的上下文](session.md)
+- [SessionLog — raw session 原始对话写入](SessionLog.md)
+- [SessionScheme · 共享会话方案](sessionscheme.md)
+- [Skill — Provider 的只读能力缓存（自动沉淀视图）](skill.md)
+- [TaskScheduler — 多任务并发调度（无关任务并行 agent，相关任务串行/等待）](task-scheduler.md)
+- [TaskScheme — 四层执行模型（意图→Agent→Scheme→代码）](task-scheme.md)
+- [Template — 模具（五层 appliesTo；要求语义，不是实际系统）](template.md)
+- [User — 用户与授权锚](User.md)
+- [UserSystem — 用户系统（builtin=单用户+token 授权；ldap/sso 演进带完整用户结构与缓存）](user-system.md)
+- [UserBinding — 人↔身份↔渠道绑定协议](UserBinding.md)
+- [VerifyReport — 验收/审计报告实体](VerifyReport.md)
+- [Workflow · 节点、相位与交接](workflow.md)
+- [WorkflowPlan — 批量执行计划实体](WorkflowPlan.md)
+- [WorkScheme · 兼容工作方案](workscheme.md)
+- [WorkService — 外部系统的完整管理描述（六面体）](workservice.md)
