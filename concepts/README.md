@@ -83,6 +83,7 @@
 | [外部引用缓存](RefExternalCache.md) | RefCache | 管理外部引用的缓存和刷新 |
 | [候选池](pool.md) | Pool | 保存同类候选与观测结果 |
 | [选择规则](selector.md) | Selector | 从候选池筛选并选择可用资源 |
+| [别名](alias.md) | Alias | 用稳定名字指向一个实际对象，改目标全体跟随 |
 | [技能](skill.md) | Skill | 记录可复用的工具经验，区分来源与失效状态 |
 | [内置来源](builtin.md) | Builtin | 标识由系统初始化的内容 |
 | [作用域体系](ScopeSystem.md) | ScopeSystem | 约束域注册、服务绑定与隔离 |
