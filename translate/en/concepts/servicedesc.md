@@ -109,17 +109,6 @@ Version and generation: every spec-side change increments `metadata.generation` 
    - **staleness and orphan detection**: when the 1-side design document updates (`resourceVersion` / `blobSha` advances), all N `ImplDoc` / `VerifyDoc` linked via `trace.implemented_by` are automatically marked `stale` (and given a structural-coupling prior of full `100` in the global relevance `Relevance(DesignDoc, ImplDoc)`), driving Workflow reconciliation to produce a `DriftReport`; design clauses with no `ImplDoc` linkage are detected as "orphaned design".
 6. **service_group is management/classification display only (§3.1)**: a group is a virtual grouping of peer-level systems, default "ungrouped"; changing a group does not touch spec/`generation` and triggers no reconcile; implementation surfaces are forbidden from reading this field for scheduling/permission/routing decisions; if a real hierarchy is needed, establish a separate concept for review.
 
-## 7. Feasibility analysis
-
-| Risk | Level | Note | Mitigation |
-|---|---|---|---|
-| natural-language Goal undecidable | ⚠️ medium | "the system should be easy to use" cannot be accepted | Goal template forces verifiable acceptance clauses (verify section); the Verifying phase uses them as criteria |
-| documents contradict each other | ⚠️ medium | Rule conflicts with WorkflowDesign | lint-level validation in the permission system (cross-reference checks) + Workflow analysis phase explicitly reports contradictions |
-| over-abstraction of capability | ⚠️ low | "no implementation binding" abstracted beyond comprehension | v1 allows annotative mentions of implementation; only normative fields are forbidden |
-| service_group mistaken for hierarchy/structure | ⚠️ low | group treated as an org structure, then wanting permission/scheduling semantics on it | concept layer locks "pure attribute + display only" + design rule 6 forbids implementation surfaces reading it for routing; a real hierarchy requires a separate concept review |
-
-**Conclusion: feasible. The core risk is decidability of natural language, contained by templates + verification sections.**
-
 ## 9. scope-service (the sole seam of the domain, )
 
 A ServiceDesc has an optional role `scopeRole: scope-agent` + a bidirectional unique `agentBinding` + `concepts`/`defaultWorkflows`/`provides(scope-contract,concern-contract)`; one scope, one service, one agent. **Authority: [ScopeSystem.md](ScopeSystem.md) §3** (this document keeps only a pointer).

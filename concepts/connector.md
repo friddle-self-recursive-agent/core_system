@@ -121,11 +121,3 @@ spec:
 ```
 
 > spec.mode 缺省 both（cli|http 双通道同实现，配置切换零耦合；消费侧缺省通道由部署配置决定）。
-
-## 8. 可行性分析
-
-| 风险 | 等级 | 说明 | 缓解 |
-|---|---|---|---|
-| Ops 与 WorkService.tools 描述漂移 | ⚠️ 低 | 工具变更后子集悬空 | 规则 2 Lint + WorkService 变更触发相关 Workflow 对账 |
-
-**结论：可行。职责更薄（描述全在 WorkService），风险更小。**

@@ -22,7 +22,7 @@ Rule 文档内的每条规则条目可携带 `type` 字段（缺省 `policy`）�
 ## R-TYPE-2 checker 契约
 
 - 双向可追溯：规则条目写 `checker: lint/<name>.sh`，checker 头部注释回指 ruleId。
-- lint 只做机械判定，判不准的留在 policy（可行性：正则/结构校验成本低；风险=规则改了 checker 没改，靠 ruleId 回指 + 巡检比对压住）。
+- lint 负责可机械判断的规则。需要人工判断的内容保留为 policy。用 ruleId 将检查器与规则关联，变更时核对两者。
 - 已落地：**R-PUB-1 → [core_system_instance:tools/docs-lint/personal-info.sh](core_system_instance:tools/docs-lint/personal-info.sh)**（IP/内网域名/部署路径/凭据名/个人选型扫描）；**R-DOC-6 → [core_system_instance:tools/docs-lint/metadatainfo.sh](core_system_instance:tools/docs-lint/metadatainfo.sh)**（每篇文档侧车存在性与字段合法性）；**R-ENG-7 → [core_system_instance:tools/docs-lint/max-file-lines.sh](core_system_instance:tools/docs-lint/max-file-lines.sh)**（单文件 ≤800 行硬上限，rule/rule_eng.md）。
 
 ## R-TYPE-3 规则验证模式：code→scheme→ConnectorOps；agent→丢规则给 agent

@@ -81,13 +81,3 @@ status:
    - **hard（business/租户/敏感域）**：`AgentScopeGate` 强制执行 **`matchScope(event.metadata.scope, agent.spec.eventScopes)` 派发+消费双闸门**（实现锚=`internal/flowbind/scope.go`）——不在该 Agent `eventScopes` 范围内的事件严禁派发给该 Agent、该 Agent 亦不可越界拉取或处理（越界路由命中时记审计并转 `escalate: root` 或死信）；**越界与死信必须可见**（观测面亮灯计数），**不静默丢弃**。
 20. **失活会话 Watchdog 终态退出与审计/待办分离（防历史探针风暴）**：① 会话一旦达到 `healRetryLimit` 触发 `Escalate` 进入 `escalated` 终态，或收到 `SessionClosed`，watchdog **必须将其标记为终态并移出周期巡检集合**，停止每周期继续发送 `SessionStalled`（避免历史失活/测试探针会话持续制造 70%+ 事件流噪音）；② 事件归档（`event_log`）是只增不减的审计日志，严禁直接把历史 `ApprovalNeeded`/`Escalate` 条数当作收件箱待办计数——收件箱与待审区必须以当前实际状态（P3）收敛。
 21. **Event=运行时对象：不入系统树、不管理、只查看；持久化责任随产生源**：① **控制台系统树（#/#tree）默认不展示 Event**——树管理的是声明面（系统/对象/设计文档），Event 属运行时对象，只经事件流/标签页等观测面**查看**，不提供挂载/编辑/管理动作；② **保存归 connector 自己负责**：事件流水的持久化责任在产生源（connector 按自身需要留存自己的业务流水），控制面只保留自身观测所需的滚动归档；③ **内置系统默认持久化在另一个 sqlite 中**——内置侧（builtin 系统产生的事件/运行时数据）落独立 sqlite，**可丢失、可重建**，与主线（docs 文档库）的强一致性域**隔离**（现状对应：ops/event_log sqlite 与 docs sqlite 本就分库，此规则把「分库」升格为方向性约束：builtin 侧的持久化永远不进主线一致性域）。
-
-## 7. 可行性分析
-
-| 风险 | 等级 | 说明 | 缓解 |
-|---|---|---|---|
-| 事件风暴 | ⚠️ 中 | 外部抖动/告警雪崩 | dedupKey 聚合 + 速率限制 + Workflow 冷却期 |
-| 事件丢失导致迟收敛 | ⚠️ 低 | 纯边沿会漏 | 定时巡检兜底（level-triggered 的保险机制）：最迟 N 分钟全量对账一次 |
-| 内存队列重启丢事件 | ⚠️ 低 | 同上 | 巡检兜底 + 归档落盘 |
-
-**结论：可行。k8s 已验证的模式，加去重与巡检兜底。**

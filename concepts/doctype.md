@@ -64,18 +64,7 @@ spec:
 1. 每个类型必须声明 `writers`，默认最窄（人/owner）。
 2. 必填段控制在 ≤3 个：文档类型的职责是"防缺关键段"，不是"格式化写作"。
 3. 同一语义不允许两个类型（ 教训：Prometheus 型被并入 Metrics 型就是本规则的应用）。
-4. `acceptance` 类可验证段是 Workflow 的 Verifying 依据——**没有验收条款的 Goal 不予入库**（servicedesc.md 可行性的核心缓解）。
+4. `acceptance` 类可验证段是 Workflow 的 Verifying 依据——**没有验收条款的 Goal 不予入库**。
 5. **跨层 DocType 的 1:N `[metadata 关联]` 追踪（R-DOC-9）**：`appliesTo: ServiceDesc` 的设计类 DocType（`Goal` / `Desc` / `Rule` / `CodeDesign` / `DataDesign` / `WorkflowDesign`）与 `appliesTo: ServiceInstance` 的实现/验证类 DocType（`ImplDoc` / `VerifyDoc`）是 **1:N 映射关系**。所有 `ImplDoc` / `VerifyDoc` 必须通过 `metadata.trace.implements` / `verifies` 绑定上游设计文档（及可选章节锚点与 `designRev`），由 `DocIndex` 与 `.md.metadatainfo` 侧车反向聚合为设计文档的 `trace.implemented_by` / `verified_by`（1 对 N 追踪列表），支持设计变更时的下游过期（`stale`）自动标记与孤儿设计（`orphan`）对账。
 6. **生命周期字段注册化（R-DOC-11）**：每个类型必须声明 `category` 与 `exportDefault`；R/A 类另声明 `retention`（`after/idle/policy/keepRef`），D 类省略且永不冷化。禁止在 Go 代码中写死类型判断——导出与清理都读注册声明，走 workflow 节点。
 7. **类别固定、温度动态**：注册后不得改类别（改=新版本）；`policy` 只允许 `invalidate` / `archive` / `delete`，删除前必查活引用与 D 类 `trace`，A 类账本永不删除。
-
-## 7. 可行性分析
-
-| 风险 | 等级 | 说明 | 缓解 |
-|---|---|---|---|
-| 自然语言段无法机器校验 | ⚠️ 中 | 段存在≠段合格 | 分级校验：结构段 权限系统 硬校验；语义质量由 Workflow 分析阶段评估并计入 drift |
-| 类型 proliferation | ⚠️ 低 | 人人想加新类型 | 注册=Builtin 级人审，天然高门槛 |
-| 模板僵化 | ⚠️ 低 | 必填段过死 | 规则 2 限段数；labels 与正文其余段落可放自由内容 |
-| 类别漂移 | ⚠️ 低 | 运行中改类别导致导出/清理口径翻转 | 规则 7 类别固定；改类别=新版本走 Builtin 级准入 |
-
-**结论：可行。结构化骨架+自然语言血肉的折中是本设计对"文档面向人又面向机"的核心回答。**

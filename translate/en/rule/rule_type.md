@@ -37,7 +37,7 @@ Every rule entry inside a Rule document may carry a `type` field (default `polic
 ## R-TYPE-2 Checker contract
 
 - bidirectional traceability: the rule entry writes `checker: lint/<name>.sh`, and the checker's header comment points back to the ruleId.
-- lint does only mechanical judgments; what it cannot judge stays policy (feasibility: regex/structure checks are cheap; risk = the rule changed but the checker did not, contained by ruleId back-reference + inspection comparison).
+- Lint checks mechanical rules. Other judgments remain in policy. Each checker should identify the rule it enforces.
 - landed: **R-PUB-1 → [core_system_instance:tools/docs-lint/personal-info.sh](core_system_instance:tools/docs-lint/personal-info.sh)** (scanning IP/intranet domains/deploy paths/credential names/personal choices); **R-DOC-6 → [core_system_instance:tools/docs-lint/metadatainfo.sh](core_system_instance:tools/docs-lint/metadatainfo.sh)** (existence and field validity of each document's sidecar); **R-ENG-7 → [core_system_instance:tools/docs-lint/max-file-lines.sh](core_system_instance:tools/docs-lint/max-file-lines.sh)** (hard ≤800-line-per-file cap, rule/rule_eng.md).
 
 ## R-TYPE-3 Rule-verification modes: code→scheme→ConnectorOps; agent→hand the rule to the agent

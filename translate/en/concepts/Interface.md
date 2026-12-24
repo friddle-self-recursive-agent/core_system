@@ -88,16 +88,6 @@ A contract evolves with its owning builtin system: version increments (same-majo
 4. **lint reconciliation**: `provides[].interface` must point at a registered builtin contract; an implementer's ops ⊇ the contract ops; an `impl: builtin` capability must exist in the core connectors package (guaranteed at compile time).
 5. **inter-system matters are out of scope**: direct ServiceWork calls between systems and interface-authorization documents are written clearly by each system in its own repo — this project makes no agreement and does not govern them.
 
-## 7. Feasibility analysis
-
-| Risk | Level | Note | Mitigation |
-|---|---|---|---|
-| contract/ops-implementation drift | ⚠️ low | a provider's op change leaves `provides` dangling | rule 4 lint + WorkService changes trigger reconciliation |
-| drift between the builtin Go interface and the YAML contract | ⚠️ low | the two surfaces are edited separately | rule 4 compile-time guarantee + interface-method comments pointing back to interface.yaml |
-| overreaching governance of inter-system calls | ⚠️ low | the platform sticks its hand into inter-system transactions | rule 5's explicit boundary: this project does not manage them, each system's documents handle themselves |
-
-**Conclusion: feasible. A contract is a small piece of a builtin system's declaration content; external integration = an ops implementation + one annotation, with zero platform coupling.**
-
 ## 9. Business-domain-layer contracts
 
 core pre-defines two builtin Interfaces, `scope-contract` / `concern-contract` (owned by the core system), and a business-layer scope-service implements the same op set with `impl: ops` — core does not know Concern's internal structure. Same as rules 3/4. **Authority: [ScopeSystem.md](ScopeSystem.md) §3** (this document keeps only a pointer).

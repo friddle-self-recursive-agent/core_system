@@ -57,15 +57,6 @@ Instance → System → Global → Builtin
 4. 每层目录结构由 instance 仓 layout.md 固化，目录即 scope（文件系统天然实现了解析路径）。
 5. **未挂系统资源控制台两分类展示**：控制台系统树对未挂任何系统的资源按居住地分两类展示、不得混桶——**内置（builtin）**=core_system 随代码自带（可随代码重建；持久化落独立 sqlite、可丢失、与主线一致性隔离，见 event.md 规则 21③）；**运行时（global/空 scope）**=运行期产生的文档与对象（主线持久化）。Event 属运行时对象不入树（event.md 规则 21①）。
 
-## 7. 可行性分析
-
-| 风险 | 等级 | 说明 | 缓解 |
-|---|---|---|---|
-| 遮蔽导致调试困惑 | ⚠️ 低 | 名字命中哪层不直观 | 所有引用解析结果记录进审计；`core resolve <name>` 调试命令 |
-| 逻辑隔离被 git 权限绕过 | ⚠️ 中 | 有仓库写权限的人可改任何 scope | v1 承认（单库）；权限系统 在 Apply 层拦；多库/子模块列入远期 |
-
-**结论：可行。目录即 scope 让 v1 零成本实现。**
-
 ## 8. scope 注册面（单轨模型指针）
 
 四层归属与名字解析不变；**scope 同时是可注册的 Scheme 对象（`kind: Scope`）**——注册表权威=Scheme，`core/scopes/<name>.yaml` 仅物化导出；域=scope 第一段，无独立 Domain 层；未注册且非系统自有 scope **默认归 `builtin`**（无两段式默认）；scope 注册项带 `isolation: soft|hard`（缺省 soft）两级隔离——**权威=[ScopeSystem.md](ScopeSystem.md) §2/§5.1**（本文只留指针）。

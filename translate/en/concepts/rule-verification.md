@@ -156,17 +156,3 @@ output: {
 8. **failures explicit**: an unregistered/timed-out/crashed checker, an unavailable agent, an uncertain verdict — all explicit failures/degradations, never silent passes.
 9. **reproducible**: checker version/ruleChecks version/agent model and prompt version are recorded with findings/verdicts; the same input yields the same result (agent text may differ, but conclusions must be explainable).
 10. **security**: `code-audit` reads only repos/worktrees and does not touch secret values; output contains no plaintext credentials (R-PUB).
-
-## 7. Feasibility analysis
-
-| Risk | Level | Note | Mitigation |
-|---|---|---|---|
-| incomplete code-checker coverage | ⚠️ medium | rule semantics exceed mechanical decidability | clarify the boundary of mode=code; what it cannot judge belongs to agent/human; unbound explicit |
-| ruleChecks/Rule-document drift | ⚠️ medium | a rule changed but the registry did not | ruleId bidirectional traceability + Apply lint + Verify reconciliation |
-| checker performance/timeout | ⚠️ medium | whole-repo auditing is slow | incremental (ref/base diff) + concurrency cap + explicit timeout failure |
-| unstable agent verdicts | ⚠️ medium | free text/misjudgment | structured verdict + evidence ref+hash + unverified-not-passed + human-review backstop |
-| the audit surface becoming a write surface | ❗ high | a checker "helpfully" changes code | read-only contract/sandbox/no secrets; fixes go through Apply |
-| Verify bypassed | ❗ high | direct Deploy | the dev-delivery phase sequence enforces Execute→Verify→Deploy; no Verify = unbound/failure |
-| cost of landing a new ConnectorOps | ⚠️ low | one more implementation repo | a thin implementation: execute the registry's checkers + aggregate; reuse existing lint/language tools |
-
-**Conclusion: feasible. Code rules are audited uniformly by ConnectorOps through scheme registration, while agent rules are simply handed to an agent; the Verify node turns both verification types into a hard gate, with zero new write paths.**

@@ -146,16 +146,3 @@ Idle → (派发) Analyzing → Planning → [权限系统命中→AwaitingAppro
 8. **Agent 处理 Event 的 `scope` 范围与两级隔离（event.md 规则 19；权威=[ScopeSystem.md](ScopeSystem.md) §5.1）**：每个 Agent 通过 `spec.eventScopes` 明确其事件 scope 范围（ServiceAgent 缺省锁定为其所属 `systems/<s>` 及 `systems/<s>/instances/*`，子 Agent `eventScopes` 必须 $\subseteq$ ParentAgent 的 `eventScopes`；仅 `builtinRoot` 可持 `["*"]`）。隔离强度由 Agent 所在 scope 注册项的 `isolation` 决定（缺省 soft）：**soft（builtin/global/develop/devops 内部控制面域）**=`eventScopes` 只作订阅路由与默认视图过滤，跨 scope 内部消费允许、缺声明不打断告警/审批链；**hard（business/租户/敏感域）**=AgentScopeGate 派发+消费双闸门强制 `event.metadata.scope ∈ agent.spec.eventScopes`，越界记审计转 `escalate: root` 或死信且**可见不静默**。第一段侦察拉取「近期关联事件」时默认只检索本 Agent `eventScopes` 内的非隐藏事件（自动过滤 `Heartbeat` 等 `visibility: default-hidden` 的底层事件）。
 9. **进程与会话活性靠 `Heartbeat`（`pingheart`）盯着恢复，本层级不考虑高可用**：本层级明确不设计多副本高可用（Non-HA）或复杂级联进程租约；Agent 与机器级子 Agent 活性统一由 `Heartbeat`（`pingheart`）看门狗盯着恢复——失活触发 `SessionStalled` / `HeartbeatLost` 自愈链（先注入「继续」唤醒 → 诊断重启/重派 → 上报）。
 10. **池选与直选两轨**：固定资源用 `providers` 直选；需要分流/换源/降级用 `selections` 池选（Pool+Selector——[pool.md](pool.md)/[selector.md](selector.md)），解析结果与选择理由记入 SessionLog；选中成员并入权限并集（P7 不变），Selector 不得放大权限。
-
-## 7. 可行性分析
-
-| 风险 | 等级 | 说明 | 缓解 |
-|---|---|---|---|
-| LLM 不保证收敛 | ❗高（机制兜底） | 修复可能失败/震荡/越改越坏 | Workflow onFailed（backoff+上限）+ dry-run + undo + Escalate（ 结论不变） |
-| Session 记录被省略 | ⚠️ 中 | "看实现"的粒度容易松 | PlanDoc/SessionLog 为 Instance 必备 docType；缺记录=drift（Workflow 对账） |
-| 机器级子进程开销 | ⚠️ 低（已接受） | 每 agent 一进程，内存翻倍 | 已明确接受（架构决议）；换取崩溃隔离+直控+无共享状态 |
-| 按需加载读漏关键约束 | ⚠️ 中 | 会话自主决定读什么可能漏 Rule | L0 最低必载由 Workflow 注入（规则 2）；SessionLog 记录 docsLoaded 可审计"读了什么" |
-| 对话/headless 询问形态混用 | ⚠️ 中 | headless 误用会话内提问形态=无人应答死等 | 询问形态随 `spec.mode` 分轨：headless tools 无会话提问形态，只有**通知+审批**两个默认工具（builtin 注入）；Workflow 引擎派发校验 mode，默认 workflow 拒绑 chat agent |
-| Provider/ops 引用膨胀 | ⚠️ 低 | 权限面变大 | 并集+权限系统裁剪不变；无引用 Provider 告警 |
-
-**结论：可行。本设计放松了写路径管制、换上"记录+分级"治理——与 AUTOLEVEL 一样，都是 P8（机制不假设模型能力）的落地。**

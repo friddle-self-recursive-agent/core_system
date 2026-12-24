@@ -117,15 +117,3 @@ The Template `user-system-install` (`appliesTo: system/user-system`) authoritati
 5. **zero plaintext for passwords/credentials**: credentials collected by the wizard are all landed in Providers as secret references (R-PUB-1 / separation of runtime configuration and real values).
 6. **contact stores only references/addresses, not IM credentials** (credentials live in `Provider.auth.secret`).
 7. **authority transfer after switching IdP**: the User spec marks `syncedFrom: workservice/<idp>`, and local writes become read-only; the user cache (TTL/invalidation events) is declared with that stage.
-
-## 8. Feasibility analysis
-
-| Risk | Level | Note | Mitigation |
-|---|---|---|---|
-| is a single user with token authorization enough | ⚠️ low | core's own use + early external use | the current mechanism is already running live on the deploy machine (gate token); ldap/sso is a pure incremental evolution |
-| can the one-click wizard actually be built | ⚠️ low | "use-session asking all the way" has no precedent? | it does: the Template resolver asks (R-UX-1) + the use-session conversation infrastructure (same as the home chat) + the doc-apply pipeline are all ready; the only new surfaces are one Template declaration and one front-end button |
-| wizard credential leakage | ⚠️ medium | plaintext pasted into the conversation | rule 5: questions collect only reference names / secrets land on the deploy side; session logs redacted (the same discipline as SessionLog) |
-| builtin/ldap dual-authority conflict | ⚠️ low | built-in user vs IdP projection | rule 7: after switching IdP, local read-only + a `syncedFrom` note; both implementations of the `user-directory/v1` contract coexist (interface.md rule 4) |
-| user-cache consistency | ⚠️ low (deferred) | only exists at the ldap/sso stage | cache policy (TTL/invalidation events) declared with the Interface contract version in that landing round |
-
-**Conclusion: feasible. The builtin phase is simpler than the previous design (one user + the existing token); the one-click wizard is a pure declaration + a small front-end change, reusing existing concepts throughout (Template asks/use-session/doc apply) with no new mechanisms.**

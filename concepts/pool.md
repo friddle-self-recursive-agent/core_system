@@ -60,7 +60,7 @@ status:                                  # 引擎回写（运行时状态；运�
   lastPicked: provider/llm-main
 ```
 
-机器池（Agent 选机器；成员=部署侧机器运行实例，与 R14.1 `agent_pool` 机器同源）：
+Agent 从机器池选择执行环境。成员引用具体的机器实例，连接信息由实例维护。
 
 ```yaml
 apiVersion: core/v1
@@ -112,14 +112,3 @@ spec:
 5. **不静默**：健康成员数低于 minHealthy 必发 Event；全员不健康按 fallback 明确降级，不假装正常。
 6. **摘除可恢复**：不健康只是窗口内摘除；probe 恢复后半开回池，不永久拉黑。
 7. **就近遮蔽**：Pool 名字按 Instance→System→Global 解析；子域覆盖同名池只能是更受限候选集（Scope 规则 2）。
-
-## 7. 可行性分析
-
-| 风险 | 等级 | 说明 | 缓解 |
-|---|---|---|---|
-| 观测开销 | ⚠️ 低 | 每请求探活不划算 | 默认 call-result 自然观测；probe 仅周期+窗口 |
-| 空池/全不健康 | ⚠️ 中 | 消费方拿不到资源 | fallback 双档 + minHealthy Event + owner 可见 |
-| 与 Provider 职责混淆 | ⚠️ 中 | 把模型名写进池成员 | 规则 2 锁死：池=候选，模型=Provider 内部 |
-| 成员膨胀 | ⚠️ 低 | 池越挂越多 | 命名规范 `<type>-<用途>` + 无引用告警 |
-
-**结论：可行。纯声明+回写状态的两面结构，与 Ref/Provider 同构，零新机制。**

@@ -102,14 +102,3 @@ declare (built by whoever uses it, ownerRef mandatory) → runtime resolution + 
 3. A resolution result must carry `cacheTtl`; a resolution failure must emit an Event.
 4. Resolution-chain depth ≤2 (A's ref resolved by B, B may not recursively resolve via another ref); check for cycles at repo creation.
 5. owner must be attached; internal document references do not use Ref.
-
-## 8. Feasibility analysis
-
-| Risk | Level | Note | Mitigation |
-|---|---|---|---|
-| latency of the extra resolution hop | ⚠️ low | each address fetch asks the resolver | cacheTtl caching + invalidation-event-driven re-resolution |
-| cyclic resolution | ⚠️ low | A→B→A | rule 4 depth limit + cycle check |
-| resolver single point | ⚠️ medium | developer_system down → no address | cache degradation + Event + owning system's own HA |
-| declaration/implementation drift | ⚠️ low | misspelled params cannot resolve | Event on resolution failure; lint vocabulary for common params |
-
-**Conclusion: feasible. Equivalent to putting DNS/service discovery into the document plane — a purely incremental mechanism with immediate decoupling benefits.**

@@ -4,10 +4,10 @@ docType: ServiceDesc
 scope: global
 labels: {tier: root, domain: meta}
 annotations:
-  alias: SystemDesc        # 用户术语：根声明称 SystemDesc，Kind 沿用 ServiceDesc（A18 待裁决）
+  alias: SystemDesc        # 根声明使用 ServiceDesc
   repos:
     desc: friddle-self-recursive-agent/core_system          # 本仓：声明侧
-    instance: friddle-self-recursive-agent/core_system_instance  # 实现形式 + 大部分设计 + 可行性
+    instance: friddle-self-recursive-agent/core_system_instance  # 实例约束、默认声明和验收条件
     workservice: friddle-self-recursive-agent/core_system_workservice  # 核心代码（Go build → cored）
     plugin: friddle-self-recursive-agent/core_system_dsh_plugin          # dsh plugin 宿主 + connectors；submodule core_system 指向 workservice 最新
 ---
@@ -17,8 +17,7 @@ spec:
   goalRef: goal.md
   descRef: desc.md
   docs:
-    - requirements/background.md     # R0 原始要求存档
-    - requirements/runtime.md        # R1 运行时要求存档
+    - philosophy.md
     - principles.md
     - architecture.md
     - rule/rule.md

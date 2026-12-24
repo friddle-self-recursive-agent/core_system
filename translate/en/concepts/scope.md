@@ -73,15 +73,6 @@ Scope is fixed at object creation and cannot change afterwards (changing ownersh
 4. each level's directory structure is fixed by the instance repo's layout.md; the directory is the scope (the filesystem naturally implements resolution paths).
 5. **unattached-system resources displayed in two categories in the console **: the console system tree displays resources not attached to any system in two categories by residence, never mixed — **builtin** = shipped with core_system code (rebuildable from code; persisted in an independent sqlite, discardable, isolated from the main-line consistency domain, see event.md rule 21③); **runtime** = documents/objects produced at runtime (main-line persistence). Events are runtime objects and do not enter the tree (event.md rule 21①).
 
-## 7. Feasibility analysis
-
-| Risk | Level | Note | Mitigation |
-|---|---|---|---|
-| shadowing causes debugging confusion | ⚠️ low | which level a name hits is unintuitive | all resolution results recorded in audit; `core resolve <name>` debug command |
-| logical isolation bypassed via git permissions | ⚠️ medium | someone with repo write access can change any scope | v1 acknowledges this (single repo); the permission system blocks at the Apply layer; multi-repo/submodules deferred |
-
-**Conclusion: feasible. "Directory is scope" makes v1 cost-free.**
-
 ## 8. Top-level domain cut
 
 The four-level ownership is unchanged; on top of it add `core`/`business`/`shared` top-level domains, with directory = domain+scope, registration surfaces `domains`/`defaultScope`, and domain-default views in the console — **authority: [ScopeSystem.md](ScopeSystem.md) §2** (this document keeps only a pointer).

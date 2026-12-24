@@ -128,13 +128,3 @@ registered (Apply) → runtime-face probes continuously write back status → ob
      - `human` (**human rollback required**: involves high-risk production state or manual offline correction; the system suspends and notifies a human with the `description`/`docRef` Runbook, and resumes after the human confirms completion);
    - **rollback document description (`description`/`docRef`)**: for any operation with `policy != never` and `type != irreversible`, a clear rollback explanation or a pointer to an ImplDoc rollback section is mandatory (when to roll back, when not, and how), with blind rollback without documentation strictly forbidden.
 9. **Driver code in separate repos** (rule/rule_eng.md R-ENG-3): the workservice repo's `connectors/` holds only builtin drivers (gitfs/dsh); usage-type drivers (onedev/nas/oss etc., changing with the deployment) live in separate deploy-side repos, with impl/download pointing at their actual repos and the dependency direction always usage repo → workservice.
-
-## 8. Feasibility analysis
-
-| Risk | Level | Note | Mitigation |
-|---|---|---|---|
-| the six-faced body becomes a huge volume | ⚠️ medium | each external-system document gets thicker | faces may be empty + template generation (install templates directly produce a six-faced skeleton); a big volume is precisely evidence of "complete adoption" |
-| tool-type WorkService proliferation | ⚠️ low | every small tool gets registered | `category: tool` uses a lightweight template (two faces suffice) |
-| cleanup not written → residue | ⚠️ medium | no Finalizer, relying on explicit declarations | rule 7 mandatory paired declarations + lint |
-
-**Conclusion: feasible. The six-faced body makes WorkService the landing point of "everything is a document" for external systems, dual to ServiceDesc ("everything is a document" for internal systems).**

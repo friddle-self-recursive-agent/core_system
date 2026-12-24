@@ -131,15 +131,3 @@ Template `user-system-install`（appliesTo: system/user-system）权威 YAML 存
 8. **登录凭据只走引用**：`User.auth.tokenRefs[]` 只允许 secretstore 引用前缀（写路径 credential 闸同源）；登录值校验即弃，响应/日志/事件零回显。
 9. **一个渠道一种绑定**：同 `user+kind` 在册即拒绝新建（409 显式冲突）；撤销=active 翻转，不物理删除账行。
 10. **通知偏好是用户级裁剪**：偏好缺席=缺省放行（全渠道、info）；静默窗内只留 error|fatal；等级低于 minLevel 不投。
-
-## 8. 可行性分析
-
-| 风险 | 等级 | 说明 | 缓解 |
-|---|---|---|---|
-| 单用户 token 授权够不够 | ⚠️ 低 | core 自用+初期对外 | 现状已在 部署机 实际运行（gate token）；ldap/sso 是纯增量演进 |
-| 一键安装向导做不做得出来 | ⚠️ 低 | 「use-session 一路询问」无先例？ | 有：Template resolver asks（R-UX-1）+ use-session 对话基建（首页 chat 同款）+ doc apply 管线全部现成；新增面仅一个 Template 声明+前端一个按钮 |
-| 向导问到凭据泄露 | ⚠️ 中 | 对话里贴明文 | 规则 5：问题只收引用名/部署侧落 secret；会话日志脱敏（SessionLog 同款纪律） |
-| builtin 与 ldap 双权威打架 | ⚠️ 低 | 内置用户 vs IdP 投影 | 规则 7：切 IdP 后本地只读+`syncedFrom` 标注；`user-directory/v1` 契约双实现并存（interface.md 规则 4） |
-| 用户缓存一致性 | ⚠️ 低（延后） | ldap/sso 阶段才有 | 缓存策略（TTL/失效事件）在该落地轮随 Interface 契约版本一并声明 |
-
-**结论：可行。builtin 阶段比现设计更简（就一个用户+现有 token）；一键安装向导是纯声明+前端小改，机制全部复用现有概念（Template asks/use-session/doc apply），无新增机制。**

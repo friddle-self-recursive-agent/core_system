@@ -110,7 +110,3 @@ agentJudge:
 | P3 | SRE 页面 + MetricsInfo | 安装 builtin-deploy-service 后页面默认可见，四区有数 |
 | P4 | stand 模板切换 + fork/rebind | 同 scope 切模板；安装后 agent 询问 fork 并 rebind |
 | P5 | 漂移/去重/审批留痕对账 | 三态一致；dedup 按契约；判定留痕 100% |
-
-## 8. 可行性结论
-
-全部落在既有机制（Workflow 相位机 + gate + service + MetricsInfo + Apply + 审批闸）上，**唯一需要扩的是 agent-judge 的 scheme 配置面与 LLM 输出 schema**（本设计 §2.2），属于配置/声明扩展而非新执行机制；风险集中在「judge 交叉分支的幂等与回灌防环」——用 `maxParallel`、`maxRounds`、history 去重锚控制。

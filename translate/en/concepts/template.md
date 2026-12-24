@@ -157,15 +157,3 @@ template discovery (search GitHub org for *-template repos → TemplateFound) �
 4. A template must declare a digest (for images); non-empty asks require human confirmation; even with no asks, one explicit confirmation is required (preventing accidental installation).
 5. All install steps are idempotent, with three-segment undo (image/config/service).
 6. When a template itself comes from a GitHub repo, the cloned copy is scanned by the permission system (a full-store plaintext-credential-pattern scan).
-
-## 7. Feasibility analysis
-
-| Risk | Level | Note | Mitigation |
-|---|---|---|---|
-| no template in the org at cold start | ⚠️ low | no one has written templates initially | first official templates: onedev, prometheus (both examples and directly serving developer-system) |
-| resolver selection miscalibrated | ⚠️ medium | a preference resolves to an unsuitable resource | selection trace + changeable + an explicit degradation chain (oss→nas→system) + an asks fallback |
-| layer-by-layer inquiry too cumbersome | ⚠️ low | many layers mean many questions | resolver first (configure what can be configured) + every question has a default + no re-asking resolved items across layers |
-| malicious template | ⚠️ medium | the install section has arbitrary actions | digest + human review + a permission-system high-risk-action block; template sources limited to this org |
-| Kind rename migration | ⚠️ low | former WorkServiceTemplate objects | stock ones migrate by `appliesTo: workservice` (the directory is the object, a one-time migration commit) |
-
-**Conclusion: feasible. Five layers share one mechanism (including workflow templates), with requirement semantics isomorphic to Ref/Resolver — a template answers "what is wanted", the system answers "which one to use".**

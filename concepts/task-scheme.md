@@ -86,15 +86,3 @@ spec:
      3. **`agent`（需要 Agent 回滚）**：复杂半成品现场，唤醒 Agent 读 `description` / `docRef` 回滚文档，检查现状后执行针对性补偿；
      4. **`human`（需要人回滚）**：高危生产/人工冲正，系统挂起并把 `description` / `docRef` Runbook 呈交人类执行，人确认后恢复；
    - **回滚文档描述强制要求**：凡需回滚（`policy != never` 且 `type != irreversible`）的步骤必须写清 `description`（或 `docRef` 指向 `ImplDoc` 回滚章节），无文档描述不得盲目执行回滚。
-
-## 6. 可行性分析
-
-| 风险 | 等级 | 说明 | 缓解 |
-|---|---|---|---|
-| 模板参数化表达力不足 | ⚠️ 中 | 真实构建千差万别 | 参数+覆盖段（overlay）；不够就 fork 调整副本或写新 Scheme（这正是设计意图：显式而非即兴） |
-| import 渲染失真 | ⚠️ 中 | 存量编排语义≠确定性步骤图 | 导入预览=dry-run 展示渲染结果；origin=imported 首期 observe 模式 |
-| 副本膨胀 | ⚠️ 低 | 人人 fork 模板失控 | 引用计数+定期对账（无引用副本提示清理） |
-| Agent 兜底边界模糊 | ⚠️ 中 | 何时允许 Agent 不走 Scheme | 规则 3 兜底必须 DriftReport 留痕+人工可回看；连续同类兜底 N 次→必须提案 Scheme |
-| 步骤间数据传递 | ⚠️ 低 | artifact 路径等 | v1 用本地工作目录+digest 引用，不做数据总线 |
-
-**结论：可行。这是把"LLM 收敛不可保证"（H1）关进笼子的关键机制——确定性下沉，智能上浮。**

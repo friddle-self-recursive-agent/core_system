@@ -157,16 +157,3 @@ Simple dispatch uses `simple-shot` (Idle→Executing→Reporting). Tasks are ide
 7. builtinRoot cannot be deleted (hard rule unchanged).
 8. **Mandatory constraint on the `scope` range of Events handled by an Agent (event.md rule 19)**: every Agent must explicitly declare, via `spec.eventScopes`, the range of event `scope`s it is allowed to handle (a ServiceAgent defaults to its owning `systems/<s>` and `systems/<s>/instances/*`; a child Agent's `eventScopes` must be $\subseteq$ its ParentAgent's `eventScopes`; only `builtinRoot` may hold `["*"]`); both dispatch routing and pull consumption must validate `event.metadata.scope ∈ agent.spec.eventScopes` on both sides; consuming events across scope boundaries is strictly forbidden, and part-1 reconnaissance pulls of "recent related events" default to non-hidden events only within this Agent's `eventScopes` (automatically filtering base-layer events such as `Heartbeat` with `visibility: default-hidden`).
 9. **Process and session liveness is watched and recovered by `Heartbeat` (`pingheart`); high availability is out of scope at this layer**: this layer explicitly does not design multi-replica HA (Non-HA) or complex cascading process leases; the liveness of Agents and machine-level child Agents is uniformly watched and recovered by the `Heartbeat` (`pingheart`) watchdog — loss of liveness triggers the `SessionStalled` / `HeartbeatLost` self-healing chain (inject "continue" to wake up → diagnose restart/re-dispatch → report).
-
-## 7. Feasibility analysis
-
-| Risk | Level | Note | Mitigation |
-|---|---|---|---|
-| LLM does not guarantee convergence | ❗ high (mechanism backstop) | fixes may fail/oscillate/make things worse | Workflow onFailed (backoff + cap) + dry-run + undo + Escalate (conclusion unchanged) |
-| Session records omitted | ⚠️ medium | "depends on implementation" granularity tends to loosen | PlanDoc/SessionLog are mandatory docTypes of Instance; missing records = drift (Workflow reconciliation) |
-| machine-level child-process overhead | ⚠️ low (accepted) | one process per agent, memory doubled | explicitly accepted (architecture decision); in exchange for crash isolation + direct control + no shared state |
-| on-demand loading misses key constraints | ⚠️ medium | a session deciding what to read may miss a Rule | L0 minimum mandatory load injected by Workflow (rule 2); SessionLog records docsLoaded so "what was read" is auditable |
-| chat/headless inquiry wording mixed up | ⚠️ medium | headless wrongly using in-session question wording = dead wait with no responder | inquiry wording tracks `spec.mode`: headless tools have no in-session question wording, only the **notification + approval** default tools (builtin injection); Workflow engine validates mode on dispatch, default workflow refuses to bind chat agent |
-| Provider/ops reference bloat | ⚠️ low | permission surface grows | union + permission-system trimming unchanged; warn about unreferenced Providers |
-
-**Conclusion: feasible. This design relaxes write-path control and substitutes "records + grading" governance — like AUTOLEVEL, both are the landing of P8 (the mechanism does not assume model capability).**

@@ -236,16 +236,3 @@ spec:
 11. **ctx visible, controllable, rateable**: the session UI shows the full ctx picture, supports adjusting cache size / extraction budget / TTL / manual invalidation, and provides a human comment scoring entry in the review UI.
 12. **Same discipline for loop-next**: the cross-turn handoff prose remains the sole authoritative channel; the pack carries only its compressed summary (`ref`+hash pointing at the original).
 13. **Base-layer rule**: loading the four families of context and recent events/sessions by tag at session start is a **system base-layer rule** (rule/rule_ctx.md R-CTX); every session must complete it before starting or explicitly degrade (`degraded:true`).
-
-## 7. Feasibility analysis
-
-| Risk | Level | Note | Mitigation |
-|---|---|---|---|
-| Document-update write-amplification avalanche | ⚠️ medium→low | frequent Applies that rebuild everything would crush index and cache | localized invalidation/rebuild by `Relevance(UpdatedDoc, B) ≥ rebuildThreshold`; sidecars refreshed only when exporting to Git at a release node (R-DOC-7 revision — export = workflow-node execution plane) |
-| Per-turn new reconnaissance breaking Prefix KV Cache | ⚠️ high→low | reordering the head or reopening sessions each turn spikes Prefill cost | session self-reuse across turns + `TagCtxShard` canonical lexicographic ordering + part-1 delta reconnaissance only for missed tags |
-| Discrete Cosine ≥ 0.9 false misses/matches | ⚠️ medium→low | whole-pack Cosine hit rate is very low | switch to per-Tag fine-grained `TagCtxShard` triggering + asymmetric coverage `TagCoverage(Task, Cache) ≥ 90` |
-| Homogeneous-task gaming inflating Importance | ⚠️ high→low | 5 similar tasks inflate a peripheral document to 100 | cross-task diversity discount $w_{\text{div}}$ + local/global decoupling + rigid L0 floor 95 + independent review Agent + human comment factor |
-| Part-3 summaries adding main-path latency | ✅ low | synchronous execution would slow every response | part-3 summarization is naturally async (triggered in background by `SessionClosed`), zero main-path blocking |
-| Summary distortion | ⚠️ medium | compression drops key constraints | mandatory ref+hash expandability; original wins on conflict |
-
-**Conclusion: feasible. The three-part async closed loop + per-tag fine-grained sharded cache + 0–100 global relevance formula preserve Prefix KV Cache performance while achieving safe self-recursive evolution through dual-Agent review and diversity discounting.**

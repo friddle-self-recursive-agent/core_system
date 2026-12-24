@@ -182,17 +182,3 @@ Proposal 的录入**默认是对话**（session 对话），不是表单（表�
   非 Workflow involved 用法（不命中 run 域=既有行为面不变）。
 - **Context（concepts/context.md）**：提案是上下文装配的一等消费方——提交节点跑 `context.pack` 产
   conflicts/supplements 对照（4.6），对话与审批面明确展示；提案本体也带 `conventions.tags` 入同一 tag 池。
-
-## 7. 可行性分析
-
-| 风险 | 等级 | 说明 | 缓解 |
-|---|---|---|---|
-| 提案风暴（人人可提） | ⚠️ 中 | 无门槛提交造成审批积压 | 优先级分流+dedup 窗口；landed/rejected 终态归档可对账；审批屏积压数可见 |
-| born-approved 绕审 | ⚠️ 低 | 直写 status=approved 跳过人审 | 派单受理 autoLevel=ask（真实启动仍要批）；写主体/fieldManager 审计全留痕；机械迁移序收紧=余量 |
-| 产物指针谎称 | ⚠️ 低 | landing 声明被误读为产物已在 | 详情屏产物区=指针+缺席如实标注（诚实投影红线） |
-| 自动批准越权 | ⚠️ 中 | 低危判定失准 | 分流清单=部署显式配置（缺省全人审）；引擎自写 fieldManager=proposal:auto 可审计可回滚 |
-| agent 全自动自批失控 | ⚠️ 中 | autoLevel=all 的 agent 自提自批形成循环 | 权限域硬边界（越权照样拒）+ 全留痕可回滚 + 提案×上下文对照随行 + 审批屏对 agent 提案标注来源可筛选 |
-| 上下文对照误报 | ⚠️ 低 | 冲突判定失准误导审批 | 对照=辅助信息不改变准入判定；引用可展开复核；命中统计反馈迭代 |
-| 派工文档更新拖欠 | ⚠️ 中 | 实现完成但文档没回写 | docsUpdate 缺省 true + landed 回写前置检查 + supplements 清单随载荷 + declared-deferred 显式出口 |
-
-**结论：可行。需求先成为对象再成为工作——多主体入口、审批双路、上下文对照、文档回写全程可审计，执行面零即兴。**

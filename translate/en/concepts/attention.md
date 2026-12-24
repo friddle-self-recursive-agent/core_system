@@ -111,19 +111,3 @@ Field discipline: `evidence` has at least one item resolved by the server; `acti
 10. **derivative discipline**: no DocType registration, not in git, no revision; deleting the cache is rebuildable; generation parameters (model/prompt/mapping-table version) are recorded with the report.
 11. **reproducibility**: with the same window + candidate fingerprint + generator version, the item set and ordering are stable (LLM text may differ, but critical/high may not be added/removed).
 12. **live-convergence wording (aligned with P3 level-triggered, preventing endless backlog)**: the attention report, pending-review area and inbox (`/v1/inbox`) **project only currently unconverged live items** — when a Workflow run has left `AwaitingApproval` (entered `running`/`converged`/`failed`/`canceled`), a Proposal has left `submitted`, a draft has been Applied/discarded, or an `Escalate` has been confirmed/archived or its session terminated, it **immediately exits the pending queue**, remaining only in historical events/approval audit streams; showing append-only historical event counts as "pending for you" is strictly forbidden.
-
-
-## 7. Feasibility analysis
-
-| Risk | Level | Note | Mitigation |
-|---|---|---|---|
-| LLM hallucination/items without evidence | ❗ high | the report fabricates incidents or references nonexistent objects | candidates collected by rules; entries must carry candidateId; evidence server-resolved; unknown items discarded; critical/high cannot be downgraded by the LLM |
-| permission leakage | ❗ high | the report aggregates over-privileged content, more insidiously than list pages | trim by viewer scope before generation; cache key includes permHash; overreach assertions in acceptance |
-| cost and latency | ⚠️ medium | running the LLM on every open | report cache + stale-while-revalidate + candidate fingerprint (no change = no recompute) + token budget + frequency limits; rules degradation as a fallback |
-| noise/attention fatigue | ⚠️ medium | saying everything = saying nothing | explicit clear area, attention cap, ignore/later feedback, adjustable severity mapping |
-| the report becoming a second source of truth | ⚠️ medium | system objects start referencing report content | a derived view has no DocType/git; items only reference facts, which still return to the source; report ids never enter object references |
-| subjective judgment criteria | ⚠️ medium | "important" varies by person | deterministic severity mapping + critical/high guard; LLM narrates only within candidates; feedback stored per viewer |
-| no data/all-empty state | ⚠️ low | blank first screen on a new system | honest empty state + inspection scope + onboarding CTA; no fake items generated |
-| generator/front-end dual source | ⚠️ low | the front end assembles its own report | reports generated server-side; the front end only renders the structure; data-source row nailed down |
-
-**Conclusion: feasible. Zero new mechanisms — read-side derivation + existing Provider (LLM) + ctx assembly + ops DB cache; worst-case degradation = a rule-template report, never a blank UI.**

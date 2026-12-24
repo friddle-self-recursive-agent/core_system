@@ -1,0 +1,5 @@
+tags:
+  - {tag: principles, tag_type: domain}
+  - {tag: philosophy, tag_type: domain}
+  - {tag: design, tag_type: doc}
+importance: 100

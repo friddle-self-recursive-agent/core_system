@@ -10,7 +10,7 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 
 ## R-DOC-1 设计仓只展示当前有效的设计
 
-读者应能从当前正文直接确定对象的用途、输入输出、约束、权限、失败处理和验收条件。保留适用边界和可验证的不变量。协议版本和兼容条件属于接口契约。
+读者应能从当前正文直接确定对象的用途、输入输出、约束、权限、失败处理和验收条件。保留适用边界和可验证的不变量。协议版本和兼容条件属于接口契约。立项论证、风险评级和方案评估由运行时保存。
 
 ## R-DOC-2 过程与证据归运行时
 
@@ -86,7 +86,7 @@ agent-core 在运行时按系统、工作流、任务和派发轮次关联原始
 
 ## R-DOC-10 缺陷记录生命周期
 
-BugDoc 和可行性评估由 agent-core 在运行时管理。记录问题、受影响的声明版本、可复现条件、责任范围与证据。复验通过后将临时条目标记为 `invalidate`，移出待办与默认检索，保留可审计的记录。验证失败或证据缺失时保持未通过。可复用的回归条件写入验收基线。
+BugDoc由 agent-core 在运行时管理。记录问题、受影响的声明版本、可复现条件、责任范围与证据。复验通过后将临时条目标记为 `invalidate`，移出待办与默认检索，保留可审计的记录。验证失败或证据缺失时保持未通过。可复用的回归条件写入验收基线。
 
 ## R-DOC-11 文档生命周期内核：类别 / 分页 / 冷化 / 清理
 
@@ -97,7 +97,7 @@ BugDoc 和可行性评估由 agent-core 在运行时管理。记录问题、受�
 3. **分页 keyset 游标 + 水位快照**：List 契约 `(kind, scope, selector?, cursor?, limit, rv?, temperature?)`；游标不透明，内部 `(sortKey, lastRv, scopePath, temperature)`，**禁用 OFFSET**；一次对账/导出固定 `highWaterRv`，分页全程不漂移；列表投影不带 `content`，正文走 `Get(ref)`、冷层走 `Expand(ref)`。
 4. **冷层独立 sqlite、ref 统一**：冷层与 docs 主线一致性域隔离（对齐 event.md 规则 21③）；`(kind, scope, name)` / `ref + hash` 全层通用；冷化幂等（水位无变化零动作）；仍被活 ownerRef / D 类 `trace` 指向的对象不得成为悬空引用（否则 R-DOC-9 误判孤儿）。
 5. **清理是 workflow 节点**：读 DocType `retention` 声明执行，**绝不在 Go 代码中写死类型判断**（同 R-DOC-7 把导出改成 release 节点的口径）；`invalidate` / `archive` / `delete` 三语义分立；删除前过活引用闸、权限闸（P7）、高危 dry-run 人确认；每次动作落 `cleanup_log`，失败在 run history 留痕，不静默。
-6. **R 两路清理、A 冷存不删**：中间产物（BugDoc / 可行性表）验证 OK 后 `invalidate` 失去效应（R-DOC-10——失效标记不物理删除）；有审计价值的运行时产物（SessionLog / Proposal / DriftReport / 审批）`archive` 冷存；A 类账本（event_log / apply_log / cleanup_log / 属性回整账）到期只冷存、永不删除。
+6. **R 两路清理、A 冷存不删**：中间产物（BugDoc）验证 OK 后 `invalidate` 失去效应（R-DOC-10——失效标记不物理删除）；有审计价值的运行时产物（SessionLog / Proposal / DriftReport / 审批）`archive` 冷存；A 类账本（event_log / apply_log / cleanup_log / 属性回整账）到期只冷存、永不删除。
 7. **五条不变量**：P2 运行时不进权威写路径；P3 冷化/分页后仍能全量对账；P4 维护操作幂等；P6 R/A 不改 D 的 Spec；P7 冷数据读同样过权限域（冷层不是 bypass）。
 8. **落地顺序与并发前提**：① 注册字段 + lint → ② 分库 + 游标 → ③ 冷化 + Expand → ④ cleanup 节点 + 清理账 → ⑤ 索引按水位增量、冷数据不进热索引；每步独立可验。多 cored 共库须单写者归属 + DB 轮询代际通知（防分页快照与冷化水位打架）。
 

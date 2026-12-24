@@ -86,14 +86,3 @@ resolve(ref)
 3. 解析结果必带缓存 TTL（RefCache 承载）；解析失败必发 Event。
 4. 解析链深度 ≤2（A 的 ref 由 B 解析，B 不得再用 ref 递归解析），建仓时检环。
 5. owner 必挂；内部文档引用不用 Ref。
-
-## 8. 可行性分析
-
-| 风险 | 等级 | 说明 | 缓解 |
-|---|---|---|---|
-| 多一跳解析的延迟 | ⚠️ 低 | 每次取地址要问 resolver | RefCache 缓存 + 失效事件驱动重解析 |
-| 循环解析 | ⚠️ 低 | A→B→A | 规则 4 深度限制+检环 |
-| resolver 单点 | ⚠️ 中 | developer_system 挂了取不到地址 | RefCache 降级 + Event + owning system 自身高可用 |
-| 声明与实现漂移 | ⚠️ 低 | params 拼写错解析不到 | 解析失败即 Event；常用 params 建 Lint 词表 |
-
-**结论：可行。等价于把 DNS/服务发现做进文档面，纯增量机制，解耦收益直接。**

@@ -116,13 +116,3 @@ status:
      - `human`（**需要人回滚**：涉及高危生产状态或人工线下冲正，系统挂起并携带 `description` / `docRef` Runbook 通知人操作，人完成后确认恢复）；
    - **回滚文档描述（`description` / `docRef`）**：凡 `policy != never` 且 `type != irreversible` 的操作，必须写出清晰的回滚说明或指向 `ImplDoc` 回滚章节（写清何时回滚、何时不回滚、如何回滚），严禁无文档盲目回滚。
 7. **驱动代码分仓**（rule/rule_eng.md R-ENG-3）：workservice 仓 connectors/ 只放 builtin 驱动（gitfs/dsh）；用法型驱动（onedev/nas/oss 等，换部署即换）在部署侧独立仓（如 部署侧用法仓），impl/download 指向实际所在仓，依赖方向恒为用法仓→workservice。
-
-## 8. 可行性分析
-
-| 风险 | 等级 | 说明 | 缓解 |
-|---|---|---|---|
-| 六面体写成大部头 | ⚠️ 中 | 每个外部系统文档变厚 | 面可空+模板生成（install 模板直接产出六面体骨架）；大部头恰恰是"纳管完整"的证据 |
-| tool 型 WorkService 泛滥 | ⚠️ 低 | 什么小工具都注册 | category: tool 走轻量模板（两面即可） |
-| 删除清理不写导致残留 | ⚠️ 中 | 无 Finalizer 后靠显式声明 | 规则 5 强制成对声明+Lint |
-
-**结论：可行。六面体让 WorkService 成为"外部系统的一切皆文档"的落点，与 ServiceDesc（内部系统的一切皆文档）对偶。**

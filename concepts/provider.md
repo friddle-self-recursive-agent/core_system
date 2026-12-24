@@ -149,13 +149,3 @@ spec:
 8. **能力→Provider→Skill 缓存**：可复用的工具能力（验收截图/浏览器渲染/检索等）以 Provider 登记（本地工具 kind: generic，connector 可空）；首次成功调用后沉淀为 **Skill**（运行时 agent-session §4：注入提示+成功调用示例），workflow 验收节点由 agent 直接调用该 skill（不即兴写命令）；Provider 契约变更/版本升级 → 对应 Skill 默认作废（Skill 是缓存不是真相）。
    - **实现落点**：沉淀=`cmd/cored/skill_deposit.go`（connectops op 成功回执处，connector→Provider 解析取名字序第一个，注入提示与示例落 `internal/skill/provider_cache.go`，幂等名=`CacheNameFor(provider, connector/op)`）；作废=`cmd/cored/skill_cache.go`（订阅 `DocApplied`，`involved=Provider/<scope>/<name>` 即该 Provider 名下缓存标 stale——**不删文件**，证据留存，`PromptSection` 立即停注，重新成功调用一次即复活）；读面=`GET /v1/skills?provider=<name>`；控制台=`#/providers`（能力面 auth/config/models/档位映射/任务映射 + 该 Provider 的技能缓存，只读——改声明仍走规则 1 人审）。手写/对话沉淀（origin 空/dialogue/human）不参与自动作废。
 9. **内部默认可信与外部系统 `trustLevel` 字段**：默认内部系统都是可信的（`spec.trustLevel: trusted` 缺省）；外部系统 `Provider` 与 `ConnectorOps` 添加 `spec.trustLevel: trusted | external` 字段（外部第三方 API、外部 SCM/Webhook、公网抓取等标为 `external`）。当接入 `trustLevel: external` 的外部内容时，在 **Workflow 级别可配置 `trustGate`** 由**外部检验 Agent 或代码**先判断一遍内容是否 OK（无注入/越权/污染）后再放行进入 Context 与后续步骤。
-
-## 7. 可行性分析
-
-| 风险 | 等级 | 说明 | 缓解 |
-|---|---|---|---|
-| 密钥信息集中后成为高价值目标 | ⚠️ 中 | Provider 是钥匙集合的索引 | 明文扫描全库（原 credential 规则并入）；Provider 变更人审；source 只允许引用式取值 |
-| Provider 泛滥 | ⚠️ 低 | 每个外部账号一个 | 命名规范 `<kind>-<用途>`；无引用 Provider 告警 |
-| 运行时实例误入公开仓 | ⚠️ 中 | 真实代理地址/账号随声明面泄露 | 规则 6 声明/运行时分离 + R-PUB-1 lint（IP/真实路径扫描）+ secret 引用式取值 |
-
-**结论：可行。纯簿记聚合，风险由边界规则压住。**

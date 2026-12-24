@@ -68,14 +68,3 @@ Created with the object, evolving with every Apply; after a real deletion the `a
 4. History is immutable (no force-push; git export only appends/overwrites public snapshots).
 5. **The LLM's semantic-diff output is always a proposal**: the factual basis is the text diff of the sqlite current content/export snapshot; merging and landing requires human arbitration or explicit permission-system approval — the LLM never changes history directly.
 6. **sqlite by default, git only exports**: the docs DB is the content authority; the git layout = periodic export/public and does not participate in the write path. A per-write body history = the pending `doc_history` (the current sqlite backend's `GET /v1/rev-content` returns 503 as an honest degradation, never faking a per-write history).
-
-## 7. Feasibility analysis
-
-| Risk | Level | Note | Mitigation |
-|---|---|---|---|
-| LLM diff hallucination/missed judgment | ⚠️ medium | semantic classification may be wrong | text diff as the factual base; the LLM only interprets+proposes; high-risk merges human-arbitrated |
-| coarse document-level lock granularity | ⚠️ low | large documents conflict under concurrency | few writers + split documents; Conflict-rate observation |
-| sqlite optimistic-lock throughput | ⚠️ low | the single-writer queue already serializes | same conclusion; WAL+busy_timeout |
-| sqlite has no per-write body history | ⚠️ medium | rev-content/editor history degraded | apply_log has the operation stream; doc_history is the next segment; git export is snapshot-only, never faking per-write history |
-
-**Conclusion: feasible. Removing SSA lowered complexity significantly; the LLM semantic-diff risk is boxed in by the "proposal system".**

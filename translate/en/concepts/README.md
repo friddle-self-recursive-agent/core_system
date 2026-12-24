@@ -1,36 +1,38 @@
 # Concepts
 
-See the [Chinese index](../../../concepts/README.md) for the full list.
+[English overview](../README.md) · [Full Chinese concept index](../../../concepts/README.md)
 
-- [Agent — the execution and convergence unit](agent.md)
-- [Apply — the only write path to the document plane, and inter-system calls](apply.md)
-- [AttentionReport — the attention report (read-side derivative: deserves attention / does not + evidence chain)](attention.md)
-- [Builtin — the origin marker (developed and shipped with core_system)](builtin.md)
-- [ConnectorOps — the tool-invocation surface (mounted for use)](connector.md)
-- [Context — context assembly (tag core / 0–100 global relevance / per-tag sharded cache / three-part session and self-evolution)](context.md)
-- [Core — the control plane](core.md)
-- [DocType — document type registration (this system's CRD)](doctype.md)
-- [Engineering — high-performance and engineering baseline recommendations](Engineering.md)
-- [Event — change notification](event.md)
-- [Interface — builtin-system capability contracts (builtin-system content)](Interface.md)
-- [NodeExecuteOps — the node-execution surface (an independent concept, not reused from ConnectorOps)](NodeExecuteOps.md)
-- [Notification — notifications (one Scheme, one Instance)](notification.md)
-- [Permission — the permission system](permission.md)
-- [Proposal — requirement proposals (multi-subject requests → dual approval paths → dispatch as a first-class object)](proposal.md)
-- [Provider — an external-capability account bundle](provider.md)
-- [Ref — declarative logical reference (say "what is wanted", not "where it is")](ref.md)
-- [Revision — versions, concurrency and audit](revision.md)
-- [RuleVerification — rule verification (code→scheme→ConnectorOps; agent→hand the rule to the agent)](rule-verification.md)
-- [Scheme](scheme.md)
-- [Scope — four-level scoping and name resolution](scope.md)
-- [ScopeSystem — the business-domain layer (scope-service / Concern / default Workflow hierarchy / registrable scheme objects / soft-hard two-tier isolation)](ScopeSystem.md)
-- [ServiceDesc — the system declaration](servicedesc.md)
-- [ServiceInstance — the realization of a declaration](serviceinstance.md)
-- [Session](session.md)
-- [Skill — a cache of tool usage (session-layer experience)](skill.md)
-- [TaskScheduler — multi-task concurrency scheduling (unrelated tasks run agents in parallel, related tasks serialize/wait)](task-scheduler.md)
-- [TaskScheme — the four-layer execution model (intent → Agent → Scheme → code)](task-scheme.md)
-- [Template — molds (five-layer `appliesTo`; requirements semantics, not actual systems)](template.md)
-- [UserSystem — the user system (builtin = single user + token authorization; the ldap/sso evolution brings a full user structure and cache)](user-system.md)
-- [Workflow](workflow.md)
-- [WorkService — the complete management description of an external system (six-faced body)](workservice.md)
+| Concept | English document |
+| --- | --- |
+| Agent | [agent.md](agent.md) |
+| Apply | [apply.md](apply.md) |
+| AttentionReport | [attention.md](attention.md) |
+| Builtin | [builtin.md](builtin.md) |
+| ConnectorOps | [connector.md](connector.md) |
+| Context | [context.md](context.md) |
+| Core | [core.md](core.md) |
+| DocType | [doctype.md](doctype.md) |
+| Engineering | [Engineering.md](Engineering.md) |
+| Event | [event.md](event.md) |
+| Interface | [Interface.md](Interface.md) |
+| NodeExecuteOps | [NodeExecuteOps.md](NodeExecuteOps.md) |
+| Notification | [notification.md](notification.md) |
+| Permission | [permission.md](permission.md) |
+| Proposal | [proposal.md](proposal.md) |
+| Provider | [provider.md](provider.md) |
+| Ref | [ref.md](ref.md) |
+| Revision | [revision.md](revision.md) |
+| RuleVerification | [rule-verification.md](rule-verification.md) |
+| Scheme | [scheme.md](scheme.md) |
+| Scope | [scope.md](scope.md) |
+| ScopeSystem | [ScopeSystem.md](ScopeSystem.md) |
+| ServiceDesc | [servicedesc.md](servicedesc.md) |
+| ServiceInstance | [serviceinstance.md](serviceinstance.md) |
+| Session | [session.md](session.md) |
+| Skill | [skill.md](skill.md) |
+| TaskScheduler | [task-scheduler.md](task-scheduler.md) |
+| TaskScheme | [task-scheme.md](task-scheme.md) |
+| Template | [template.md](template.md) |
+| UserSystem | [user-system.md](user-system.md) |
+| Workflow | [workflow.md](workflow.md) |
+| WorkService | [workservice.md](workservice.md) |

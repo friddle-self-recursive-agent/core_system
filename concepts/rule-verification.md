@@ -140,18 +140,3 @@ spec:
 8. **失败显式**：checker 未注册/超时/崩溃、agent 不可用、verdict 不确定——全部显式失败/降级，不静默通过。
 9. **可复现**：checker 版本/ruleChecks 版本/agent 模型与提示版本随 findings/verdict 记录；同输入同结果（agent 文本可异，结论须可解释）。
 10. **安全**：`code-audit` 只读仓库/工作树，不接触 secret 值；输出不含明文凭据（R-PUB）。
-
-
-## 7. 可行性分析
-
-| 风险 | 等级 | 说明 | 缓解 |
-|---|---|---|---|
-| code checker 覆盖不全 | ⚠️中 | 规则语义超出机械判定 | 明确 mode=code 的边界；判不准的归 agent/human；unbound 显式 |
-| ruleChecks 与 Rule 文档漂移 | ⚠️中 | 改了规则没改注册表 | ruleId 双向追溯 + Apply lint + Verify 对账 |
-| checker 性能/超时 | ⚠️中 | 全仓审核慢 | 增量（ref/base diff）+ 并发上限 + 超时显式失败 |
-| agent verdict 不稳定 | ⚠️中 | 自由文本/误判 | 结构化 verdict + 证据 ref+hash + unverified 不通过 + 人审兜底 |
-| 审核面变写面 | ❗高 | checker 顺手改代码 | 只读契约/沙箱/无 secret；修复走 Apply |
-| Verify 被绕过 | ❗高 | 直接 Deploy | dev-delivery 相位序列强制 Execute→Verify→Deploy；缺 Verify=unbound/失败 |
-| 新 ConnectorOps 落地成本 | ⚠️低 | 多一个实现仓 | 薄实现：执行注册表 checker + 汇总；复用现有 lint/语言工具 |
-
-**结论：可行。code 规则经 scheme 注册由 ConnectorOps 统一审核，agent 规则直接丢给 agent；Verify 节点把两类验证变成硬 gate，零新写路径。**

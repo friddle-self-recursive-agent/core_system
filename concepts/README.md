@@ -1,58 +1,97 @@
-# 概念索引
+# 核心概念与职责边界
 
-先读 [Scheme](scheme.md)、[Session](session.md) 和 [Workflow](workflow.md)。每种会话策略各有设计页。工作流的[六类节点与相位交接](workflow.md)分别链接字段和实现。权限系统与权限条目分别说明授权范围和具体条目。
+[首页](../README.md) · [完整设计哲学](../philosophy.md) · [设计原则](../principles.md) · [系统架构](../architecture.md)
 
-- [Agent — 执行与收敛单元](agent.md)
-- [AgentWorkScheme · 节点工作方案](agentworkscheme.md)
-- [Apply — 文档面唯一写路径与系统间调用](apply.md)
-- [Builtin — 起源标记（core_system 自带开发）](builtin.md)
-- [ChatMode · 单轮对话模式](chat-modes.md)
-- [ChatModeScheme · 对话策略](chatmodescheme.md)
-- [ChatScheme · 兼容对话策略](chatscheme.md)
-- [Concern — 业务域关注项（指针页）](Concern.md)
-- [ConnectorOps — 工具调用面（挂载使用）](connector.md)
-- [Context — 上下文装配（Tag 核心 / 0–100 全局相关性 / 按 Tag 分片缓存 / 三段式会话与自演化）](context.md)
-- [Core — 控制面](core.md)
-- [DocType — 文档类型注册（本系统的 CRD）](doctype.md)
-- [DocType@Scope — 底层概念如何承载 scope 的 docType（以 Concern 为例）](DoctypeScope.md)
-- [DocumentDiff — 审批判决文档](DocumentDiff.md)
-- [Event — 变化通知](event.md)
-- [Group — 组（只绑 Role）](Group.md)
-- [Interface — builtin 系统能力契约](Interface.md)
-- [MemoryMode · 记忆选择](memorymode.md)
-- [MemoryScheme · 记忆方案](memoryscheme.md)
-- [NodeExecuteOps — 节点执行面（独立概念，不复用 ConnectorOps）](NodeExecuteOps.md)
-- [Notification — 通知（一个 Scheme 一个 Instance）](notification.md)
-- [NotificationPreference — 用户级通知偏好](NotificationPreference.md)
-- [Permission — 权限系统](permission.md)
-- [Permission — 权限条目（data 数据类 + operator 操作类，两段判定）](permission-entry.md)
-- [Pool — 候选资源池](pool.md)
-- [Proposal — 需求提案（多主体提需求 → 审批双路 → 派工的一等对象）](proposal.md)
-- [Provider — 外部能力账号包](provider.md)
-- [Ref — 声明式逻辑引用（说"要什么"，不写"在哪"）](ref.md)
-- [RefCache — 对外 ref 自动缓存与展示](RefExternalCache.md)
-- [Revision — 版本、并发与审计](revision.md)
-- [Role — 权限 + 对象挂载](Role.md)
-- [RuleVerification — 规则验证（code→scheme→ConnectorOps；agent→丢规则给 agent）](rule-verification.md)
-- [RuleScheme · 规则方案](rulescheme.md)
-- [Scheme · 类型与约束](scheme.md)
-- [Scope — 四层作用域与名字解析](scope.md)
-- [ScopeSystem — Scope 单轨模型（可注册 Scheme 对象 / scope-service / 默认 Workflow 层级 / 软硬两级隔离）](ScopeSystem.md)
-- [Selector — 选择规则](selector.md)
-- [ServiceDesc — 系统声明](servicedesc.md)
-- [ServiceInstance — 声明的现实化](serviceinstance.md)
-- [Session · 一次对话或工作中的上下文](session.md)
-- [SessionLog — raw session 原始对话写入](SessionLog.md)
-- [SessionScheme · 共享会话方案](sessionscheme.md)
-- [Skill — Provider 的只读能力缓存（自动沉淀视图）](skill.md)
-- [TaskScheduler — 多任务并发调度（无关任务并行 agent，相关任务串行/等待）](task-scheduler.md)
-- [TaskScheme — 四层执行模型（意图→Agent→Scheme→代码）](task-scheme.md)
-- [Template — 模具（五层 appliesTo；要求语义，不是实际系统）](template.md)
-- [User — 用户与授权锚](User.md)
-- [UserSystem — 用户系统（builtin=单用户+token 授权；ldap/sso 演进带完整用户结构与缓存）](user-system.md)
-- [UserBinding — 人↔身份↔渠道绑定协议](UserBinding.md)
-- [VerifyReport — 验收/审计报告实体](VerifyReport.md)
-- [Workflow · 节点、相位与交接](workflow.md)
-- [WorkflowPlan — 批量执行计划实体](WorkflowPlan.md)
-- [WorkScheme · 兼容工作方案](workscheme.md)
-- [WorkService — 外部系统的完整管理描述（六面体）](workservice.md)
+按系统、会话、工作流、资源和权限查找概念。Kind 栏给出可注册或可引用的类型。标为「机制」的条目说明行为或关系。Kubernetes 一栏只对照职责。
+
+## 核心概念
+
+| 文档 | Kind | 一句话 | Kubernetes 对照 |
+| --- | --- | --- | --- |
+| [控制面](core.md) | 机制 | 读取声明、组织校验、处理事件并调度工作 | Control plane |
+| [类型与约束](scheme.md) | Scheme | 定义可识别的对象、字段、引用和默认策略 | Scheme、资源类型 |
+| [文档类型](doctype.md) | DocType | 定义文档用途、结构、校验和保留方式 | 资源定义 |
+| [系统声明](servicedesc.md) | ServiceDesc | 用一组文档说明系统要交付什么 | 期望状态 |
+| [系统实例](serviceinstance.md) | ServiceInstance | 说明某个具体实例怎样实现声明 | 实例与观测状态 |
+| [声明变更](apply.md) | 机制 | 按基线和权限校验并提交变更 | Apply、Admission |
+| [版本与并发](revision.md) | 机制 | 定位修改版本并识别并发冲突 | resourceVersion |
+| [事件](event.md) | 机制 | 记录发生的事实，提示系统重新检查 | Event、Watch |
+| [工作流](workflow.md) | Workflow | 根据相位、回执与迁移边组织工作和复验 | Controller 的调谐循环 |
+| [执行者](agent.md) | Agent | 提供运行能力并交回本次工作结果 | 工作负载 |
+| [作用域](scope.md) | Scope | 界定名称解析、可见性和授权范围 | Namespace |
+| [模板](template.md) | Template | 按参数生成可检查的初始声明 | 对象模板 |
+
+## 上下文、会话与方案
+
+| 文档 | 类型或机制 | 负责什么 |
+| --- | --- | --- |
+| [上下文](context.md) | Context | 按任务、权限和版本选择本轮所需资料 |
+| [会话](session.md) | Session | 组织一次对话或工作中的装配、产出与写回 |
+| [共享会话方案](sessionscheme.md) | SessionScheme | 复用规则、文档、记忆和装配模板 |
+| [对话策略](chatmodescheme.md) | ChatModeScheme | 限定可选模式、三段动作和提交确认条件 |
+| [单轮模式](chat-modes.md) | ChatMode | 提供单轮提示、工具、能力和流程引用 |
+| [节点工作方案](agentworkscheme.md) | AgentWorkScheme | 定义工作指令、可用工具和应交付的产物 |
+| [记忆选择](memorymode.md) | MemoryMode | 提供共享会话可以引用的记忆类型 |
+| [记忆方案](memoryscheme.md) | MemoryScheme | 控制来源、预算、有效期和写回 |
+| [规则方案](rulescheme.md) | RuleScheme | 组合规则资料、工具限制和输入输出要求 |
+| [已有对话方案](chatscheme.md) | ChatScheme | 保留已有策略引用和导入方式 |
+| [已有工作方案](workscheme.md) | WorkScheme | 保留既有工作定义和依赖 |
+| [会话记录](SessionLog.md) | SessionLog | 记录一次实际交互的原始内容 |
+
+## 工作流中的六类节点
+
+| 文档 | unit | 交接职责 |
+| --- | --- | --- |
+| [控制节点](workflow-nodes/gate.md) | gate | 等待控制或审批信号，按声明处理出口 |
+| [连接器操作](workflow-nodes/connectops.md) | connectops | 调用操作并交回结果与产物 |
+| [节点操作](workflow-nodes/node-execute.md) | nodeExecute | 解析操作引用，返回执行结果或判断词 |
+| [Agent 工作](workflow-nodes/agent.md) | agent | 按工作方案执行，交付产物、证据与判断 |
+| [服务操作](workflow-nodes/service.md) | service | 接收服务作业的完成回执 |
+| [子流程](workflow-nodes/subworkflow.md) | workflow | 等待子运行满足汇聚条件 |
+
+每个节点说明自己交付什么。[Workflow](workflow.md) 说明结果怎样决定下一相位、哪些产物可交给下一步。具体示例见[流程与相位表](https://github.com/friddle-self-recursive-agent/core_system_instance/blob/main/runtime/workflow.md)。
+
+## 扩展概念
+
+| 文档 | 类型或机制 | 负责什么 |
+| --- | --- | --- |
+| [变更提案](proposal.md) | Proposal | 提交、审查和跟踪一项意图变更 |
+| [文档差异](DocumentDiff.md) | DocumentDiff | 关联变更前后的正文和版本 |
+| [工作计划](WorkflowPlan.md) | WorkflowPlan | 记录研判结果、计划项与运行来源 |
+| [验证报告](VerifyReport.md) | VerifyReport | 保存检查项、结论和证据 |
+| [规则验证](rule-verification.md) | RuleVerification | 说明一条规则由谁、用什么依据检查 |
+| [任务方案](task-scheme.md) | TaskScheme | 描述可复用的任务步骤 |
+| [多任务调度](task-scheduler.md) | TaskScheduler | 处理依赖、冲突、排队和并行 |
+| [节点操作定义](NodeExecuteOps.md) | NodeExecuteOps | 定义节点操作的输入、输出和调用方式 |
+| [能力契约](Interface.md) | Interface | 定义可替换实现必须满足的接口 |
+| [外部服务](workservice.md) | WorkService | 声明受管理的外部服务和操作 |
+| [连接器](connector.md) | ConnectorOps | 提供工具调用接口 |
+| [能力提供者](provider.md) | Provider | 选择能力来源及认证引用 |
+| [资源引用](ref.md) | Ref | 按逻辑名称解析资源 |
+| [外部引用缓存](RefExternalCache.md) | RefCache | 管理外部引用的缓存和刷新 |
+| [候选池](pool.md) | Pool | 保存同类候选与观测结果 |
+| [选择规则](selector.md) | Selector | 从候选池筛选并选择可用资源 |
+| [技能](skill.md) | Skill | 复用与能力提供者相关的工具使用信息 |
+| [内置来源](builtin.md) | Builtin | 标识由系统初始化的内容 |
+| [作用域体系](ScopeSystem.md) | ScopeSystem | 约束域注册、服务绑定与隔离 |
+| [文档类型与域](DoctypeScope.md) | DoctypeScope | 说明文档类型在各作用域的适用范围 |
+| [用户体系](user-system.md) | UserSystem | 组织身份、认证与用户目录 |
+| [用户](User.md) | User | 标识访问主体 |
+| [用户绑定](UserBinding.md) | UserBinding | 关联用户身份与绑定目标 |
+| [组](Group.md) | Group | 组织成员和授权关系 |
+| [角色](Role.md) | Role | 汇集权限与对象挂载 |
+| [权限系统](permission.md) | 机制 | 根据主体、范围和操作判断是否允许 |
+| [权限条目](permission-entry.md) | Role 的条目 | 表达数据与操作两类授权 |
+| [关注项](Concern.md) | Concern | 声明值得关注的条件和动作 |
+| [通知](notification.md) | Notification | 组织订阅与投递 |
+| [通知偏好](NotificationPreference.md) | NotificationPreference | 表达个人接收渠道与偏好 |
+
+## 边界矩阵
+
+| 要区分的对象 | 前者负责 | 后者负责 |
+| --- | --- | --- |
+| ServiceDesc 与 ServiceInstance | 定义系统承诺 | 说明具体实例怎样履行承诺 |
+| SessionScheme 与 AgentWorkScheme | 决定共用哪些资料 | 决定本次工作交付什么 |
+| ChatModeScheme 与 ChatMode | 限定可选模式 | 提供选定模式的能力 |
+| Agent 与 Workflow | 完成一次派发 | 决定相位移动与产物交接 |
+| 设计文档与运行记录 | 写清应当满足的条件 | 证明某个版本实际做到了什么 |

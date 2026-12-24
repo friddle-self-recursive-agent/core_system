@@ -80,18 +80,7 @@ register (Builtin-level admission) → effective (the permission system validate
 1. Every type must declare `writers`, defaulting to the narrowest (human/owner).
 2. Keep mandatory sections ≤3: a document type's job is "prevent missing key sections", not "format writing".
 3. Two types for the same semantics are not allowed (lesson: the Prometheus type merged into the Metrics type is an application of this rule).
-4. The verifiable `acceptance` section is the Workflow's Verifying basis — **a Goal without acceptance clauses is not admitted** (the core mitigation of servicedesc.md's feasibility analysis).
+4. The verifiable `acceptance` section is the Workflow's Verifying basis — **a Goal without acceptance clauses is not admitted**.
 5. **Cross-layer DocType 1:N `[metadata association]` tracing (R-DOC-9)**: design-class DocTypes with `appliesTo: ServiceDesc` (`Goal` / `Desc` / `Rule` / `CodeDesign` / `DataDesign` / `WorkflowDesign`) and implementation/verification-class DocTypes with `appliesTo: ServiceInstance` (`ImplDoc` / `VerifyDoc`) are in a **1:N mapping**. All `ImplDoc` / `VerifyDoc` must bind upstream design documents via `metadata.trace.implements` / `verifies` (with optional section anchors and `designRev`), and `DocIndex` plus `.md.metadatainfo` sidecars reverse-aggregate them into the design document's `trace.implemented_by` / `verified_by` (a 1-to-N tracing list), supporting automatic downstream `stale` marking and orphan-design (`orphan`) reconciliation on design changes.
 6. **Lifecycle fields registration-ized (R-DOC-11)**: every type must declare `category` and `exportDefault`; R/A classes additionally declare `retention` (`after/idle/policy/keepRef`), D class omits it and is never coldized. Hard-coding type judgments in Go code is forbidden — export and cleanup both read registration declarations and go through workflow nodes.
 7. **Fixed category, dynamic temperature**: a category may not be changed after registration (a change = a new version); `policy` allows only `invalidate` / `archive` / `delete`; before deleting, live references and D-class `trace` must be checked; A-class ledgers are never deleted.
-
-## 7. Feasibility analysis
-
-| Risk | Level | Note | Mitigation |
-|---|---|---|---|
-| natural-language sections cannot be machine-validated | ⚠️ medium | section presence ≠ section quality | tiered validation: structural sections hard-validated by the permission system; semantic quality evaluated in the Workflow analysis phase and counted as drift |
-| type proliferation | ⚠️ low | everyone wants to add a new type | registration = Builtin-level human review, a naturally high barrier |
-| template rigidity | ⚠️ low | mandatory sections too rigid | rule 2 limits section count; labels and the rest of the body allow free content |
-| category drift | ⚠️ low | changing category at runtime flips export/cleanup semantics | rule 7 fixed category; changing category = new version through Builtin-level admission |
-
-**Conclusion: feasible. The compromise of a structured skeleton + natural-language flesh is this design's core answer to "documents facing both humans and machines".**

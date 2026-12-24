@@ -8,17 +8,15 @@ ownerRefs: [{kind: ServiceDesc, name: core_system}]
 
 ## intent
 
-用 K8s 的逻辑管理 AI Agent 与系统：意图、约束、数据流全部落文档（声明），由永续 Workflow 把现实对齐到声明（R0.1–R0.6）。文档是运行时控制面，不是设计稿归档；机制不假设模型能力，模型越强收敛越快、自治空间越大。
+以系统为组织的基本单位，让人和 Agent 可以接续同一份工作。先用概念明确职责和关系，再用文档、Scheme 与代码一致地表达意图。Workflow 比较期望与观测结果，推动执行与复验。实际结果暂时偏离目标时，保留差异与恢复条件。
 
-**这是一个企业级内置 agent 系统**：agent 系统内生于企业运行面——不是外挂工具，而是组织的基础设施层；人只做简单、无副作用的使用（对话提需求、看结果），概念（workflow/scheme/权限）是为保运行、保可查、不失控而存在的机制层，默认不对使用者前置。
-
-本仓自身按同一套概念自我管理：本仓=ServiceDesc，instance 仓=ServiceInstance，workservice 仓=代码与内置 Connector（R1.1）。
+Core 自身遵循相同的[设计哲学](philosophy.md)。用户可从对话表达目标、核对变更和查看结果，执行者按职责读取上下文并交回证据。
 
 ## acceptance（可验收条款）
 
-- A1. 三仓各归其位：声明改在 core_system（改文档=改系统）；实现形式与可行性在 core_system_instance；可执行代码在 core_system_workservice。跨仓职责错位即 drift。
-- A2. 冷启动闭环：Igniter → SelfRecursiveCore → 四个 builtin service 全部 InSync，全程无需人工编辑任何运行时状态（bootstrap.md）。
-- A3. 任一 builtin service 的 Goal.acceptance 均可被 Verifying 阶段以数据判定（MetricsInfo/Connector.verify），无"凭感觉验收"。
-- A4. 一次真实 Workflow 走通：外部变化 → Event → Agent（dsh 基座）→ TaskScheme → 代码执行 → 验证 → Status 追平 → 观测面可见（首个对象：developer-system，见 instance 仓）。
-- A5. install service 全程可审计：从 GitHub org 发现 template → WorkServiceTemplate → 询问 → 安装，每步留痕（R1.4）。
-- A6. 总控界面首屏=关注报告×对话：值得关注/不值得关注+证据链，旁边可直接开聊（R-UX-6）；对象详情=通用工作台（tag/规则/ctx/操作/scheme，R-UX-7）；系统树与信息流作为钻取视图可用（资源可逐个点入、监控/状态/数据事件可查）。
+- A1. 同一条业务规则可追溯到设计文档、类型定义、校验器、实现和验收用例。对同一个输入与版本，各层判断一致。
+- A2. 冷启动按根声明中的 builtinServices 核对所需服务。缺失的初始内容可补齐，已有实例的编辑、启停状态和绑定保持不变。
+- A3. 每项可验证目标都写清验收条件与证据来源。证据缺失时保持未验证。
+- A4. 一次实际工作可以沿触发事件、相位、节点派发、回执、检查结果追溯到目标版本。更换执行者后，仍能凭授权文档与证据恢复工作。
+- A5. 安装服务时，从模板选择、参数确认、权限检查到安装结果都能追溯。失败时能确定哪些动作已经生效。
+- A6. 总控界面提供关注报告和对话入口。用户可从对象详情核对规则、上下文和操作，再进入具体任务、审批或运行记录查看证据。

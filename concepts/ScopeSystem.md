@@ -108,18 +108,6 @@ Scope 注册项的 `isolation` 字段承载**事件订阅与跨 scope 消费**�
 - **cli.md**：`--view core|business|all` 域过滤 + `get Concern` / `get ServiceDesc --scope business/<s>`（CLI 同源投影）；
 - **CBS 仓**：`docs/concerns.md`（Concern 权威）、`specs/scope-domains.md`（域规范）、`docs/rules.md`（R-BIZ-13）、`docs/knowledge.md`（K-7/K-8）。
 
-## 7. 可行性分析
-
-| 风险 | 级别 | 说明 | 缓解 |
-|---|---|---|---|
-| scope 注册漂移（改文件不改 Scheme） | ⚠️ 中 | 散文件被误当权威 | Scheme=唯一权威；`core/scopes/` 只读物化导出；lint 对账注册表与导出一致 |
-| 未注册 scope 落 builtin 被滥用 | ⚠️ 低 | 借缺省逃进 builtin | R-SCOPE-1 形态准入已拦路径形/拼形；builtin 落位留审计 |
-| 双向唯一约束过死 | ⚠️ 低 | 一 scope 一 agent 限制并行 | per-scope 唯一（§2 三条 lint）；并行靠 scope 内 Task/workflow |
-| 软硬隔离误配 | ⚠️ 中 | 敏感域误配 soft | isolation 属注册声明，改动走 Apply；hard 域越界必可见（观测面亮灯） |
-| Concern 声明与执行劈叉 | ⚠️ 中 | 声明在业务层、执行在 core workflow | 编译映射表入 scheme，对账 BIZ-WF-5 加域一致态 |
-
-**结论：可行。业务扩展=Apply 一个 scope-service；scope 注册进 Scheme 单轨管理；软硬两级隔离各安其位。**
-
 ## 8. 作用域形态准入（R-SCOPE-1）
 
 ### 8.1 误形成因（闸门缺一类形态）

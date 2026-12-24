@@ -94,17 +94,6 @@ service_group 是 ServiceDesc `metadata.serviceGroup` 上的一个**纯管理分
    - **过期与孤儿检测**：当 1 侧设计文档更新（`resourceVersion` / `blobSha` 推进）时，沿 `trace.implemented_by` 关联的全部 N 篇 `ImplDoc` / `VerifyDoc` 自动标为 `stale`（并在全局相关性 `Relevance(DesignDoc, ImplDoc)` 中赋予结构耦合先验满分 `100`），驱动 Workflow 对账产出 `DriftReport`；无任何 `ImplDoc` 关联的设计条款将被检出为「孤儿设计（Orphaned Design）」。
 6. **service_group 只做管理与分类展示（§3.1）**：组是平级系统的虚分组，缺省「未分组」；改组不动 spec/`generation`、不触发 reconcile；实现面禁止读该字段做调度/权限/路由决策。
 
-## 7. 可行性分析
-
-| 风险 | 等级 | 说明 | 缓解 |
-|---|---|---|---|
-| 自然语言 Goal 不可判定 | ⚠️ 中 | "系统要好用"没法验收 | Goal 模板强制含可验证的验收条款（verify 段）；Verifying 阶段以此为判据 |
-| 文档互相矛盾 | ⚠️ 中 | Rule 与 WorkflowDesign 冲突 | 权限系统 的 Lint 级校验（交叉引用检查）+ Workflow 分析阶段显式报告矛盾 |
-| 能力抽象过度 | ⚠️ 低 | "不绑实现"抽象到没人懂 | v1 允许注释性提及实现，仅规范性字段禁止 |
-| service_group 被误当层级/结构 | ⚠️ 低 | 组被当成组织结构，进而想挂权限/调度语义 | 概念层锁死「纯属性+仅展示」+设计规则 6 禁实现面读它做路由；真要层级时另立概念评审 |
-
-**结论：可行。核心风险是自然语言的可判定性，用模板+验证段压住。**
-
 ## 9. scope-service（域的唯一接缝）
 
 ServiceDesc 可选角色 `scopeRole: scope-agent` + 双向唯一 `agentBinding` + `concepts`/`defaultWorkflows`/`provides(scope-contract,concern-contract)`；一 scope 一 service 一 agent。**权威=[ScopeSystem.md](ScopeSystem.md) §3**（本文只留指针）。

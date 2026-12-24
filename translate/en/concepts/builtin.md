@@ -71,11 +71,3 @@ Built-in objects supply initial content. Each installation keeps its own working
 2. Any design binding requirements (mandatory documents/human review/member approval) onto the Builtin concept is unconstitutional (this document is the counter-example).
 3. The origin marker is expressed doubly by scope + label: scope governs where it lives, label is for permission-system matching.
 4. builtinRoot's non-deletability is an independent hard rule (protecting a critical object), not generalized into a class rule.
-
-## 7. Feasibility analysis
-
-| Risk | Level | Note | Mitigation |
-|---|---|---|---|
-| governance config has nowhere to live | ⚠️ low | scenarios previously hard-managed by builtin | permission-system rules configured by origin label (equivalent capability, different mechanism) |
-
-**Conclusion: feasible. The concept got simpler, and the removed governance semantics all have correct homes in the permission system / DocType / Service layers.**
