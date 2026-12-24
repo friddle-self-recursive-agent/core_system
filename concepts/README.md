@@ -2,7 +2,19 @@
 
 [首页](../README.md) · [完整设计哲学](../philosophy.md) · [设计原则](../principles.md) · [系统架构](../architecture.md)
 
-按系统、会话、工作流、资源和权限查找概念。Kind 栏给出可注册或可引用的类型。标为「机制」的条目说明行为或关系。Kubernetes 一栏只对照职责。
+按系统、会话、工作流、资源和权限查找概念。Kind 栏用于查找可注册或可引用的类型。概念也可以描述一种机制或关系，例如 Apply 是写入过程，Context 是当次选材结果。Kubernetes 一栏只对照职责。
+
+## 从具体问题读起
+
+| 想弄清楚的事 | 建议沿着这条线读 | 最后核对什么 |
+| --- | --- | --- |
+| 一句“改一下验收标准”怎样变成持久修改 | [会话](session.md) → [模式](chat-modes.md) → [提交](apply.md) → [版本](revision.md) | 怎样区分草稿、确认动作与已提交版本 |
+| 一次发布怎样从 A 走到 B | [交付流程](workflow.md) → [准备工作区](workflow-nodes/node-execute.md) → [开发](workflow-nodes/agent.md) → [审批](workflow-nodes/gate.md) → [发布](workflow-nodes/connectops.md) → [检查](workflow-nodes/service.md) → [汇总](workflow-nodes/subworkflow.md) | 逐边核对信号、来源和产物类型 |
+| 同一个系统为何有两种运行结果 | [声明](servicedesc.md) → [实例](serviceinstance.md) → [规则验证](rule-verification.md) → [证据](VerifyReport.md) | 哪个实例、哪个版本、哪一项尚未达标 |
+| 已登录，为什么仍不能批准 | [用户](User.md) → [组](Group.md) → [角色](Role.md) → [权限条目](permission-entry.md) | 可见范围和 approve 动作是否同时满足 |
+| 如何添加一类能力 | [类型](scheme.md) → [接口](Interface.md) → [连接器](connector.md) → [流程节点](workflow.md) | 需要的是已有操作、新实现，还是新的控制语义 |
+
+页面中的 **spec 片段** 用来解释字段关系，引用名只在相应对象存在时有效。标明 **出厂对象** 的地方给出初始化值。**离线示例** 可在代码仓内检查结构。运行行为以当前对象版本、准入结果和本次回执为依据。
 
 ## 核心概念
 
@@ -56,7 +68,7 @@
 | 文档 | 类型或机制 | 负责什么 |
 | --- | --- | --- |
 | [变更提案](proposal.md) | Proposal | 提交、审查和跟踪一项意图变更 |
-| [文档差异](DocumentDiff.md) | DocumentDiff | 关联变更前后的正文和版本 |
+| [文档差异](DocumentDiff.md) | DocumentDiff | 为待审变更提供摘要和审查意见 |
 | [工作计划](WorkflowPlan.md) | WorkflowPlan | 记录研判结果、计划项与运行来源 |
 | [验证报告](VerifyReport.md) | VerifyReport | 保存检查项、结论和证据 |
 | [规则验证](rule-verification.md) | RuleVerification | 说明一条规则由谁、用什么依据检查 |
@@ -71,7 +83,7 @@
 | [外部引用缓存](RefExternalCache.md) | RefCache | 管理外部引用的缓存和刷新 |
 | [候选池](pool.md) | Pool | 保存同类候选与观测结果 |
 | [选择规则](selector.md) | Selector | 从候选池筛选并选择可用资源 |
-| [技能](skill.md) | Skill | 复用与能力提供者相关的工具使用信息 |
+| [技能](skill.md) | Skill | 记录可复用的工具经验，区分来源与失效状态 |
 | [内置来源](builtin.md) | Builtin | 标识由系统初始化的内容 |
 | [作用域体系](ScopeSystem.md) | ScopeSystem | 约束域注册、服务绑定与隔离 |
 | [文档类型与域](DoctypeScope.md) | DoctypeScope | 说明文档类型在各作用域的适用范围 |
@@ -81,7 +93,7 @@
 | [组](Group.md) | Group | 组织成员和授权关系 |
 | [角色](Role.md) | Role | 汇集权限与对象挂载 |
 | [权限系统](permission.md) | 机制 | 根据主体、范围和操作判断是否允许 |
-| [权限条目](permission-entry.md) | Role 的条目 | 表达数据与操作两类授权 |
+| [权限条目](permission-entry.md) | Role 的条目 | 把允许动作限定到指定范围 |
 | [关注项](Concern.md) | Concern | 声明值得关注的条件和动作 |
 | [通知](notification.md) | Notification | 组织订阅与投递 |
 | [通知偏好](NotificationPreference.md) | NotificationPreference | 表达个人接收渠道与偏好 |

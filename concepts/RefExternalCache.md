@@ -1,38 +1,24 @@
-# RefCache — 对外 ref 自动缓存与展示
+# RefCache · 看到的是外部原文还是缓存副本
 
-**判定**：Ref 的唯一缓存机制（resolver 结果缓存与对外形态缓存都走本机制；[ref.md](ref.md) 不另设缓存）——ref 对外自动有缓存，缓存到文档存储中；缓存时间可配置，默认永久；scheme 可配置。默认查看对外的 ref **简单展示描述**，详细直接看缓存。ref 必须支持 `lark_doc:url` 形态——connectorLark 支持给 Ref 使用的 scheme。
+引用外部文档时，列表需要简短说明，详细查看需要一份能追查来源和时间的正文。对外引用缓存保存来源、标题、摘要、取回时间和内容。它让读者在外部服务暂时不可达时仍能判断手头材料的出处与时效。
 
-## 1. 形态（外部 ref）
+## 落地示范 · 同一份发布规范昨天还能读，今天是否仍然有效
 
-| 形态 | 含义 | 连接器（缺省） | op |
-|---|---|---|---|
-| `lark_doc:<url\|token>` | 飞书文档 | `connectops-feishu`（connectorLark） | `lark-doc` |
-| `url:<url>` | 通用网页 | `connectops-docs` | `fetch` |
+以 `lark_doc:demo-token` 这样的引用形态为例。下列为缓存策略片段，作用于根 Scheme 的 runtime。
 
-- 形态表=scheme `runtime.refCache.connectors` 可覆盖连接器名（op 契约名随形态注册表）。
-- 连接器回执契约：`{title, digest?, content}`——零正文=诚实拒绝（不落空缓存）。
+```yaml
+refCache:
+  defaultTTL: 24h
+```
 
-## 2. 缓存存储（文档存储同库）
+先在 `GET /v1/refs/cache` 查看最近缓存时间与摘要，再按列表中的 id 读取 `/v1/refs/cache/detail?id=…`。若已过去 30 小时，且没有逐项覆盖，缓存会标为 expired。需要最新内容时可在详情请求中指定 `refresh=1`，再核对刷新结果与取回时间。
 
-- 缓存对象=`Doc/refcache/<word>/<slug>`（slug=locator 可读前缀+sha256 尾 4B——稳定可读）。
-- frontmatter：`title`/`digest`（简单描述）+ `metadata.refSource`（原形态）/`cachedAt`/`refCacheTTL`（逐 ref 覆盖）；正文=缓存全文。
-- 入库走 apply 管线（fieldManager=`refcache:resolve`，reasonRef=原形态）——审计行/DocApplied/git/doc_history 全链留痕，零新写路径。
-- 详细视图直达锚=`Doc/refcache/<word>/<slug>`（既有对象读面即可看全文）。
+逐项的 refCacheTTL 优先于默认值。0 表示不自动过期，无法据此推断远端内容从未被修改。取不到新内容时应注明引用的是旧副本，缺失时保留未缓存状态。
 
-## 3. TTL（可配置，默认永久）
+## 系统对照与职责边界
 
-- 权威源=scheme `runtime.refCache.defaultTTL`（duration；`0s`/缺席=永久）——每读热取；
-- 对象 frontmatter `metadata.refCacheTTL` 逐 ref 覆盖；
-- 过期读=诚实标注 `expired:true`（不删不谎称新鲜）。
+类似带有效期的文档镜像。它保留可阅读的正文。另一个缓存位于逻辑解析器中，缓存的是解析结果及其 CacheTTL。两者的键、存储位置和生命周期不同，清理其中之一不能推断另一个也已刷新。
 
-## 4. 两级展示
+[Ref](ref.md) 说明需要什么，[ConnectorOps](connector.md) 负责取回外部材料，[Context](context.md) 决定本轮是否可读和是否选用。审批前应核对所依据的版本。
 
-- **简单（默认）**：`GET /v1/refs/cache` —— 外部 ref 清单 × title/digest/缓存状态/cachedAt/expires；`?word=` 过滤；未缓存=`cached:false` 诚实缺席。
-- **详细**：`GET /v1/refs/cache/detail?id=lark_doc:<url>[&refresh=1]` —— 缓存全文 + TTL/过期态；`refresh=1` 先走连接器刷新再落缓存。
-
-## 5. 判据（机读）
-
-1. 外部 ref 形态可解析（`lark_doc:`/`url:`），未知形态不入缓存面；
-2. 缓存对象在文档存储可查（对象读面/doc_history/apply_log 三面同账）；
-3. TTL 每读热取 scheme 现值，0=永不过期；
-4. 未缓存/连接器缺席=显式缺席形态，零编造（R-ENG-9）。
+[缓存读写与有效期](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/apiserver/w7ref_cache_routes.go) · [解析结果缓存](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/refresolve/ref.go) · [引用声明](https://github.com/friddle-self-recursive-agent/core_system_instance/blob/main/examples/kinds/Ref.md) · [概念索引](README.md)

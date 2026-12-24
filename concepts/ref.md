@@ -1,88 +1,28 @@
-# Ref — 声明式逻辑引用（说"要什么"，不写"在哪"）
+# Ref · 怎样不用在每份流程里写地址
 
-| 项 | 值 |
-|---|---|
-| K8s 对照 | Service 名/DNS（逻辑名→由权威方解析地址）；ExternalName 的声明化 |
-| 形态 | 对象：`global/refs/<name>.yaml` 或系统目录内 refs/ |
-| 作用域 | Global 或 System（"Ref 属于哪个 System 还是 Global"→ 由 Scope 规则判定） |
-| 状态 | 定稿（终态制，rule/rule.md） |
+Ref 把“需要什么资源”交给知道该资源位置的系统解析。声明中写清解析方、资源类型和参数，执行时取得实际位置。这样，仓库入口变化只需要调整负责解析的配置，消费方仍可以指向同一个逻辑对象。
 
-## 1. 定义
+## 落地示范 · 通过项目名取得代码地址
 
-Ref 更多是**描述、申明**：声明"我需要什么"——由哪个 system 解析、type 是什么、关键参数（如项目名）。**运行时去相应系统找实例**：真实地址由被指向的系统管理并返回。
-
-典型例：
-
-```
-我需要 onedev 源代码
- → Ref 声明：resolve.system = developer-system，type = code，params.project = onedev
- → 运行时向 developer_system 请求解析
- → developer_system 返回真正代码地址（git@…/onedev.git）
-```
-
-**用这种方法进行各个系统解耦**：消费方只写逻辑声明；物理映射（真实地址、托管在哪、哪个环境）归 owning system 管理面。换托管、换环境只动 owning system，所有引用方零改动。
-
-## 2. 边界
-
-**是**：逻辑声明（resolver+type+params）+ 生命周期 + 解析结果缓存——唯一缓存机制=RefCache（[RefExternalCache.md](RefExternalCache.md)：缓存落文档存储 Doc/refcache/，TTL 可配；**缓存与权限不冲突**——命中缓存不绕过权限判定）。
-
-**成员上限**：无上限——第一版稳定后再统计实际规模，不做预设配额。
-
-**不是**：
-- **不是地址**：地址是解析**结果**（status.lastResolution），不写在 spec 里；
-- 不是 WorkService（那是外部系统纳管；Ref 是需求声明）；
-- 不是内部 URI（文档库内部引用仍用 `system://`；Ref 面向外部/跨系统资源）；
-- 不管地址有效性：**可达性探测与地址管理归 resolver system**（ 的 probe 职责移出）；
-- 不复制内容（只声明与解析）。
-
-## 3. 对象结构
+以当前 CodeRefs 为例，调用方请求 `Ref/global/release-source`。该对象的 spec 可以按下列方式描述项目。
 
 ```yaml
-apiVersion: core/v1
-kind: Ref
-metadata:
- name: onedev-source
- scope: developer-system # 声明方所在 scope
- ownerRefs: [{kind: Agent, name: ci-repair-agent}] # 谁声明谁负责
-spec:
- resolve: # 声明"要什么"
- system: developer-system # 由哪个 system desc 解析（resolver）
- type: code # code | doc | url | resource | service
- params: {project: onedev} # 如项目名
- purpose: "ci 构建取源码"
- ttl: 90d # 声明有效期（可选）
-status:
- lastResolution: # 由解析动作回写（缓存）
- at: <时间戳>T10:00:00Z
- by: developer-system/local-ci
- value: "git@host:onedev/onedev.git"
- cacheTtl: 10m   # 缓存走 RefCache（唯一缓存机制）
+resolve:
+  system: developer-system
+  type: code
+  params:
+    providerRef: Provider/global/source
+    project: demo/release
 ```
 
-## 4. 运行时解析
+1. 解析器读取全局 Ref，再读取所指向的全局 Provider。该路径支持 developer-system 或 stand-developer-system 的 code 类型。
+2. 核对 Provider 的连接器与项目路径，优先使用 webBaseUrl，缺省再看 baseUrl。若基址是 `https://code.example.org`，结果为 `https://code.example.org/demo/release`。
+3. 如果项目只有一段、连接器不匹配或提供了不受支持的跨域引用，该路径会失败。要固定构建输入还须记录提交或制品摘要。
 
-```
-resolve(ref)
- → 按 resolve.system 路由到该系统（其 Agent/ConnectorOps 提供 resolve 能力）
- → 返回真实地址/实例 → 写 status.lastResolution（缓存走 RefCache）
- → 缓存命中期内直接用缓存；过期/失效事件后重解析
-失败：resolver 不可用 → 用旧缓存降级 + Event(warn)；无缓存 → Event(error) → 声明 owner
-```
+## 系统对照与职责边界
 
-## 5. 生命周期
+类似名称解析服务把稳定名称解析成当前地址。这里还要根据类型选择解析器，并由提供方检查参数。定位成功无法说明调用者已经取得仓库访问权。
 
-声明（谁用谁建，ownerRef 必挂）→ 运行时解析+缓存 → ttl 到期/resolver 变更 → Event 通知 owner → 续期/改声明/放死 → 无主清理（不变）。
+直接的 `Kind/scope/name` 引用定位声明对象。[Provider](provider.md) 给出能力配置，[外部引用缓存](RefExternalCache.md) 保存可阅读内容，[Revision](revision.md) 说明当时使用的版本。
 
-## 6. 与其他概念的关系
-
-- **解耦主战场**：ConnectorOps.config 的 endpointRef/项目引用、WorkService 的 endpoint， 起都是逻辑声明（真实地址由 owning system 解析）。
-- resolver system 用 WorkService+Ops 管理物理映射（developer_system 管 scm 地址表就是它的 ImplDoc 内容之一）。
-- Skill/SessionLog 记录解析结果（审计"当时用的是什么地址"）。
-
-## 7. 设计规则
-
-1. Ref.spec 禁止出现物理地址（http://、git@、oss:// 等只允许出现在解析结果里）——出现即 Lint 警告（解耦从语法上锁死）。
-2. resolve.system 必须指向已存在的 ServiceDesc，且该系统声明了对应 type 的解析能力（Scheme 校验）。
-3. 解析结果必带缓存 TTL（RefCache 承载）；解析失败必发 Event。
-4. 解析链深度 ≤2（A 的 ref 由 B 解析，B 不得再用 ref 递归解析），建仓时检环。
-5. owner 必挂；内部文档引用不用 Ref。
+[Ref 类型定义](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/setup/default_scheme.yaml#L405-L414) · [解析器接口](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/refresolve/ref.go) · [代码引用实现](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/refresolve/code.go) · [完整对象示例](https://github.com/friddle-self-recursive-agent/core_system_instance/blob/main/examples/kinds/Ref.md) · [概念索引](README.md)

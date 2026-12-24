@@ -1,54 +1,24 @@
-# Revision — 版本、并发与审计
+# Revision · 怎样找回某次修改的依据
 
-| 项 | 值 |
-|---|---|
-| K8s 对照 | resourceVersion（乐观锁）+ audit log |
-| 形态 | metadata.resourceVersion + sqlite docs DB（内容权威）+ ops DB apply_log 流水 + git 导出快照（output/public） |
-| 作用域 | 跟随宿主 |
-| 状态 | 定稿（终态制，rule/rule.md） |
+版本承担两个职责。提交前，用 resourceVersion 确认写入者看到的基线仍有效。提交后，按对象和版本还原当时的正文，并结合操作记录解释谁改了什么。比较版本前要先固定 Kind、scope 和 name。
 
-## 1. 定义
+## 落地示范 · 撤回一次错误修改
 
-多写者（人、多个 Agent、跨系统提案）并存，需要三件事：
+某条规则在第 7 版要求附报告，第 8 版误删了这一条。恢复时以第 8 版为当前基线，将第 7 版的内容作为新候选重新提交。没有并发更新时得到第 9 版。第 7 版和第 9 版正文可以相同，发生的操作和时间仍然不同。
 
-1. **乐观并发**（防丢更新）：resourceVersion 文档级乐观锁；
-2. **变更历史与审计**：sqlite docs DB（当前内容+rv，默认权威）+ ops DB `apply_log`（操作流水）+ 周期 git 导出快照（公开/output；**非逐次账本**）；
-3. **diff 与合并**：**文档 diff 是语义活，必须 LLM 来做**——机器只判定"相同/不同"（文本级），"哪里不同、是否冲突、怎么合"由 LLM 语义 diff 给出提案，人裁兜底。
+| 要回答的问题 | 查哪里 |
+| --- | --- |
+| 能否继续提交旧草稿 | 当前对象的 resourceVersion 和草稿基线 |
+| 第 8 版具体写了什么 | 对象历史 `GET /v1/doc-history/{kind}/{name}?scope=…` 的相应记录 |
+| 谁提交过，操作是否成功 | 写入者、时刻和 apply_log 中的操作结果 |
+| Git 设计文档某次修改对应哪份内容 | 指定仓库与路径的 commit 和 blob 标识 |
 
-## 2. 边界
+导入对象可能从某个中间版本起才有正文。noop 和冲突都不生成新正文，删除也不应把一条旧记录伪装成新版本。历史空缺不能靠推测补齐。
 
-**是**：写路径的并发正确性 + 历史与审计 + 语义 diff 的触发点。
+## 系统对照与职责边界
 
-**不是**：
-- **不再有字段归属/managedFields/三方合并**（字段级 ownership 已否决，不做）；
-- 不是 generation（generation 数 Spec 语义变更；resourceVersion 数每次写入）；
-- 不是备份/发布版本。
+Git 提交标识一次变更，blob 标识内容。对象的 resourceVersion 主要服务并发控制。三种标识用途不同，不能用 Git 导出次数推断对象的写入次数。
 
-## 3. 机制
+[Apply](apply.md) 执行有条件的更新，[DocumentDiff](DocumentDiff.md) 解释待审变更，[实例](serviceinstance.md) 的 observedGeneration 说明观察的是哪一代目标。历史版本能说明当时的设计，无法证明它已部署。
 
-```
-resourceVersion：Core 每次成功写入自增；Apply 提交带回读到的版本，
- 不符 = Conflict → 重读 →（需要合并时）LLM 语义 diff 提案 → 人裁/force
-文档级 diff： 机器=整文档文本比对（相同 no-op / 不同提交）；
- LLM=语义解读（差异归类：意图变更？格式噪声？冲突？）+ 合并提案
-审计： ops DB apply_log（fieldManager/rv/结果）+ sqlite 当前内容；周期 git 导出=公开快照（非逐次账本）
-```
-
-## 4. 生命周期
-
-随对象建立，随每次 Apply 演进；真删后 `apply_log` 仍在账，git 导出快照保留旧内容（逐次正文历史见规则 6）。
-
-## 5. 与其他概念的关系
-
-- Apply 第三步由它承担；SessionLog/PlanDoc 也在其审计范围。
-- Conflict 率仍是健康指标（Agent 互踩信号）。
-- Status/Spec 写权分离由权限系统 承载（不再是 managedFields）。
-
-## 6. 设计规则
-
-1. 任何写入必须携带 fieldManager；无主写入拒绝。
-2. Conflict 重试上限与 Workflow.backoff 共享预算（防活锁）。
-3. **git 导出提交消息结构化**：`<fieldManager> <action> <reason-ref>`（reason-ref 指向 DriftReport/PlanDoc/Event）；写路径本身落 sqlite+apply_log，不依附提交。
-4. 历史不可改写（no force-push；git 导出只追加/覆盖公开快照）。
-5. **LLM 语义 diff 的输出永远是提案**：事实基础是 sqlite 当前内容/导出快照的文本 diff；合并落地必须人裁或 权限系统 明确放行——LLM 不直接改历史。
-6. **默认 sqlite，git 只导出**：docs DB 是内容权威；git 布局=周期导出/公开，不参与写路径。逐次正文历史=`doc_history` 待补（当前 sqlite 后端 `GET /v1/rev-content` 返回 503 诚实降级，不得谎称逐次历史）。
+[对象与版本](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/repository/repository.go) · [正文历史](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/repository/sqlite_read.go) · [Git版本](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/docrepo/versions.go) · [版本比对示例](https://github.com/friddle-self-recursive-agent/core_system_instance/blob/main/runtime/docs.md) · [概念索引](README.md)

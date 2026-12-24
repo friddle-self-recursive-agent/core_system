@@ -1,67 +1,27 @@
-# Notification — 通知（一个 Scheme 一个 Instance）
+# Notification · 哪条消息应该交给谁
 
-| 项 | 值 |
-|---|---|
-| K8s 对照 | Alertmanager 的 route/receiver 声明化 |
-| 形态 | 类型（Scheme 注册）+ 实例对象：`global/notifications/<name>.yaml` |
-| 作用域 | Global（可按系统覆盖） |
-| 状态 | 定稿（终态制，rule/rule.md） |
+通知把系统中已经发生的事实转成接收者可以理解和响应的消息。它描述关注哪些事件、哪些等级、怎样定位接收者、使用哪个渠道，以及如何减少重复提醒。有效投递还需要运行中的订阅、可用的通道和真实接收地址。
 
-## 1. 定义
+## 落地示范 · 将待审批请求送给复核员
 
-Notification 是"把系统里该让人知道的事送到人面前"的声明：**一种通知渠道配置 = 一个 Scheme 注册的类型 + 一个可创建的实例**。触发源接 Event（ApprovalNeeded/Escalate/critical 事件），路由目标接 role 持有者（人经用户系统解析），通道走 Provider（im/email/webhook）。
-
-"一个 Scheme 一个 Instance"的含义：Notification 的**类型**（如 im 通知、邮件通知、webhook 回调）注册进 Scheme；每个渠道落一个**实例**对象——新增渠道=建实例，不改代码。
-
-## 2. 边界
-
-**是**：出站通知的路由与通道声明。
-
-**不是**：
-- 不是 Event（Event 是系统内信号；Notification 是出站送达——Event 触发 Notification，反之不成立）；
-- 不是 Role（Role 定权限与挂载；Notification 定"怎么送到人"；送达对象默认解析 Role.on 持有者，无挂载则 root agent）；
-- 不是观测面（观测面是人主动看；Notification 是系统主动喊）。
-
-## 3. 对象结构
+以下 spec 片段选择审批或升级事件，通过即时消息通知角色持有人。实际账号、接收人和发送实现需要预先配置。
 
 ```yaml
-apiVersion: core/v1
-kind: Notification
-metadata:
- name: approval-im
- scope: global
-spec:
- channel:
- kind: im # 类型标注（Scheme 注册的通知类型）
- provider: provider/im-feishu # 通道账号包
- on:
- events: [ApprovalNeeded, Escalate, HeartbeatLost]
- severity: [critical, warning]
- route:
- to: role-holders # ：解析 Role.on 挂载关系的持有者（用户系统投影）；无挂载则 root agent
- dedup: {window: 10m} # 同因聚合，防轰炸
- template: {ref: ref/notify-tpl} # 文案模板（可无，用 builtin）
-status:
- delivered: {last24h: 12, failed: 0}
+channel: {kind: im, provider: provider/team-chat}
+'on': {events: [ApprovalNeeded, Escalate], levels: [warn, error]}
+route:
+  to: role-holders
+  dedup: {window: 10m}
 ```
 
-## 4. 生命周期
+假设同一审批在五分钟内产生两条使用相同去重键的提醒。在配置了对应去重窗口的投递路径上，接收者可以只看到一次提醒。换成不同的审批请求，应保留独立标识，避免误合并。
 
-登记（走 Provider 校验：channel 可达性探测）→ 订阅事件 → 送达（含去重、失败重试→降级备用渠道）→ 静默窗口（oncall 值班表联动可选）→ 注销。
+没有收到消息时，按顺序查事件是否已产生、运行时是否订阅、角色能否解析到人、偏好是否允许该渠道、连接器是否返回送达或失败。示例对象与运行时 notify 配置各有作用，不能只查一份 YAML。
 
-## 5. 与其他概念的关系
+## 系统对照与职责边界
 
-- 上游：Event 总线（按 on.events+severity 订阅）。
-- 下游：Provider（im/email/webhook 的账号与通道）→ ConnectorOps（非直连时）。
-- 对象：Role 挂载（route.to=role-holders 时解析 Role.on 的持有者）。
-- Workflow 的 Escalate 出口、权限系统 的 ApprovalNeeded 默认接一个 Notification 实例（缺省 `approval-im`）。
+类似告警管理器的路由和去重。这里还需要把角色解析为人，并核对个人渠道。收到消息、决定批准、流程离开审批相位是三个可分别验证的结果。
 
-## 6. 设计规则
+[Concern](Concern.md) 写触发条件，[事件](event.md) 记录发生了什么，[个人偏好](NotificationPreference.md) 限制接收方式，[gate](workflow-nodes/gate.md) 处理经过确认的审批结果。发送失败也不代表审批被驳回。
 
-1. critical 必须有可达通道（无 Notification 覆盖 critical 的系统，权限系统 建系统时警告——通知面不许悬空）。
-2. 去重窗口强制（同 dedupKey 聚合）；失败重试后降级（im→email→webhook 日志）。
-3. 通知内容不携带敏感明文（凭证/密钥模式扫描同规则）。
-4. 送达记录进 ops DB（approval/escalate 关联审计）。
-5. **通知阶段门**（邮件风暴根因的机读落点）：通知只由**相位终态事实**触发——事件轴=人注意终态族（ApprovalNeeded 审批提升、Escalate 升级、HeartbeatLost 心跳丢失、SessionStalled 会话停滞（停滞是人注意事实，与 HeartbeatLost 同族活性终态））恒放行；run 轴=其余事件（DocApplied 等进度事实）须 involved owner 当前 run 相位已达终态（声明序列尾=Report 相位完成，或终点锚）背书，无 run 证据面=fail-closed 拦。**apply 写入不触发用户通知**（apply ≠ 阶段完成）；被门事件照常留痕、归档、推进 run（门只作用于用户通知面，拦阻计数 gated 可查询）。送达面同窗三闸有序：minLevel 等级过滤（on.levels 声明）→ 阶段门 → dedup.window 聚合（窗口内同 dedupKey 至多一封，其余 deduped 计数可查询不投影——判别器：同键窗口内 N 次注入实发 1）。
-6. **bind 用户通道与页面兜底（KI-003 上报面）**：通知的默认送达对象＝会话 bind 用户与 Role.on 持有者。**通道按已配置为准**：bind 用户（或 Notification 实例）配置了什么通道就走什么通道（email/im/webhook）；**未配置任何通道 = 不 notify**——不外发、不推送、不发邮件，该条通知**只在页面展示**（console 通知中心/会话页：等级、对象链、证据指针）——「没有 notify 就不 notify」。审批升级（ApprovalNeeded/Escalate）与会话停滞的人工上报同此口径；外发面照常受阶段门与 dedup.window 约束（规则 5），页面展示不受 dedup 抑制。
-7. **待办计数同源投影**：侧栏徽标、审批页 tab 徽标、通知未读数等一切「待办/待审」数字，**只消费同一个服务端 pending 投影**（`GET /v1/inbox` 的 `approvals.items`/`pending`——投影已做终态出队与报告类拆桶），禁止各消费面另立本地 fallback 计数口径、禁止把同载荷里语义不同的字段（`approvals.count`=判定账全集、`classes.NeedsHuman`/`reports`=观测报告不进待办）当待办数读；缓存回写只接受**不早于当前缓存账**的载荷（带 asOf/代次判别），判定动作后的强刷以代次为准，旧 snapshot 晚到不得复活旧数（对齐 [runtime/attention.md](../../core_system_instance/runtime/attention.md) §6 规则 12 活体收敛口径——收件箱只投影当前仍未收敛的活体项）。
+[Notification 类型定义](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/setup/default_scheme.yaml#L339-L348) · [订阅配置](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/scheme/notifyfaces.go) · [启动装配](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/cmd/cored/startup_core.go) · [渠道调用](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/cmd/cored/outbound_connector.go) · [对象示例](https://github.com/friddle-self-recursive-agent/core_system_instance/blob/main/examples/kinds/Notification.md) · [概念索引](README.md)

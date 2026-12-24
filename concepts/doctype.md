@@ -1,70 +1,40 @@
-# DocType — 文档类型注册（本系统的 CRD）
+# DocType · 一份文档要回答哪些问题
 
-| 项 | 值 |
-|---|---|
-| K8s 对照 | CustomResourceDefinition：文档类型 = 自定义资源类型 |
-| 形态 | doctypes/ 注册表（core/scheme.yaml 的 docTypes 段展开） |
-| 作用域 | Builtin（注册表本身），类型可被各层使用 |
-| 状态 | 定稿（终态制，rule/rule.md） |
+同样叫“验收”，设计阶段需要写清通过条件，实施后需要记录测到的结果。DocType 为一类文档声明适用对象、必需章节、写入方和准入要求。系统据此判断资料是否完整，读者也能预期在哪里找到证据。
 
-## 1. 定义
+先区分三件事。Kind 给对象分类，DocType 说明文档怎样组织，某一篇验收说明才是具体正文。增加章节要求可以复用既有校验能力。新增一种取证动作仍需要对应的执行实现。
 
-"文档皆对象"（P1）的实现机制：每一种文档都是一个 Kind，必须先注册才能入库。注册内容：必填段、scope 规则、强制级别（按系统类别）、谁可写、准入档位。**新增一种文档类型 = 注册一个 DocType，不需要改任何代码**——这就是本系统的扩展模型，与 K8s 加 CRD 不加代码同构。
+## 落地示范 · 让验收说明可以复查
 
-## 2. 边界
-
-**是**：文档类型的元定义（schema 引用 + 治理属性）。
-
-**不是**：
-- 不是 Scheme（Scheme 是注册中心总表，DocType 是其中文档类型的定义条目展开；关系=CRD 机制与单个 CRD 的关系）；
-- 不执行校验（校验是 权限系统 按 DocType 登记的 schema 引用做）；
-- 不限制散文内容：只约束**必须存在的结构段**（如 Goal 必须有"验收条款"段），段内是自然语言——结构化骨架+自然语言血肉。
-
-## 3. 结构
+下面以系统实例为对象，示意一组 DocType 的 spec 字段。文档需要交代检查范围、复现步骤和证据。最终采用的类型名、作用域和写入者应与系统注册内容一致。
 
 ```yaml
-# doctypes/goal.yaml（一个 DocType 注册项）
-apiVersion: doc.core/v1
-kind: DocType
-metadata:
- name: Goal
-spec:
- appliesTo: {kinds: [ServiceDesc], scopes: [global, builtin]}
- category: declared # declared | runtime | audit（固定；决定存储/导出/保留，见 docs.md 与 R-DOC-11）
-  exportDefault: true # D 类=true（release 节点导出 git）；R/A 类=false
-  retention: # 仅 R/A 声明；D 类省略（永不冷化）
-    after: terminal
-    idle: 30d
-    policy: archive # invalidate | archive | delete
-    keepRef: true # ref+hash+摘要留在 DocIndex
-  required: # 必填段（权限系统 校验）
- - intent # 意图陈述
- - acceptance # 验收条款（可验证）
- writers: [human, bind-role:owner] # 默认写者（Agent 默认无权）
- admission: normal | strict
- mandatory: required # 必带级别（DocType 注册级，：与 Builtin 无关）；Service 可加严
- lifecycle: versioned # 变更走 Apply，generation 联动
+appliesTo:
+  kinds: [ServiceInstance]
+  scopes: [delivery]
+requiredSections: [scope, steps, evidence]
+writers: [verify-workflow]
+admission: strict
+mandatory: required
 ```
 
-## 4. 生命周期
+“检查正常”这一句话无法说明检查了哪一版，也无法复现。补齐步骤和证据章节只能解决结构问题。若 evidence 引用了另一版本的报告，仍要在验证阶段判定证据不适用。
 
-注册（Builtin 级准入）→ 生效（权限系统 据此校验入库文档）→ 演进（只加不改；**兼容期/迁移方式可配置——默认自动生成、自动修改、自动演进**，全程留记录：迁移动作进 ops DB）→ 废弃（tombstone，存量文档只读）。
+另一个实际例子是 [system_doc_scheme](https://github.com/friddle-self-recursive-agent/core_system_instance/blob/main/examples/schemes/RuleScheme-system_doc_scheme.yaml)。它把内部验收、外部联调和界面验收分开，每类都有自己的检查项。这是文档规则的一个使用方，字段结构与上面的 DocType 不同。
 
-**类别固定、温度动态**：`category`（declared / runtime / audit）在注册时定死，改类别=新版本走 Builtin 级准入；温度（hot/warm/cold）由引擎按 `retention` 声明机械判定，Agent 不参与分类（R-DOC-11；机制文档=core_system_instance `runtime/docs.md`）。
+## 为什么有两种相似的写法
 
-## 5. 与其他概念的关系
+| 位置 | 含义 | 查哪些字段 |
+| --- | --- | --- |
+| [独立 DocType 对象](https://github.com/friddle-self-recursive-agent/core_system_instance/blob/main/examples/kinds/DocType.md) | 申明适用范围与章节要求 | spec.appliesTo.kinds、spec.appliesTo.scopes、requiredSections |
+| [根 Scheme 的 docTypes 注册项](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/scheme/scheme.go) | 运行时如何识别和展示文档类别 | name、sections、appliesTo、category、exportDefault |
 
-- ServiceDesc 的文档集、Instance 的实现侧 Docs，类型全部来自这里。
-- 权限系统 是它的执法者；Scheme 是它的登记处。
-- 内置首批类型清单见 doctypes/README.md（Goal、Desc、Rule、WorkflowDesign、Metrics、DataDesign、DataMetrics、Auth、DeployDesign、CodeDesign、ImplDoc、VerifyDoc、DriftReport、Runbook）。
-- core_system_instance `runtime/docs.md` 消费本注册的 `category` / `exportDefault` / `retention`：类别决定存哪、导出与否、何时冷化/清理；Scheme 的 `aspect: docs` 分册是其机读落点。
+把注册表的一整段 docTypes 列表复制到独立对象，会缺少该对象要求的 appliesTo。对于注册项，IsRuntimeDoc 将 category 为 runtime 或显式关闭 exportDefault 的条目识别为运行期文档。默认导出选择与实际能否读取文档也应分开检查。
 
-## 6. 设计规则
+## 系统对照与职责边界
 
-1. 每个类型必须声明 `writers`，默认最窄（人/owner）。
-2. 必填段控制在 ≤3 个：文档类型的职责是"防缺关键段"，不是"格式化写作"。
-3. 同一语义不允许两个类型（ 教训：Prometheus 型被并入 Metrics 型就是本规则的应用）。
-4. `acceptance` 类可验证段是 Workflow 的 Verifying 依据——**没有验收条款的 Goal 不予入库**。
-5. **跨层 DocType 的 1:N `[metadata 关联]` 追踪（R-DOC-9）**：`appliesTo: ServiceDesc` 的设计类 DocType（`Goal` / `Desc` / `Rule` / `CodeDesign` / `DataDesign` / `WorkflowDesign`）与 `appliesTo: ServiceInstance` 的实现/验证类 DocType（`ImplDoc` / `VerifyDoc`）是 **1:N 映射关系**。所有 `ImplDoc` / `VerifyDoc` 必须通过 `metadata.trace.implements` / `verifies` 绑定上游设计文档（及可选章节锚点与 `designRev`），由 `DocIndex` 与 `.md.metadatainfo` 侧车反向聚合为设计文档的 `trace.implemented_by` / `verified_by`（1 对 N 追踪列表），支持设计变更时的下游过期（`stale`）自动标记与孤儿设计（`orphan`）对账。
-6. **生命周期字段注册化（R-DOC-11）**：每个类型必须声明 `category` 与 `exportDefault`；R/A 类另声明 `retention`（`after/idle/policy/keepRef`），D 类省略且永不冷化。禁止在 Go 代码中写死类型判断——导出与清理都读注册声明，走 workflow 节点。
-7. **类别固定、温度动态**：注册后不得改类别（改=新版本）；`policy` 只允许 `invalidate` / `archive` / `delete`，删除前必查活引用与 D 类 `trace`，A 类账本永不删除。
+[Kubernetes 自定义资源](https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/) 也可以声明对象结构。DocType 更关注文档应如何描述事实。机器能判断某个章节是否存在，章节里的推论仍需由规则和证据验证。
+
+[文档类型与域](DoctypeScope.md) 解释同一类型怎样承受局部要求，[RuleScheme](rulescheme.md) 组合规则，[VerifyReport](VerifyReport.md) 记录检查所得。
+
+[DocType 类型定义](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/setup/default_scheme.yaml#L53-L61) · [声明解析](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/schemedecl/decl.go) · [类型校验](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/scheme/scheme.go) · [文档规则](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/sessionpolicy/docscheme.go) · [概念索引](README.md)

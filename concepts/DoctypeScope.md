@@ -1,63 +1,32 @@
-# DocType@Scope — 底层概念如何承载 scope 的 docType（以 Concern 为例）
+# DocType 与 Scope · 同一类型在不同范围有什么要求
 
-| 项 | 值 |
-|---|---|
-| 问题 | 一个 scope 想有自己的文档类型/对象类型，core 如何**零改动**托起它 |
-| 判定 | scope=namespace 可注册；系统就是 system（system 默认带作用域，可带 HTML 注入与自定义对话流程）；自定义 workflow / 自定义 doctype 的 scope 的 system 只有一个；默认这些自定义都是对象、可注册；默认通过 **scheme + 原始概念 + core 代码** 进行翻译 |
-| 权威分层 | 本文档=机制承载原理（通用方法）；Concern 业务语义=CBS 仓 `docs/concerns.md`；机读契约=`core/scheme.yaml` |
-| 状态 | 定稿 |
+当多个系统都使用 ServiceDesc，但只有一个域要求额外记录负责人时，复制出多种 ServiceDesc 会让消费者难以复用。系统把通用结构放在 Kind，把某个范围内的附加要求放在 ScopeBinding。文档章节的要求另由 DocType 表达。
 
-## 1. 一句话
+## 落地示范 · 让开发域显式选择管理角色
 
-**scope 不发明新机制，它复用四个底层概念的组合**：`Scheme.kind`（类型注册）→ `ScopeBinding`（scope 绑定字段视图）→ `system 自定义对象`（安装即注册）→ `翻译`（scheme + 概念文档 + core 代码，把业务形态降到机制形态）。以 Concern 为例：业务层只写一份 Concern 声明，core 按 kind 编译成 Metrics 阈值、Event dispatch、Workflow 入口——没有一行 core 代码为 Concern 而改。
+假设通用 ServiceDesc 允许省略 permissionRole，而 develop 中的声明必须明确指定。以下是 Scope 的 spec 片段。
 
-## 2. 四层承载（通用方法，任何 scope docType 同款）
-
-| 层 | 底层概念 | 承担什么 | Concern 实例 |
-|---|---|---|---|
-| L1 类型 | `Scheme.kind`（scheme.md §kind；kind 全局唯一，BussinessMetrics 判定同款） | 给业务 docType 一个机读 schema：必填段、域标注（`domains`）、准入档；**注册即合法，不改代码** | `core/scheme.yaml` `kind: Concern`，domains=[business] |
-| L2 视图 | `ScopeBinding`（scheme.go ScopeBinding；scope-management-system） | scope 绑定字段视图：同一 kind 在不同 scope 呈现不同必填字段/默认值/列表投影；system 是解析宿主（一 scope 一 system） | company-info scope 把 Concern 的 `target` 视图绑到 `bi-system` 实体形态；devops scope 无此视图（不呈现该 kind） |
-| L3 载体 | system 自定义对象（systems/<x>/ 携带 docTypes/workflows/pages；安装即注册） | 对象随 system 安装入库，scope 即 system 默认带的作用域；自定义对象可注册、是数据（不是代码） | CBS scope-service 安装时带 `concern-contract` 实现与 Concern 实例对象 |
-| L4 翻译 | scheme + 原始概念 + core 代码 | 业务形态→机制形态的编译映射表，映射目标全部是**既有机制**（零新机制） | `concern-contract` Interface + CBS concerns.md §4 映射表：`watch+condition`→Metrics 阈值→`MetricThreshold` 事件；`action.workflow`→Event dispatch→Workflow |
-
-## 3. Concern 全链路检查（示例）
-
-```
-业务写声明（CBS 形态，纯数据）
-  apiVersion: biz/v1
-  kind: Concern                      ← L1：scheme 里已注册的类型
-  metadata: { scope: business/company-info-system }
-  spec: { target, watch, condition, action, gate, brakes }
-        │
-        ▼
-L2 ScopeBinding：scope=business/company-info-system 决定字段视图
-   （target 在此 scope 必须指向 bi-system 实体；切到别的 scope，同 kind 换视图）
-        │
-        ▼
-L3 system 安装：company-info-system（scope-management-system 宿主）安装时
-   Concern 实例作为自定义 docType 对象入库；core 只见"一个带 schema 的对象"
-        │
-        ▼
-L4 翻译（core 代码按契约编译，不知道业务语义）
-   target   → WorkService.data 实体引用（引用不复制）
-   watch    → Metrics/DataMetrics 阈值 → MetricThreshold 事件
-   action   → Event dispatch / 三段式 draft / Workflow（developer-loop 入口）
-   gate     → Apply 人审闸（缺省 human）
-        │
-        ▼
-执行=既有 workflow 引擎跑起来；core 全程只认 kind/契约/映射，业务语义归 CBS
+```yaml
+name: develop
+bindings:
+  - kind: ServiceDesc
+    required: [permissionRole]
+    defaults: {serviceGroup: delivery}
 ```
 
-## 4. 规则（由此推出，任何 scope docType 适用）
+| 交给准入的对象 | 此绑定怎样处理 |
+| --- | --- |
+| develop 中缺 permissionRole 的 ServiceDesc | 列出缺失字段，要求补齐 |
+| 已有 permissionRole，未填 serviceGroup | 普通 YAML 可补入 delivery |
+| 已明确 serviceGroup | 保留声明值 |
+| 同域的 Workflow | 不套用 ServiceDesc 的约束 |
 
-- **R-DS-1 kind 全局唯一**：类型注册在 Scheme 一处，scope 只经 ScopeBinding 绑视图，禁止按 scope 复制 kind（同 BussinessMetrics 不建的判定：scope 绑定的是字段视图，不是新类型）；
-- **R-DS-2 system 是宿主**：带自定义 doctype/workflow 的 scope 恰好挂在一个 system 上（一 scope 一 system）；system 默认带作用域，安装即注册对象；
-- **R-DS-3 零 core 改动**：新增业务 docType = scheme 注册 + system 安装 + 映射表，三件全是数据/文档；需要改 core 代码才算设计失败；
-- **R-DS-4 翻译可追溯**：每个业务形态字段必须能指到映射目标（机制形态），指不到的字段不许出现在声明里（引用不复制）。
+这张表只说明绑定的效果，通用类型校验和授权仍然适用。代码先检查必需字段，再注入缺省值。带 frontmatter 的文档仍检查 required，为保留围栏和正文格式不会重排并写回 defaults。
 
-## 5. 与其他概念的关系
+## 系统对照与职责边界
 
-- **scope-system.md**：scope 顶层域、scope-service、软隔离——本文档回答"scope 里的自定义对象靠什么机制落地"这一层；
-- **scheme.md / doctype.md**：L1 的注册机制本体；
-- **interface.md**：L4 的契约面（scope-contract / concern-contract，业务用 `impl: ops` 实现）；
-- **CBS `docs/concerns.md`**：Concern 概念权威（业务侧）；本文档只用它当承载方法的实例。
+类似数据库的表结构和特定业务场景的约束。所有使用者共用字段定义，只有命中相应范围的对象才附加这一组要求。加字段规则也不会自动创建执行业务动作的程序。
+
+[DocType](doctype.md) 组织章节，[ScopeSystem](ScopeSystem.md) 登记领域及绑定，[Scheme](scheme.md) 管通用字段，[Apply](apply.md) 负责提交时执行相应检查。
+
+[Scope 类型定义](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/setup/default_scheme.yaml#L41-L51) · [字段视图](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/scheme/scope_registry.go) · [调用顺序](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/apply/scope_admit.go) · [声明样例](https://github.com/friddle-self-recursive-agent/core_system_instance/blob/main/examples/kinds/Scope.md) · [概念索引](README.md)

@@ -1,142 +1,23 @@
-# RuleVerification — 规则验证（code→scheme→ConnectorOps；agent→丢规则给 agent）
+# RuleVerification · 谁来证明一条规则已经满足
 
-| 项 | 值 |
-|---|---|
-| K8s 对照 | admission/policy audit（代码级 gate）+ 语义评审（agent） |
-| 形态 | Rule 条目验证元数据 + Scheme `ruleChecks` 注册表 + ConnectorOps 实现 / Agent verdict |
-| 作用域 | Global（Builtin 规则）/ System（系统规则） |
-| 状态 | 定稿（终态制，rule/rule.md） |
+一条可执行的规则至少应说清适用对象、观察方法、通过条件和缺证据时的处理方式。RuleVerification 描述这些关系。它帮助工作流把不同判断交给合适的检查者，并要求检查结论可以复核。
 
-## 1. 定义
+## 落地示范 · 把“发布必须可恢复”拆成三个问题
 
-每条 Rule 除了"约束什么"，还必须说明**怎么验证**。验证模式三选一：
+| 需要判断的事实 | 合适的检查者 | 应保留的依据 |
+| --- | --- | --- |
+| 发布清单中有没有上一版标识 | code，结构化检查 | 输入版本、检查项和工具结果 |
+| 恢复步骤是否覆盖数据兼容问题 | agent，结合设计语义复核 | 设计条款、变更范围、发现与理由 |
+| 是否接受剩余业务风险 | human，授权审批 | 决定人、本次审批输入和决定 |
 
-| 模式 | 适用 | 执行 | 失败语义 |
-|---|---|---|---|
-| `code` | 代码/结构可机械判定的规则 | **Rule → Scheme `ruleChecks` → `connectops-code-audit` ConnectorOps** 执行 checker | 结构化 findings；`error` 阻断 Verify/Deploy，`warn` 进 Report/Drift |
-| `agent` | 需要语义判断、无法正则/结构化的规则 | 把规则原文（ref+hash）+ diff/上下文**丢给 agent 验证**，返回 verdict + 证据 | verdict=`fail` 阻断/升级；`unverified` 显式不通过，不谎称 |
-| `human` | 高危/主观/需人裁的规则（缺省） | 人审 / ApprovalNeeded | 人未批不通过 |
+三项检查回答不同的问题。第一项通过，无法证明恢复真的执行过。若验收条件要求恢复实测，就要补充同一目标版本的操作记录和复测结果。
 
-一句话：**代码规则不要靠人肉盯，走 scheme 注册 + ConnectorOps 审核；agent 规则就直接丢给 agent 验证。**
+在[连接器验证路径](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/workflow/connector_verification.go)中，复核时沿 Run、计划和版本找到对应输入，再检查每一项的 ID、通过标记和证据摘要。重复的检查 ID 或不匹配的运行不能构成这次成功的依据。
 
-## 2. 边界
+## 系统对照与职责边界
 
-**是**：规则验证方式的声明、注册、执行与判据；规则→注册表→实现的追溯链。
+类似 CI 的自动检查与人工评审组合。可以确定性验证的约束交给工具，语义问题给出可复查理由，授权决定在审批处作出。具体哪些步骤能阻断流程由实际接入的校验器和迁移边决定。
 
-**不是**：
-- 不是新写路径（审核只读，不改代码/文档）；
-- 不是自动修复（findings 只报告，修复仍走提案/Apply）；
-- 不是审批替代（`code`/`agent` 验证通过≠批准；高危仍走 Human/Gate）；
-- 不是把所有规则都代码化（语义规则明确归 `agent`/`human`）。
+[RuleScheme](rulescheme.md) 组织适用规则，[ConnectorOps](connector.md) 调用检查能力，[VerifyReport](VerifyReport.md) 保存发现，[工作流](workflow.md) 处理失败或等待。声明了一条规则，仍需检查其验证器是否接入。
 
-## 3. 结构
-
-### 3.1 Rule 条目元数据
-
-```yaml
-# Rule 文档中的条目（示意；正文仍是规则本体）
-- id: R-ENG-1
-  mode: code                 # code|agent|human（缺省 human）
-  checker: connectorOps/code-audit#check   # code 模式必填：ConnectorOps 引用 + op
-  targets: [go, ts]          # 可选：检查目标（语言/路径/仓库）
-  severity: error            # error=阻断；warn=报告
-  params: {maxFileLines: 1000}  # 可选：checker 参数（声明面）
-- id: R-UX-3
-  mode: agent                # 语义规则：丢给 agent 验证
-  agent: service-agent       # 可选：指定验证 agent；缺省=负责该系统的 agent
-  severity: error
-```
-
-### 3.2 Scheme 注册表（rule → scheme）
-
-`core/scheme.yaml` 增加 `runtime.ruleChecks`（机读注册表；与 Rule 条目同 ruleId 双向追溯）：
-
-```yaml
-runtime:
-  ruleChecks:
-    - {ruleId: R-ENG-1, mode: code, checker: "connectorOps/code-audit#check", targets: [go, ts], severity: error}
-    - {ruleId: R-UX-3, mode: agent, agent: service-agent, severity: error}
-```
-
-- 注册表是"规则→实现"的唯一机读映射；Rule 文档的元数据与注册表不一致=drift（checker 报）。
-- `mode: code` 但注册表缺行/checker 不在册=**未生效**（不是"跳过"）；Verify 必须显式报 `unbound`。
-- `mode: agent` 不注册 checker；把规则原文与上下文交给 agent。
-
-### 3.3 ConnectorOps：`connectops-code-audit`
-
-代码级审核的**新实现**（R-ENG-3：代码归 deploy-system 的 `connectops-code-audit` 仓；声明→代码→build 生效→运行时，每次变更必提交）：
-
-```yaml
-# WorkService（描述面）
-apiVersion: core/v1
-kind: WorkService
-metadata: {name: code-audit, scope: global}
-spec:
-  category: tool
-  connector:
-    types: [local]
-    impl: {kind: source, ref: ref/connectops-code-audit}
-    scheme:
-      ops: [check, verify]
-      params: {timeout: 10m, concurrency: 4}   # 实现侧默认；可被 ConnectorOps config 覆写
-  tools:
-    - {name: check,  description: "按 ruleChecks 审核代码/仓库，返回 findings"}
-    - {name: verify, description: "审核并汇总为 VerifyDoc 片段（check+summary）"}
----
-# ConnectorOps（挂载面；dev-delivery 的 Verify 节点使用）
-apiVersion: core/v1
-kind: ConnectorOps
-metadata: {name: code-audit, scope: builtin-developer-system}
-spec:
-  workservice: code-audit
-  workflow: dev-delivery
-  ops: [check, verify]
-```
-
-**`check` 契约**：
-
-```
-输入：{repo, ref, base?, rules?: [ruleId], targets?: [go,ts,...]}
-输出：{
-  findings: [{ruleId, mode:"code", file, line?, severity, message, evidence:{ref,hash}, checker}],
-  summary: {checked, failed, warned, unbound},
-  digest
-}
-```
-
-- 只读、幂等；不写代码、不提交、不 Apply。
-- 逐 ruleId 执行 scheme `ruleChecks` 的 checker；未注册/未实现=`unbound` finding（severity=error），不得静默跳过。
-- findings 进 VerifyDoc / DriftReport / Report；`error` 阻断 Deploy；`warn` 记录并进报告。
-- checker 可以是内置语言检查、shell lint 的封装或外部工具；**统一从 ConnectorOps 入口调用**，Agent 不直接跑散装命令。
-
-## 4. 生命周期
-
-1. Rule 条目声明 `mode/checker/agent/severity` → 与 scheme `ruleChecks` 对齐（Apply 时 lint）。
-2. 开发流程 Execute 产出代码/diff 后进入 **Verify**：
-   - `code` 规则 → `connectops-code-audit#check`（或 `verify`）；
-   - `agent` 规则 → 组装规则 ref+hash + diff/上下文，丢给指定 agent / service agent；
-   - `human` 规则 → ApprovalNeeded / Gate。
-3. Verdict 汇总：全通过 → VerifyDoc / Status 追平；失败 → Report（`error` 阻断 Deploy，`warn` 记录）；agent `unverified` 按失败处理。
-4. 修复 → 重新 Verify；审计留痕=apply_log/VerifyDoc/Event。
-
-## 5. 与其他概念的关系
-
-- **Rule / R-TYPE**：Rule 提供约束与验证元数据；R-TYPE 定义 type/checker；本文定义验证模式与执行面。
-- **Scheme**：`ruleChecks` 是规则→checker 的机读注册表；scheme 是单一真相。
-- **ConnectorOps / WorkService**：`code-audit` 是代码级审核的挂载实现（R-ENG-3 生命周期）。
-- **Workflow（dev-delivery）**：Verify 节点是执行点；缺 checker/agent=unbound，不通过。
-- **Agent**：`agent` 模式把规则丢给 agent；verdict 是证据，不是 Apply 权。
-- **Report/DriftReport/ApprovalNeeded**：findings/verdict 的归档与升级出口。
-
-## 6. 设计规则
-
-1. **每条规则必须有验证模式**：`code|agent|human`；缺省 `human`（policy），不允许"无验证"的规则生效。
-2. **代码规则三段链**：Rule 条目 → Scheme `ruleChecks` → `connectops-code-audit`；三段 ruleId 双向可追。
-3. **code 规则无 checker=未生效**：Verify 报 `unbound`（error），不得跳过/默认通过。
-4. **agent 规则就是丢给 agent**：规则原文（ref+hash）+ diff/上下文交给 agent；verdict 必须带证据；`unverified` 不算通过。
-5. **审核只读**：`code-audit` 不修改代码/不提交/不 Apply；修复走提案/Apply。
-6. **验证≠批准**：`code`/`agent` 通过不替代 Human/Gate 审批；高危规则仍走审批。
-7. **Verify 节点必备**：dev-delivery 等代码开发流程的 Verify 必须跑 code 审核 + agent 规则验证；缺失=流程缺陷。
-8. **失败显式**：checker 未注册/超时/崩溃、agent 不可用、verdict 不确定——全部显式失败/降级，不静默通过。
-9. **可复现**：checker 版本/ruleChecks 版本/agent 模型与提示版本随 findings/verdict 记录；同输入同结果（agent 文本可异，结论须可解释）。
-10. **安全**：`code-audit` 只读仓库/工作树，不接触 secret 值；输出不含明文凭据（R-PUB）。
+[规则装配](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/sessionpolicy/compose.go) · [验证回执](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/workflow/connector_verification.go) · [交付证据](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/delivery/contract.go) · [报告结构](https://github.com/friddle-self-recursive-agent/core_system_instance/blob/main/examples/kinds/VerifyReport.md) · [概念索引](README.md)

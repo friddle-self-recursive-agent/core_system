@@ -1,74 +1,27 @@
-# Core — 控制面
+# Core · 系统怎样依据设计持续工作
 
-| 项 | 值 |
-|---|---|
-| K8s 对照 | kube-apiserver + etcd + controller-manager（合并为一个小进程） |
-| 形态 | **Core 监护 dsh（Core 管 DSH）**：Core 是宿主/监督进程，dsh 是被 Core 启动、管理、崩溃重启的子程序（child program）；Core 崩溃由 builtinRoot 启动。单进程、Non-HA |
-| 作用域 | Builtin |
-| 状态 | 定稿（终态制，rule/rule.md） |
+当维护者离开一轮对话，系统仍要知道应该达到什么目标、上次执行停在哪里、下一步有没有权限做。Core 承担这些持续的协调职责。它读取有版本的声明，校验变更，分发事件，按工作流组织执行，并把结果留给下一轮检查。
 
-## 1. 定义
+系统自身也可以成为这种管理的对象。agent-core 的规则、会话策略和工作流都可以有自己的文档与版本。修改这些设计后，仍须经过对应的校验和执行路径。自我维护使用同样的边界。
 
-Core 是控制面运行时：它读文档面、跑 Workflow 引擎、分发 Event、执行 Apply 写路径。它**自己不定义任何意图**——其行为由 core.desc 等 Builtin 文档声明（自描述，见 instance 仓 runtime/bootstrap.md）。
+## 落地示范 · 让设计变更触发下一轮复验
 
-**承载形态（唯一口径：Core 管 DSH）**：**Core 是 dsh 的 supervisor**——Core 常驻进程持有控制面（Apply/Event 分发/Workflow 引擎/Scheme/权限系统），dsh 作为子程序由 Core 启动、健康探针监护、缺席退避重启、restart-loop 升级告警不自愈；声明删除对应监护项=dsh 程序停止。Core 与 dsh 合计为**单进程部署形态、Non-HA**（崩溃靠 builtinRoot/看门狗逐级启动，不做多实例高可用）。**单独的 Core 界面暂缓**——界面就是 console plugin，后面做通畅了再单独做 Core 界面。
+假设设计新增一条要求，发布前要有回滚证据。先将要求和验收方法写进所属系统的文档，提交后检查新版本。随后由已启用的流程检查获得授权的计划，找到缺少证据的交付项，再决定是否发起修复。
 
-职责五件套：
+[按设计持续开发和复验](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/setup/builtins/workflow-design-loop.yaml) 给出了一个具体实现。初始模板整条流程关闭，定时器配置为 30 分钟。只看到间隔值无法判断循环已启动。
 
-1. **存储**：封装文档库（默认 = sqlite docs DB + 本地 storage；git 布局 = 周期导出/公开格式），提供带乐观锁的读写接口（见 Revision、R-DOC-7）。
-2. **校验**：所有写入按 Scheme 注册的类型 + 权限系统准入校验。
-3. **分发**：Event 的产生、去重、路由（按 Scheme.dispatch：类型+involved/owner/scope 派发给 Workflow/Agent）。
-4. **调度**：Workflow 引擎——把"该收敛了"变成对具体 Agent 的任务派发（含 backoff）。
-5. **观测汇聚**：接收 DriftReport / MetricsInfo 注册表，供观测面查询。
+| 本轮相位 | 控制面关心的事实 | 交给谁 |
+| --- | --- | --- |
+| Idle | 定时或手动检查是否被受理 | 根据 advance 进入 Analyzing |
+| Analyzing | reconcile 核对计划，给出启动或等待原因 | advance 到 Reporting，blocked 到 Failed |
+| Reporting | 本轮检查得到了什么结果 | 后续轮次重新读取计划、实现与验证结果 |
 
-## 2. 边界
+即使发起了新的开发工作，这一轮报告也只能证明已经派发。只有目标版本的检查结果满足文档，才能说这项差距已经消除。
 
-**是**：一个进程、一组接口。文档库里没有"Core 对象"，只有 Core 的自描述文档。
+## 系统对照与职责边界
 
-**不是**：
-- 不是存储本身（存储是 git/目录/未来 DB，Core 只是封装）；
-- 不是 Scheme（Scheme 是注册表**数据**，Core 是读它的**进程**）；
-- 不是 Builtin（Builtin 是 scope **标记**，Core 是被标记的对象之一）；
-- 不执行任务（执行是 Agent）；不连外部系统（连接是 ConnectorOps）；不自带独立界面（界面=console plugin）；
-- 不做业务判断（判断是 Agent 读文档后做的）。
+[Kubernetes 控制器](https://kubernetes.io/docs/concepts/architecture/controller/) 反复比较期望状态和当前状态。这里的期望还包括文档描述的行为与验收条件，观察结果可能来自测试、外部服务或审批。调谐有权限、重试和证据约束。
 
-## 3. 自描述结构
+[ServiceDesc](servicedesc.md) 描述系统承诺，[Scheme](scheme.md) 确定合法声明，[Apply](apply.md) 管写入，[Workflow](workflow.md) 管相位。[Agent](agent.md) 完成具体派发，不能自行扩大目标。
 
-```yaml
-# core/core.desc.yaml（Builtin scope，强制人审）
-apiVersion: core/v1
-kind: ServiceDesc
-metadata:
- name: core
- scope: builtin
- labels: { tier: control-plane }
-spec:
- goal: "维持文档面与控制面自身的一致、可用、可审计"
- docs: # 引用 core/ 目录下的 Builtin 文档
- - rule: core.rule.md # 如：所有写入必须留审计记录
- - auth: core.auth.md # 谁能改 Builtin
- workflows: # Core 自身也受 Workflow 管
- - ref: workflow/core-self-check
-status: # 由 builtinRoot Agent 回写
- conditions:
- - {type: Available, status: "True"}
- - {type: SelfConsistent, status: "True"} # Scheme 与文档库实际内容一致
- observedGeneration: 3
-```
-
-## 4. 生命周期
-
-启动（bootstrap 点火 → 起 Core 常驻进程 → 由 Core 启动 dsh 子程序）→ 加载 Scheme → 校验文档库自洽 → 启动 Workflow 引擎 → 常驻（监护 dsh）。升级 = Apply 新的 core.desc + builtinRoot 滚动重启自身（类似 k8s self-hosting）。Core 崩溃 → builtinRoot 启动；builtinRoot 崩溃 → 看门狗（进程级，文档外最后一道，见 bootstrap）；dsh 崩溃/缺席 → Core 监护退避重拉（hostPrograms，restart-loop 只告警不自愈）。
-
-## 5. 与其他概念的关系
-
-- 依赖 Scheme（启动时加载）、权限系统（写入时调用）、Revision（写入时比较）。
-- 被 builtinRoot Agent 管理（唯一的上级是点火器）。
-- 对 Agent：Core 是任务派发者；对 Event：是总线；对 Apply：是唯一入口。
-
-## 6. 设计规则
-
-1. Core 进程内**禁止**出现任何具体系统的业务逻辑；出现即违宪（P10）。
-2. Core 所有接口必须可 dry-run（预演不改状态）。
-3. Core 无状态化优先：状态全在文档面，Core 重启不丢脑。
-4. 文档库写入必须串行化（单写者队列），读并发不限。
+[运行入口](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/cmd/cored/main.go) · [循环动作](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/nodeexecute/design_loop.go) · [写入检查](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/apply/apply.go) · [事件分发](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/eventbus/eventbus.go) · [实例中的开发循环](https://github.com/friddle-self-recursive-agent/core_system_instance/blob/main/runtime/workflows/core-system-developer-loop-design.md) · [概念索引](README.md)

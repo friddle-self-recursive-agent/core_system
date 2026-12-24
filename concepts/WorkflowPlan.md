@@ -1,51 +1,26 @@
-# WorkflowPlan — 批量执行计划实体
+# WorkflowPlan · 一批工作怎样分项处理
 
-| 项 | 值 |
-|---|---|
-| K8s 对照 | Job 批处理计划（fanout 派单清单） |
-| 声明面 | scheme.yaml `kind: WorkflowPlan`（global/workflow-plans/<name>.yaml） |
-| 作用域 | Global |
-| 状态 | 定稿（批量 judge 判断下发/defer，fanout launcher 读源） |
+一次研判可能面对多个对象。WorkflowPlan 将针对每一项的判断和理由保存在同一份文档里，让下游按计划取项，也让恢复中的父流程有一份可以重读的依据。它记录特定运行的决定，流程定义则说明允许怎样执行。
 
-## 1. 职责边界
+## 落地示范 · 批量复核发现两处差距
 
-batch-judge 节点的产出物：把一批 issue/对象逐项判为 fix（下发修复链子 run）或 defer（回帖链解释不做原因）。同时是 fanout launcher 的读源与重启回读锚（幂等恢复不重派）。
-
-**是**：产出锚（workflow/run/node/decision）、研判 summary、计划项清单 items（key=issue 号，involved=子 run 溯源锚）。
-
-**不是**：
-- 不是 run（每项的执行记录在子 run.history；Plan 是计划不是轨迹）；
-- 不是审批文档（判决参考是 DocumentDiff）。
-
-## 2. 声明面形态（spec，摘自 scheme.yaml）
+批次中一项缺少回滚检查，另一项缺少可核实的复现输入。示例把两者分开，避免因为第二项资料不足而误报整批完成。
 
 ```yaml
-spec:
-  workflow: "?string"              # 产出 workflow 锚名
-  run: "?int"                      # 产出 run 序号（幂等锚 plan-run<N>）
-  node: "?string"                  # 产出节点名（batch-judge）
-  decision: "?string"              # 判断词（worth_fixing|ignore——分叉边驱动）
-  summary: "?string"               # 研判一句话（子流程 briefing 的 judge 输入）
-  items: "?[]{key: string, title: ?string, action: string(fix|defer), reason: ?string,
-          risk: ?string, involved: ?string}"   # involved=Repository/<repo>#<n> 溯源锚
-status: {}
+run: 42
+node: batch-judge
+summary: 一个可立即修复，一个等待材料
+items:
+  - {key: check-recovery, action: fix, reason: 缺少恢复后检查}
+  - {key: measure-delay, action: defer, reason: 缺少时间基线}
 ```
 
-## 3. 与运行时关系
+批量处理路径用 `plan-run42` 定位该 Run 的计划。恢复时先按运行查已有计划，再核对哪些项已经派发。fix 可以进入后续修复工作，defer 保留暂缓理由。两者都不代表已经验收。
 
-- fanout launcher 现读 items：action=fix 每项拉一子 run；defer 走回帖链（reason 回帖到 issue）；
-- 重启回读：以 (workflow, run, node) 幂等锚对账，已派项不重派；
-- decision 形态与 Workflow.transitions 分叉边同词汇（worth_fixing|ignore）。
+## 系统对照与职责边界
 
-## 4. 规则引用
+类似批处理系统保存的一份任务清单。计划项有稳定的键，单独记录决策和风险。重试或汇聚时应按键与子运行关联，不能用列表位置猜测。
 
-- 批量判断后下发（fanout 幂等恢复不重派）；
-- 幂等锚命名 plan-run<N>（声明面注释；与 SessionLog session-raw-run<N>、VerifyReport verify-report-run<N> 同族形态）；
-- involved 溯源形态 Repository/<repo>#<n>。
+[Proposal](proposal.md) 表达变更意图，[子流程节点](workflow-nodes/subworkflow.md) 跟进子运行，[任务调度](task-scheduler.md) 处理冲突和并发，[验证报告](VerifyReport.md) 说明实际结果。
 
-## 5. 反例
-
-```yaml
-# ✗ items[].action 写 maybe——fix|defer 闭合集外，checker 拒绝
-# ✗ items[].key 空——key=issue 号必填（string 必填位），launcher 不可寻址
-```
+[WorkflowPlan 类型定义](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/setup/default_scheme.yaml#L454-L464) · [计划生成与恢复](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/approvaldiff/runner.go) · [派发与汇聚](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/workflow/fanout.go) · [计划样例](https://github.com/friddle-self-recursive-agent/core_system_instance/blob/main/examples/kinds/WorkflowPlan.md) · [概念索引](README.md)

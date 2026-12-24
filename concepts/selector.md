@@ -1,93 +1,36 @@
-# Selector — 选择规则
+# Selector · 谁能入选，这一轮又该选谁
 
-| 项 | 值 |
-|---|---|
-| K8s 对照 | Service selector + LB 分流策略（声明式规则面，不是控制器） |
-| 形态 | 对象：`global/selectors/<name>.yaml` 或 `systems/<s>/selectors/<name>.yaml` |
-| 作用域 | Global / System（就近遮蔽，[scope.md](scope.md)） |
-| 状态 | 定稿（终态制，rule/rule.md） |
+Selector 描述如何从候选集合选出一个成员。先筛掉不符合条件的对象，再用策略决定本轮结果。排查一次选择时，需要知道当时的池成员、健康状态、标签、次序、权重与轮次。仅凭最终选中的名称无法复现整个过程。
 
-## 1. 定义
+## 落地示范 · 两个健康账号按 2 比 1 轮转
 
-Selector 回答 **"怎么挑"**：把候选清单变成"选中谁 + 下一个是谁"的**纯规则**。用户形态两句定性：「Selector 是筛选方式」「Selector 是选规则」。
-
-三段式（用户形态「默认 type 来自 loadbalance。然后 filter 规则」由此定型）：
-
-1. **filter（筛选）**——按 label/健康/trustLevel/tier 等条件裁剪候选；
-2. **strategy（分流）**——在存活候选间排序：roundRobin（默认，来自 loadbalance）/leastBusy/random/weighted/latencyFirst/pin；
-3. **fallback（降级）**——选中失败/池空时的下一步：下一个候选 → 次级池 → 按 tier 降档 → Ask/Escalate（逐层询问形态同 Template）。
-
-**纯规则三不**：无状态（不持有候选、不记轮询游标在自身 spec）、不执行动作（执行者是消费方/Cored 内置 resolve 机制）、不做语义判断（"哪个模型更聪明"不归它——档位归 Provider）。游标/在途等运行时计数落 Pool.status（观测面），Selector 只读。
-
-## 2. 边界
-
-**是**：filter + strategy + fallback 的声明规则集；可命名、可复用、可被多个 Pool/消费方挂。
-
-**不是**：
-
-- 不是 Workflow（无触发源、无相位机）；
-- 不是权限（选中成员当次进消费方权限面——P7 并集不变；Selector 不得放大权限）；
-- 不是标签本身（label 只作 filter 的输入维度——scope.md 明确 label 无选择语义，语义在这条规则里）；
-- 不是缓存（解析结果记录归消费方 SessionLog / Pool.status.lastPicked）。
-
-## 3. 对象结构
+沿用[候选池](pool.md)中按 A、B 排列的两个成员。以下为与模型账号路径兼容的 spec 片段。
 
 ```yaml
-apiVersion: core/v1
-kind: Selector
-metadata:
-  name: default                          # 出厂内置（Selector[Default]）
-  scope: builtin
-spec:
-  target: any                            # 可服务的池类型（any|provider|serviceinstance|agent|connectorops）
-  filter:                                # 与关系（全部条件同时满足）
-    healthyOnly: true                    # 只看 Pool.status 健康成员（默认）
-    matchLabels: {}                      # 成员/Pool 成员条目 label 子集匹配
-    trustLevel: trusted                  # 仅 Provider 池：trusted|external（外部内容需 trustGate——provider.md 规则 9）
-    tier: standard                       # 仅 Provider 池：low|standard|high（Provider.modelTiers 的键）
-  strategy: roundRobin                   # 默认=roundRobin（通用简单 loadbalance 的默认 type）
-  weights: from-pool                     # 权重来源：from-pool（members[].weight）| equal（忽略权重）
-  fallback:                              # 按顺序尝试
-  - next-member                          # 下一个候选（天然换资源重试）
-  - {secondary-pool: pool/llm-backup}    # 次级池（可选）
-  - {tier-down: 1}                       # 降档（仅 Provider 池；档位低一档）
-  - ask                                  # 询问（headless 双工具：通知+审批；agent.md）
-status: {}                               # 无状态规则对象
+target: provider
+filter:
+  healthyOnly: true
+  matchLabels: {purpose: review}
+strategy: roundRobin
+weights: from-pool
 ```
 
-自定义示例（Workflow 选 Agent——按 domain 标签过滤、最少在途优先）：
+| 当时的输入 | 轮次 | 结果 |
+| --- | --- | --- |
+| A 权重 2，B 权重 1，都符合 | 0、1、2、3 | A、A、B、A |
+| A 不健康，B 符合 | 任一轮 | B |
+| A 不健康，B 标签不匹配 | 任一轮 | 无候选，交由调用方处理 |
 
-```yaml
-apiVersion: core/v1
-kind: Selector
-metadata: {name: least-busy-ci, scope: global}
-spec:
-  target: agent
-  filter: {healthyOnly: true, matchLabels: {domain: ci}}
-  strategy: leastBusy                    # 取 Pool.status.inflight 最小者
-  weights: equal
-  fallback: [next-member, ask]
-```
+可以按总权重 3 取轮次余数。0 和 1 落在 A 的区间，2 落在 B 的区间。候选发生变化时要重新计算区间。
 
-## 4. 生命周期
+## 为什么要核对消费方
 
-登记（Apply；内置 default 随 Scheme 出厂）→ 被 Agent.selections / Workflow 节点 / 未来其他消费方引用 → 规则变更走 Apply（纯声明，非钥匙面，不需人审）→ 无引用告警 → 注销（确认无引用后删）。Selector 自身无运行态、无需缓存失效。
+通用 Scheme 列出了多种策略。节点的 SelectPoolMember 在缺少在途观测时，leastBusy 会退到轮转。模型账号调用点限制更严，只接受受支持的目标、健康与标签过滤、roundRobin 或 weighted 和池内权重。声明中出现一个策略名并不能证明所有调用点都实现了它。
 
-## 5. 与其他概念的关系
+## 系统对照与职责边界
 
-- **Pool**：Selector 的输入是 Pool 的候选集+观测位；两者成对引用 `{pool, selector}`——Pool 说"从哪选"，Selector 说"怎么选"。
-- **Provider**：`tier` filter 引用 Provider.modelTiers 的档位键；"subProvider 为模型"经此传递（选中 Provider 后按档位取模型），Selector 不写模型名。
-- **Agent**：`spec.selections` 挂 `{pool, selector, tier}`；选模型/选机器统一此通路。
-- **Workflow**：`phases[].unit=agent` 节点可挂 `{pool, selector}` 从 Agent 池挑执行体。
-- **Permission**：filter 的 `trustLevel`/scope 与权限系统同向收敛——Selector 只收窄不放大；选中成员并入消费方权限面（P7 并集）。
-- **Event**：filter 全空（候选被裁剪光）时由消费方发 Event(warn)，Selector 自己不发（纯规则）。
+[Kubernetes 标签选择器](https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/) 用条件筛出一组对象。这里还要从集合中挑出一项。因此把 matchLabels 改得更精确会影响谁能参选，调整权重只改变入选后被选中的顺序。
 
-## 6. 设计规则
+[Pool](pool.md) 维护集合，[Provider](provider.md) 给出成员配置，[任务调度](task-scheduler.md) 决定哪些任务能开始。选择器不负责启动任务。
 
-1. **纯规则无状态**：Selector 的 spec 不含游标/在途/选中记录；同候选+同观测快照+同 request=同序结果（可离线重放）。
-2. **默认缺省链**：消费方不写 selector → `selector/default`；不写 strategy → `roundRobin`；不写 filter → `healthyOnly: true`。即"默认 type 来自 loadbalance，然后 filter 规则"。
-3. **权限不放大**：filter 只能裁剪 Pool 候选，不能捞入池外成员；池成员权限面 ⊆ 消费方应有面（P7）。
-4. **词表闭合**：strategy 与 filter 字段注册进 Scheme；未知策略=注册闸拒绝（400），不静默退化成 fixed。
-5. **固定机制（律四）**：pick 由 Cored resolve 机制解释（与 Ref.resolve 同一执行家族）；消费方不手写分流代码。
-6. **request 约束只收不宽**：请求给 `tier: high` 只能从 filter 结果再裁剪；不允许把 trusted 请求放宽成 external。
-7. **失败必留痕**：重试换候选/降档/Ask 的每一次选择记入消费方 SessionLog（"当时选了谁、为什么"可审计）；Pool.status.lastPicked 供即时读。
+[Selector 类型定义](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/setup/default_scheme.yaml#L316-L327) · [节点选择实现](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/workflow/nodepool.go) · [模型账号限制](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/cmd/cored/model_pool.go) · [算法测试](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/workflow/nodepool_test.go) · [选择规则示例](https://github.com/friddle-self-recursive-agent/core_system_instance/blob/main/examples/kinds/Selector.md) · [概念索引](README.md)

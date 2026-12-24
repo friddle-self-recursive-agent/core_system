@@ -1,51 +1,23 @@
-# Role — 权限 + 对象挂载
+# Role · 怎样把一项职责授给不同主体
 
-| 项 | 值 |
-|---|---|
-| K8s 对照 | ClusterRole/Role（RBAC） |
-| 声明面 | scheme.yaml `kind: Role`（global/roles/<name>.yaml）+ permission.LoadObjects |
-| 作用域 | Global |
-| 状态 | 定稿（builtinSet：global/admin 全权限不可删） |
+角色把一组访问范围与允许动作命名，使多个用户、组或执行者可以复用同一份授权。还可以用 on 说明角色挂在哪些对象上，便于确定某个对象涉及的职责。角色持有人与角色授予的动作分开记录。
 
-## 1. 职责边界
+## 落地示范 · 让复核者可以批准，不能直接改正文
 
-Role 是权限唯一定义点：permissions 条目（scope 域 × actions 动作集）+ on 对象挂载。持有人投影（holders）来自 user-system，不在 Role 上声明。
-
-**是**：on 挂载对象、permissions 条目清单。
-
-**不是**：
-- 不声明成员（成员=User.roles/Group.roles 引用）；
-- 不做准入判定执行（判定面在 apply 引擎权限步与各写面闸）。
-
-## 2. 声明面形态（spec，摘自 scheme.yaml）
+下列 spec 片段为交付域授予读取和批准。要让某个主体实际使用它，还需把对应角色关联到该主体或所属组。
 
 ```yaml
-spec:
-  on: "?[]ref"                                 # 对象挂载
-  permissions: "[]{scope: 'global|systems/<n>/*|core/*'!, actions: [read|write|approve|call|publish|*]!}"
-    # 条目子字段必填=decl 后缀 !（先例 ref!）；publish=事件发布域动作（event.md 规则 8
-    # ——发布权限域与 apply 写权限域分立）；core/*=cored 资源域家族（
-    # core/design-docs 写设计文档域，permission.domainPath core/ 前缀原样透传）
-status: {holders: "[]User"}                    # user-system 投影
-builtinSet: [global/admin]                     # 全权限不可删
+permissions:
+  - scope: systems/delivery/*
+    actions: [read, approve]
 ```
 
-## 3. 与运行时关系
+只看这份角色，读取 delivery/canary 和批准 delivery 内的请求可以匹配。直接写正文缺少 write，查看另一个系统也超出范围。实际判定还需核对其他角色和调用路径是否有限制。若要列出谁能审批，应反查用户与组的关联。
 
-- apply 引擎准入第二步权限判定按本对象 actions 放行/拒绝；
-- workflow systemBindings.permissionRole 与 ServiceDesc.permissionRole 把权限随文档授予（P7）；
-- core/* 域覆盖 /v1/design-docs apply 等设计文档写面（能力 A）。
+## 系统对照与职责边界
 
-## 4. 规则引用
+可与 [Kubernetes RBAC](https://kubernetes.io/docs/concepts/security/rbac-good-practices/) 对照，授权规则和持有者关系分别管理。这里按 scope 与 actions 判定，on 提供对象挂载信息。给对象挂一个角色不会自动把所有访问者加入该角色。
 
-- publish 与 write 权限域分立（event.md 规则 8）；
-- 内置 global/admin 不可删（防锁死）；
-- 条目结构完整性=授权面与写面闸门共同语义（permission.LoadObjects 同判）。
+[权限条目](permission-entry.md) 解释单行匹配，[组](Group.md) 复用角色，[权限系统](permission.md) 计算本次请求。内置管理员也通过角色快照提供权限。
 
-## 5. 反例
-
-```yaml
-# ✗ permissions 条目缺 scope 或 actions——子字段必填（!后缀），checker 拒绝
-# ✗ 删除 role/global/admin——内置集不可删
-# ✗ 用 write 谎称 publish 发布事件——发布域分立，发布闸拒绝
-```
+[Role 类型定义](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/setup/default_scheme.yaml#L396-L403) · [角色声明](https://github.com/friddle-self-recursive-agent/core_system_instance/blob/main/examples/kinds/Role.md) · [快照装载](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/permission/objects.go) · [动作检查](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/permission/permission.go) · [概念索引](README.md)

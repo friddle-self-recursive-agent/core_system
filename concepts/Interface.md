@@ -1,35 +1,32 @@
-# Interface — builtin 系统能力契约
+# Interface · 更换实现时什么必须保持一致
 
-| 项 | 值 |
-|---|---|
-| Kind | Interface |
-| 形态 | `systems/builtin/<s>/interfaces/<name>.yaml` |
-| 作用域 | System（builtin 系统内） |
-| 状态 | 定稿 |
+Interface 是调用者和提供方共同依赖的能力契约。它说明一组操作的语义、参数、版本和幂等性。用稳定的契约描述能力后，系统可以在多个实现之间切换，调用方也知道替换前需要验证哪些行为。
 
-## 1. 定义
+## 落地示范 · 换一个发布工具，保留回滚能力
 
-Interface 是 **builtin-system 的内容**：内置系统创建并拥有能力契约（op 集+语义+版本）；core_system 调用 builtin 直接调接口；外部接入只需用 ops 实现同一契约（provides 版本化，ops 可多不可少）。
-
-## 2. 契约要素与协议规则
-
-调用方式形态 `invocation: cli|web|api`、依赖标注三态 `requires {level: must|optional|disable}`、实现标注 `implements`（ops 面 ⊇ interface.ops，Lint R1 对账）、代码协议 OpsProtocol（通道形态/回执 JSON/错误码）——**协议与类型完整性规则权威 = [../rule/ops-interface.md](../rule/ops-interface.md)**，本页只留概念边界，不复制规则。
-
-## 3. 标准契约登记：system-auth/v1（数据权限委托，判定）
-
-非 builtin 系统的**Permission data 类委托标准契约**（权威概念=[permission-entry.md](permission-entry.md)）。实现了本契约的 system，其数据访问判定走两段链——core 三元组交集（①段）+ 本契约 authorize 委托（②段，行级/字段级归 system 自己维护）；未声明=①段交集即终判（向后兼容）。
+下面是接口的 spec 片段。两个实现可以使用不同命令，但要对同一个动作给出兼容的结果。
 
 ```yaml
-kind: Interface
-metadata: {name: system-auth, scope: systems/<s>}
-spec:
-  contract: system-auth/v1
-  ops:
-    - op: authorize                     # 唯一必须 op
-      params: {subject: string, entity: string, operator: string}
-      result: {decision: allow|deny, rowScope?: string}
+version: "1"
+semantics: 将实例恢复到指定版本
+invocation: api
+protocolDoc: ref/recovery-protocol
+ops:
+  - op: deploy.rollback
+    params: {instance: string, revision: string}
+    idempotent: true
 ```
 
-- **rowScope 语义**：行级过滤投影（system 自有语法），由 connectops 网关**服务侧注入**请求——契约字段 gateway-only（请求侧出现=400），客户端只能收窄不能放宽。
-- **可达性档位**：声明但不可达/超时=fail-closed（缺口注记可见不静默）；拒绝结论是权威，留痕两段各记。
-- **词表约束**：params.entity/operator 必须命中该 system `WorkService.spec.data.entities` 声明目录——越目录请求即协议违规（400），不等业务判定。
+用同一个实例和目标版本连续调用两次。第二次调用应保持已恢复的状态。若某个工具每次都会再往前回退一个版本，即使命令也叫 rollback，它仍不满足这个契约。应先改实现，或显式区分操作和版本。
+
+## 版本变化怎么判断
+
+先对照 protocolDoc 核对输入、输出、错误和重试语义，再检查实现覆盖的操作集。保留已有行为并新增可选操作时，可让旧消费者继续使用原来的部分。删除操作、改变必需参数或改变幂等承诺时，应明确新版本并逐个检查消费者。
+
+## 系统对照与职责边界
+
+类似 Go 的接口，调用方只依赖约定的方法。业务接口还要写清参数之外的行为承诺，例如重复调用的后果。检查操作名齐全只能证明覆盖了名称。
+
+[ServiceDesc](servicedesc.md) 用 provides 和 requires 描述供需，[ConnectorOps](connector.md) 声明实现的能力。工作流的 [NodeAdapter](workflow.md) 是离线编译和回执解码用的 Go 接口，二者有独立的注册点。
+
+[Interface 类型定义](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/setup/default_scheme.yaml#L161-L170) · [声明示例](https://github.com/friddle-self-recursive-agent/core_system_instance/blob/main/examples/kinds/Interface.md) · [依赖校验](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/scheme/requires.go) · [工具实现契约](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/connectors/opsconnector.go) · [节点接口](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/workflowcontract/adapter.go) · [概念索引](README.md)

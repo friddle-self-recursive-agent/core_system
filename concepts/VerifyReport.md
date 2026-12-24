@@ -1,53 +1,26 @@
-# VerifyReport — 验收/审计报告实体
+# VerifyReport · 什么证据足以支持验收结论
 
-| 项 | 值 |
-|---|---|
-| K8s 对照 | 评测报告 CR（形状声明式） |
-| 声明面 | scheme.yaml `kind: VerifyReport`（global/verify-reports/<name>.yaml） |
-| 作用域 | Global（默认；模板 builtin-verify-report） |
-| 状态 | 定稿（验证输出 scheme 模式化） |
+验证报告按目标、运行和检查项组织结果。它让读者区分已符合设计、观察到失败、缺少证据和缺少判断标准。每个结论都应能回到本次检查的对象，汇总数字来自明细。
 
-## 1. 职责边界
+## 落地示范 · 报告页通过，恢复页没有截图
 
-验证类输出（页面审计、验收检查）不再裸 JSON，改由 scheme 声明形状并落成对象：逐页/逐项 verdict 与 findings 词表闭合，拼错 apply 拒绝；summary 计数与明细同源，不另造口径。
-
-**是**：产出 run 锚、被验对象 target、形状模板引用 template、逐项结论 pages/verdict/findings、汇总 summary。
-
-**不是**：
-- 不是验收判定器（mode/conditions 声明在 Workflow.verification；本对象是报告载体）；
-- 不是证据存储（screenshot/evidence 存引用路径，不内嵌大对象）。
-
-## 2. 声明面形态（spec，摘自 scheme.yaml）
+下面的 spec 片段展示两个页面的检查结果。截图标识用于说明引用关系。
 
 ```yaml
-spec:
-  run: "?int"                    # 幂等锚 verify-report-run<N>
-  target: "?string"              # site | workflow/<name> | page-set 说明
-  template: "?ref"               # 缺省 VerifyReport/global/builtin-verify-report
-  pages: "?[]{route: string, screenshot: ?string,
-          verdict: ok|fail|evidence_missing|design_missing,
-          findings: ?[]{dimension: string, severity: P0|P1|P2, what: string,
-                        evidence: ?string, designRef: ?string, acceptance: ?string}}"
-  summary: "?{pages, ok, fail, p0, p1, p2}"   # 与 pages 同源计数
-status: {}
+run: 42
+target: release-console
+pages:
+  - {route: /reports, screenshot: evidence/reports-42, verdict: ok}
+  - {route: /recovery, verdict: evidence_missing}
+summary: {pages: 2, ok: 1, fail: 0}
 ```
 
-## 3. 与运行时关系
+虽然 fail 为零，仍有一页缺少证据。补采同一版本的恢复页后才能重新判断。如果已有截图却找不到该页应满足的设计，用 design_missing 表达。确实观察到不符合要求时才用 fail，附上检查维度、严重度、现场依据和验收条件。
 
-- 验证节点（unit=nodeExecute/agent）产出后按本形态落对象；页面审计等走同模式；
-- verdict/findings 词表闭合：ok|fail|evidence_missing|design_missing、P0|P1|P2——拼错=apply 拒绝（checker）；
-- 报告在关注/验收视图现读展示。
+## 系统对照与职责边界
 
-## 4. 规则引用
+类似测试报告里的逐项结果。一个检查没跑、一个断言失败和一个断言通过，应分别统计。这里还专门保留找不到设计依据的情况，帮助把缺口交回设计环节。
 
-- 验证输出 scheme 模式化（词表闭合、拼错 apply 拒绝）；
-- 词表闭合纪律（R-TYPE 枚举闭合集）；
-- summary 与 pages 同源（不另造口径——单一真相）。
+[规则验证](rule-verification.md) 定义怎样检查，[SessionLog](SessionLog.md) 可以解释过程，[Workflow](workflow.md) 根据回执决定后续动作。报告中一项 ok 的适用范围限于该目标和本次证据。
 
-## 5. 反例
-
-```yaml
-# ✗ verdict 写 pass——闭合集外（ok|fail|evidence_missing|design_missing），apply 拒绝
-# ✗ severity 写 high——只收 P0|P1|P2
-# ✗ summary.ok 与 pages 中 verdict=ok 计数不符——同源纪律违反
-```
+[VerifyReport 类型定义](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/setup/default_scheme.yaml#L465-L475) · [页面检查](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/pageaudit/pageaudit.go) · [报告样例](https://github.com/friddle-self-recursive-agent/core_system_instance/blob/main/examples/kinds/VerifyReport.md) · [验证回执](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/workflow/connector_verification.go) · [概念索引](README.md)

@@ -1,48 +1,32 @@
-# NotificationPreference — 用户级通知偏好
+# NotificationPreference · 同一条提醒为何有人收到有人没收到
 
-| 项 | 值 |
-|---|---|
-| K8s 对照 | 用户级配置对象（非 CR 对等物） |
-| 声明面 | scheme.yaml `kind: NotificationPreference`（global/user-notify-prefs/<name>.yaml）+ concepts/notification.md §3 |
-| 作用域 | Global |
-| 状态 | 定稿 |
+通知策略先选出应该收到提醒的人，个人偏好再对其中一个用户检查渠道、最低等级和静默时间。这样，值班组可以共用一条订阅，同时让不同成员保留各自的接收安排。
 
-## 1. 职责边界
+## 落地示范 · 夜间只在即时消息中接收紧急事件
 
-notification route.to 解析到人后的第二道裁剪：按用户启用的渠道、等级下限、静默时段过滤通知。Notification 声明「发什么」，本对象声明「这个人收什么」。
-
-**是**：用户锚（user 必填）、启用渠道清单 channels、用户级 minLevel、quietHours 静默窗。
-
-**不是**：
-- 不声明通知来源（事件/等级订阅在 Notification.on）；
-- 不做投递执行（渠道执行在 provider/channel 桥）；
-- 不替代系统级 minLevel（两级下限取更严者，低于任一即 filtered 计数可见）。
-
-## 2. 声明面形态（spec，摘自 scheme.yaml）
+以下 spec 片段假设上游已选中 reviewer。示例时间取路由判定使用的时钟。
 
 ```yaml
-spec:
-  user: "!ref"                             # 偏好所属用户锚
-  channels: "![]{kind: im|email|webhook, route: ?string}"   # Notification channel.kind 同词汇
-  minLevel: "debug|info|warn|error|fatal (=info)"           # 低于下限不投
-  quietHours: "?{from: string, to: string}"                 # HH:MM–HH:MM；窗口内只留 error|fatal
-status: {updatedAt: timestamp}
+user: user/reviewer
+channels: [{kind: im}]
+minLevel: warn
+quietHours: {from: "23:00", to: "07:00"}
 ```
 
-## 3. 与运行时关系
+| 渠道 | 等级 | 时刻 | RouteAllowed 的判断 |
+| --- | --- | --- | --- |
+| im | info | 15:00 | 低于最低等级 |
+| im | warn | 15:00 | 允许 |
+| im | warn | 23:30 | 在静默时段内被过滤 |
+| im | error | 01:00 | 允许 |
+| email | fatal | 01:00 | 渠道未启用 |
 
-- 投递前裁剪链：Notification.route（dedup 窗口/minLevel）→ 解析 role-holders → 本对象逐人裁剪 → 渠道投递；
-- filtered/deduped 计数可见（不静默丢弃）；
-- quietHours 窗口内仅 error|fatal 放行。
+静默时段只保留 error 和 fatal，还要先满足最低等级。完全没有偏好记录时，这一层默认放行。保存了偏好却传入空渠道列表会被拒绝。
 
-## 4. 规则引用
+## 系统对照与职责边界
 
-- 渠道形态与 Notification.channel.kind 同词汇表（单点词表，不另造）；
-- 通知只由相位终态事实触发（notification.md 规则 5）——偏好不改变触发时机，只裁剪投递；
-- minLevel 缺省 info（scheme 声明缺省制）。
+类似手机的勿扰模式，调节消息何时、从哪里出现。这里的决定发生在个人路由环节，不能替代上游订阅，也无法证明远端通道实际送达。
 
-## 5. 反例
+[User](User.md) 确定接收主体，[Notification](notification.md) 定义事件与投递策略，[Role](Role.md) 帮助定位持有人。修改接收偏好不会改变审批权限或流程等待期限。
 
-- channels[].kind 写 sms——词表闭合集外，checker 拒绝；
-- 一 user 建两份偏好——账面歧义，同锚唯一（写面拒绝）；
-- quietHours from>to 且未跨日标注——格式校验拒绝。
+[NotificationPreference 类型定义](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/setup/default_scheme.yaml#L379-L387) · [偏好对象](https://github.com/friddle-self-recursive-agent/core_system_instance/blob/main/examples/kinds/NotificationPreference.md) · [保存与路由判定](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/usersys/usersys.go) · [用户入口](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/apiserver/routes_users.go) · [概念索引](README.md)

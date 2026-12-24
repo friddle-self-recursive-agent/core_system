@@ -1,13 +1,38 @@
 # SessionScheme · 共享会话方案
 
-提供对话与节点工作共用的记忆、规则、文档和装配模板。调用方可以追加资料或收紧预算。
+## 两种执行怎样遵守同一份规则？
 
-## 与其他对象的边界
+把共用材料的选择集中在一个引用里。对话与节点工作分别决定本轮要做什么，装配器沿共同的方案寻找规则、记忆与文档。更新共享引用会影响之后解析它的调用，追溯旧结果仍需查当次版本。
 
-共享资料不传递执行权限。共享层只能有一份，不能递归引用。记忆选择见 [MemoryMode](memorymode.md)。
+## 落地示范
 
-[会话中的位置](session.md) · [字段、校验与实例](https://github.com/friddle-self-recursive-agent/core_system_instance/blob/main/runtime/schemes/SessionScheme.md) · [实现](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/sessionpolicy/policy.go)
+同一个交付系统里，提问者想知道复核标准，执行者要按标准出报告。出厂的两条路径都指向下方对象。沿 `imports` 找到默认规则，沿 `memoryModeRef` 找到 full，再从 `refDocs` 取得会话说明。两方可以共用依据，同时给出不同形式的结果。
 
-## 装配与回写边界
+```yaml
+apiVersion: core/v1
+kind: SessionScheme
+metadata:
+    name: default
+    scope: global
+spec:
+    imports:
+        - RuleScheme/global/default
+    memoryModeRef: MemoryScheme/global/full
+    refDocs:
+        - DesignDoc/cored-builtin/concepts/session-context.md
+    type: session
+```
 
-同一份 SessionScheme 可以被对话模式和工作节点引用。每个阶段按模板选择全文、摘要、索引或概念入口。使用时按当前授权和来源版本核对，跨轮交接记录实际读取项和结果。引用变化只使相关缓存失效。派生缓存自动重建，源文档问题提交 Proposal。运行证据独立于设计正文。
+[出厂对象](https://github.com/friddle-self-recursive-agent/core_system_instance/blob/main/examples/schemes/SessionScheme-default.yaml) · [类型定义](https://github.com/friddle-self-recursive-agent/core_system_instance/blob/main/schemes/SessionScheme.yaml) · [校验条件](https://github.com/friddle-self-recursive-agent/core_system_instance/blob/main/runtime/schemes/SessionScheme.md) · [策略校验](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/sessionpolicy/policy.go) · [组合解析](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/sessionpolicy/compose.go)
+
+## 怎样判断配置是否正确
+
+如果只希望执行者多提交一个文件清单，把要求放在工作方案中。把 `prompt` 或 `stages` 塞进共享对象会被拒绝。再向上引用另一个 SessionScheme 也不合法。
+
+## 对照与职责边界
+
+可类比多个进程共同读取的配置文件。这里还要解析有类型的依赖，并在组合时检查是否引入了冲突的记忆来源。
+
+[RuleScheme](rulescheme.md) 决定哪些规则适用，[MemoryScheme](memoryscheme.md) 规定能带多少历史。[对话策略](chatmodescheme.md) 和 [工作方案](agentworkscheme.md) 分别拥有各自的三段动作。
+
+[返回会话](session.md) · [概念索引](README.md)

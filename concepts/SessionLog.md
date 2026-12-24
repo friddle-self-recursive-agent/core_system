@@ -1,53 +1,26 @@
-# SessionLog — raw session 原始对话写入
+# SessionLog · 怎样回到当时的交互现场
 
-| 项 | 值 |
-|---|---|
-| K8s 对照 | 审计日志事件持久化（全留痕） |
-| 声明面 | scheme.yaml `kind: SessionLog`（global/session-logs/<name>.yaml）；docTypes 亦声明 SessionLog（exportDefault=false 族） |
-| 作用域 | Global |
-| 状态 | 定稿（workflow run 全留痕） |
+一次工作可能有启动回执、执行过程、产物和最终验收报告。SessionLog 保存能取得的原始会话内容与关联信息。它让后来者能查明执行者收到了什么、回答了什么、在哪里中断，尤其适合复查失败的会话。
 
-## 1. 职责边界
+## 落地示范 · 界面显示已建立会话，却没有完成报告
 
-workflow run 的原始对话无损入库：service 桥把会话原文（jsonl/text）原样写成对象，run 视图展开。此前仅 docTypes 声明未注册 kind，写入全被 scheme 闸拒绝——kind 必须先注册，否则写面零放行。
-
-**是**：产出锚（run/workflow/node/phase）、宿主会话 id、原始 transcript 路径、抓取时间、原文形态、raw 原文。
-
-**不是**：
-- 不做摘要加工（raw 无损，摘要在 DocumentDiff/briefing 层）；
-- 不是运行轨迹 FSM（run.history 才是轨迹；本对象是留痕原料）。
-
-## 2. 声明面形态（spec，摘自 scheme.yaml）
+假设 Run 42 在 develop 节点建立了一次会话，归档时只拿到会话标识。下面是缺少原文时的 spec 示意。
 
 ```yaml
-spec:
-  run: "?int"            # 幂等锚 session-raw-run<N>-<node>
-  workflow: "?string"
-  node: "?string"
-  phase: "?string"
-  sessionId: "?string"   # headless 会话 id
-  sourcePath: "?string"  # 原始 transcript 文件路径
-  capturedAt: "?string"
-  format: "?string"      # jsonl|text
-  raw: "?string"         # 原始对话原文（无损，不摘要不加工）
-status: {}
+run: 42
+workflow: delivery
+node: develop
+phase: Developing
+sessionId: demo-session-42
+format: metadata
 ```
 
-## 3. 与运行时关系
+先按 Run、节点和会话号核对关联。format 为 metadata 表示没有取得可归档的原文。若有真实内容，再以 raw 及其来源分析操作经过。不能把摘要补入 raw，或把“我已经验证”这段回答当成检查工具的输出。
 
-- Workflow.regression.reports=[DriftReport, SessionLog]——总结最后一步产出/挂接；
-- service 桥抓取→落对象→run 视图按 (run,node) 现读展开；
-- 幂等锚 session-raw-run<N>-<node> 防重复启重写。
+## 系统对照与职责边界
 
-## 4. 规则引用
+类似 CI 中可展开的作业日志。这里还要保留会话与工作流的关系，且失败和缺失本身都值得记录。排障时只向有权查看的主体展示原文。
 
-- kind 未注册即写面全拒——「先注册后写」是 scheme 闸第一纪律；
-- 无损留痕纪律：不摘要不加工（加工产物归 VerifyReport/DocumentDiff）；
-- 外部原文进 briefing 前须过 TrustGate（BUG-014；留痕只记 digest 不二次注入）。
+[Session](session.md) 组织交互，[上下文](context.md) 解释输入选择，[VerifyReport](VerifyReport.md) 记录验收结果。节点重试时还要核对具体派发，避免把不同尝试拼成一个结果。
 
-## 5. 反例
-
-```yaml
-# ✗ raw 存摘要版——无损纪律违反（摘要有它自己的层）
-# ✗ 未注册 kind 直接写对象——scheme 闸拒绝
-```
+[SessionLog 类型定义](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/setup/default_scheme.yaml#L485-L505) · [原文归档](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/cmd/cored/session_raw_archive.go) · [记录读取](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/internal/apiserver/session_log_page.go) · [会话写回](https://github.com/friddle-self-recursive-agent/core_system_workservice/blob/master/cmd/cored/session_writeback_derive.go) · [完整对象示例](https://github.com/friddle-self-recursive-agent/core_system_instance/blob/main/examples/kinds/SessionLog.md) · [概念索引](README.md)
