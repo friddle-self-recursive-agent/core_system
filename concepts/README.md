@@ -73,6 +73,7 @@
 | [验证报告](VerifyReport.md) | VerifyReport | 保存检查项、结论和证据 |
 | [规则验证](rule-verification.md) | RuleVerification | 说明一条规则由谁、用什么依据检查 |
 | [任务方案](task-scheme.md) | TaskScheme | 描述可复用的任务步骤 |
+| [任务契约](task-template.md) | TaskTemplate | 约定下发输入与回执输出的字段格式 |
 | [多任务调度](task-scheduler.md) | TaskScheduler | 处理依赖、冲突、排队和并行 |
 | [节点操作定义](NodeExecuteOps.md) | NodeExecuteOps | 定义节点操作的输入、输出和调用方式 |
 | [能力契约](Interface.md) | Interface | 定义可替换实现必须满足的接口 |
