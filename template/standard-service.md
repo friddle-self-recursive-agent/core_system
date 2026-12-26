@@ -93,7 +93,7 @@ desc.md 同构（`docType: Desc`，`## overview` + `## boundaries`——boundari
 5. **权限随文档授予**：`permissionRole` 绑 Role 文档（`Role.permissions` 以 `{scope, actions}` 条目声明），系统文档同步标注；
 6. **一个 Service 一个 Agent**：instances[].agentRefs 挂负责 agent；service 内部 agent 执行载体=session（引擎为它开会话，contextPassing 传入上一轮上下文）；
 7. **作业内容声明在 ops**：workflow unit=service 节点只声明 service+op，作业内容=ops[].job——develop=拉代码/分支/编辑/build/提交、deploy=部署/重启；
-8. **分组不构成层级**：`metadata.serviceGroup` 是纯展示分组属性（不进 spec、不触发 reconcile、不参与路由）；
+8. **系统树父子明确**：`spec.parent` 指向已登记上级系统，缺省为空表示根系统；子级由各系统声明反查，默认最多 6 层（`spec.runtime.systemTree.maxDepth` 可调）。资料、工作流作用域、规则与权限按系统子树继承；非法上级（未登记、自指、成环、超层）拒绝写入；
 9. **generation 追赶**：spec 变更 `metadata.generation`+1，Instance `status.observedGeneration` 追它——收敛进度一眼可见；
 10. **数据零编造**（R-ENG-9）：一切投影/统计只呈现真实账目源，空态诚实显示。
 
@@ -138,6 +138,6 @@ workflow 节点引用本系统时（unit=service）：
 | Goal.acceptance 写不可验证的形容词 | §3.4：Verifying 判据无锚 |
 | 目录里塞未注册 DocType 文件 | Scheme 闸门拒收 |
 | Status 手填进 ServiceDesc | P2：Status 长在 Instance；R-BIZ-2 手填现状 |
-| serviceGroup 当层级用（组嵌套组/按组路由） | §3.8：纯展示属性 |
+| 用平铺分组代替系统树，或上级指向未登记/成环系统 | §3.8：parent/child 系统树，默认 6 层可调 |
 | 凭据明文进 docs | provider.md：auth.secret 引用式，公开仓只见引用 |
 | 数据/统计手编 | R-ENG-9：零编造，只从账目源推导 |

@@ -11,14 +11,14 @@ name: develop
 bindings:
   - kind: ServiceDesc
     required: [permissionRole]
-    defaults: {serviceGroup: delivery}
+    defaults: {parent: delivery}
 ```
 
 | 交给准入的对象 | 此绑定怎样处理 |
 | --- | --- |
 | develop 中缺 permissionRole 的 ServiceDesc | 列出缺失字段，要求补齐 |
-| 已有 permissionRole，未填 serviceGroup | 普通 YAML 可补入 delivery |
-| 已明确 serviceGroup | 保留声明值 |
+| 已有 permissionRole，未填 parent | 普通 YAML 可补入 delivery |
+| 已明确 parent | 保留声明值 |
 | 同域的 Workflow | 不套用 ServiceDesc 的约束 |
 
 这张表只说明绑定的效果，通用类型校验和授权仍然适用。代码先检查必需字段，再注入缺省值。带 frontmatter 的文档仍检查 required，为保留围栏和正文格式不会重排并写回 defaults。

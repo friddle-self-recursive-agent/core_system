@@ -51,7 +51,7 @@ metadata:
   name: developer-system
   scope: global
   labels: {domain: devtools}
-  serviceGroup: devtools # service_group: management classification attribute (display grouping only, see §3.1)
+  parent: platform # optional parent system; parent/child forms a tree (default max depth 6, configurable)
 spec:
   goalRef: goal.md # mandatory
   descRef: desc.md # mandatory
@@ -68,19 +68,16 @@ spec:
 status: {} # empty. Desc has no Status; Status lives on Instance
 ```
 
-### 3.1 service_group (service grouping)
+### 3.1 System tree (parent / child)
 
-service_group is a **pure management classification attribute** on the ServiceDesc `metadata.serviceGroup`: it tags peer-level systems with a group name, whose only purpose is **management/classification and group-expanded/collapsed display** (console system list, cross-system reconciliation views, etc. aggregate by group).
+`spec.parent` names a registered parent ServiceDesc. Systems form a tree; children are derived from each declaration and are never stored twice. A system scope recursively covers that system and all descendants: shared documents, workflows, rules, concurrency limits and permissions attached to a system apply to its whole subtree.
 
 | Item | Value |
 |---|---|
-| Form | a metadata attribute (string group name), **not a new Kind, not an object** |
-| Structural impact | zero. Systems remain globally peer-level; a group is a virtual display grouping, not in spec, not in the storage structure |
-| Default | unset = "ungrouped" bucket (collected in display, not hidden) |
-| Uniqueness | free-form group name, multiple systems may share a group; v1 registers no vocabulary (attach a tagType vocabulary when tightening is needed) |
-| Lifecycle | changing a group = changing a metadata attribute, not a spec change: no `generation+1`, no reconcile, no cascades |
-
-**Boundary**: groups do not nest (one level); groups participate in no runtime semantics — scheduling, permissions, triggering, etc. No implementation surface may read this field for routing or filtering decisions; inter-system references (`workserviceRefs`/`instances`) are independent of groups, and cross-group references are legal. Division of labor with `metadata.labels`: labels are general tagging (multi-value, retrieval), service_group is a single display grouping (single value, group expansion); the semantics are not mixed.
+| Form | optional `spec.parent` string naming another registered system; empty = root |
+| Depth | root = level 1; default maximum 6 levels, configurable through `spec.runtime.systemTree.maxDepth` |
+| Validation | unregistered parent, self-parent, cycles and paths deeper than the limit are rejected on write |
+| Inheritance | ancestor-scope documents, workflows, rules and permissions cover every descendant; the closest scope wins |
 
 ## 4. Lifecycle
 
