@@ -19,6 +19,10 @@ ops: [build.status]
 
 对于进程内 OpsConnector，Type 和 Version 标识实现，Ops 列明操作，Probe 只检测通道，Invoke 执行一次动作。实现通过 RegisterOpsConnector 注册，调用端按类型查找。注册驱动、保存 ConnectorOps 对象、为工作流绑定操作是三个不同动作。采用外部 CLI 或 HTTP 时还要核对执行端是否已安装及协议是否一致。
 
+## 把远端界面挂到控制台
+
+需要在控制台展示或操作用户界面时，ConnectorOps 可以在 `spec.surfaces` 显式标注支持的界面类型（`terminal|web|screen|document|model|link|custom`）、适配器入口、能力与受限目标；`spec.reverseHost.enabled` 允许该连接器的执行机宿主出站注册到 cored。未标注的种类不会被打开，而是明确返回 `unsupported_kind`。界面是运行态资源而非文档对象，展示与输入流量都经 Surface Bridge 的 SBP 通道转发；认证类界面只允许用户操作，外部链接与弹窗受转发策略约束。详见 [Surface](surface.md)。
+
 ## 系统对照与职责边界
 
 类似数据库驱动把统一调用转换成某种协议。这里还要区分只读查询和有副作用的操作。例如请求发布后连接中断，应先核对原操作编号和状态，再按幂等约定决定能否重发。
