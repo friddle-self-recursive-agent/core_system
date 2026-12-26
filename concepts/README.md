@@ -78,6 +78,7 @@
 | [节点操作定义](NodeExecuteOps.md) | NodeExecuteOps | 定义节点操作的输入、输出和调用方式 |
 | [能力契约](Interface.md) | Interface | 定义可替换实现必须满足的接口 |
 | [外部服务](workservice.md) | WorkService | 声明受管理的外部服务和操作 |
+| [远程界面](surface.md) | 机制 | 通过桥接把远端终端、网页、屏幕与文件界面安全呈现给用户 |
 | [连接器](connector.md) | ConnectorOps | 提供工具调用接口 |
 | [能力提供者](provider.md) | Provider | 选择能力来源及认证引用 |
 | [资源引用](ref.md) | Ref | 按逻辑名称解析资源 |

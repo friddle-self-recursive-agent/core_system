@@ -177,6 +177,8 @@ spec:
         auth: "?{provider: ref}"
         implements: "?[]ref"
         ops: "[]string"                              # ⊆ WorkService.tools（Lint）
+        surfaces: "?[]{kind: !string, adapter: !string, entry: ?string, capabilities: ?[]string, persistent: ?bool, targets: ?[]string, requires: ?[]string, description: ?string}"   # 显式声明可经该连接器打开的 Surface 种类（概念 surface.md；未声明=unsupported_kind）
+        reverseHost: "?{enabled: ?bool}"              # 允许该连接器的宿主反向注册/连接 Surface Bridge（出站 WS）
         flow: "?{nodes: []{name: !string, phase: ?string, title: ?string, unit: connectops|nodeExecute|agent|service|workflow|gate, op: ?string, nodeExecute: ?string, connector: ?string, provider: ?string (=openai-default|openai-cli), model: ?string, modelTier: ?low|standard|high, refDocs: ?[]ref, refRules: ?[]ref, refTags: ?[]string, tagRules: ?[]ref, tools: ?[]string, service: ?string, contextPassing: ?{previousRound: ?bool, fields: ?[]string}, permissionRole: ?ref, entryEvents: ?[]string}}"
 
     - kind: Workflow
