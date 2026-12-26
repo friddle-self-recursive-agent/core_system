@@ -21,7 +21,7 @@ ops: [build.status]
 
 ## 把远端界面挂到控制台
 
-需要在控制台展示或操作用户界面时，ConnectorOps 可以在 `spec.surfaces` 显式标注支持的界面类型（`terminal|web|screen|document|model|link|custom`）、适配器入口、能力与受限目标；`spec.reverseHost.enabled` 允许该连接器的执行机宿主出站注册到 cored。未标注的种类不会被打开，而是明确返回 `unsupported_kind`。界面是运行态资源而非文档对象，展示与输入流量都经 Surface Bridge 的 SBP 通道转发；认证类界面只允许用户操作，外部链接与弹窗受转发策略约束。详见 [Surface](surface.md)。
+需要在控制台展示或操作用户界面时，ConnectorOps 可以在 `spec.surfaces` 显式标注支持的界面类型（`terminal|web|screen|document|model|link|custom`）、适配器入口、能力与受限目标；`spec.reverseHost.enabled` 允许该连接器的执行机宿主出站注册到 cored。反向宿主不在线时，cored 可用 `config.surfaceBridgeBinary`（缺省 `connectops-surface-bridge`）经机器通道以 `--stdio` 拉起 Host Bridge。未标注的种类不会被打开，而是明确返回 `unsupported_kind`。界面是运行态资源而非文档对象，展示与输入流量都经 Surface Bridge 的 SBP 通道转发；认证类界面只允许用户操作，外部链接与弹窗受转发策略约束。详见 [Surface](surface.md)。
 
 ## 系统对照与职责边界
 
