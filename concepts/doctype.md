@@ -4,6 +4,8 @@
 
 先区分三件事。Kind 给对象分类，DocType 说明文档怎样组织，某一篇验收说明才是具体正文。增加章节要求可以复用既有校验能力。新增一种取证动作仍需要对应的执行实现。
 
+DocType 还声明 `role` 区分约束力：`rule`（规则必须，默认 active，作为需求与验收依据，改动触发系统同步）、`reference`（参考，默认 reference 状态，可查阅但不触发同步）和 `auxiliary`（辅助，默认 reference 状态，帮助理解与排障）。技巧性（SkillDoc）、环境（EnvironmentDoc）、注意事项（NotesDoc）、开发细节（DevDetailsDoc）是参考或辅助类型；名称以 `Report` 结尾的类型恒为运行期文档（`category: runtime`）。运行时报告对象（`kind: Report`）不是文档，何时和如何处理由 ChangePlan 决定，执行处理的步骤需要 agent。
+
 ## 落地示范 · 让验收说明可以复查
 
 下面以系统实例为对象，示意一组 DocType 的 spec 字段。文档需要交代检查范围、复现步骤和证据。最终采用的类型名、作用域和写入者应与系统注册内容一致。

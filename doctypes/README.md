@@ -4,6 +4,30 @@
 > 强制级别：**required**（不齐不许建系统）/ **default**（默认建议，缺了 权限系统 警告）/ **optional**。
 > 原稿清单的变更已按 A1–A4 处理，见文末对照。
 
+## 0. 文档门类与约束级别（role）
+
+DocType 注册项新增 `role` 字段，与 `category`（design|runtime）正交：
+
+| role | 含义 | 默认状态 | 同步行为 |
+|---|---|---|---|
+| `rule` | 规则必须 | active | 文档即目标/验收依据，改动按系统状态进入 ChangePlan |
+| `reference` | 参考 | reference | 可读、可检索、可进上下文，不触发同步，不作为验收依据 |
+| `auxiliary` | 辅助 | reference | 帮助理解和排障的资料/运行记录，不参与必填与同步 |
+
+按门类梳理的类型：
+
+| 门类 | DocType | role | 说明 |
+|---|---|---|---|
+| 设计 | Goal / Desc / CodeDesign / DeployDesign / DataDesign / Rule 等 | rule | 系统目标、行为、结构与约束 |
+| 验收 | InternalAcceptance / ExternalAcceptance / UIAcceptance | rule | 对内实测、对外联调与界面验收（对应默认文件 acceptance.md / integration-acceptance.md / ui-acceptance.md） |
+| 环境 | EnvironmentDoc | reference | 环境依赖、接入、域名与资源约定，可带 environment/environments 元数据 |
+| 技巧性 | SkillDoc | reference | 可复用的技巧、排查顺序与工具经验，等价 Skill 概念；可 `providerRef: Provider/<scope>/<name>` 引用 Provider |
+| 注意事项 | NotesDoc | auxiliary | 易错点、限制与操作禁忌 |
+| 开发细节 | DevDetailsDoc | auxiliary | 构建、测试、迁移和本地运行细节 |
+| 运行时文档 | DriftReport / BugDoc / DocumentDiff / VerifyReport / AcceptanceDoc / AttentionReport / CodeDiffReport 及 kind=Report 的运行报告 | auxiliary（category: runtime） | 记录目标与实际的差异、验证/运行事实；`*Report` 恒为运行时，不导出、不进必填校验 |
+
+运行时报告（`kind: Report`，如 DiffReport / BugReport / AssistantReport / StageReport）与文档分开：报告没有文档版本/状态，也不作为最终文档。何时处理、怎么处理由 ChangePlan 决定并引用报告；处理步骤需要 agent 工作流节点执行。
+
 ## 媒体附件（图片）分级
 
 | 文档类别 | 图片 | 说明 |
@@ -20,6 +44,11 @@
 |---|---|---|---|---|
 | `Goal` | required | intent / acceptance | 人 | 系统必须干什么。**acceptance 必须可验证**（Verifying 的判据） |
 | `Desc` | required | overview / boundaries | 人 | 系统是什么、不是什么（概念边界的文档化） |
+| `SkillDoc` | optional（role: reference） | when / steps | 人/Agent | 技巧性文档（skill 概念），可 `providerRef` 引 Provider |
+| `EnvironmentDoc` | optional（role: reference） | environments / access | 人/Agent | 环境文档；可带 environment/environments 元数据 |
+| `NotesDoc` | optional（role: auxiliary） | notes | 人/Agent | 注意事项 |
+| `DevDetailsDoc` | optional（role: auxiliary） | details | 人/Agent | 开发细节 |
+| `InternalAcceptance` / `ExternalAcceptance` / `UIAcceptance` | default（role: rule） | checks / evidence | 人/Agent | 功能验收（内/外）与界面验收的文档类型，默认文件同 system_doc_scheme |
 | `Rule` | default | rules[] | 人/owner | 约束（"必须每天备份"）。每条规则条目建议带 ruleId（供 Status.RulesHeld 引用），可带 `type: policy\|lint`——lint 型必须挂 checker 代码（core_system `lint/` 或独立仓，rule/rule_type.md R-TYPE） |
 | `WorkflowDesign` | optional | flows[] | 人 | **给人看的功能流设计**（原稿 Workflow Desion，A2 改拼写）。不是可执行编排 |
 | `Metrics` | default | indicators[] / thresholds[] | 人 | 监控设计。系统行为/健康指标与阈值 |
@@ -65,7 +94,7 @@ Builtin 只是起源标记（core_system 自带开发，concepts/builtin.md ）�
 | **R** runtime（运行时/可重建） | `exportDefault: false` | `retention.after: terminal` + `idle`；两路清理 | Ref（TTL + 运行时随手入册，`delete`）；中间产物 BugDoc（验证 OK 后 `invalidate` 失去效应，R-DOC-10）；审计价值产物 DriftReport / PlanDoc / SessionLog / Proposal（`archive` 冷存） |
 | **A** audit（审计账本） | 不导出 | 只增不删；到期冷存，查询面照常可见 | `event_log` / `apply_log` / `cleanup_log` / 属性回整账（表族，非 DocType；保留期 30d / critical 1y 见 event.md 规则 4） |
 
-判据：回答"系统该是什么/怎么实现"= D；回答"系统刚才发生了什么/算出了什么"= R；回答"谁在何时做过什么"= A。Ref 形状是声明对象、生命周期是运行时（TTL + 随手入册），按 R 管。
+判据：回答"系统该是什么/怎么实现"= D；回答"系统刚才发生了什么/算出了什么"= R；回答"谁在何时做过什么"= A。Ref 形状是声明对象、生命周期是运行时（TTL + 随手入册），按 R 管。名称以 `Report` 结尾的文档类型（AttentionReport / DriftReport / CodeDiffReport / VerifyReport）恒按运行时（R）处理；运行时报告对象 `kind: Report` 不是 DocType。
 
 ## 5. 全局对象文档（非 DocType，结构即 YAML）
 

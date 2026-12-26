@@ -59,6 +59,7 @@ spec:
         writers: "[]string"                   # 默认最窄
         admission: "normal|strict"
         mandatory: "required|default|optional"  # 注册级；Service 可加严
+        role: "rule|reference|auxiliary"        # 约束级别：规则必须 / 参考 / 辅助（缺省：运行期/Report=auxiliary，其余=rule）
 
     - kind: ServiceDesc
       builtin: true
@@ -73,7 +74,7 @@ spec:
         #   type=connectOps  name **必须 github.<owner>/<repo>**（裸名=拒绝：定位不到来源，安装器无从 clone/注册）
         #   type=interface   兼容旧词形（等价旧 {interface, version, level}）
         externalRefs: "?[]{capabilities: []string}"     # 按能力引用 WorkService
-        serviceGroup: "?string"                       # system_group 管理分组（servicedesc.md §3.1）：单值，一 system 至多一组；纯展示/管理分类，零运行语义
+        parent: "?string"                             # 上级系统名（空=系统树根）。系统以 parent/child 组成树；挂在系统的共享资料、工作流/规则作用域、并发限制与权限覆盖它和全部后代；系统树默认 6 层，可配置
         permissionRole: "?string"
         ops: "?[]{op: string, params: ?map, idempotent: ?bool, job: ?string}"
         instances: "[]{name: string, agentRefs: []ref}"
@@ -515,31 +516,38 @@ spec:
   # exportDefault: 默认是否纳入文档导出（作为数据库导出配置 docs_export_config 的种子初值，独立配置项，绝不在导出器代码中硬编码）
   # ============================================================
   docTypes:
-    - {name: Goal,           mandatory: required, category: design,  exportDefault: true,  sections: [intent, acceptance],          writers: [human, "role:owner"], appliesTo: ServiceDesc, admission: normal}
-    - {name: Desc,           mandatory: required, category: design,  exportDefault: true,  sections: [overview, boundaries],        writers: [human, "role:owner"], appliesTo: ServiceDesc, admission: normal}
-    - {name: Rule,           mandatory: default,  category: design,  exportDefault: true,  sections: [rules],                       writers: [human, "role:owner"], appliesTo: ServiceDesc, admission: normal}   # 条目带 ruleId?/type: policy|lint；type=lint ⇒ 必挂 checker（rule.md R-TYPE）
-    - {name: WorkflowDesign, mandatory: optional, category: design,  exportDefault: true,  sections: [flows],                       writers: [human],              appliesTo: ServiceDesc, admission: normal}
-    - {name: Metrics,        mandatory: default,  category: design,  exportDefault: true,  sections: [indicators, thresholds],      writers: [human, "role:owner"], appliesTo: ServiceDesc, admission: normal}
-    - {name: DataDesign,     mandatory: optional, category: design,  exportDefault: true,  sections: [entities, flows],             writers: [human],              appliesTo: ServiceDesc, admission: normal}
-    - {name: DataMetrics,    mandatory: optional, category: design,  exportDefault: true,  sections: [flows, slo],                  writers: [human],              appliesTo: ServiceDesc, admission: normal}
-    - {name: Auth,           mandatory: default,  category: design,  exportDefault: true,  sections: [subjects, grants],            writers: [human],              appliesTo: ServiceDesc, admission: strict}
-    - {name: DeployDesign,   mandatory: optional, category: design,  exportDefault: true,  sections: [envs, rollout],               writers: [human],              appliesTo: ServiceDesc, admission: normal}
-    - {name: CodeDesign,     mandatory: optional, category: design,  exportDefault: true,  sections: [modules],                     writers: [human],              appliesTo: ServiceDesc, admission: normal}
-    - {name: ImplDoc,        mandatory: required, category: design,  exportDefault: true,  sections: [how, mapping],                writers: [agent],              appliesTo: ServiceInstance, admission: normal}
-    - {name: VerifyDoc,      mandatory: required, category: design,  exportDefault: true,  sections: [guarantees, probes],          writers: [agent, "role:owner"], appliesTo: ServiceInstance, admission: normal}
-    - {name: DriftReport,    mandatory: auto,     category: runtime, exportDefault: false, sections: [drifts, actions],             writers: [workflow-engine],    appliesTo: ServiceInstance, admission: normal}
-    - {name: OpsProtocol,    mandatory: default,  category: design,  exportDefault: true,  sections: [channels, protocol],          writers: [human, agent],       appliesTo: Interface, admission: normal}
-    - {name: DocumentDiff,   mandatory: optional, category: runtime, exportDefault: false, sections: [changes, verdict],            writers: [workflow-engine],    appliesTo: ServiceInstance, admission: normal}
-    - {name: WorkflowPlan,   mandatory: optional, category: runtime, exportDefault: false, sections: [items],                       writers: [workflow-engine],    appliesTo: Workflow, admission: normal}
-    - {name: Runbook,        mandatory: optional, category: design,  exportDefault: true,  sections: [],                            writers: [human],              appliesTo: ServiceInstance, admission: normal}
-    - {name: Requirements,   mandatory: required, category: design,  exportDefault: true,  sections: [archive],                     writers: [human],              appliesTo: core_system 存档, admission: strict}
-    - {name: PlanDoc,        mandatory: required, category: runtime, exportDefault: false, sections: [intent, steps],               writers: [agent],              appliesTo: ServiceInstance, admission: normal}
-    - {name: SessionLog,     mandatory: required, category: runtime, exportDefault: false, sections: [phases, docsLoaded, outcome], writers: [agent],              appliesTo: ServiceInstance, admission: normal}
-    - {name: AcceptanceDoc,  mandatory: optional, category: runtime, exportDefault: false, sections: [pages, summary],              writers: [agent],              appliesTo: ServiceInstance, admission: normal}   # 验收报告文档（R-VLM-4：verify 前端验证产出——运行时临时文档不入 doc-apply 循环不导出；同名幂等 acceptance-run<N>）
-    - {name: StateModel,     mandatory: default,  category: design,  exportDefault: true,  sections: [objects, transitions],        writers: [human, "role:owner"], appliesTo: ServiceDesc, admission: normal}   # 业务对象状态词表+迁移表（闭合集+主体纪律；R-BIZ-1）——common-business-system 约束层（systems/common-business-system/rule/biz-rules.md R-BIZ-1）
-    - {name: Finance,        mandatory: default,  category: design,  exportDefault: true,  sections: [budget, gates],               writers: [human, "role:owner"], appliesTo: ServiceDesc, admission: normal}   # 预算科目+闸门规则（现状数字禁手填，只许从流水推导——R-BIZ-2）——common-business-system 约束层
-    - {name: BugDoc,         mandatory: optional, category: runtime, exportDefault: false, sections: [repro, impact, fix],          writers: [agent, human],         appliesTo: ServiceInstance, admission: normal}   # 运行期临时 bug 文档（发现 bug 不改设计时也可触发 BugDoc 走流程；总结最后一步 Reporting 对 BugDoc 执行 invalidate 失去效应/失效标记——不物理删除，R-DOC-10；默认不导出）
+    - {name: Goal, role: rule,           mandatory: required, category: design,  exportDefault: true,  sections: [intent, acceptance],          writers: [human, "role:owner"], appliesTo: ServiceDesc, admission: normal}
+    - {name: Desc, role: rule,           mandatory: required, category: design,  exportDefault: true,  sections: [overview, boundaries],        writers: [human, "role:owner"], appliesTo: ServiceDesc, admission: normal}
+    - {name: Rule, role: rule,           mandatory: default,  category: design,  exportDefault: true,  sections: [rules],                       writers: [human, "role:owner"], appliesTo: ServiceDesc, admission: normal}   # 条目带 ruleId?/type: policy|lint；type=lint ⇒ 必挂 checker（rule.md R-TYPE）
+    - {name: WorkflowDesign, role: rule, mandatory: optional, category: design,  exportDefault: true,  sections: [flows],                       writers: [human],              appliesTo: ServiceDesc, admission: normal}
+    - {name: Metrics, role: rule,        mandatory: default,  category: design,  exportDefault: true,  sections: [indicators, thresholds],      writers: [human, "role:owner"], appliesTo: ServiceDesc, admission: normal}
+    - {name: DataDesign, role: rule,     mandatory: optional, category: design,  exportDefault: true,  sections: [entities, flows],             writers: [human],              appliesTo: ServiceDesc, admission: normal}
+    - {name: DataMetrics, role: rule,    mandatory: optional, category: design,  exportDefault: true,  sections: [flows, slo],                  writers: [human],              appliesTo: ServiceDesc, admission: normal}
+    - {name: Auth, role: rule,           mandatory: default,  category: design,  exportDefault: true,  sections: [subjects, grants],            writers: [human],              appliesTo: ServiceDesc, admission: strict}
+    - {name: DeployDesign, role: rule,   mandatory: optional, category: design,  exportDefault: true,  sections: [envs, rollout],               writers: [human],              appliesTo: ServiceDesc, admission: normal}
+    - {name: CodeDesign, role: rule,     mandatory: optional, category: design,  exportDefault: true,  sections: [modules],                     writers: [human],              appliesTo: ServiceDesc, admission: normal}
+    - {name: ImplDoc, role: rule,        mandatory: required, category: design,  exportDefault: true,  sections: [how, mapping],                writers: [agent],              appliesTo: ServiceInstance, admission: normal}
+    - {name: VerifyDoc, role: rule,      mandatory: required, category: design,  exportDefault: true,  sections: [guarantees, probes],          writers: [agent, "role:owner"], appliesTo: ServiceInstance, admission: normal}
+    - {name: DriftReport, role: auxiliary,    mandatory: auto,     category: runtime, exportDefault: false, sections: [drifts, actions],             writers: [workflow-engine],    appliesTo: ServiceInstance, admission: normal}
+    - {name: OpsProtocol, role: rule,    mandatory: default,  category: design,  exportDefault: true,  sections: [channels, protocol],          writers: [human, agent],       appliesTo: Interface, admission: normal}
+    - {name: DocumentDiff, role: auxiliary,   mandatory: optional, category: runtime, exportDefault: false, sections: [changes, verdict],            writers: [workflow-engine],    appliesTo: ServiceInstance, admission: normal}
+    - {name: WorkflowPlan, role: auxiliary,   mandatory: optional, category: runtime, exportDefault: false, sections: [items],                       writers: [workflow-engine],    appliesTo: Workflow, admission: normal}
+    - {name: Runbook, role: reference,        mandatory: optional, category: design,  exportDefault: true,  sections: [],                            writers: [human],              appliesTo: ServiceInstance, admission: normal}
+    - {name: Requirements, role: rule,   mandatory: required, category: design,  exportDefault: true,  sections: [archive],                     writers: [human],              appliesTo: core_system 存档, admission: strict}
+    - {name: PlanDoc, role: auxiliary,        mandatory: required, category: runtime, exportDefault: false, sections: [intent, steps],               writers: [agent],              appliesTo: ServiceInstance, admission: normal}
+    - {name: SessionLog, role: auxiliary,     mandatory: required, category: runtime, exportDefault: false, sections: [phases, docsLoaded, outcome], writers: [agent],              appliesTo: ServiceInstance, admission: normal}
+    - {name: AcceptanceDoc, role: auxiliary,  mandatory: optional, category: runtime, exportDefault: false, sections: [pages, summary],              writers: [agent],              appliesTo: ServiceInstance, admission: normal}   # 验收报告文档（R-VLM-4：verify 前端验证产出——运行时临时文档不入 doc-apply 循环不导出；同名幂等 acceptance-run<N>）
+    - {name: StateModel, role: rule,     mandatory: default,  category: design,  exportDefault: true,  sections: [objects, transitions],        writers: [human, "role:owner"], appliesTo: ServiceDesc, admission: normal}   # 业务对象状态词表+迁移表（闭合集+主体纪律；R-BIZ-1）——common-business-system 约束层（systems/common-business-system/rule/biz-rules.md R-BIZ-1）
+    - {name: Finance, role: rule,        mandatory: default,  category: design,  exportDefault: true,  sections: [budget, gates],               writers: [human, "role:owner"], appliesTo: ServiceDesc, admission: normal}   # 预算科目+闸门规则（现状数字禁手填，只许从流水推导——R-BIZ-2）——common-business-system 约束层
+    - {name: BugDoc, role: auxiliary,         mandatory: optional, category: runtime, exportDefault: false, sections: [repro, impact, fix],          writers: [agent, human],         appliesTo: ServiceInstance, admission: normal}   # 运行期临时 bug 文档（发现 bug 不改设计时也可触发 BugDoc 走流程；总结最后一步 Reporting 对 BugDoc 执行 invalidate 失去效应/失效标记——不物理删除，R-DOC-10；默认不导出）
     # mandatory=注册级；Service 可加严；Builtin 无特殊档
+    - {name: SkillDoc,       mandatory: optional, category: design, role: reference, exportDefault: true, sections: [when, steps],              writers: [human, agent], appliesTo: ServiceDesc, admission: normal}
+    - {name: EnvironmentDoc, mandatory: optional, category: design, role: reference, exportDefault: true, sections: [environments, access],      writers: [human, agent], appliesTo: ServiceDesc, admission: normal}
+    - {name: NotesDoc,       mandatory: optional, category: design, role: auxiliary, exportDefault: true, sections: [notes],                    writers: [human, agent], appliesTo: ServiceDesc, admission: normal}
+    - {name: DevDetailsDoc,  mandatory: optional, category: design, role: auxiliary, exportDefault: true, sections: [details],                  writers: [human, agent], appliesTo: ServiceDesc, admission: normal}
+    - {name: InternalAcceptance, mandatory: default, category: design, role: rule, exportDefault: true, sections: [checks, evidence],         writers: [human, agent], appliesTo: ServiceDesc, admission: normal}
+    - {name: ExternalAcceptance, mandatory: default, category: design, role: rule, exportDefault: true, sections: [parties, checks, evidence], writers: [human, agent], appliesTo: ServiceDesc, admission: normal}
+    - {name: UIAcceptance,   mandatory: default,  category: design, role: rule, exportDefault: true, sections: [pages, checks, evidence],     writers: [human, agent], appliesTo: ServiceDesc, admission: normal}
 
   # ============================================================
   # 三、事件类型
